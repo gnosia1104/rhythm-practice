@@ -87,7 +87,7 @@ import {
   PITCH_KEY_MAP, PITCH_TOP_ROW_SWALLOW,
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, handleMidiNoteOn, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261128o";
+} from "./pitch-ui.js?v=20261128x";
 import { drawDistribution, renderLog, initResultsUi } from "./results-ui.js";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
@@ -146,6 +146,7 @@ function resetTargets() {
   }
   app.activeSustainTgt = null;
   app.activeKeyStac = null;
+  app.activeMidiSustain = null;
   app.extraHits = 0;
   app.keyExtraHits = 0;
   app.audioExtraHits = 0;
@@ -357,6 +358,62 @@ function setHitBadge(text, cls) {
   b.className = "hit-badge" + (cls ? " " + cls : "");
 }
 
+function closeMidiSustain(releaseElapsed, stillHeld = false) {
+  if (!app.activeMidiSustain) return;
+  const { tgt } = app.activeMidiSustain;
+  app.activeMidiSustain = null;
+  if (!tgt || tgt.sustainDone) return;
+  if (tgt.hasRestAfter && releaseElapsed > tgt.endSec) {
+    tgt.bleedMs = Math.max(tgt.bleedMs || 0, (releaseElapsed - tgt.endSec) * 1000);
+  }
+  closeSustainTarget(tgt, releaseElapsed, stillHeld);
+}
+
+function handleMidiNoteOff(midiNote) {
+  const ctx = getAudioCtx();
+  if (!ctx || (app.state !== "COUNTIN" && app.state !== "PLAY")) return;
+  const elapsed = ctx.currentTime - app.startAudioT;
+  if (app.activeMidiSustain && app.activeMidiSustain.note === midiNote) {
+    closeMidiSustain(elapsed, false);
+  }
+}
+
+function updateMidiSustainAndRests(elapsed) {
+  if (app.state !== "PLAY" || !app.midiOn) return;
+  if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) {
+    const { tgt, note } = app.activeMidiSustain;
+    const isHeld = midiIn.heldNotes.has(note);
+    const restDurSec = Math.max(0, tgt.restEndSec - tgt.endSec);
+    const monitorEndSec = tgt.art === "ghost"
+      ? Math.min(tgt.endSec + 0.06, tgt.hitTimeSec + 0.24)
+      : (tgt.hasRestAfter
+        ? Math.min(tgt.restEndSec - 0.02, tgt.endSec + Math.min(0.32, Math.max(0.18, restDurSec * 0.8)))
+        : tgt.endSec + 0.04);
+    if (!isHeld) {
+      closeMidiSustain(elapsed, false);
+    } else if (elapsed >= monitorEndSec) {
+      closeMidiSustain(elapsed, true);
+    }
+  }
+  if (midiIn.heldNotes.size > 0) {
+    for (const rst of (app.phrase.rests || [])) {
+      if (rst.error) continue;
+      const restDur = rst.endSec - rst.timeSec;
+      if (restDur < 0.14) continue;
+      const graceStart = rst.timeSec + Math.min(0.10, restDur * 0.30);
+      if (elapsed >= graceStart && elapsed <= rst.endSec) {
+        rst.error = true;
+        rst.passed = false;
+        rst.errorKind = "RING";
+        if (!app.blindGrade) {
+          setHitBadge("[MIDI] REST ERR !", "err");
+          app.dirtyScore = true;
+        }
+      }
+    }
+  }
+}
+
 function closeKeyStaccato(releaseElapsed) {
   if (!app.activeKeyStac) return;
   const { tgt } = app.activeKeyStac;
@@ -441,6 +498,9 @@ function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null, played
     if (app.activeSustainTgt && !app.activeSustainTgt.sustainDone) {
       closeSustainTarget(app.activeSustainTgt, elapsed, false);
     }
+    if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) {
+      closeMidiSustain(elapsed, false);
+    }
     if (app.activeKeyStac) {
       closeKeyStaccato(elapsed);
     }
@@ -458,6 +518,27 @@ function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null, played
         best.quietFrames = 0;
         best.lastAudibleSec = elapsed;
         app.activeSustainTgt = best;
+      }
+    } else if (source === "MIDI") {
+      // MIDI keyboard/instrument Note-On -> Note-Off sustain, staccato, ghost & rest-ringing grading (same rules as AUDIO!)
+      if (best.art === "staccato" || best.art === "ghost" || best.durSec >= 0.30 || (best.hasRestAfter && (best.restEndSec - best.endSec) >= 0.18)) {
+        app.activeMidiSustain = { tgt: best, note: keyCode };
+      }
+      if (app.pitchMode && best.pitch && Number.isFinite(playedMidi) && best.art !== "ghost") {
+        const useRel = Boolean(app.pitchRelative);
+        const cmp = comparePitchClass(playedMidi, best.pitch.midi, 45);
+        const tgtLbl = useRel ? getRelativeDegreeName(best.pitch.midi, getActivePitchKeyId()) : best.pitch.name;
+        const detLbl = useRel ? getRelativeDegreeName(Math.round(playedMidi), getActivePitchKeyId()) : cmp.detectedName;
+        best.pitchOk = cmp.ok;
+        best.detectedPitch = detLbl;
+        best.pitchCents = 0;
+        if (!cmp.ok) {
+          const signP = best.errMs >= 0 ? "+" : "";
+          artBadgeOverride = {
+            text: `[MIDI] ${tgtLbl} ≠ ${detLbl} · ${signP}${best.errMs.toFixed(1)}ms`,
+            cls: "err",
+          };
+        }
       }
     } else {
       // KEY / Touch Pad articulation grading
@@ -572,6 +653,10 @@ function finalizeRun() {
   if (app.activeSustainTgt && !app.activeSustainTgt.sustainDone && getAudioCtx()) {
     const endElapsed = (getAudioCtx().currentTime - audioIn.latencyMs / 1000) - app.startAudioT;
     closeSustainTarget(app.activeSustainTgt, endElapsed, audioIn.level >= app.activeSustainTgt.sustainFloor);
+  }
+  if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone && getAudioCtx()) {
+    const endElapsed = getAudioCtx().currentTime - app.startAudioT;
+    closeMidiSustain(endElapsed, midiIn.heldNotes.has(app.activeMidiSustain.note));
   }
   if (app.activeKeyStac && getAudioCtx()) {
     closeKeyStaccato((getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT);
@@ -1412,6 +1497,9 @@ function frame() {
         if (!app.blindGrade) app.dirtyScore = true;
         pushLiveRoomProgress();
       }
+      if (app.state === "PLAY" && app.midiOn) {
+        updateMidiSustainAndRests(elapsed);
+      }
       if (app.state === "PLAY" && rankedState.activeGhost) {
         updateLiveGhostHud(elapsed);
       }
@@ -1965,6 +2053,7 @@ initKeyboard({
 registerAudioInCallbacks({ handleHit, handlePitchFreeStep, recordCalibrationTap, setHitBadge });
 registerMidiCallbacks({
   onNoteOn: handleMidiNoteOn,
+  onNoteOff: handleMidiNoteOff,
   onStatusChange: (devices) => {
     const btn = document.getElementById("btnInMidi");
     if (btn) {

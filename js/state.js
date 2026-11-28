@@ -53,6 +53,7 @@ export const app = {
   startAudioT: 0,
   activeSustainTgt: null,
   activeKeyStac: null,
+  activeMidiSustain: null,
   extraHits: 0,
   keyExtraHits: 0,
   audioExtraHits: 0,
@@ -183,7 +184,7 @@ export function deriveInputMode() {
   const tap = app.keyOn || app.showTouchDock || app.midiOn;
   if (app.audioOn && tap) return "BOTH";
   if (app.audioOn) return "AUDIO";
-  if (app.midiOn && !app.keyOn && !app.showTouchDock) return "MIDI";
-  if (app.showTouchDock && !app.keyOn && !app.midiOn) return "PAD";
+  if (app.midiOn) return "MIDI";
+  if (app.showTouchDock && !app.keyOn) return "PAD";
   return "KEY";
 }

@@ -85,6 +85,8 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   const bpmMult = 1 + 0.28 * Math.log(Math.max(60, c.bpm || 60) / 60);
 
   const isAudio = (c.inputMode === "AUDIO" || c.inputMode === "BOTH");
+  const isMidi = (c.inputMode === "MIDI" || Boolean(app.midiOn));
+  const hasSustainMode = isAudio || isMidi;
   let modMult = 1.0;
   const modTags = [];
   if (c.showBeatNums) { modMult *= 0.94; modTags.push("+B ×0.94"); }
@@ -99,10 +101,10 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
 
   const hasPitch = Boolean(app.pitchMode && phrase && phrase.pitchMeta);
   const attackUnitScale = 100 * meterMult * bpmMult * modMult;
-  const sustainPtsPerNote = isAudio ? (50 * meterMult * modMult) : 0;
+  const sustainPtsPerNote = hasSustainMode ? (50 * meterMult * modMult) : 0;
   const pitchPtsPerNote = hasPitch ? (60 * meterMult * bpmMult * modMult) : 0;
   const sustainEligible = tgts.map(t => {
-    if (!isAudio) return false;
+    if (!hasSustainMode) return false;
     if (t.art === "staccato" || t.art === "ghost") return true;
     if (Number.isFinite(t.durSec) && t.durSec >= 0.30) return true;
     if (t.hasRestAfter && Number.isFinite(t.restEndSec) && (t.restEndSec - t.endSec) >= 0.18) return true;
@@ -113,11 +115,11 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   const pitchCount = pitchEligible.filter(Boolean).length;
   const baseMax = Math.round(rawWeightSum * 100 * meterMult * bpmMult);
   const noteMax = Math.round(rawWeightSum * attackUnitScale);
-  const sustainMax = isAudio ? Math.round(sustainCount * sustainPtsPerNote) : 0;
+  const sustainMax = hasSustainMode ? Math.round(sustainCount * sustainPtsPerNote) : 0;
   const pitchMax = hasPitch ? Math.round(pitchCount * pitchPtsPerNote) : 0;
   const maxScore = noteMax + sustainMax + pitchMax;
   return {
-    weights, rawWeightSum, meterMult, bpmMult, modMult, modTags, isAudio, hasPitch,
+    weights, rawWeightSum, meterMult, bpmMult, modMult, modTags, isAudio, isMidi, hasSustainMode, hasPitch,
     attackUnitScale, sustainPtsPerNote, sustainEligible, sustainCount,
     pitchPtsPerNote, pitchEligible, pitchCount,
     baseMax, noteMax, sustainMax, pitchMax, maxScore
@@ -189,13 +191,13 @@ export function computeDetailedScore(phrase, hits, total, sd, extraHits, restErr
     const tgt = phrase.targets[i];
     if (!tgt.hit || tgt.errMs === null) continue;
     let atkRatio = computeAttackPrecision(Math.abs(tgt.errMs));
-    if (!info.isAudio) {
+    if (!info.hasSustainMode) {
       // KEY / PAD: staccato release / ghost key accuracy scales attack note directly
       if (tgt.sustainStatus === "SHORT") atkRatio *= 0.88;
       else if (tgt.sustainStatus === "LONG") atkRatio *= 0.78;
     }
     rawAttack += info.weights[i] * info.attackUnitScale * atkRatio;
-    if (info.isAudio && info.sustainEligible[i]) {
+    if (info.hasSustainMode && info.sustainEligible[i]) {
       rawSustain += info.sustainPtsPerNote * computeSustainQuality(tgt);
     }
     if (info.hasPitch && info.pitchEligible[i] && tgt.pitchOk === true) {

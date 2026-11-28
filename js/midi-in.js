@@ -9,10 +9,12 @@ export const midiIn = {
   access: null,
   devices: [],
   lastDeviceName: "",
+  heldNotes: new Set(),
 };
 
 const midiCbs = {
   onNoteOn: () => {},
+  onNoteOff: () => {},
   onStatusChange: () => {},
 };
 
@@ -26,9 +28,13 @@ function handleMidiMessage(ev) {
   const cmd = status & 0xF0;
   const note = ev.data[1];
   const vel = ev.data.length > 2 ? ev.data[2] : 0;
-  // Standard Note On with velocity > 0 (Note On vel 0 is Note Off)
+  // Standard Note On (vel > 0) vs Note Off (0x80 or 0x90 vel === 0)
   if (cmd === 0x90 && vel > 0) {
+    midiIn.heldNotes.add(note);
     midiCbs.onNoteOn(note, vel, ev.timeStamp);
+  } else if (cmd === 0x80 || (cmd === 0x90 && vel === 0)) {
+    midiIn.heldNotes.delete(note);
+    midiCbs.onNoteOff(note, ev.timeStamp);
   }
 }
 
@@ -70,6 +76,7 @@ export async function startMidiInput() {
 
 export function stopMidiInput() {
   midiIn.active = false;
+  midiIn.heldNotes.clear();
   app.midiOn = false;
   if (midiIn.access) {
     for (const input of midiIn.access.inputs.values()) {

@@ -205,7 +205,7 @@ export function handleMidiNoteOn(midiNote) {
   if (app.state === "CAL" && ctx) {
     cbs.recordCalibrationTap(ctx.currentTime, "MIDI");
   } else if ((app.state === "COUNTIN" || app.state === "PLAY") && ctx) {
-    cbs.handleHit(ctx.currentTime, "MIDI", "NORMAL", null, app.pitchMode ? effectiveMidi : null);
+    cbs.handleHit(ctx.currentTime, "MIDI", "NORMAL", midiNote, app.pitchMode ? effectiveMidi : null);
   } else if (app.pitchMode && app.pitchFreeMode) {
     handlePitchFreeStep(effectiveMidi, "MIDI");
   } else {
