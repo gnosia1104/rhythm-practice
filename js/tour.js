@@ -16,6 +16,27 @@ const tourCbs = {
   applyLanguage: () => {},
 };
 
+let tourRepositionTimers = [];
+
+function clearRepositionTimers() {
+  for (const id of tourRepositionTimers) window.clearTimeout(id);
+  tourRepositionTimers = [];
+}
+
+function resolveVisibleTarget(selector) {
+  if (!selector) return null;
+  let el = document.querySelector(selector);
+  if (!el) return null;
+  // If target lives inside a collapsed <details> body (outside its <summary>), highlight the <details> container itself
+  const closedDetails = el.closest("details:not([open])");
+  if (closedDetails && !el.closest("summary")) {
+    el = closedDetails;
+  }
+  const r = el.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2) return null;
+  return el;
+}
+
 export function markTourSeen() {
   try { localStorage.setItem(TOUR_STORAGE_KEY, "1"); } catch (_) {}
 }
@@ -38,7 +59,7 @@ export function positionTourElements() {
   const card = document.getElementById("tourCard");
   if (!step) return;
 
-  const targetEl = step.target ? document.querySelector(step.target) : null;
+  const targetEl = resolveVisibleTarget(step.target);
   if (!targetEl) {
     backdrop.classList.remove("hidden");
     spot.classList.add("hidden");
@@ -58,12 +79,14 @@ export function positionTourElements() {
   const vh = window.innerHeight;
   const sx = Math.max(4, rect.left - pad);
   const sy = Math.max(4, rect.top - pad);
-  const sw = Math.min(vw - sx - 4, rect.width + pad * 2);
-  const sh = Math.min(vh - sy - 4, rect.height + pad * 2);
+  const ex = Math.min(vw - 4, rect.right + pad);
+  const ey = Math.min(vh - 4, rect.bottom + pad);
+  const sw = Math.max(24, ex - sx);
+  const sh = Math.max(24, ey - sy);
   spot.style.left = `${sx}px`;
   spot.style.top = `${sy}px`;
-  spot.style.width = `${Math.max(24, sw)}px`;
-  spot.style.height = `${Math.max(24, sh)}px`;
+  spot.style.width = `${sw}px`;
+  spot.style.height = `${sh}px`;
 
   const cardRect = card.getBoundingClientRect();
   const cw = cardRect.width || Math.min(430, vw - 24);
@@ -164,18 +187,20 @@ export function renderTourStep(shouldScroll = true) {
   btnPrev.classList.toggle("hidden", tourState.idx === 0);
   btnNext.classList.toggle("hidden", isBasicsCheck);
 
+  clearRepositionTimers();
   if (shouldScroll && step.target) {
-    const targetEl = document.querySelector(step.target);
+    const targetEl = resolveVisibleTarget(step.target);
     if (targetEl) {
       const r = targetEl.getBoundingClientRect();
-      if (r.top < 16 || r.bottom > window.innerHeight - 16) {
+      if (r.top < 56 || r.bottom > window.innerHeight - 56) {
         targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }
   }
   requestAnimationFrame(() => {
     positionTourElements();
-    window.setTimeout(positionTourElements, 260);
+    tourRepositionTimers.push(window.setTimeout(positionTourElements, 220));
+    tourRepositionTimers.push(window.setTimeout(positionTourElements, 480));
   });
 }
 
@@ -287,5 +312,6 @@ export function initTour(cbs) {
   });
   window.addEventListener("resize", () => { if (tourState.open) positionTourElements(); });
   window.addEventListener("scroll", () => { if (tourState.open) positionTourElements(); }, { passive: true });
+  window.addEventListener("scrollend", () => { if (tourState.open) positionTourElements(); }, { passive: true });
   syncTourButtonsLanguage();
 }

@@ -33,7 +33,7 @@ import {
 } from "./editor.js?v=20261128p";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
-} from "./tour.js";
+} from "./tour.js?v=20261129a";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";

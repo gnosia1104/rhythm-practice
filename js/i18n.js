@@ -132,7 +132,7 @@ export const I18N = {
         chips: ["• 스타카토 ~50% 유지 후 컷", "× 고스트 퍼커시브 뮤트", "<kbd>F</kbd>/<kbd>D</kbd> 고스트 키"],
       },
       {
-        target: ".results-grid",
+        target: "#resultsCard",
         title: "🎯 4. 정밀 점수 & S+~C 랭크 기준",
         body: "점수는 난이도·타이밍 정밀도·서스테인 기준으로 엄격하게 매겨져 글로벌 경쟁에 쓰이고, 랭크는 적중률 중심으로 넉넉하게 부여됩니다. 거의 다 쳤다면 기분 좋게 S/A 랭크를 받을 수 있어요!",
         chips: [
@@ -213,7 +213,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
+        target: ".toolbar-chart-cfg",
         title: "⌨️ 2. 난이도 & 리듬 옵션 (Z · X · C)",
         body: "리듬 옵션 3종이 왼손 아랫줄 Z · X · C에 나란히 모여 있습니다. 위·아래 화살표(↑↓)로 난이도를, +/-로 BPM을 ±5씩 빠르게 조절하세요.",
         chips: [
@@ -304,7 +304,7 @@ export const I18N = {
         body: "구리(Cu)→오스뮴(Os)→👑 포켓 마스터(45단계)까지 실제 유저 리플레이와 1:1 대결! 비로그인 🧪 체험 모드도 가능하며 Google 로그인 시 공식 RP·닉네임(실명 비공개)이 서버에 저장됩니다. 랭크 창이 열려 있으면 Enter로 바로 매칭, 닫거나 N을 누르면 언제든 일반 연습!",
       },
       {
-        target: ".toolbar-modes",
+        target: "#btnChallengeMenu",
         title: "⚔️ 데일리 챌린지 & 실시간 방 대결",
         body: "매일 같은 악보로 글로벌 TOP 20에 도전하는 🏆 데일리(4/4) / 🔥 데일리+(변박), 4자리 코드로 친구와 최대 10명까지 경쟁하는 ⚔️ 실시간 방 대결까지! 완주 후 🖼️ 이미지 자랑 카드로 기록을 공유해 보세요.",
       },
@@ -904,7 +904,7 @@ export const I18N = {
         chips: ["• Staccato ~50% cut", "× Ghost percussive mute", "<kbd>F</kbd>/<kbd>D</kbd> Ghost keys"],
       },
       {
-        target: ".results-grid",
+        target: "#resultsCard",
         title: "🎯 4. Precision Score & S+–C Rank Rules",
         body: "Points stay strict by timing precision, difficulty, and sustain for competitive leaderboards, while Ranks are accuracy-led and encouraging so hitting almost every note feels rewarding!",
         chips: [
@@ -985,7 +985,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
+        target: ".toolbar-chart-cfg",
         title: "⌨️ 2. Levels & Rhythm Toggles (Z · X · C)",
         body: "The 3 rhythm toggles sit together on Z · X · C. Adjust levels with ↑/↓, cycle meter/bars with S/L, and step BPM ±5 with +/−.",
         chips: [
@@ -1076,7 +1076,7 @@ export const I18N = {
         body: "Battle real player replays across 45 steps (Cu → Os → 👑 Pocket Master)! Try 🧪 Guest Trial anytime, or sign in with Google for official server-saved RP & custom handle (real name stays private). Press Enter while the Ranked bar is open for hands-free matches, or close / press N for normal practice.",
       },
       {
-        target: ".toolbar-modes",
+        target: "#btnChallengeMenu",
         title: "⚔️ Daily Challenges & Live Room Battles",
         body: "Compete for Global Top 20 in 🏆 Daily (4/4) & 🔥 Daily+ (odd meters), or race up to 10 friends in real time with a 4-letter code in ⚔️ Room Battle! Share your S+–C rank with a downloadable 🖼️ Share Card PNG.",
       },
@@ -1676,7 +1676,7 @@ export const I18N = {
         chips: ["• スタッカート約50%カット", "× ゴーストミュート", "<kbd>F</kbd>/<kbd>D</kbd> ゴーストキー"],
       },
       {
-        target: ".results-grid",
+        target: "#resultsCard",
         title: "🎯 4. 精密スコア＆S+〜Cランク基準",
         body: "スコアは難易度・タイミング精度・サステインで厳密に採点されランキング競争に使われ、ランクは的中率中心で優しく判定されます。しっかり弾き切れば気持ちよくS・Aランクが取れます！",
         chips: [
@@ -1757,7 +1757,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
+        target: ".toolbar-chart-cfg",
         title: "⌨️ 2. 難易度＆リズム設定 (Z · X · C)",
         body: "3種のリズム切替が左下 Z · X · C にまとまっています。↑↓で難易度、S/Lで拍子・小節数、+/−でBPMを±5ずつ調整できます。",
         chips: [
@@ -1848,7 +1848,7 @@ export const I18N = {
         body: "銅(Cu)→オスミウム(Os)→👑 ポケットマスター（45段階）で実ユーザーのリプレイと1v1対戦！ログイン不要の 🧪 体験モードもあり、Googleログインで公式RP・ニックネーム（本名非公開）を保存できます。ランク画面中は Enter で即マッチ、閉じればいつでも通常練習！",
       },
       {
-        target: ".toolbar-modes",
+        target: "#btnChallengeMenu",
         title: "⚔️ デイリー挑戦 & リアルタイム対戦ルーム",
         body: "毎日共通譜面で世界TOP 20に挑む 🏆 デイリー(4/4) / 🔥 デイリー+(変拍子)、4桁コードで最大10人と同時対戦できる ⚔️ ルーム対戦まで！演奏後は 🖼️ 画像カードで結果をシェアしましょう。",
       },
