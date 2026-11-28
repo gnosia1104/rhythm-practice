@@ -821,7 +821,7 @@ function handleIncomingMessage(msg) {
     }
     if (msg.rankCls) {
       const cStr = String(msg.rankCls).trim();
-      p.rankCls = ["rank-splus", "rank-s", "rank-a", "rank-b", "rank-c"].includes(cStr) ? cStr : "";
+      p.rankCls = ["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c"].includes(cStr) ? cStr : "";
     }
     if (Number.isFinite(msg.mean)) p.mean = msg.mean;
     if (Number.isFinite(msg.sd)) p.sd = msg.sd;

@@ -137,24 +137,24 @@ export function renderLog() {
     const scoreCell = Number.isFinite(h.score)
       ? `<td class="log-score" title="${h.score.toLocaleString()} / ${(h.maxScore || 0).toLocaleString()} pts">${h.score.toLocaleString()}</td>`
       : `<td class="log-score">—</td>`;
-    const safeRankCls = ["rank-splus", "rank-s", "rank-a", "rank-b", "rank-c"].includes(rk.cls) ? rk.cls : "rank-b";
+    const safeRankCls = ["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c"].includes(rk.cls) ? rk.cls : "rank-b";
+    const timingStr = h.hits ? `${mStr} (±${sStr})` : "—";
     return `<tr>
       <td>#${Number(h.take) || 0}</td>
       <td><span class="log-rank ${safeRankCls}">${escapeHtml(rk.grade)}</span></td>
       ${scoreCell}
       <td class="log-lv${canReplay ? " replayable" : ""}"${canReplay ? ` data-replay-idx="${idx}"` : ""} title="${escapeHtml(lvTip)}">${escapeHtml(lvLabel)}</td>
       <td>${Number(h.bpm) || 0}</td>
-      <td title="${escapeHtml(modTip)}">${escapeHtml(modStr)}</td>
+      <td class="log-col-extra" title="${escapeHtml(modTip)}">${escapeHtml(modStr)}</td>
       <td><strong>${Number(h.hits) || 0}/${Number(h.total) || 0}</strong> (${(Number(h.acc) || 0).toFixed(0)}%)</td>
-      <td>${Number(h.tight) || 0}</td>
-      <td>${escapeHtml(susStr)}</td>
-      <td>${escapeHtml(mStr)}</td>
-      <td>${escapeHtml(sStr)}</td>
-      <td>${escapeHtml(extStr)}</td>
+      <td class="log-col-extra">${Number(h.tight) || 0}</td>
+      <td class="log-col-extra">${escapeHtml(susStr)}</td>
+      <td class="log-timing">${escapeHtml(timingStr)}</td>
+      <td class="log-col-extra">${escapeHtml(extStr)}</td>
     </tr>`;
   }).join("");
   box.innerHTML = `<table class="log-table">
-    <thead><tr><th>#</th><th>Rank</th><th>Score</th><th>Lv</th><th>BPM</th><th>Opt</th><th>Hit</th><th>Tight</th><th>Sus</th><th>Mean</th><th>SD</th><th>Ext</th></tr></thead>
+    <thead><tr><th>#</th><th>Rank</th><th>Score</th><th>Score Spec</th><th>BPM</th><th class="log-col-extra">Opt</th><th>Hit</th><th class="log-col-extra">Tight</th><th class="log-col-extra">Sus</th><th>Timing (Mean / SD)</th><th class="log-col-extra">Ext</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
   syncResultsCardSummary(false);
