@@ -179,9 +179,7 @@ export const RANKED_DIVISIONS = [
   { tierId: "platinum", div: 2, minRp: 1900, nextRp: 2000 },
   { tierId: "platinum", div: 3, minRp: 2000, nextRp: 2100 },
   { tierId: "platinum", div: 4, minRp: 2100, nextRp: 2200 },
-  { tierId: "master",   div: 1, minRp: 2200, nextRp: 2500 },
-  { tierId: "master",   div: 2, minRp: 2500, nextRp: 2800 },
-  { tierId: "master",   div: 3, minRp: 2800, nextRp: null },
+  { tierId: "master",   div: null, minRp: 2200, nextRp: null },
 ];
 
 export function getTierForRp(rp = null) {
@@ -215,7 +213,7 @@ export function getTierName(tierOrId, lang = null) {
 
 export function getDivisionLabel(rp = null, lang = null) {
   const d = getDivisionForRp(rp);
-  return `${getTierName(d.tier, lang)} ${d.div}`;
+  return d.div ? `${getTierName(d.tier, lang)} ${d.div}` : getTierName(d.tier, lang);
 }
 
 export function isRankedCountdown() {
@@ -928,7 +926,7 @@ export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resu
     : (g.source === "FRIEND" ? t("ghostSrcFriend") : (g.source === "PB" ? t("ghostSrcPb") : t("ghostSrcAi")));
   const oppDiv = getDivisionForRp(g.rating || (TIER_MAP.get(g.tierId)?.minRp ?? 500));
   const tierObj = TIER_MAP.get(g.tierId) || oppDiv.tier;
-  const oppDivNum = (oppDiv.tierId === tierObj.id) ? oppDiv.div : 1;
+  const oppDivSuffix = tierObj.id === "master" ? "" : String((oppDiv.tierId === tierObj.id && oppDiv.div) ? oppDiv.div : 1);
 
   const myEl = document.getElementById("ghostHudMyScore");
   const oppNameEl = document.getElementById("ghostHudOppName");
@@ -939,7 +937,7 @@ export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resu
   const oppBar = document.getElementById("ghostHudOppBar");
 
   if (myEl) myEl.textContent = mode === "READY" ? t("ghostReadyYou") : `${Math.round(myScore).toLocaleString()} pts`;
-  if (oppNameEl) oppNameEl.textContent = `👻 ${g.nickname} (${tierObj.icon}${oppDivNum})`;
+  if (oppNameEl) oppNameEl.textContent = `👻 ${g.nickname} (${tierObj.icon}${oppDivSuffix})`;
   if (oppScoreEl) oppScoreEl.textContent = `${Math.round(ghShownScore).toLocaleString()} pts`;
   if (srcEl) {
     srcEl.textContent = srcBadge;
@@ -1132,7 +1130,7 @@ export function renderRankedUi() {
   const otherEl = document.getElementById("rankedOtherLeague");
   if (otherEl) {
     const otherShort = otherId === "inst" ? t("rankedLeagueInstShort") : t("rankedLeagueTapShort");
-    otherEl.textContent = `${otherShort} ${otherTier.icon}${otherDiv.div} (${otherProf.rp})`;
+    otherEl.textContent = `${otherShort} ${otherTier.icon}${otherDiv.div || ""} (${otherProf.rp})`;
   }
 
   const pill = document.getElementById("rankedTierPill");
@@ -1141,7 +1139,7 @@ export function renderRankedUi() {
     pill.style.borderColor = tier.color;
   }
   const badgeBtn = document.getElementById("rankedMenuBadge");
-  if (badgeBtn) badgeBtn.textContent = `${leagueId === "inst" ? "🎸" : "⌨️"}${tier.icon}${divInfo.div} ${prof.rp}`;
+  if (badgeBtn) badgeBtn.textContent = `${leagueId === "inst" ? "🎸" : "⌨️"}${tier.icon}${divInfo.div || ""} ${prof.rp}`;
 
   const fill = document.getElementById("rankedProgressFill");
   if (fill) {
@@ -1150,8 +1148,11 @@ export function renderRankedUi() {
   }
   const nextLbl = document.getElementById("rankedNextLbl");
   if (nextLbl) {
+    const nextDivName = divInfo.nextDiv
+      ? (divInfo.nextDiv.div ? `${getTierName(divInfo.nextDiv.tierId)} ${divInfo.nextDiv.div}` : getTierName(divInfo.nextDiv.tierId))
+      : "";
     nextLbl.textContent = (nextRp && divInfo.nextDiv)
-      ? t("rankedNextTier", nextRp - prof.rp, `${getTierName(divInfo.nextDiv.tierId)} ${divInfo.nextDiv.div}`)
+      ? t("rankedNextTier", nextRp - prof.rp, nextDivName)
       : t("rankedTopTier");
   }
   const statsEl = document.getElementById("rankedStatsText");
