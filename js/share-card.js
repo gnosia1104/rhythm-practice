@@ -151,12 +151,12 @@ export function renderScoreCardPngBlob() {
   c.strokeStyle = "rgba(255, 255, 255, 0.05)";
   c.lineWidth = 1.5;
   for (let i = 0; i < 5; i++) {
-    const y = 76 + i * 20;
+    const y = 64 + i * 18;
     c.beginPath(); c.moveTo(48, y); c.lineTo(W - 48, y); c.stroke();
   }
 
   // Outer frame
-  drawRoundRect(c, 28, 28, W - 56, H - 56, 22);
+  drawRoundRect(c, 24, 24, W - 48, H - 48, 22);
   c.strokeStyle = "rgba(255, 255, 255, 0.12)";
   c.lineWidth = 2;
   c.stroke();
@@ -166,14 +166,14 @@ export function renderScoreCardPngBlob() {
   // Header: Brand + Challenge Badge
   c.fillStyle = "#f8fafc";
   c.font = '700 32px Georgia, "Times New Roman", serif';
-  c.fillText("Rhythm Sight-Reader", 64, 92);
+  c.fillText("Rhythm Sight-Reader", 64, 82);
 
   const badgeText = dailyDate
     ? `${dailyPlus ? "DAILY+ " : "DAILY "}${dailyDate}${streak > 1 ? `  ·  ${streak}-DAY STREAK` : ""}`
     : (customMode ? "CUSTOM SCORE" : `#${seedCode}`);
   c.font = '700 18px ui-monospace, Menlo, Consolas, monospace';
   const bw = Math.min(540, c.measureText(badgeText).width + 36);
-  drawRoundRect(c, W - 64 - bw, 58, bw, 40, 20);
+  drawRoundRect(c, W - 64 - bw, 50, bw, 38, 19);
   c.fillStyle = dailyPlus ? "rgba(249,115,22,0.22)" : (dailyDate ? "rgba(245,158,11,0.22)" : "rgba(59,130,246,0.22)");
   c.fill();
   c.strokeStyle = dailyPlus ? "#f97316" : (dailyDate ? "#f59e0b" : "#60a5fa");
@@ -181,7 +181,7 @@ export function renderScoreCardPngBlob() {
   c.stroke();
   c.fillStyle = "#f8fafc";
   c.textAlign = "center";
-  c.fillText(badgeText, W - 64 - bw / 2, 84, bw - 24);
+  c.fillText(badgeText, W - 64 - bw / 2, 75, bw - 24);
   c.textAlign = "left";
 
   // Subtitle: Meter / Level / BPM / Modifiers
@@ -189,11 +189,11 @@ export function renderScoreCardPngBlob() {
     ? `${timeSig}  ·  ${numBars} Bars  ·  ${bpm} BPM  ·  [ ${mods} ]`
     : `${timeSig}  ·  Lv${level}${lvFlags}  ·  ${numBars} Bars  ·  ${bpm} BPM  ·  [ ${mods} ]`;
   c.fillStyle = "#94a3b8";
-  c.font = '600 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  c.fillText(subText, 64, 134, W - 128);
+  c.font = '600 19px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  c.fillText(subText, 64, 118, W - 128);
 
   // Left Hero Box: Giant Rank Tier
-  drawRoundRect(c, 64, 168, 220, 210, 20);
+  drawRoundRect(c, 64, 142, 220, 194, 20);
   c.fillStyle = "rgba(255, 255, 255, 0.05)";
   c.fill();
   c.strokeStyle = rank.color;
@@ -201,16 +201,16 @@ export function renderScoreCardPngBlob() {
   c.stroke();
 
   c.fillStyle = "#94a3b8";
-  c.font = '700 16px -apple-system, sans-serif';
+  c.font = '700 15px -apple-system, sans-serif';
   c.textAlign = "center";
-  c.fillText("RANK", 174, 202);
+  c.fillText("RANK", 174, 173);
   c.fillStyle = rank.color;
-  c.font = '800 96px ui-monospace, Menlo, Consolas, monospace';
-  c.fillText(rank.grade, 174, 304, 200);
+  c.font = '800 90px ui-monospace, Menlo, Consolas, monospace';
+  c.fillText(rank.grade, 174, 268, 200);
   if (r.maxScore > 0) {
     c.fillStyle = "#e2e8f0";
     c.font = '700 17px ui-monospace, Menlo, Consolas, monospace';
-    c.fillText(`${r.score.toLocaleString()} / ${r.maxScore.toLocaleString()}`, 174, 352, 200);
+    c.fillText(`${r.score.toLocaleString()} / ${r.maxScore.toLocaleString()}`, 174, 314, 200);
   }
   c.textAlign = "left";
 
@@ -239,32 +239,32 @@ export function renderScoreCardPngBlob() {
   tiles.forEach((tl, idx) => {
     const col = idx % 2, row = Math.floor(idx / 2);
     const tx = 310 + col * 424;
-    const ty = 168 + row * 112;
-    drawRoundRect(c, tx, ty, 402, 98, 16);
+    const ty = 142 + row * 103;
+    drawRoundRect(c, tx, ty, 402, 91, 16);
     c.fillStyle = "rgba(255, 255, 255, 0.05)";
     c.fill();
     c.fillStyle = "#94a3b8";
-    c.font = '700 14px -apple-system, sans-serif';
-    c.fillText(tl.lbl, tx + 22, ty + 28);
+    c.font = '700 13.5px -apple-system, sans-serif';
+    c.fillText(tl.lbl, tx + 22, ty + 26);
     c.fillStyle = tl.col;
-    c.font = '800 34px ui-monospace, Menlo, Consolas, monospace';
-    c.fillText(tl.val, tx + 22, ty + 68);
+    c.font = '800 32px ui-monospace, Menlo, Consolas, monospace';
+    c.fillText(tl.val, tx + 22, ty + 66);
     c.fillStyle = "#cbd5e1";
     c.font = '500 15px -apple-system, sans-serif';
     c.textAlign = "right";
-    c.fillText(tl.sub, tx + 380, ty + 66);
+    c.fillText(tl.sub, tx + 380, ty + 64);
     c.textAlign = "left";
   });
 
-  // Timing Distribution Strip (-150ms .. 0 .. +150ms)
-  const dx0 = 64, dx1 = W - 64, dy = 442;
-  drawRoundRect(c, dx0, dy - 34, dx1 - dx0, 68, 14);
+  // Timing Distribution Strip (-150ms .. 0 .. +150ms) with labels neatly inside box
+  const dx0 = 64, dx1 = W - 64, boxTop = 356, boxH = 86, dy = 388;
+  drawRoundRect(c, dx0, boxTop, dx1 - dx0, boxH, 14);
   c.fillStyle = "rgba(15, 23, 42, 0.65)";
   c.fill();
-  const mapX = (ms) => (dx0 + 36) + ((Math.max(-150, Math.min(150, ms)) + 150) / 300) * ((dx1 - dx0) - 72);
+  const mapX = (ms) => (dx0 + 40) + ((Math.max(-150, Math.min(150, ms)) + 150) / 300) * ((dx1 - dx0) - 80);
   // Green tight zone (BPM-adaptive)
   c.fillStyle = "rgba(34, 197, 94, 0.18)";
-  c.fillRect(mapX(-twCard.tight), dy - 22, mapX(twCard.tight) - mapX(-twCard.tight), 44);
+  c.fillRect(mapX(-twCard.tight), dy - 20, mapX(twCard.tight) - mapX(-twCard.tight), 40);
   // Axis line
   c.strokeStyle = "rgba(148, 163, 184, 0.45)";
   c.lineWidth = 2;
@@ -272,57 +272,82 @@ export function renderScoreCardPngBlob() {
   // Center 0ms tick
   c.strokeStyle = "#22c55e";
   c.lineWidth = 2.5;
-  c.beginPath(); c.moveTo(mapX(0), dy - 24); c.lineTo(mapX(0), dy + 24); c.stroke();
+  c.beginPath(); c.moveTo(mapX(0), dy - 22); c.lineTo(mapX(0), dy + 22); c.stroke();
   // Scatter dots
   for (const e of r.errs) {
     const ae = Math.abs(e);
     c.fillStyle = ae <= twCard.tight ? "#22c55e" : (ae <= twCard.ok ? "#f59e0b" : "#ef4444");
-    c.beginPath(); c.arc(mapX(e), dy, 7, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(mapX(e), dy, 6.5, 0, Math.PI * 2); c.fill();
   }
-  // Axis labels
+  // Axis labels inside bottom of container
   c.fillStyle = "#94a3b8";
-  c.font = '600 13px ui-monospace, Menlo, monospace';
+  c.font = '600 12.5px ui-monospace, Menlo, monospace';
   c.textAlign = "center";
   for (const ms of [-150, -80, 0, 80, 150]) {
-    c.fillText(ms === 0 ? "0ms" : (ms > 0 ? `+${ms}` : `${ms}`), mapX(ms), dy + 48);
+    c.fillText(ms === 0 ? "0ms" : (ms > 0 ? `+${ms}` : `${ms}`), mapX(ms), boxTop + boxH - 12);
   }
   c.textAlign = "left";
 
-  // Note-by-note color bar (auto-fits even dense 128+ note charts)
+  // Check if profile row (Tier / Title / Badges) will be drawn
+  const achInfo = getEquippedTitleAndBadges();
+  const tierInfo = snap.rankedTier;
+  const tierTag = tierInfo ? `${tierInfo.leagueIcon ? tierInfo.leagueIcon + " " : ""}${tierInfo.icon} ${tierInfo.name} (${tierInfo.rp} RP)` : "";
+  const leftProfileParts = [];
+  if (tierTag) leftProfileParts.push(tierTag);
+  if (achInfo.title) leftProfileParts.push(achInfo.title);
+  const badgeStr = achInfo.badges.length ? achInfo.badges.join(" ") : "";
+  const hasProfileRow = Boolean(leftProfileParts.length || badgeStr);
+
+  // Note-by-note color bar (auto-fits even dense 128+ note charts, generous gap from both sides)
   const grades = r.noteGrades || [];
   if (grades.length) {
-    const barY = 514, maxW = W - 128;
+    const barY = hasProfileRow ? 460 : 474;
+    const maxW = W - 128;
     const gap = grades.length > 80 ? 1.5 : (grades.length > 48 ? 2.5 : 4);
-    const cellW = Math.max(2, Math.min(26, (maxW - gap * (grades.length - 1)) / grades.length));
+    const cellW = Math.max(2, Math.min(24, (maxW - gap * (grades.length - 1)) / grades.length));
     const totalBarW = grades.length * cellW + (grades.length - 1) * gap;
     const radius = Math.min(4, cellW / 2);
     let cx = 64 + Math.max(0, (maxW - totalBarW) / 2);
     for (const g of grades) {
       c.fillStyle = g === "tight" ? "#22c55e" : (g === "ok" ? "#f59e0b" : "#ef4444");
-      drawRoundRect(c, cx, barY, cellW, 18, radius);
+      drawRoundRect(c, cx, barY, cellW, 16, radius);
       c.fill();
       cx += cellW + gap;
     }
   }
 
-  // Footer viral URL watermark + Equipped Title, Ranked Tier & Achievement Badges
-  const achInfo = getEquippedTitleAndBadges();
-  const tierInfo = snap.rankedTier;
-  const tierTag = tierInfo ? `${tierInfo.leagueIcon ? tierInfo.leagueIcon + " " : ""}${tierInfo.icon} ${tierInfo.name} (${tierInfo.rp} RP)` : "";
-  if (achInfo.title || achInfo.badges.length || tierTag) {
+  // Subtle divider above footer zone
+  const divY = hasProfileRow ? 496 : 532;
+  c.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  c.lineWidth = 1;
+  c.beginPath(); c.moveTo(64, divY); c.lineTo(W - 64, divY); c.stroke();
+
+  // Dedicated Profile Strip: Tier & Equipped Title (left) + Achievement Badges (right)
+  if (hasProfileRow) {
     c.fillStyle = "#cbd5e1";
-    c.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif';
-    const parts = [];
-    if (tierTag) parts.push(tierTag);
-    if (achInfo.title) parts.push(achInfo.title);
-    if (achInfo.badges.length) parts.push(achInfo.badges.join(" "));
-    c.fillText(parts.join("   ·   "), 64, H - 84, W - 128);
+    c.font = '700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif';
+    const profileY = 528;
+    if (leftProfileParts.length && badgeStr) {
+      c.textAlign = "left";
+      c.fillText(leftProfileParts.join("   ·   "), 64, profileY, W - 360);
+      c.textAlign = "right";
+      c.fillText(badgeStr, W - 64, profileY, 260);
+      c.textAlign = "left";
+    } else if (leftProfileParts.length) {
+      c.textAlign = "left";
+      c.fillText(leftProfileParts.join("   ·   "), 64, profileY, W - 128);
+    } else {
+      c.textAlign = "left";
+      c.fillText(badgeStr, 64, profileY, W - 128);
+    }
   }
+
+  // Footer viral URL watermark
   c.fillStyle = "#64748b";
-  c.font = '600 17px ui-monospace, Menlo, Consolas, monospace';
-  c.fillText("gnosia1104.github.io/rhythm-practice", 64, H - 50);
+  c.font = '600 16px ui-monospace, Menlo, Consolas, monospace';
+  c.fillText("gnosia1104.github.io/rhythm-practice", 64, H - 56);
   c.textAlign = "right";
-  c.fillText("Free Online Rhythm & Pitch Sight-Reading Trainer", W - 64, H - 50);
+  c.fillText("Free Online Rhythm & Pitch Sight-Reading Trainer", W - 64, H - 56);
   c.textAlign = "left";
 
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
