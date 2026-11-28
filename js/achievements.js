@@ -110,19 +110,19 @@ export const ACHIEVEMENTS = [
   {
     id: "tier_silver", cat: "skill", icon: "🥈",
     name: { ko: "은(Ag) 승급", en: "Silver (Ag)", ja: "銀(Ag) 昇格" },
-    desc: { ko: "레이팅전 은(Ag) 티어(1,000 RP) 달성", en: "Reach Silver (Ag) tier (1,000 RP) in Ranked mode", ja: "ランク戦で銀(Ag・1,000 RP)に到達" },
+    desc: { ko: "랭크 매치 은(Ag) 티어(1,000 RP) 달성", en: "Reach Silver (Ag) tier (1,000 RP) in Ranked Match", ja: "ランクマッチで銀(Ag・1,000 RP)に到達" },
     title: { ko: "실버(Ag) 그루브", en: "Silver (Ag) Groove", ja: "銀(Ag)グルーヴ" },
   },
   {
     id: "tier_gold", cat: "skill", icon: "🥇",
     name: { ko: "금(Au) 승급", en: "Gold (Au)", ja: "金(Au) 昇格" },
-    desc: { ko: "레이팅전 금(Au) 티어(1,400 RP) 달성", en: "Reach Gold (Au) tier (1,400 RP) in Ranked mode", ja: "ランク戦で金(Au・1,400 RP)に到達" },
+    desc: { ko: "랭크 매치 금(Au) 티어(1,400 RP) 달성", en: "Reach Gold (Au) tier (1,400 RP) in Ranked Match", ja: "ランクマッチで金(Au・1,400 RP)に到達" },
     title: { ko: "골드(Au) 포켓", en: "Gold (Au) Pocket", ja: "金(Au)ポケット" },
   },
   {
     id: "tier_master", cat: "skill", icon: "👑",
     name: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター" },
-    desc: { ko: "레이팅전 최상위 포켓 마스터(2,200 RP) 달성", en: "Reach Pocket Master tier (2,200 RP) in Ranked mode", ja: "ランク戦最高位ポケットマスター(2,200 RP)に到達" },
+    desc: { ko: "랭크 매치 최상위 포켓 마스터(2,200 RP) 달성", en: "Reach Pocket Master tier (2,200 RP) in Ranked Match", ja: "ランクマッチ最高位ポケットマスター(2,200 RP)に到達" },
     title: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター" },
   },
 ];
