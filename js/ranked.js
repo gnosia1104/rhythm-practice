@@ -160,27 +160,55 @@ function gaussianRand(rand) {
   return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
 }
 
-// 19 Fine-Grained Divisions across the 5 Major Tiers (100% compatible with DB tier_id & achievements!)
-// 1 = lowest division inside a tier, rising upward (e.g. Bronze 1 -> 2 -> 3 -> 4 -> Silver 1 -> ...)
-export const RANKED_DIVISIONS = [
-  { tierId: "bronze",   div: 1, minRp: 0,    nextRp: 250  },
-  { tierId: "bronze",   div: 2, minRp: 250,  nextRp: 500  },
-  { tierId: "bronze",   div: 3, minRp: 500,  nextRp: 750  },
-  { tierId: "bronze",   div: 4, minRp: 750,  nextRp: 1000 },
-  { tierId: "silver",   div: 1, minRp: 1000, nextRp: 1100 },
-  { tierId: "silver",   div: 2, minRp: 1100, nextRp: 1200 },
-  { tierId: "silver",   div: 3, minRp: 1200, nextRp: 1300 },
-  { tierId: "silver",   div: 4, minRp: 1300, nextRp: 1400 },
-  { tierId: "gold",     div: 1, minRp: 1400, nextRp: 1500 },
-  { tierId: "gold",     div: 2, minRp: 1500, nextRp: 1600 },
-  { tierId: "gold",     div: 3, minRp: 1600, nextRp: 1700 },
-  { tierId: "gold",     div: 4, minRp: 1700, nextRp: 1800 },
-  { tierId: "platinum", div: 1, minRp: 1800, nextRp: 1900 },
-  { tierId: "platinum", div: 2, minRp: 1900, nextRp: 2000 },
-  { tierId: "platinum", div: 3, minRp: 2000, nextRp: 2100 },
-  { tierId: "platinum", div: 4, minRp: 2100, nextRp: 2200 },
-  { tierId: "master",   div: null, minRp: 2200, nextRp: null },
+// 11 Periodic-Table Element Ranks (200 RP each = 4 divisions × 50 RP!) + Apex Pocket Master (2,200+ RP)
+// Each element maps to one of 5 shared DB matchmaking brackets (poolTierId) so ghost pools stay dense!
+export const ELEMENT_RANKS = [
+  { id: "cu",     sym: "Cu", icon: "🟠", color: "#b45309", minRp: 0,    poolTierId: "bronze",   name: { ko: "구리",        en: "Copper",        ja: "銅" } },
+  { id: "fe",     sym: "Fe", icon: "⚙️", color: "#64748b", minRp: 200,  poolTierId: "bronze",   name: { ko: "철",          en: "Iron",          ja: "鉄" } },
+  { id: "ni",     sym: "Ni", icon: "🎸", color: "#0d9488", minRp: 400,  poolTierId: "bronze",   name: { ko: "니켈",        en: "Nickel",        ja: "ニッケル" } },
+  { id: "co",     sym: "Co", icon: "🔵", color: "#2563eb", minRp: 600,  poolTierId: "bronze",   name: { ko: "코발트",      en: "Cobalt",        ja: "コバルト" } },
+  { id: "ti",     sym: "Ti", icon: "🛡️", color: "#475569", minRp: 800,  poolTierId: "bronze",   name: { ko: "티타늄",      en: "Titanium",      ja: "チタン" } },
+  { id: "ag",     sym: "Ag", icon: "🥈", color: "#64748b", minRp: 1000, poolTierId: "silver",   name: { ko: "은",          en: "Silver",        ja: "銀" } },
+  { id: "pd",     sym: "Pd", icon: "✨", color: "#0891b2", minRp: 1200, poolTierId: "silver",   name: { ko: "팔라듐",      en: "Palladium",     ja: "パラジウム" } },
+  { id: "au",     sym: "Au", icon: "🥇", color: "#d97706", minRp: 1400, poolTierId: "gold",     name: { ko: "금",          en: "Gold",          ja: "金" } },
+  { id: "pt",     sym: "Pt", icon: "💎", color: "#0284c7", minRp: 1600, poolTierId: "gold",     name: { ko: "백금",        en: "Platinum",      ja: "白金" } },
+  { id: "ir",     sym: "Ir", icon: "🔮", color: "#7c3aed", minRp: 1800, poolTierId: "platinum", name: { ko: "이리듐",      en: "Iridium",       ja: "イリジウム" } },
+  { id: "os",     sym: "Os", icon: "⚡", color: "#4338ca", minRp: 2000, poolTierId: "platinum", name: { ko: "오스뮴",      en: "Osmium",        ja: "オスミウム" } },
+  { id: "master", sym: "★",  icon: "👑", color: "#9333ea", minRp: 2200, poolTierId: "master",   name: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター" }, apex: true },
 ];
+
+// Build 45 total steps: 11 elements × 4 divisions (50 RP each!) + single apex Pocket Master (2200+)
+export const RANKED_DIVISIONS = [];
+for (const el of ELEMENT_RANKS) {
+  if (el.apex) {
+    RANKED_DIVISIONS.push({
+      elemId: el.id,
+      sym: el.sym,
+      icon: el.icon,
+      color: el.color,
+      name: el.name,
+      tierId: el.poolTierId,
+      div: null,
+      minRp: el.minRp,
+      nextRp: null,
+    });
+  } else {
+    for (let d = 1; d <= 4; d++) {
+      const start = el.minRp + (d - 1) * 50;
+      RANKED_DIVISIONS.push({
+        elemId: el.id,
+        sym: el.sym,
+        icon: el.icon,
+        color: el.color,
+        name: el.name,
+        tierId: el.poolTierId,
+        div: d,
+        minRp: start,
+        nextRp: start + 50,
+      });
+    }
+  }
+}
 
 export function getTierForRp(rp = null) {
   const raw = rp === null ? getLeagueProfile().rp : rp;
@@ -211,9 +239,20 @@ export function getTierName(tierOrId, lang = null) {
   return tr.name[l] || tr.name.en || tr.name.ko;
 }
 
+export function getElementName(divObj, lang = null) {
+  const l = lang || (typeof document !== "undefined" && document.getElementById("langSelect") ? document.getElementById("langSelect").value : "ko");
+  return (divObj && divObj.name && (divObj.name[l] || divObj.name.en || divObj.name.ko)) || "";
+}
+
 export function getDivisionLabel(rp = null, lang = null) {
   const d = getDivisionForRp(rp);
-  return d.div ? `${getTierName(d.tier, lang)} ${d.div}` : getTierName(d.tier, lang);
+  const nm = getElementName(d, lang);
+  return d.div ? `${nm}(${d.sym}) ${d.div}` : nm;
+}
+
+export function getDivisionShortTag(rp = null) {
+  const d = getDivisionForRp(rp);
+  return d.div ? `${d.icon}${d.sym}${d.div}` : `${d.icon}`;
 }
 
 export function isRankedCountdown() {
@@ -924,9 +963,8 @@ export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resu
   const srcBadge = g.source === "REAL"
     ? t("ghostSrcReal")
     : (g.source === "FRIEND" ? t("ghostSrcFriend") : (g.source === "PB" ? t("ghostSrcPb") : t("ghostSrcAi")));
-  const oppDiv = getDivisionForRp(g.rating || (TIER_MAP.get(g.tierId)?.minRp ?? 500));
-  const tierObj = TIER_MAP.get(g.tierId) || oppDiv.tier;
-  const oppDivSuffix = tierObj.id === "master" ? "" : String((oppDiv.tierId === tierObj.id && oppDiv.div) ? oppDiv.div : 1);
+  const oppRp = g.rating ?? (TIER_MAP.get(g.tierId)?.minRp ?? 500);
+  const oppShort = getDivisionShortTag(oppRp);
 
   const myEl = document.getElementById("ghostHudMyScore");
   const oppNameEl = document.getElementById("ghostHudOppName");
@@ -937,7 +975,7 @@ export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resu
   const oppBar = document.getElementById("ghostHudOppBar");
 
   if (myEl) myEl.textContent = mode === "READY" ? t("ghostReadyYou") : `${Math.round(myScore).toLocaleString()} pts`;
-  if (oppNameEl) oppNameEl.textContent = `👻 ${g.nickname} (${tierObj.icon}${oppDivSuffix})`;
+  if (oppNameEl) oppNameEl.textContent = `👻 ${g.nickname} (${oppShort})`;
   if (oppScoreEl) oppScoreEl.textContent = `${Math.round(ghShownScore).toLocaleString()} pts`;
   if (srcEl) {
     srcEl.textContent = srcBadge;
@@ -1047,7 +1085,7 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
   renderGhostHud(score, g.score, "DONE", { outcome, outcomeLabel, rpDelta });
 
   if (promoted) {
-    setRankedMsg(t("rankedPromotedMsg", `${curTier.icon} ${getDivisionLabel(prof.rp)}`, prof.rp), "var(--green)");
+    setRankedMsg(t("rankedPromotedMsg", `${curDiv.icon} ${getDivisionLabel(prof.rp)}`, prof.rp), "var(--green)");
   } else if (rpDelta !== null) {
     setRankedMsg(
       t("rankedMatchResultMsg", outcomeLabel, g.nickname, rpDelta >= 0 ? `+${rpDelta}` : `${rpDelta}`, prof.rp),
@@ -1094,17 +1132,18 @@ export function getRankedSummaryForCard() {
   const leagueId = getActiveLeagueId();
   const prof = getLeagueProfile(leagueId);
   const divInfo = getDivisionForRp(prof.rp);
-  const tier = divInfo.tier;
   return {
     leagueId,
     leagueIcon: leagueId === "inst" ? "🎸" : "⌨️",
-    tierId: tier.id,
+    tierId: divInfo.tierId,
+    elemId: divInfo.elemId,
+    sym: divInfo.sym,
     div: divInfo.div,
-    icon: tier.icon,
+    icon: divInfo.icon,
     name: getDivisionLabel(prof.rp),
     rp: prof.rp,
     wins: prof.wins,
-    color: tier.color,
+    color: divInfo.color,
   };
 }
 
@@ -1114,9 +1153,7 @@ export function renderRankedUi() {
   const prof = getLeagueProfile(leagueId);
   const otherProf = getLeagueProfile(otherId);
   const divInfo = getDivisionForRp(prof.rp);
-  const otherDiv = getDivisionForRp(otherProf.rp);
   const tier = divInfo.tier;
-  const otherTier = otherDiv.tier;
   const nextRp = divInfo.nextRp;
   const pct = nextRp
     ? Math.max(0, Math.min(100, ((prof.rp - divInfo.minRp) / Math.max(1, nextRp - divInfo.minRp)) * 100))
@@ -1130,26 +1167,26 @@ export function renderRankedUi() {
   const otherEl = document.getElementById("rankedOtherLeague");
   if (otherEl) {
     const otherShort = otherId === "inst" ? t("rankedLeagueInstShort") : t("rankedLeagueTapShort");
-    otherEl.textContent = `${otherShort} ${otherTier.icon}${otherDiv.div || ""} (${otherProf.rp})`;
+    otherEl.textContent = `${otherShort} ${getDivisionShortTag(otherProf.rp)} (${otherProf.rp})`;
   }
 
   const pill = document.getElementById("rankedTierPill");
   if (pill) {
-    pill.textContent = `${tier.icon} ${getDivisionLabel(prof.rp)} · ${prof.rp} RP`;
-    pill.style.borderColor = tier.color;
+    pill.textContent = `${divInfo.icon} ${getDivisionLabel(prof.rp)} · ${prof.rp} RP`;
+    pill.style.borderColor = divInfo.color;
   }
   const badgeBtn = document.getElementById("rankedMenuBadge");
-  if (badgeBtn) badgeBtn.textContent = `${leagueId === "inst" ? "🎸" : "⌨️"}${tier.icon}${divInfo.div || ""} ${prof.rp}`;
+  if (badgeBtn) badgeBtn.textContent = `${leagueId === "inst" ? "🎸" : "⌨️"}${getDivisionShortTag(prof.rp)} ${prof.rp}`;
 
   const fill = document.getElementById("rankedProgressFill");
   if (fill) {
     fill.style.width = `${pct.toFixed(1)}%`;
-    fill.style.background = tier.color;
+    fill.style.background = divInfo.color;
   }
   const nextLbl = document.getElementById("rankedNextLbl");
   if (nextLbl) {
     const nextDivName = divInfo.nextDiv
-      ? (divInfo.nextDiv.div ? `${getTierName(divInfo.nextDiv.tierId)} ${divInfo.nextDiv.div}` : getTierName(divInfo.nextDiv.tierId))
+      ? (divInfo.nextDiv.div ? `${getElementName(divInfo.nextDiv)}(${divInfo.nextDiv.sym}) ${divInfo.nextDiv.div}` : getElementName(divInfo.nextDiv))
       : "";
     nextLbl.textContent = (nextRp && divInfo.nextDiv)
       ? t("rankedNextTier", nextRp - prof.rp, nextDivName)
@@ -1163,7 +1200,7 @@ export function renderRankedUi() {
   if (specEl) {
     const sp = tier.spec;
     const modTag = `${sp.tripletMode ? "T1" : ""}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
-    specEl.textContent = t("rankedTierSpec", `${tier.icon} ${getDivisionLabel(prof.rp)}`, `Lv${sp.level}${modTag}`, sp.bpm, sp.numBars);
+    specEl.textContent = t("rankedTierSpec", `${divInfo.icon} ${getDivisionLabel(prof.rp)}`, `Lv${sp.level}${modTag}`, sp.bpm, sp.numBars);
   }
   const matchBtn = document.getElementById("btnRankedMatch");
   if (matchBtn) {

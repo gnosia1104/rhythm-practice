@@ -109,15 +109,15 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "tier_silver", cat: "skill", icon: "🥈",
-    name: { ko: "실버 승급", en: "Silver Groove", ja: "シルバー昇格" },
-    desc: { ko: "레이팅전 실버 티어(1,000 RP) 달성", en: "Reach Silver tier (1,000 RP) in Ranked mode", ja: "ランク戦でシルバー(1,000 RP)に到達" },
-    title: { ko: "실버 그루브", en: "Silver Groove", ja: "シルバーグルーヴ" },
+    name: { ko: "은(Ag) 승급", en: "Silver (Ag)", ja: "銀(Ag) 昇格" },
+    desc: { ko: "레이팅전 은(Ag) 티어(1,000 RP) 달성", en: "Reach Silver (Ag) tier (1,000 RP) in Ranked mode", ja: "ランク戦で銀(Ag・1,000 RP)に到達" },
+    title: { ko: "실버(Ag) 그루브", en: "Silver (Ag) Groove", ja: "銀(Ag)グルーヴ" },
   },
   {
     id: "tier_gold", cat: "skill", icon: "🥇",
-    name: { ko: "골드 승급", en: "Gold Standard", ja: "ゴールド昇格" },
-    desc: { ko: "레이팅전 골드 티어(1,400 RP) 달성", en: "Reach Gold tier (1,400 RP) in Ranked mode", ja: "ランク戦でゴールド(1,400 RP)に到達" },
-    title: { ko: "골드 포켓", en: "Gold Pocket", ja: "ゴールドポケット" },
+    name: { ko: "금(Au) 승급", en: "Gold (Au)", ja: "金(Au) 昇格" },
+    desc: { ko: "레이팅전 금(Au) 티어(1,400 RP) 달성", en: "Reach Gold (Au) tier (1,400 RP) in Ranked mode", ja: "ランク戦で金(Au・1,400 RP)に到達" },
+    title: { ko: "골드(Au) 포켓", en: "Gold (Au) Pocket", ja: "金(Au)ポケット" },
   },
   {
     id: "tier_master", cat: "skill", icon: "👑",
