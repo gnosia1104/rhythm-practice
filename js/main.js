@@ -58,7 +58,8 @@ import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
   onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
-} from "./ranked.js?v=20261128u";
+  isRankedCountdown, getRankedCountdownText, isRankedLocked, cancelRankedCountdown,
+} from "./ranked.js?v=20261128v";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js";
@@ -278,7 +279,11 @@ async function startRun(demo = false, keepRushRound = false) {
 
 function stopRun(fromRoom = false) {
   const hadRushTimer = Boolean(app.rushTimerId);
+  const hadRankedCountdown = isRankedCountdown();
   cancelRushTimer(true);
+  if (hadRankedCountdown || rankedState.isRankedMatch) {
+    cancelRankedCountdown(true);
+  }
   app.runSeq += 1;
   clearFadeOutClasses();
   if (!fromRoom) notifyRoomStopped();
@@ -286,7 +291,13 @@ function stopRun(fromRoom = false) {
     stopCalibration(true);
     return;
   }
-  if (app.state !== "COUNTIN" && app.state !== "PLAY" && app.state !== "DEMO" && !hadRushTimer) return;
+  if (app.state !== "COUNTIN" && app.state !== "PLAY" && app.state !== "DEMO" && !hadRushTimer) {
+    if (hadRankedCountdown) {
+      setHitBadge(t("badgeStopped"), "");
+      syncTransportButtons();
+    }
+    return;
+  }
   abortActiveRunTracking("stop");
   stopScheduledAudio();
   if (app.endlessMode) {
@@ -301,9 +312,10 @@ function stopRun(fromRoom = false) {
 }
 
 function syncTransportButtons() {
-  const running = app.state === "COUNTIN" || app.state === "PLAY" || app.state === "DEMO" || app.state === "CAL";
+  const running = app.state === "COUNTIN" || app.state === "PLAY" || app.state === "DEMO" || app.state === "CAL" || isRankedCountdown();
   const guestInRoom = isRoomGuest();
   const roomBusy = isRoomPlaying();
+  const rankedBusy = isRankedLocked();
   const btnStart = document.getElementById("btnStart");
   const btnDockStart = document.getElementById("btnDockStart");
   const btnStop = document.getElementById("btnStop");
@@ -313,19 +325,19 @@ function syncTransportButtons() {
   const btnDemo = document.getElementById("btnDemo");
 
   if (btnStart) {
-    btnStart.disabled = guestInRoom || roomBusy;
-    btnStart.title = roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "Enter");
+    btnStart.disabled = guestInRoom || roomBusy || rankedBusy;
+    btnStart.title = rankedBusy ? t("rankedLockedMsg") : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "Enter"));
   }
   if (btnDockStart) {
-    btnDockStart.disabled = guestInRoom || roomBusy;
-    btnDockStart.title = roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "Enter");
+    btnDockStart.disabled = guestInRoom || roomBusy || rankedBusy;
+    btnDockStart.title = rankedBusy ? t("rankedLockedMsg") : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "Enter"));
   }
   if (btnNew) {
-    btnNew.disabled = guestInRoom || roomBusy;
-    btnNew.title = roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "n");
+    btnNew.disabled = guestInRoom || roomBusy || rankedBusy;
+    btnNew.title = rankedBusy ? t("rankedLockedMsg") : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "n"));
   }
   if (btnDockNew) {
-    btnDockNew.disabled = guestInRoom || roomBusy;
+    btnDockNew.disabled = guestInRoom || roomBusy || rankedBusy;
   }
   const canStop = running && !roomBusy && !guestInRoom;
   btnStop.disabled = !canStop;
@@ -335,7 +347,7 @@ function syncTransportButtons() {
     btnDockStop.disabled = !canStop;
     btnDockStop.classList.toggle("danger", canStop);
   }
-  btnDemo.disabled = guestInRoom || roomBusy;
+  btnDemo.disabled = guestInRoom || roomBusy || rankedBusy;
   btnDemo.classList.toggle("active", app.state === "DEMO");
 }
 
@@ -1051,6 +1063,7 @@ function updateMeta() {
 
   syncJuiceUi();
   syncTransportButtons();
+  renderRankedUi();
   notifyRoomChartChanged();
 }
 
@@ -1439,6 +1452,8 @@ function frame() {
     }
   } else if (isRoomCountingDown()) {
     statusMain.textContent = getRoomCountdownText();
+  } else if (isRankedCountdown()) {
+    statusMain.textContent = getRankedCountdownText();
   } else if (app.state === "READY") {
     statusMain.textContent = isPitchFreeActive() ? t("statusPitchFree") : t("statusReady");
   } else if (app.state === "DONE") {
@@ -1449,15 +1464,18 @@ function frame() {
 
   if (countinHintEl) {
     const showRoomCd = isRoomCountingDown();
-    const showHint = showRoomCd || app.state === "COUNTIN";
+    const showRankedCd = isRankedCountdown();
+    const showHint = showRoomCd || showRankedCd || app.state === "COUNTIN";
     if (showHint) {
       const hintTxt = showRoomCd
         ? getRoomCountdownText()
-        : (app.pitchMode
-          ? t("countinHintPitch")
-          : (app.audioOn && !app.keyOn && !app.showTouchDock
-            ? t("countinHintAudio")
-            : (app.showTouchDock && !app.keyOn ? t("countinHintPad") : t("countinHintKey"))));
+        : (showRankedCd
+          ? getRankedCountdownText()
+          : (app.pitchMode
+            ? t("countinHintPitch")
+            : (app.audioOn && !app.keyOn && !app.showTouchDock
+              ? t("countinHintAudio")
+              : (app.showTouchDock && !app.keyOn ? t("countinHintPad") : t("countinHintKey")))));
       if (countinHintEl.textContent !== hintTxt) countinHintEl.textContent = hintTxt;
       if (countinHintEl.classList.contains("hidden")) countinHintEl.classList.remove("hidden");
     } else if (!countinHintEl.classList.contains("hidden")) {
@@ -1540,6 +1558,10 @@ function frame() {
 // -------------------------------------------------------------------------
 function handleMainStartAction() {
   if (tryStartRoomRoundFromMain()) return;
+  if (isRankedLocked()) {
+    setHitBadge(t("rankedLockedMsg"), "warn");
+    return;
+  }
   startRun(false);
 }
 function handleMainStopAction() {
@@ -1558,7 +1580,7 @@ function handleMainNewAction() {
     setHitBadge(t("roomHostOnlyStart"), "warn");
     return;
   }
-  if (isRoomPlaying()) return;
+  if (isRoomPlaying() || isRankedLocked()) return;
   newPhrase();
 }
 function handleMainDemoAction() {
@@ -1566,7 +1588,10 @@ function handleMainDemoAction() {
     setHitBadge(t("roomHostOnlyStart"), "warn");
     return;
   }
-  if (isRoomPlaying()) return;
+  if (isRoomPlaying() || isRankedLocked()) {
+    if (isRankedLocked()) setHitBadge(t("rankedLockedMsg"), "warn");
+    return;
+  }
   startRun(true);
 }
 document.getElementById("btnStart").addEventListener("click", handleMainStartAction);
@@ -2164,9 +2189,18 @@ initRanked({
     newPhrase(spec.seed || null, false, true);
   },
   loadDailyChallenge,
+  unlockAudio: () => ensureAudioCtx(),
+  playCountdownBeep: (sec) => {
+    const ctx = ensureAudioCtx();
+    if (ctx && app.clickVol > 0) {
+      scheduleClick(ctx, ctx.currentTime + 0.01, sec === 1 ? 1046.5 : 659.25, 0.18);
+    }
+  },
+  startRankedRun: () => startRun(false),
   setHitBadge,
   onUiChange: () => syncToolsMenuBadge(),
   onRankedAchievements: (info) => evaluateRankedGhostAchievements(info),
+  onStateChange: () => syncTransportButtons(),
 });
 const bootGhostParam = bootParams.get("ghost");
 if (bootGhostParam) {

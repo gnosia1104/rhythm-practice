@@ -297,7 +297,7 @@ export function renderScoreCardPngBlob() {
   // Footer viral URL watermark + Equipped Title, Ranked Tier & Achievement Badges
   const achInfo = getEquippedTitleAndBadges();
   const tierInfo = snap.rankedTier;
-  const tierTag = tierInfo ? `${tierInfo.icon} ${tierInfo.name} (${tierInfo.rp} RP)` : "";
+  const tierTag = tierInfo ? `${tierInfo.leagueIcon ? tierInfo.leagueIcon + " " : ""}${tierInfo.icon} ${tierInfo.name} (${tierInfo.rp} RP)` : "";
   if (achInfo.title || achInfo.badges.length || tierTag) {
     c.fillStyle = "#cbd5e1";
     c.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif';

@@ -1,11 +1,12 @@
-// Ranked Rating & Hybrid 1v1 Ghost Opponent Engine
-// 1. Real-Player Ghosts via Supabase RPC (get_ghost_opponent / submit_ghost_replay)
+// Ranked Rating (Dual-League: Tap KEY/PAD vs Instrument AUDIO/MIDI)
+// + True Sight-Reading 5-Second Auto-Start Countdown + Hybrid 1v1 Ghost Opponent Engine
+// 1. Real-Player Ghosts via Supabase RPC (get_ghost_from_pool / get_ghost_opponent / submit_ghost_replay)
 // 2. Official Tier AI Ghosts (cold-start / offline fallback, realistic per-note ms simulation)
 // 3. Serverless Friend/Teacher 1v1 Ghost Challenge URLs (?ghost=...) & Local PB Ghosts
-import { app, getTimeSig, currentFullSeedCode } from "./state.js";
+import { app } from "./state.js";
 import { t } from "./i18n.js";
-import { getTodayDateStr, decodeFullSeedCode } from "./rhythm.js";
-import { getTimingThresholds, computeChartMaxInfo, computeDetailedScore, computeAttackPrecision } from "./scoring.js";
+import { getTodayDateStr } from "./rhythm.js";
+import { computeChartMaxInfo, computeDetailedScore, computeAttackPrecision } from "./scoring.js";
 import { copyToClipboard, flashBtnText, buildShareUrl } from "./share-card.js";
 import { trackEvent } from "./analytics.js";
 import {
@@ -14,6 +15,9 @@ import {
 } from "./supabase-client.js";
 
 export const RANKED_STORAGE_KEY = "rhythm_ranked_v1";
+const RANKED_PREVIEW_SEC = 5;
+const SLIDING_POOL_DAYS = 8;
+const SLIDING_SLOTS_PER_DAY = 2;
 
 // 5 Progressive Musical Tiers with anti-abuse minimum difficulty floors
 export const RANKED_TIERS = [
@@ -71,25 +75,37 @@ export const RANKED_TIERS = [
 
 export const TIER_MAP = new Map(RANKED_TIERS.map((tr) => [tr.id, tr]));
 
+function makeEmptyLeagueProfile() {
+  return {
+    rp: 500,
+    peakRp: 500,
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    streak: 0,
+    bestStreak: 0,
+    recentKeys: [],
+  };
+}
+
 export const rankedState = {
   open: false,
-  rp: 500,
-  peakRp: 500,
-  wins: 0,
-  losses: 0,
-  draws: 0,
-  streak: 0,
-  bestStreak: 0,
+  leagues: {
+    tap: makeEmptyLeagueProfile(),  // Keyboard (KEY) + Touch Pad (PAD)
+    inst: makeEmptyLeagueProfile(), // Audio Interface (AUDIO/BOTH) + USB MIDI (MIDI)
+  },
   ghostWins: 0,
   realGhostWins: 0,
   pbGhosts: {}, // chartKey -> { score, acc, sd, b64, noteCount, date }
-  recentKeys: [], // sliding anti-repeat deck (last 10 played ranked chart keys)
-  // Active duel state
+  // Active duel & sight-read countdown state
   isRankedMatch: false,
   rankedChartKey: "",
   rankedTierId: "bronze",
-  activeGhost: null, // { source: "REAL"|"FRIEND"|"PB"|"AI", nickname, tierId, rating, score, maxScore, acc, sd, noteErrs: (number|null)[], restErrs, extraHits, cumScores: number[], poolSize }
-  lastGhostUrl: "",
+  rankedLeagueId: "tap",
+  countdownSec: 0,
+  countdownTimerId: null,
+  countdownTickTimers: [],
+  activeGhost: null,
   lastLiveUpdateMs: 0,
   matching: false,
 };
@@ -97,10 +113,27 @@ export const rankedState = {
 let cbs = {
   applyRankedChartSpec: () => {},
   loadDailyChallenge: () => {},
+  unlockAudio: () => {},
+  playCountdownBeep: () => {},
+  startRankedRun: () => {},
   setHitBadge: () => {},
   onUiChange: () => {},
   onRankedAchievements: () => {},
+  onStateChange: () => {},
 };
+
+// Fair input league separation: KEY+PAD ("tap") vs AUDIO+MIDI ("inst")
+export function getActiveLeagueId() {
+  return (app.audioOn || app.midiOn || app.inputMode === "AUDIO" || app.inputMode === "BOTH" || app.inputMode === "MIDI")
+    ? "inst"
+    : "tap";
+}
+
+export function getLeagueProfile(leagueId = getActiveLeagueId()) {
+  const id = leagueId === "inst" ? "inst" : "tap";
+  if (!rankedState.leagues[id]) rankedState.leagues[id] = makeEmptyLeagueProfile();
+  return rankedState.leagues[id];
+}
 
 function strHash32(str) {
   let h = 2166136261;
@@ -127,8 +160,9 @@ function gaussianRand(rand) {
   return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
 }
 
-export function getTierForRp(rp = rankedState.rp) {
-  const val = Math.max(0, Number(rp) || 0);
+export function getTierForRp(rp = null) {
+  const raw = rp === null ? getLeagueProfile().rp : rp;
+  const val = Math.max(0, Number(raw) || 0);
   let found = RANKED_TIERS[0];
   for (const tr of RANKED_TIERS) {
     if (val >= tr.minRp) found = tr;
@@ -138,27 +172,54 @@ export function getTierForRp(rp = rankedState.rp) {
 
 export function getTierName(tierOrId, lang = null) {
   const tr = typeof tierOrId === "string" ? (TIER_MAP.get(tierOrId) || RANKED_TIERS[0]) : (tierOrId || RANKED_TIERS[0]);
-  const l = lang || (document.getElementById("langSelect") ? document.getElementById("langSelect").value : "ko");
+  const l = lang || (typeof document !== "undefined" && document.getElementById("langSelect") ? document.getElementById("langSelect").value : "ko");
   return tr.name[l] || tr.name.en || tr.name.ko;
 }
 
-export function getCurrentIsoWeekKey() {
-  const d = new Date();
-  const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const dayNum = utc.getUTCDay() || 7;
-  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
-  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+export function isRankedCountdown() {
+  return rankedState.countdownSec > 0;
 }
 
-// Sliding-Window Ranked Chart Pool:
-// 8 rolling days × 2 charts/day = 16 active charts per tier (80 charts across 5 tiers!).
-// Every day, the 2 oldest charts retire and 2 fresh charts enter automatically.
-const SLIDING_POOL_DAYS = 8;
-const SLIDING_SLOTS_PER_DAY = 2;
+export function getRankedCountdownText() {
+  if (rankedState.countdownSec <= 0) return "";
+  const opp = rankedState.activeGhost ? rankedState.activeGhost.nickname : "Ghost";
+  return t("rankedCountdownBanner", rankedState.countdownSec, opp);
+}
 
-function formatUtcDateOffset(daysAgo = 0) {
+export function isRankedLocked() {
+  return Boolean(
+    rankedState.matching ||
+    rankedState.countdownSec > 0 ||
+    (rankedState.isRankedMatch && (app.state === "COUNTIN" || app.state === "PLAY"))
+  );
+}
+
+function clearCountdownTimersOnly() {
+  if (rankedState.countdownTimerId) {
+    window.clearTimeout(rankedState.countdownTimerId);
+    rankedState.countdownTimerId = null;
+  }
+  for (const tid of rankedState.countdownTickTimers) {
+    window.clearTimeout(tid);
+  }
+  rankedState.countdownTickTimers = [];
+  rankedState.countdownSec = 0;
+}
+
+export function cancelRankedCountdown(forfeitMatch = false) {
+  const wasCounting = rankedState.countdownSec > 0;
+  clearCountdownTimersOnly();
+  if (forfeitMatch && rankedState.isRankedMatch) {
+    rankedState.isRankedMatch = false;
+    setRankedMsg(t("rankedAbortedMsg"), "var(--amber)");
+  }
+  if (wasCounting || forfeitMatch) {
+    renderRankedUi();
+    cbs.onStateChange();
+  }
+}
+
+function formatDateOffset(daysAgo = 0) {
   const d = new Date(Date.now() - daysAgo * 86400000);
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -200,16 +261,32 @@ export function buildRankedChartSpecForKey(tierId, chartKey) {
   };
 }
 
-export function buildSlidingRankedPool(tierId) {
+// 16-chart sliding daily pool per (league, tier): 8 rolling days × 2 slots
+export function buildSlidingRankedPool(tierId, leagueId = "tap") {
+  const lg = leagueId === "inst" ? "inst" : "tap";
   const pool = [];
   for (let ago = 0; ago < SLIDING_POOL_DAYS; ago++) {
-    const dateStr = formatUtcDateOffset(ago);
+    const dateStr = formatDateOffset(ago);
     for (let slot = 0; slot < SLIDING_SLOTS_PER_DAY; slot++) {
-      const chartKey = `ranked:${tierId}:${dateStr}:${slot}`;
+      const chartKey = `ranked:${lg}:${tierId}:${dateStr}:${slot}`;
       pool.push(buildRankedChartSpecForKey(tierId, chartKey));
     }
   }
   return pool;
+}
+
+function hydrateLeagueObj(src) {
+  const base = makeEmptyLeagueProfile();
+  if (!src || typeof src !== "object") return base;
+  base.rp = Math.max(0, Math.min(5000, Math.round(Number(src.rp ?? 500))));
+  base.peakRp = Math.max(base.rp, Math.round(Number(src.peakRp) || base.rp));
+  base.wins = Math.max(0, Number(src.wins) || 0);
+  base.losses = Math.max(0, Number(src.losses) || 0);
+  base.draws = Math.max(0, Number(src.draws) || 0);
+  base.streak = Math.max(0, Number(src.streak) || 0);
+  base.bestStreak = Math.max(base.streak, Number(src.bestStreak) || 0);
+  base.recentKeys = Array.isArray(src.recentKeys) ? src.recentKeys.slice(-10) : [];
+  return base;
 }
 
 export function loadRankedState() {
@@ -218,17 +295,17 @@ export function loadRankedState() {
     if (!raw) return;
     const p = JSON.parse(raw);
     if (p && typeof p === "object") {
-      rankedState.rp = Math.max(0, Math.min(5000, Math.round(Number(p.rp) ?? 500)));
-      rankedState.peakRp = Math.max(rankedState.rp, Math.round(Number(p.peakRp) || rankedState.rp));
-      rankedState.wins = Math.max(0, Number(p.wins) || 0);
-      rankedState.losses = Math.max(0, Number(p.losses) || 0);
-      rankedState.draws = Math.max(0, Number(p.draws) || 0);
-      rankedState.streak = Math.max(0, Number(p.streak) || 0);
-      rankedState.bestStreak = Math.max(rankedState.streak, Number(p.bestStreak) || 0);
+      if (p.leagues && typeof p.leagues === "object") {
+        rankedState.leagues.tap = hydrateLeagueObj(p.leagues.tap);
+        rankedState.leagues.inst = hydrateLeagueObj(p.leagues.inst);
+      } else {
+        // Migrate legacy v1 single-pool save into Tap league cleanly
+        rankedState.leagues.tap = hydrateLeagueObj(p);
+        rankedState.leagues.inst = makeEmptyLeagueProfile();
+      }
       rankedState.ghostWins = Math.max(0, Number(p.ghostWins) || 0);
       rankedState.realGhostWins = Math.max(0, Number(p.realGhostWins) || 0);
       rankedState.pbGhosts = (p.pbGhosts && typeof p.pbGhosts === "object") ? p.pbGhosts : {};
-      rankedState.recentKeys = Array.isArray(p.recentKeys) ? p.recentKeys.slice(-10) : [];
     }
   } catch (_) {}
 }
@@ -240,26 +317,20 @@ export function saveRankedState() {
       keys.slice(0, keys.length - 24).forEach((k) => { delete rankedState.pbGhosts[k]; });
     }
     localStorage.setItem(RANKED_STORAGE_KEY, JSON.stringify({
-      rp: rankedState.rp,
-      peakRp: rankedState.peakRp,
-      wins: rankedState.wins,
-      losses: rankedState.losses,
-      draws: rankedState.draws,
-      streak: rankedState.streak,
-      bestStreak: rankedState.bestStreak,
+      version: 2,
+      leagues: {
+        tap: { ...rankedState.leagues.tap, recentKeys: (rankedState.leagues.tap.recentKeys || []).slice(-10) },
+        inst: { ...rankedState.leagues.inst, recentKeys: (rankedState.leagues.inst.recentKeys || []).slice(-10) },
+      },
       ghostWins: rankedState.ghostWins,
       realGhostWins: rankedState.realGhostWins,
       pbGhosts: rankedState.pbGhosts,
-      recentKeys: (rankedState.recentKeys || []).slice(-10),
     }));
   } catch (_) {}
 }
 
 // ---------------------------------------------------------------------------
 // Compact Base64URL Per-Note Timing Replay Codec (1 byte per note + 2 header)
-// Byte 0: restErrs (0..250)
-// Byte 1: extraHits (0..250)
-// Byte 2..N+1: 255 = miss, else round(clamp(errMs, -125, +125)) + 125 (0..250)
 // ---------------------------------------------------------------------------
 function bytesToBase64Url(bytes) {
   let bin = "";
@@ -310,7 +381,6 @@ export function decodeGhostReplayBytes(b64) {
   return { restErrs, extraHits, noteErrs };
 }
 
-// Compute cumulative ghost score progression across targets of the current phrase
 export function buildGhostTimeline(phrase, noteErrs, restErrs = 0, extraHits = 0, overrideFinalScore = null) {
   const tgts = (phrase && phrase.targets) || [];
   const maxInfo = computeChartMaxInfo(phrase);
@@ -350,18 +420,9 @@ export function buildGhostTimeline(phrase, noteErrs, restErrs = 0, extraHits = 0
     idx === cumScores.length - 1 ? finalScore : Math.min(finalScore, Math.round(v * scale))
   ));
 
-  return {
-    hits,
-    total,
-    acc,
-    sd,
-    finalScore,
-    maxScore: maxInfo.maxScore,
-    cumScores: scaledCum,
-  };
+  return { hits, total, acc, sd, finalScore, maxScore: maxInfo.maxScore, cumScores: scaledCum };
 }
 
-// Generate realistic per-note timing ghost for cold-start / offline fallback
 export function buildAiGhostForPhrase(phrase, tierId = "bronze", seedSalt = 0) {
   const tier = TIER_MAP.get(tierId) || RANKED_TIERS[0];
   const tgts = (phrase && phrase.targets) || [];
@@ -394,19 +455,19 @@ export function buildAiGhostForPhrase(phrase, tierId = "bronze", seedSalt = 0) {
   };
 }
 
-// Encode/decode shareable Friend/Teacher 1v1 Ghost URL parameter (?ghost=...)
 export function buildFriendGhostChallengeUrl() {
   const r = app.lastResult;
   if (!r || !app.phrase || !app.phrase.targets || !app.phrase.targets.length) return "";
   const nick = (loadSavedNickname() || `Player-${getPersistentClientId().slice(-4)}`).slice(0, 14);
-  const tier = getTierForRp();
+  const prof = getLeagueProfile();
+  const tier = getTierForRp(prof.rp);
   const restErrs = r.sustainStats ? (r.sustainStats.restErrs || 0) : 0;
   const replayB64 = encodeGhostReplayBytes(app.phrase.targets, restErrs, r.extra || 0);
   const payload = {
     v: 1,
     n: nick,
     t: tier.id,
-    r: rankedState.rp,
+    r: prof.rp,
     s: Math.round(r.score || 0),
     a: Math.round((r.total ? (r.hits / r.total) * 100 : 0) * 10) / 10,
     d: Math.round((r.sd || 0) * 10) / 10,
@@ -452,6 +513,7 @@ export function parseFriendGhostParam(rawToken) {
 export function armFriendGhostFromParam(rawToken) {
   const parsed = parseFriendGhostParam(rawToken);
   if (!parsed || !app.phrase) return false;
+  cancelRankedCountdown(false);
   const tl = buildGhostTimeline(app.phrase, parsed.noteErrs, parsed.restErrs, parsed.extraHits, parsed.score);
   rankedState.isRankedMatch = false;
   rankedState.rankedChartKey = "";
@@ -469,15 +531,13 @@ export function armFriendGhostFromParam(rawToken) {
   return true;
 }
 
-// Compute Supabase chart_key for Daily / Daily+ / Ranked charts
 export function getActiveGhostChartKey() {
   if (rankedState.isRankedMatch && rankedState.rankedChartKey) return rankedState.rankedChartKey;
   if (app.dailyDate) return `${app.dailyPlus ? "dailyplus" : "daily"}:${app.dailyDate}`;
   return "";
 }
 
-// Fetch Real-Player Ghost from Supabase (0 MAU burn — no signInAnonymously on read! 3s timeout guard)
-export async function fetchSupabaseGhostOpponent(chartKey, targetScore = 0) {
+export async function fetchSupabaseGhostOpponent(chartKey, targetScore = 0, leagueId = "all") {
   if (!chartKey || !isSupabaseConfigured()) return null;
   try {
     const queryPromise = (async () => {
@@ -486,6 +546,7 @@ export async function fetchSupabaseGhostOpponent(chartKey, targetScore = 0) {
       const { data, error } = await sb.rpc("get_ghost_opponent", {
         p_chart_key: chartKey,
         p_target_score: Math.max(0, Math.round(targetScore || 0)),
+        p_league: leagueId || "all",
       });
       if (error || !Array.isArray(data) || !data.length) return null;
       return data[0];
@@ -513,37 +574,7 @@ export async function fetchSupabaseGhostOpponent(chartKey, targetScore = 0) {
   }
 }
 
-// Upload caller's real note-by-note timing replay to Supabase on Daily/Ranked finish
-async function submitGhostReplayOnline({ chartKey, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits }) {
-  if (!chartKey || !isSupabaseConfigured() || !targets || !targets.length) return;
-  try {
-    const user = await ensureSupabaseAuth();
-    if (!user) return;
-    const sb = await getSupabaseClient();
-    if (!sb) return;
-    const tier = getTierForRp();
-    const nick = loadSavedNickname() || `Player-${getPersistentClientId().slice(-4)}`;
-    const b64 = encodeGhostReplayBytes(targets, restErrs, extraHits);
-    await sb.rpc("submit_ghost_replay", {
-      p_chart_key: chartKey,
-      p_nickname: nick,
-      p_tier_id: tier.id,
-      p_rating: rankedState.rp,
-      p_score: Math.round(score || 0),
-      p_max_score: Math.round(maxScore || 0),
-      p_acc: Number((acc || 0).toFixed(1)),
-      p_sd_ms: Number((sd || 0).toFixed(1)),
-      p_bpm: Math.round(bpm || 80),
-      p_level: Math.round(level || 1),
-      p_input_mode: String(inputMode || "KEY").toUpperCase(),
-      p_replay_b64: b64,
-      p_note_count: targets.length,
-    });
-  } catch (_) {}
-}
-
-// Fetch Real-Player Ghost across an entire sliding pool of unseen chart_keys in 1 RPC!
-export async function fetchSupabaseGhostFromPool(chartKeys, targetScore = 0) {
+export async function fetchSupabaseGhostFromPool(chartKeys, targetScore = 0, leagueId = "all") {
   if (!Array.isArray(chartKeys) || !chartKeys.length || !isSupabaseConfigured()) return null;
   try {
     const queryPromise = (async () => {
@@ -552,6 +583,7 @@ export async function fetchSupabaseGhostFromPool(chartKeys, targetScore = 0) {
       const { data, error } = await sb.rpc("get_ghost_from_pool", {
         p_chart_keys: chartKeys.slice(0, 24),
         p_target_score: Math.max(0, Math.round(targetScore || 0)),
+        p_league: leagueId || "all",
       });
       if (error || !Array.isArray(data) || !data.length) return null;
       return data[0];
@@ -580,56 +612,116 @@ export async function fetchSupabaseGhostFromPool(chartKeys, targetScore = 0) {
   }
 }
 
-// Start an Official Ranked Match:
-// 1. Builds today's 16-chart sliding window (8 rolling days × 2 slots, retires 2 oldest / adds 2 new daily)
-// 2. Excludes recently played charts so you ALWAYS sight-read fresh random charts (no memorization!)
-// 3. Searches all unseen charts in 1 RPC to maximize real-player ghost matches even with small user count!
+async function submitGhostReplayOnline({ chartKey, leagueId, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits }) {
+  if (!chartKey || !isSupabaseConfigured() || !targets || !targets.length) return;
+  try {
+    const user = await ensureSupabaseAuth();
+    if (!user) return;
+    const sb = await getSupabaseClient();
+    if (!sb) return;
+    const prof = getLeagueProfile(leagueId);
+    const tier = getTierForRp(prof.rp);
+    const nick = loadSavedNickname() || `Player-${getPersistentClientId().slice(-4)}`;
+    const b64 = encodeGhostReplayBytes(targets, restErrs, extraHits);
+    await sb.rpc("submit_ghost_replay", {
+      p_chart_key: chartKey,
+      p_nickname: nick,
+      p_tier_id: tier.id,
+      p_rating: prof.rp,
+      p_score: Math.round(score || 0),
+      p_max_score: Math.round(maxScore || 0),
+      p_acc: Number((acc || 0).toFixed(1)),
+      p_sd_ms: Number((sd || 0).toFixed(1)),
+      p_bpm: Math.round(bpm || 80),
+      p_level: Math.round(level || 1),
+      p_input_mode: String(inputMode || "KEY").toUpperCase(),
+      p_replay_b64: b64,
+      p_note_count: targets.length,
+    });
+  } catch (_) {}
+}
+
+// Launch 5-second True Sight-Reading Scan Countdown -> Auto-Start!
+function beginRankedPreviewCountdown() {
+  clearCountdownTimersOnly();
+  rankedState.countdownSec = RANKED_PREVIEW_SEC;
+  const oppName = rankedState.activeGhost ? rankedState.activeGhost.nickname : "Ghost";
+  cbs.setHitBadge(t("rankedCountdownBanner", RANKED_PREVIEW_SEC, oppName), "warn");
+  renderRankedUi();
+  cbs.onStateChange();
+
+  for (let s = RANKED_PREVIEW_SEC; s >= 1; s--) {
+    const delayMs = (RANKED_PREVIEW_SEC - s) * 1000;
+    const tid = window.setTimeout(() => {
+      if (!rankedState.isRankedMatch || rankedState.countdownSec <= 0) return;
+      rankedState.countdownSec = s;
+      if (s <= 3) cbs.playCountdownBeep(s);
+      cbs.setHitBadge(t("rankedCountdownBanner", s, oppName), "warn");
+      cbs.onStateChange();
+    }, delayMs);
+    rankedState.countdownTickTimers.push(tid);
+  }
+
+  rankedState.countdownTimerId = window.setTimeout(() => {
+    clearCountdownTimersOnly();
+    if (!rankedState.isRankedMatch) return;
+    cbs.onStateChange();
+    cbs.startRankedRun();
+  }, RANKED_PREVIEW_SEC * 1000);
+}
+
+// Start an Official True Sight-Reading Ranked Match:
+// - Uses active Input League ("tap" = KEY/PAD vs "inst" = AUDIO/MIDI)
+// - Picks a fresh unseen chart from today's 16-chart sliding pool
+// - Matches a same-league Real-Player Ghost (or Tier AI fallback)
+// - Flashes the new chart + starts a 5-second sight-read scan countdown -> auto-starts!
 export async function startRankedMatch() {
-  if (rankedState.matching) return;
+  if (rankedState.matching || isRankedCountdown()) return;
+  cbs.unlockAudio(); // Synchronously unlock audio inside tap gesture for mobile auto-start
   rankedState.matching = true;
-  const tier = getTierForRp();
-  const pool = buildSlidingRankedPool(tier.id);
+  cancelRankedCountdown(false);
+
+  const leagueId = getActiveLeagueId();
+  const prof = getLeagueProfile(leagueId);
+  const tier = getTierForRp(prof.rp);
+  const pool = buildSlidingRankedPool(tier.id, leagueId);
   const poolMap = new Map(pool.map((item) => [item.chartKey, item]));
-  const recentSet = new Set((rankedState.recentKeys || []).slice(-10));
+  const recentSet = new Set((prof.recentKeys || []).slice(-10));
   let unseen = pool.filter((item) => !recentSet.has(item.chartKey));
   if (!unseen.length) {
-    // Played all 16 charts recently — exclude only the last 2 so you never repeat back-to-back
-    const lastTwo = new Set((rankedState.recentKeys || []).slice(-2));
+    const lastTwo = new Set((prof.recentKeys || []).slice(-2));
     unseen = pool.filter((item) => !lastTwo.has(item.chartKey));
     if (!unseen.length) unseen = pool;
   }
 
   setRankedMsg(t("rankedMatching"), "var(--accent)");
   renderRankedUi();
+  cbs.onStateChange();
 
-  // Rough target score estimate for tier matching before loading final phrase
   const approxScoreByTier = { bronze: 2200, silver: 4800, gold: 6400, platinum: 8200, master: 9600 };
   const targetScore = approxScoreByTier[tier.id] || 4000;
 
-  // Query all unseen pool charts at once for a real-player ghost!
-  const poolHit = await fetchSupabaseGhostFromPool(unseen.map((u) => u.chartKey), targetScore);
-
-  let chosenEntry = (poolHit && poolMap.has(poolHit.chartKey))
+  const poolHit = await fetchSupabaseGhostFromPool(unseen.map((u) => u.chartKey), targetScore, leagueId);
+  const chosenEntry = (poolHit && poolMap.has(poolHit.chartKey))
     ? poolMap.get(poolHit.chartKey)
     : unseen[Math.floor(Math.random() * unseen.length)];
 
-  // Remember chosen chart in anti-repeat deck
-  rankedState.recentKeys = [...(rankedState.recentKeys || []).filter((k) => k !== chosenEntry.chartKey), chosenEntry.chartKey].slice(-10);
+  prof.recentKeys = [...(prof.recentKeys || []).filter((k) => k !== chosenEntry.chartKey), chosenEntry.chartKey].slice(-10);
   saveRankedState();
 
   rankedState.isRankedMatch = true;
   rankedState.rankedChartKey = chosenEntry.chartKey;
   rankedState.rankedTierId = tier.id;
+  rankedState.rankedLeagueId = leagueId;
 
-  // Apply chosen chart's deterministic tier spec (meter, BPM, level, seed)
+  // Flash the unseen chart right now!
   cbs.applyRankedChartSpec({ ...chosenEntry.spec, seed: chosenEntry.seed });
 
-  // If pool RPC wasn't deployed yet, try single-chart RPC as graceful fallback
   let onlineGhost = poolHit;
   if (!onlineGhost) {
     const maxInfo = computeChartMaxInfo(app.phrase);
     const fallbackTarget = Math.round(maxInfo.maxScore * (tier.id === "bronze" ? 0.72 : (tier.id === "silver" ? 0.80 : (tier.id === "gold" ? 0.86 : (tier.id === "platinum" ? 0.91 : 0.95)))));
-    onlineGhost = await fetchSupabaseGhostOpponent(chosenEntry.chartKey, fallbackTarget);
+    onlineGhost = await fetchSupabaseGhostOpponent(chosenEntry.chartKey, fallbackTarget, leagueId);
   }
 
   let ghost;
@@ -638,7 +730,7 @@ export async function startRankedMatch() {
     ghost = { ...onlineGhost, score: tl.finalScore, maxScore: tl.maxScore, acc: tl.acc, sd: tl.sd, cumScores: tl.cumScores };
     setRankedMsg(t("rankedMatchedReal", ghost.nickname, getTierName(ghost.tierId), ghost.score.toLocaleString(), ghost.poolSize), "var(--green)");
   } else {
-    ghost = buildAiGhostForPhrase(app.phrase, tier.id, chosenEntry.seed + rankedState.wins + rankedState.losses);
+    ghost = buildAiGhostForPhrase(app.phrase, tier.id, chosenEntry.seed + prof.wins + prof.losses);
     setRankedMsg(t("rankedMatchedAi", ghost.nickname, getTierName(tier), ghost.score.toLocaleString()), "var(--accent)");
   }
 
@@ -646,28 +738,33 @@ export async function startRankedMatch() {
   rankedState.matching = false;
   renderGhostHud(0, 0, "READY");
   renderRankedUi();
-  cbs.setHitBadge(t("ghostArmedBadge", ghost.nickname, ghost.score.toLocaleString()), "tight");
-  trackEvent("ranked_match_armed", { tier: tier.id, source: ghost.source });
+  trackEvent("ranked_match_armed", { league: leagueId, tier: tier.id, source: ghost.source });
+
+  // Immediately begin 5-second sight-reading preview countdown -> auto-start!
+  beginRankedPreviewCountdown();
 }
 
-// Arm a Ghost Opponent on Today's Daily / Daily+ (Real-Player Ghost preferred, else PB / AI!)
 export async function armDailyGhostBattle(isPlus = false) {
-  if (rankedState.matching) return;
+  if (rankedState.matching || isRankedCountdown()) return;
   rankedState.matching = true;
+  cancelRankedCountdown(false);
   rankedState.isRankedMatch = false;
   rankedState.rankedChartKey = "";
 
+  const leagueId = getActiveLeagueId();
+  const prof = getLeagueProfile(leagueId);
   if (!app.dailyDate || Boolean(app.dailyPlus) !== Boolean(isPlus)) {
     cbs.loadDailyChallenge(null, Boolean(isPlus));
   }
   const chartKey = `${isPlus ? "dailyplus" : "daily"}:${app.dailyDate || getTodayDateStr()}`;
+  const pbKey = `${chartKey}:${leagueId}`;
   setRankedMsg(t("rankedMatching"), "var(--accent)");
   renderRankedUi();
 
   const maxInfo = computeChartMaxInfo(app.phrase);
-  const pb = rankedState.pbGhosts[chartKey];
+  const pb = rankedState.pbGhosts[pbKey] || rankedState.pbGhosts[chartKey];
   const targetScore = pb ? pb.score : Math.round(maxInfo.maxScore * 0.82);
-  const onlineGhost = await fetchSupabaseGhostOpponent(chartKey, targetScore);
+  const onlineGhost = await fetchSupabaseGhostOpponent(chartKey, targetScore, leagueId);
 
   let ghost = null;
   if (onlineGhost && app.phrase && onlineGhost.noteErrs.length === app.phrase.targets.length) {
@@ -681,8 +778,8 @@ export async function armDailyGhostBattle(isPlus = false) {
       ghost = {
         source: "PB",
         nickname: t("ghostPbName"),
-        tierId: getTierForRp().id,
-        rating: rankedState.rp,
+        tierId: getTierForRp(prof.rp).id,
+        rating: prof.rp,
         score: tl.finalScore,
         maxScore: tl.maxScore,
         acc: tl.acc,
@@ -697,7 +794,7 @@ export async function armDailyGhostBattle(isPlus = false) {
     }
   }
   if (!ghost) {
-    const tier = getTierForRp();
+    const tier = getTierForRp(prof.rp);
     ghost = buildAiGhostForPhrase(app.phrase, tier.id, 99);
     setRankedMsg(t("rankedMatchedAi", ghost.nickname, getTierName(tier), ghost.score.toLocaleString()), "var(--accent)");
   }
@@ -710,6 +807,7 @@ export async function armDailyGhostBattle(isPlus = false) {
 }
 
 export function clearActiveGhost(silent = false) {
+  cancelRankedCountdown(false);
   rankedState.activeGhost = null;
   rankedState.isRankedMatch = false;
   rankedState.rankedChartKey = "";
@@ -717,9 +815,8 @@ export function clearActiveGhost(silent = false) {
   if (!silent) renderRankedUi();
 }
 
-// Called when user manually changes chart (New Phrase, Custom, Level, BPM, etc.) outside Ranked setup
 export function onPhraseReplacedExternally() {
-  if (rankedState.activeGhost || rankedState.isRankedMatch) {
+  if (rankedState.activeGhost || rankedState.isRankedMatch || isRankedCountdown()) {
     clearActiveGhost(false);
   }
 }
@@ -824,16 +921,18 @@ export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resu
   }
 }
 
-// Called at end of finalizeRun() in main.js
 export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits }) {
+  clearCountdownTimersOnly();
+  const leagueId = rankedState.isRankedMatch ? rankedState.rankedLeagueId : getActiveLeagueId();
+  const prof = getLeagueProfile(leagueId);
   const chartKey = getActiveGhostChartKey();
 
-  // 1. Save local PB ghost & upload real-player replay to Supabase for Daily / Daily+ / Ranked
   if (chartKey && targets && targets.length) {
     const b64 = encodeGhostReplayBytes(targets, restErrs, extraHits);
-    const prevPb = rankedState.pbGhosts[chartKey];
+    const pbKey = `${chartKey}:${leagueId}`;
+    const prevPb = rankedState.pbGhosts[pbKey];
     if (!prevPb || score > prevPb.score || (score === prevPb.score && sd < prevPb.sd)) {
-      rankedState.pbGhosts[chartKey] = {
+      rankedState.pbGhosts[pbKey] = {
         score: Math.round(score),
         acc: Number(acc.toFixed(1)),
         sd: Number(sd.toFixed(1)),
@@ -843,21 +942,18 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
       };
       saveRankedState();
     }
-    // Async fire-and-forget upload (never blocks UI)
-    submitGhostReplayOnline({ chartKey, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits });
+    submitGhostReplayOnline({ chartKey, leagueId, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits });
   }
 
-  // Show "Share Ghost Challenge" button on post-run card
   const btnGhostShare = document.getElementById("btnShareGhost");
   if (btnGhostShare) btnGhostShare.classList.remove("hidden");
 
-  // 2. Resolve active Ghost 1v1 Duel + Ranked RP update!
   const g = rankedState.activeGhost;
   if (!g) return null;
 
   const diff = Math.round(score - g.score);
   const outcome = diff > 15 ? "WIN" : (diff < -15 ? "LOSE" : "DRAW");
-  const prevTier = getTierForRp();
+  const prevTier = getTierForRp(prof.rp);
   let rpDelta = null;
   let promoted = false;
 
@@ -868,35 +964,37 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
     }
   }
 
-  if (rankedState.isRankedMatch) {
-    const ratingGap = (g.rating || prevTier.minRp) - rankedState.rp;
+  const wasOfficialRanked = rankedState.isRankedMatch;
+  if (wasOfficialRanked) {
+    const ratingGap = (g.rating || prevTier.minRp) - prof.rp;
     const eloFactor = Math.max(-8, Math.min(12, Math.round(ratingGap / 45)));
     if (outcome === "WIN") {
-      rankedState.wins += 1;
-      rankedState.streak += 1;
-      if (rankedState.streak > rankedState.bestStreak) rankedState.bestStreak = rankedState.streak;
-      const streakBonus = Math.min(10, (rankedState.streak - 1) * 3);
+      prof.wins += 1;
+      prof.streak += 1;
+      if (prof.streak > prof.bestStreak) prof.bestStreak = prof.streak;
+      const streakBonus = Math.min(10, (prof.streak - 1) * 3);
       rpDelta = Math.max(18, Math.min(45, 26 + eloFactor + streakBonus));
-      rankedState.rp = Math.min(5000, rankedState.rp + rpDelta);
-      if (rankedState.rp > rankedState.peakRp) rankedState.peakRp = rankedState.rp;
+      prof.rp = Math.min(5000, prof.rp + rpDelta);
+      if (prof.rp > prof.peakRp) prof.peakRp = prof.rp;
     } else if (outcome === "DRAW") {
-      rankedState.draws += 1;
+      prof.draws += 1;
       rpDelta = 8;
-      rankedState.rp = Math.min(5000, rankedState.rp + rpDelta);
-      if (rankedState.rp > rankedState.peakRp) rankedState.peakRp = rankedState.rp;
+      prof.rp = Math.min(5000, prof.rp + rpDelta);
+      if (prof.rp > prof.peakRp) prof.peakRp = prof.rp;
     } else {
-      rankedState.losses += 1;
-      rankedState.streak = 0;
+      prof.losses += 1;
+      prof.streak = 0;
       rpDelta = -Math.max(8, Math.min(18, 14 - Math.round(eloFactor / 2)));
-      // Soft floor at current tier minimum if just promoted or >= 0
-      rankedState.rp = Math.max(0, rankedState.rp + rpDelta);
+      prof.rp = Math.max(0, prof.rp + rpDelta);
     }
-    const nextTier = getTierForRp();
+    const nextTier = getTierForRp(prof.rp);
     promoted = nextTier.minRp > prevTier.minRp;
+    // Consume the one-shot official sight-reading attempt (further retries on this seen chart are casual review only!)
+    rankedState.isRankedMatch = false;
   }
 
   saveRankedState();
-  const curTier = getTierForRp();
+  const curTier = getTierForRp(prof.rp);
   const outcomeLabel = outcome === "WIN"
     ? t("ghostResultWin")
     : (outcome === "LOSE" ? t("ghostResultLose") : t("ghostResultDraw"));
@@ -904,10 +1002,10 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
   renderGhostHud(score, g.score, "DONE", { outcome, outcomeLabel, rpDelta });
 
   if (promoted) {
-    setRankedMsg(t("rankedPromotedMsg", `${curTier.icon} ${getTierName(curTier)}`, rankedState.rp), "var(--green)");
+    setRankedMsg(t("rankedPromotedMsg", `${curTier.icon} ${getTierName(curTier)}`, prof.rp), "var(--green)");
   } else if (rpDelta !== null) {
     setRankedMsg(
-      t("rankedMatchResultMsg", outcomeLabel, g.nickname, rpDelta >= 0 ? `+${rpDelta}` : `${rpDelta}`, rankedState.rp),
+      t("rankedMatchResultMsg", outcomeLabel, g.nickname, rpDelta >= 0 ? `+${rpDelta}` : `${rpDelta}`, prof.rp),
       outcome === "WIN" ? "var(--green)" : (outcome === "DRAW" ? "var(--amber)" : "var(--red)")
     );
   } else {
@@ -917,24 +1015,27 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
     );
   }
 
+  const maxRpAcrossLeagues = Math.max(rankedState.leagues.tap.rp, rankedState.leagues.inst.rp);
   cbs.onRankedAchievements({
     outcome,
     ghostSource: g.source,
-    rp: rankedState.rp,
+    rp: maxRpAcrossLeagues,
     tierId: curTier.id,
     ghostWins: rankedState.ghostWins,
     realGhostWins: rankedState.realGhostWins,
   });
 
   renderRankedUi();
+  cbs.onStateChange();
   trackEvent("ghost_duel_complete", {
-    ranked: rankedState.isRankedMatch,
+    ranked: wasOfficialRanked,
+    league: leagueId,
     source: g.source,
     outcome,
     tier: curTier.id,
   });
 
-  return { outcome, rpDelta, promoted, tier: curTier, ghost: g };
+  return { outcome, rpDelta, promoted, tier: curTier, leagueId, ghost: g };
 }
 
 function setRankedMsg(text, color = "var(--muted)") {
@@ -945,31 +1046,51 @@ function setRankedMsg(text, color = "var(--muted)") {
 }
 
 export function getRankedSummaryForCard() {
-  const tier = getTierForRp();
+  const leagueId = getActiveLeagueId();
+  const prof = getLeagueProfile(leagueId);
+  const tier = getTierForRp(prof.rp);
   return {
+    leagueId,
+    leagueIcon: leagueId === "inst" ? "🎸" : "⌨️",
     tierId: tier.id,
     icon: tier.icon,
     name: getTierName(tier),
-    rp: rankedState.rp,
-    wins: rankedState.wins,
+    rp: prof.rp,
+    wins: prof.wins,
     color: tier.color,
   };
 }
 
 export function renderRankedUi() {
-  const tier = getTierForRp();
+  const leagueId = getActiveLeagueId();
+  const otherId = leagueId === "inst" ? "tap" : "inst";
+  const prof = getLeagueProfile(leagueId);
+  const otherProf = getLeagueProfile(otherId);
+  const tier = getTierForRp(prof.rp);
+  const otherTier = getTierForRp(otherProf.rp);
   const nextRp = tier.nextRp;
   const pct = nextRp
-    ? Math.max(0, Math.min(100, ((rankedState.rp - tier.minRp) / Math.max(1, nextRp - tier.minRp)) * 100))
+    ? Math.max(0, Math.min(100, ((prof.rp - tier.minRp) / Math.max(1, nextRp - tier.minRp)) * 100))
     : 100;
+
+  const leaguePill = document.getElementById("rankedLeaguePill");
+  if (leaguePill) {
+    leaguePill.textContent = leagueId === "inst" ? t("rankedLeagueInst") : t("rankedLeagueTap");
+    leaguePill.className = `ranked-league-pill league-${leagueId}`;
+  }
+  const otherEl = document.getElementById("rankedOtherLeague");
+  if (otherEl) {
+    const otherShort = otherId === "inst" ? t("rankedLeagueInstShort") : t("rankedLeagueTapShort");
+    otherEl.textContent = `${otherShort} ${otherTier.icon} ${otherProf.rp}`;
+  }
 
   const pill = document.getElementById("rankedTierPill");
   if (pill) {
-    pill.textContent = `${tier.icon} ${getTierName(tier)} · ${rankedState.rp} RP`;
+    pill.textContent = `${tier.icon} ${getTierName(tier)} · ${prof.rp} RP`;
     pill.style.borderColor = tier.color;
   }
   const badgeBtn = document.getElementById("rankedMenuBadge");
-  if (badgeBtn) badgeBtn.textContent = `${tier.icon} ${rankedState.rp}`;
+  if (badgeBtn) badgeBtn.textContent = `${leagueId === "inst" ? "🎸" : "⌨️"}${tier.icon} ${prof.rp}`;
 
   const fill = document.getElementById("rankedProgressFill");
   if (fill) {
@@ -979,12 +1100,12 @@ export function renderRankedUi() {
   const nextLbl = document.getElementById("rankedNextLbl");
   if (nextLbl) {
     nextLbl.textContent = nextRp
-      ? t("rankedNextTier", nextRp - rankedState.rp, getTierName(RANKED_TIERS[RANKED_TIERS.indexOf(tier) + 1]))
+      ? t("rankedNextTier", nextRp - prof.rp, getTierName(RANKED_TIERS[RANKED_TIERS.indexOf(tier) + 1]))
       : t("rankedTopTier");
   }
   const statsEl = document.getElementById("rankedStatsText");
   if (statsEl) {
-    statsEl.textContent = t("rankedRecordStats", rankedState.wins, rankedState.losses, rankedState.draws, rankedState.bestStreak, rankedState.ghostWins);
+    statsEl.textContent = t("rankedRecordStats", prof.wins, prof.losses, prof.draws, prof.bestStreak, rankedState.ghostWins);
   }
   const specEl = document.getElementById("rankedSpecText");
   if (specEl) {
@@ -994,8 +1115,10 @@ export function renderRankedUi() {
   }
   const matchBtn = document.getElementById("btnRankedMatch");
   if (matchBtn) {
-    matchBtn.disabled = rankedState.matching;
-    matchBtn.textContent = rankedState.matching ? t("rankedMatchingBtn") : t("rankedMatchBtn");
+    matchBtn.disabled = rankedState.matching || isRankedCountdown();
+    matchBtn.textContent = rankedState.matching
+      ? t("rankedMatchingBtn")
+      : (isRankedCountdown() ? `⏳ ${rankedState.countdownSec}s...` : t("rankedMatchBtn"));
   }
   const clearBtn = document.getElementById("btnGhostClear");
   if (clearBtn) clearBtn.classList.toggle("hidden", !rankedState.activeGhost);
@@ -1087,7 +1210,7 @@ export function initRanked(callbacks = {}) {
       const url = buildFriendGhostChallengeUrl();
       if (!url) return;
       await copyToClipboard(url);
-      trackEvent("ghost_url_shared", { tier: getTierForRp().id });
+      trackEvent("ghost_url_shared", { league: getActiveLeagueId(), tier: getTierForRp().id });
       flashBtnText(btn, t("btnShareCopied"), () => t("ghostShareBtn"));
       cbs.setHitBadge(t("ghostShareCopiedMsg"), "tight");
     });

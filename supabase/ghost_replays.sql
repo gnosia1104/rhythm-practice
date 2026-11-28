@@ -20,7 +20,9 @@ drop function if exists public.submit_ghost_replay(
   text, text, text, integer, integer, integer, numeric, numeric, integer, integer, text, text, integer
 );
 drop function if exists public.get_ghost_opponent(text, integer);
+drop function if exists public.get_ghost_opponent(text, integer, text);
 drop function if exists public.get_ghost_from_pool(text[], integer);
+drop function if exists public.get_ghost_from_pool(text[], integer, text);
 
 -- 1) Table keyed by (chart_key, user_id)
 create table if not exists public.ghost_replays (
@@ -60,9 +62,11 @@ alter table public.ghost_replays enable row level security;
 revoke all on public.ghost_replays from public, anon, authenticated;
 
 -- 2) Read RPC: returns 1 real-player ghost opponent near p_target_score (excluding caller) + pool_size
+--    p_league: 'all' | 'tap' (KEY/PAD) | 'inst' (AUDIO/BOTH/MIDI)
 create or replace function public.get_ghost_opponent(
   p_chart_key    text,
-  p_target_score integer default 0
+  p_target_score integer default 0,
+  p_league       text    default 'all'
 )
 returns table (
   nickname   text,
@@ -85,19 +89,28 @@ security definer
 set search_path = public
 as $$
 declare
-  v_uid   uuid := auth.uid();
-  v_key   text := btrim(coalesce(p_chart_key, ''));
-  v_tgt   integer := greatest(0, coalesce(p_target_score, 0));
-  v_count integer := 0;
+  v_uid    uuid := auth.uid();
+  v_key    text := btrim(coalesce(p_chart_key, ''));
+  v_tgt    integer := greatest(0, coalesce(p_target_score, 0));
+  v_league text := lower(btrim(coalesce(p_league, 'all')));
+  v_count  integer := 0;
 begin
   if v_key = '' or length(v_key) > 64 or v_key !~ '^[A-Za-z0-9:_-]+$' then
     return;
+  end if;
+  if v_league not in ('all', 'tap', 'inst') then
+    v_league := 'all';
   end if;
 
   select count(*)::integer into v_count
   from public.ghost_replays g
   where g.chart_key = v_key
-    and (v_uid is null or g.user_id <> v_uid);
+    and (v_uid is null or g.user_id <> v_uid)
+    and (
+      v_league = 'all'
+      or (v_league = 'tap' and g.input_mode in ('KEY', 'PAD'))
+      or (v_league = 'inst' and g.input_mode in ('AUDIO', 'BOTH', 'MIDI'))
+    );
 
   if v_count = 0 then
     return;
@@ -123,6 +136,11 @@ begin
     from public.ghost_replays g
     where g.chart_key = v_key
       and (v_uid is null or g.user_id <> v_uid)
+      and (
+        v_league = 'all'
+        or (v_league = 'tap' and g.input_mode in ('KEY', 'PAD'))
+        or (v_league = 'inst' and g.input_mode in ('AUDIO', 'BOTH', 'MIDI'))
+      )
     order by abs(g.score - v_tgt) asc, g.updated_at desc
     limit 8
   )
@@ -147,11 +165,11 @@ begin
 end;
 $$;
 
--- 2B) Pool Read RPC: searches a sliding window of unseen chart_keys in 1 query so
---     real-player ghosts match frequently even when active user count is small!
+-- 2B) Pool Read RPC: searches a sliding window of unseen chart_keys in 1 query filtered by input league!
 create or replace function public.get_ghost_from_pool(
   p_chart_keys   text[],
-  p_target_score integer default 0
+  p_target_score integer default 0,
+  p_league       text    default 'all'
 )
 returns table (
   chart_key  text,
@@ -175,19 +193,28 @@ security definer
 set search_path = public
 as $$
 declare
-  v_uid   uuid := auth.uid();
-  v_tgt   integer := greatest(0, coalesce(p_target_score, 0));
-  v_len   integer := coalesce(array_length(p_chart_keys, 1), 0);
-  v_count integer := 0;
+  v_uid    uuid := auth.uid();
+  v_tgt    integer := greatest(0, coalesce(p_target_score, 0));
+  v_len    integer := coalesce(array_length(p_chart_keys, 1), 0);
+  v_league text := lower(btrim(coalesce(p_league, 'all')));
+  v_count  integer := 0;
 begin
   if v_len < 1 or v_len > 24 then
     return;
+  end if;
+  if v_league not in ('all', 'tap', 'inst') then
+    v_league := 'all';
   end if;
 
   select count(*)::integer into v_count
   from public.ghost_replays g
   where g.chart_key = any(p_chart_keys)
-    and (v_uid is null or g.user_id <> v_uid);
+    and (v_uid is null or g.user_id <> v_uid)
+    and (
+      v_league = 'all'
+      or (v_league = 'tap' and g.input_mode in ('KEY', 'PAD'))
+      or (v_league = 'inst' and g.input_mode in ('AUDIO', 'BOTH', 'MIDI'))
+    );
 
   if v_count = 0 then
     return;
@@ -213,6 +240,11 @@ begin
     from public.ghost_replays g
     where g.chart_key = any(p_chart_keys)
       and (v_uid is null or g.user_id <> v_uid)
+      and (
+        v_league = 'all'
+        or (v_league = 'tap' and g.input_mode in ('KEY', 'PAD'))
+        or (v_league = 'inst' and g.input_mode in ('AUDIO', 'BOTH', 'MIDI'))
+      )
     order by abs(g.score - v_tgt) asc, g.updated_at desc
     limit 12
   )
@@ -275,7 +307,7 @@ begin
     raise exception 'auth_required' using errcode = '42501';
   end if;
 
-  if v_key = '' or length(v_key) > 64 or v_key !~ '^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|dailyplus:[0-9]{4}-[0-9]{2}-[0-9]{2}|ranked:(bronze|silver|gold|platinum|master):([0-9]{4}-W[0-9]{2}:[0-9]|[0-9]{4}-[0-9]{2}-[0-9]{2}:[0-9]))$' then
+  if v_key = '' or length(v_key) > 64 or v_key !~ '^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|dailyplus:[0-9]{4}-[0-9]{2}-[0-9]{2}|ranked:((tap|inst):)?(bronze|silver|gold|platinum|master):([0-9]{4}-W[0-9]{2}:[0-9]|[0-9]{4}-[0-9]{2}-[0-9]{2}:[0-9]))$' then
     raise exception 'invalid_chart_key' using errcode = '22023';
   end if;
 
@@ -368,11 +400,11 @@ begin
 end;
 $$;
 
-revoke all on function public.get_ghost_opponent(text, integer) from public;
-grant execute on function public.get_ghost_opponent(text, integer) to anon, authenticated;
+revoke all on function public.get_ghost_opponent(text, integer, text) from public;
+grant execute on function public.get_ghost_opponent(text, integer, text) to anon, authenticated;
 
-revoke all on function public.get_ghost_from_pool(text[], integer) from public;
-grant execute on function public.get_ghost_from_pool(text[], integer) to anon, authenticated;
+revoke all on function public.get_ghost_from_pool(text[], integer, text) from public;
+grant execute on function public.get_ghost_from_pool(text[], integer, text) to anon, authenticated;
 
 revoke all on function public.submit_ghost_replay(
   text, text, text, integer, integer, integer, numeric, numeric, integer, integer, text, text, integer
