@@ -61,7 +61,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128ah" />
+<link rel="stylesheet" href="css/styles.css?v=20261128ai" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
@@ -732,8 +732,8 @@
   <!-- Ranked Rating & Hybrid 1v1 Ghost Match Drawer -->
   <div id="rankedBar" class="ranked-bar hidden">
     <div class="ranked-head">
-      <div class="group">
-        <strong id="lblRankedTitle">🏆 랭크 매치 &amp; 1:1 고스트 대결</strong>
+      <div class="group ranked-head-left">
+        <strong id="lblRankedTitle">🏆 랭크 매치</strong>
         <span id="rankedLeaguePill" class="ranked-league-pill league-tap">⌨️ 탭 리그</span>
         <span id="rankedTierPill" class="ranked-tier-pill">🎸 니켈(Ni) 3 · 체험</span>
       </div>
@@ -747,8 +747,6 @@
         </span>
         <button id="btnRankedGoogleSignIn" type="button" class="ranked-google-btn">🔐 Google 로그인</button>
         <button id="btnRankedSignOut" type="button" class="ranked-signout-btn hidden">로그아웃</button>
-        <span id="rankedOtherLeague" class="ranked-other-league hidden">🎸 악기 🎸Ni3 (500)</span>
-        <span id="rankedStatsText" class="ranked-stats">체험 모드 · 로그인 시 공식 RP·전적 서버 저장</span>
         <button id="btnRankedClose" type="button" class="cal-close" title="닫기">✕</button>
       </div>
     </div>
@@ -758,15 +756,23 @@
       </div>
       <span id="rankedNextLbl" class="ranked-next-lbl">실버까지 500 RP</span>
     </div>
-    <div class="ranked-actions">
-      <button id="btnRankedMatch" type="button" class="primary">⚔️ 랭크 매치 시작</button>
-      <button id="btnRankedOpenLb" type="button">📊 순위표</button>
-      <button id="btnRankedTierGuide" type="button">ℹ️ 등급표</button>
-      <button id="btnRankedDailyGhost" type="button">👻 데일리 고스트</button>
-      <button id="btnRankedDailyPlusGhost" type="button">🔥 데일리+ 고스트</button>
-      <button id="btnGhostClear" type="button" class="hidden">✕ 고스트 해제</button>
-      <button id="btnRankedExitPractice" type="button" title="로그인을 유지한 채 랭크 창을 닫고 일반 연습으로 전환">🎵 일반 연습</button>
+    <div class="ranked-meta-strip">
+      <span id="rankedStatsText" class="ranked-stats">체험 모드 · 로그인 시 공식 RP·전적 서버 저장</span>
+      <span id="rankedOtherLeague" class="ranked-other-league hidden">🎸 악기 🎸Ni3 (500)</span>
       <span id="rankedSpecText" class="ranked-spec">현재 티어 시험: 🥉 브론즈 · Lv2 · 80 BPM · 4마디</span>
+    </div>
+    <div class="ranked-actions">
+      <div class="group ranked-actions-main">
+        <button id="btnRankedMatch" type="button" class="primary">⚔️ 랭크 매치 시작</button>
+        <button id="btnRankedOpenLb" type="button">📊 순위표</button>
+        <button id="btnRankedTierGuide" type="button">ℹ️ 등급표</button>
+        <button id="btnRankedExitPractice" type="button" title="로그인을 유지한 채 랭크 창을 닫고 일반 연습으로 전환">🎵 일반 연습</button>
+      </div>
+      <div class="group ranked-actions-ghost">
+        <button id="btnRankedDailyGhost" type="button" class="subtle-btn">👻 데일리 고스트</button>
+        <button id="btnRankedDailyPlusGhost" type="button" class="subtle-btn">🔥 데일리+ 고스트</button>
+        <button id="btnGhostClear" type="button" class="subtle-btn hidden">✕ 고스트 해제</button>
+      </div>
     </div>
     <span id="rankedMsg" class="ranked-msg">실제 유저 타이밍 리플레이(없으면 티어 AI 고스트)와 실시간 1:1 대결! 연주 후 '👻 고스트 도전장' 링크로 친구·선생님과 대결할 수도 있습니다.</span>
     <div id="rankedGuideBox" class="ranked-guide-box hidden">
@@ -882,13 +888,13 @@
     <summary class="guide-summary">
       <div class="guide-summary-left">
         <span id="guideSummaryTitle">📖 사용 설명서 &amp; 판정 기준</span>
-        <div class="guide-tour-cta">
-          <button id="btnGuideSpotlight" type="button" class="primary">✨ 하이라이트 설명서</button>
-          <button id="btnGuideGradingTour" type="button">🎯 판정 기준 투어</button>
-        </div>
       </div>
       <span id="guideToggleHint" class="guide-toggle-hint">글로 보기 ▾</span>
     </summary>
+    <div class="guide-quick-tours">
+      <button id="btnGuideSpotlight" type="button" class="primary">✨ 하이라이트 설명서</button>
+      <button id="btnGuideGradingTour" type="button">🎯 판정 기준 투어</button>
+    </div>
     <div id="guideBody" class="guide-body">
       <div class="guide-sec">
         <h3>무료 리듬 · 음정 초견 &amp; 박자 연습 사이트 (Rhythm Sight-Reader)</h3>
