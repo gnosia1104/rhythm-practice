@@ -97,7 +97,7 @@ import {
 import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261128au";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
-} from "./toolbar-menus.js?v=20261128ah";
+} from "./toolbar-menus.js?v=20261129d";
 import { initKeyboard } from "./keyboard.js?v=20261128ar";
 
 function resetTargets() {
@@ -1189,10 +1189,16 @@ function updateMeta() {
   renderSdLivesHud(false);
   if (app.endlessMode) renderEndlessHud();
 
-  document.getElementById("btnInKey").classList.toggle("active", app.keyOn);
-  document.getElementById("btnInAudio").classList.toggle("active", app.audioOn);
-  document.getElementById("btnInMidi").classList.toggle("active", app.midiOn);
-  document.getElementById("btnTouchPad").classList.toggle("active", app.showTouchDock);
+  const setInRadio = (id, on) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("active", Boolean(on));
+    el.setAttribute("aria-checked", on ? "true" : "false");
+  };
+  setInRadio("btnInKey", app.keyOn);
+  setInRadio("btnInAudio", app.audioOn);
+  setInRadio("btnInMidi", app.midiOn);
+  setInRadio("btnTouchPad", app.showTouchDock);
   document.getElementById("audioBar").classList.toggle("hidden", !app.audioOn);
 
   syncJuiceUi();
@@ -1228,6 +1234,8 @@ function applyLanguage(lang) {
   document.getElementById("btnInAudio").textContent = t("btnInAudio");
   document.getElementById("btnInMidi").textContent = t("btnInMidi");
   document.getElementById("btnTouchPad").textContent = t("btnPad");
+  const inSec = document.getElementById("lblInputSec");
+  if (inSec) inSec.textContent = t("inputSecLbl");
   document.getElementById("lblClickVol").textContent = t("lblClickVol");
   document.getElementById("btnPrint").textContent = t("btnPrint");
   document.getElementById("btnSyncCal").textContent = t("btnSyncCal");

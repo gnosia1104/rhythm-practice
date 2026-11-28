@@ -62,7 +62,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128ax" />
+<link rel="stylesheet" href="css/styles.css?v=20261129d" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
@@ -163,11 +163,17 @@
 
     <div class="toolbar-row secondary">
       <div class="group toolbar-inputs">
-        <div id="inputGroup" class="input-toggles" role="group" aria-label="Input methods">
-          <button id="btnInKey" type="button" class="active" title="키보드 입력 ON/OFF (Space/J/K · 단축키 /)">⌨️ 키</button>
-          <button id="btnInAudio" type="button" title="오디오 인터페이스 / 마이크 입력 ON/OFF (단축키 /)">🎤 오디오</button>
-          <button id="btnInMidi" type="button" title="USB MIDI 건반 / 패드 입력 ON/OFF (Web MIDI)">🎹 MIDI</button>
-          <button id="btnTouchPad" type="button" title="모바일 / 화면 터치 패드 ON/OFF">👆 패드</button>
+        <div id="inputGroup" class="tools-wrap">
+          <button id="btnInputMenu" type="button" class="input-menu-btn" aria-haspopup="true" aria-expanded="false" title="입력 방식 선택 (단축키 /)">
+            <span id="inputMenuLabel">⌨️ 키</span> <span class="caret-sm">▾</span>
+          </button>
+          <div id="inputDropdown" class="tools-dropdown input-dropdown hidden" role="menu" aria-label="Input mode">
+            <div id="lblInputSec" class="tools-sec-lbl">입력 방식 (단축키 /)</div>
+            <button id="btnInKey" type="button" class="active" role="menuitemradio" aria-checked="true" title="키보드 입력 (Space/J/K)">⌨️ 키</button>
+            <button id="btnInAudio" type="button" role="menuitemradio" aria-checked="false" title="오디오 인터페이스 / 마이크 입력">🎤 오디오</button>
+            <button id="btnInMidi" type="button" role="menuitemradio" aria-checked="false" title="USB MIDI 건반 / 패드 입력 (Web MIDI)">🎹 MIDI</button>
+            <button id="btnTouchPad" type="button" role="menuitemradio" aria-checked="false" title="모바일 / 화면 터치 패드">👆 패드</button>
+          </div>
         </div>
       </div>
 
@@ -995,7 +1001,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129c"></script>
+<script type="module" src="js/main.js?v=20261129d"></script>
 </body>
 </html>
 

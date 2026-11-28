@@ -4,6 +4,7 @@ import { t } from "./i18n.js";
 import { setClickMasterGainVol, ensureAudioCtx, scheduleClick } from "./audio-out.js";
 
 const TOOLBAR_MENUS = [
+  { wrapId: "inputGroup", btnId: "btnInputMenu", dropId: "inputDropdown", closeOnClick: true },
   { wrapId: "diffWrap", btnId: "btnDiffMenu", dropId: "diffDropdown", closeOnClick: false },
   { wrapId: "challengeWrap", btnId: "btnChallengeMenu", dropId: "challengeDropdown", closeOnClick: true },
   { wrapId: "toolsWrap", btnId: "btnToolsMenu", dropId: "toolsDropdown", closeOnClick: true },
@@ -50,6 +51,16 @@ export function syncAllDropdownBadges() {
   const toolsDropOpen = !document.getElementById("toolsDropdown").classList.contains("hidden");
   document.getElementById("btnToolsMenu").classList.toggle("active", toolsDropOpen || anyDrill || anyPanelOpen);
   document.getElementById("toolsActiveDot").classList.toggle("hidden", !anyDrill);
+
+  const inDrop = document.getElementById("inputDropdown");
+  const inBtn = document.getElementById("btnInputMenu");
+  const inLbl = document.getElementById("inputMenuLabel");
+  if (inDrop && inBtn && inLbl) {
+    const inOpen = !inDrop.classList.contains("hidden");
+    const lblKey = app.audioOn ? "btnInAudio" : (app.midiOn ? "btnInMidi" : (app.showTouchDock ? "btnPad" : "btnInKey"));
+    inLbl.textContent = t(lblKey);
+    inBtn.classList.toggle("active", inOpen || app.audioOn || app.midiOn);
+  }
 
   const chDrop = document.getElementById("challengeDropdown");
   const chBtn = document.getElementById("btnChallengeMenu");

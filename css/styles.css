@@ -2234,34 +2234,27 @@ button.active .beta-tag {
   opacity: 0.02;
 }
 
-/* 3-Way Input Toggle Group (⌨️ 키 · 🎤 오디오 · 👆 패드) */
-.input-toggles {
+/* Compact Input Mode Dropdown Pill (⌨️ 키 ▾ → KEY / AUDIO / MIDI / PAD) */
+.input-menu-btn {
   display: inline-flex;
   align-items: center;
-  background: #f4f4f5;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 2px;
-  gap: 2px;
+  gap: 4px;
+  font-weight: 700;
 }
 
-.input-toggles button {
-  border: none;
-  background: transparent;
-  border-radius: 7px;
-  padding: 4px 9px;
+.tools-dropdown.input-dropdown {
+  min-width: 176px;
+}
+
+.tools-dropdown.input-dropdown button {
+  justify-content: space-between;
+}
+
+.tools-dropdown.input-dropdown button.active::after {
+  content: "✓";
   font-size: 12px;
-  color: var(--muted);
-}
-
-.input-toggles button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--ink);
-}
-
-.input-toggles button.active {
-  background: #171717;
-  color: #ffffff;
+  font-weight: 800;
+  color: var(--accent);
 }
 
 .click-vol-group {
