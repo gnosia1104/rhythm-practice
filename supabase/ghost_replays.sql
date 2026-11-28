@@ -199,7 +199,7 @@ declare
   v_league text := lower(btrim(coalesce(p_league, 'all')));
   v_count  integer := 0;
 begin
-  if v_len < 1 or v_len > 24 then
+  if v_len < 1 or v_len > 48 then
     return;
   end if;
   if v_league not in ('all', 'tap', 'inst') then
@@ -307,7 +307,7 @@ begin
     raise exception 'auth_required' using errcode = '42501';
   end if;
 
-  if v_key = '' or length(v_key) > 64 or v_key !~ '^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|dailyplus:[0-9]{4}-[0-9]{2}-[0-9]{2}|ranked:((tap|inst):)?(bronze|silver|gold|platinum|master):([0-9]{4}-W[0-9]{2}:[0-9]|[0-9]{4}-[0-9]{2}-[0-9]{2}:[0-9]))$' then
+  if v_key = '' or length(v_key) > 64 or v_key !~ '^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|dailyplus:[0-9]{4}-[0-9]{2}-[0-9]{2}|ranked:((tap|inst):)?(cu|fe|ni|co|ti|ag|pd|au|pt|ir|os|bronze|silver|gold|platinum|master):([0-9]{4}-W[0-9]{2}:[0-9]|[0-9]{4}-[0-9]{2}-[0-9]{2}:[0-9]))$' then
     raise exception 'invalid_chart_key' using errcode = '22023';
   end if;
 

@@ -161,21 +161,84 @@ function gaussianRand(rand) {
 }
 
 // 11 Periodic-Table Element Ranks (200 RP each = 4 divisions × 50 RP!) + Apex Pocket Master (2,200+ RP)
-// Each element maps to one of 5 shared DB matchmaking brackets (poolTierId) so ghost pools stay dense!
+// Each element has its own smooth musical difficulty spec & calibrated AI fallback!
+// When matched against a lower-ranked real player, the match automatically plays on that lower player's easier difficulty chart.
 export const ELEMENT_RANKS = [
-  { id: "cu",     sym: "Cu", icon: "🟠", color: "#b45309", minRp: 0,    poolTierId: "bronze",   name: { ko: "구리",        en: "Copper",        ja: "銅" } },
-  { id: "fe",     sym: "Fe", icon: "⚙️", color: "#64748b", minRp: 200,  poolTierId: "bronze",   name: { ko: "철",          en: "Iron",          ja: "鉄" } },
-  { id: "ni",     sym: "Ni", icon: "🎸", color: "#0d9488", minRp: 400,  poolTierId: "bronze",   name: { ko: "니켈",        en: "Nickel",        ja: "ニッケル" } },
-  { id: "co",     sym: "Co", icon: "🔵", color: "#2563eb", minRp: 600,  poolTierId: "bronze",   name: { ko: "코발트",      en: "Cobalt",        ja: "コバルト" } },
-  { id: "ti",     sym: "Ti", icon: "🛡️", color: "#475569", minRp: 800,  poolTierId: "bronze",   name: { ko: "티타늄",      en: "Titanium",      ja: "チタン" } },
-  { id: "ag",     sym: "Ag", icon: "🥈", color: "#64748b", minRp: 1000, poolTierId: "silver",   name: { ko: "은",          en: "Silver",        ja: "銀" } },
-  { id: "pd",     sym: "Pd", icon: "✨", color: "#0891b2", minRp: 1200, poolTierId: "silver",   name: { ko: "팔라듐",      en: "Palladium",     ja: "パラジウム" } },
-  { id: "au",     sym: "Au", icon: "🥇", color: "#d97706", minRp: 1400, poolTierId: "gold",     name: { ko: "금",          en: "Gold",          ja: "金" } },
-  { id: "pt",     sym: "Pt", icon: "💎", color: "#0284c7", minRp: 1600, poolTierId: "gold",     name: { ko: "백금",        en: "Platinum",      ja: "白金" } },
-  { id: "ir",     sym: "Ir", icon: "🔮", color: "#7c3aed", minRp: 1800, poolTierId: "platinum", name: { ko: "이리듐",      en: "Iridium",       ja: "イリジウム" } },
-  { id: "os",     sym: "Os", icon: "⚡", color: "#4338ca", minRp: 2000, poolTierId: "platinum", name: { ko: "오스뮴",      en: "Osmium",        ja: "オスミウム" } },
-  { id: "master", sym: "★",  icon: "👑", color: "#9333ea", minRp: 2200, poolTierId: "master",   name: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター" }, apex: true },
+  {
+    id: "cu", sym: "Cu", icon: "🟠", color: "#b45309", minRp: 0, poolTierId: "bronze",
+    name: { ko: "구리", en: "Copper", ja: "銅" },
+    spec: { timeSig: "4/4", level: 1, numBars: 4, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "CopperBot", sdMs: 38, biasMs: 7, hitRate: 0.84, restErrProb: 0.16 },
+  },
+  {
+    id: "fe", sym: "Fe", icon: "⚙️", color: "#64748b", minRp: 200, poolTierId: "bronze",
+    name: { ko: "철", en: "Iron", ja: "鉄" },
+    spec: { timeSig: "4/4", level: 2, numBars: 4, bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "IronPulse", sdMs: 35, biasMs: 5, hitRate: 0.87, restErrProb: 0.14 },
+  },
+  {
+    id: "ni", sym: "Ni", icon: "🎸", color: "#0d9488", minRp: 400, poolTierId: "bronze",
+    name: { ko: "니켈", en: "Nickel", ja: "ニッケル" },
+    spec: { timeSig: "4/4", level: 2, numBars: 4, bpm: 80, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "NickelGroove", sdMs: 31, biasMs: -4, hitRate: 0.89, restErrProb: 0.12 },
+  },
+  {
+    id: "co", sym: "Co", icon: "🔵", color: "#2563eb", minRp: 600, poolTierId: "bronze",
+    name: { ko: "코발트", en: "Cobalt", ja: "コバルト" },
+    spec: { timeSig: "4/4", level: 3, numBars: 4, bpm: 85, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "CobaltBeat", sdMs: 28, biasMs: 4, hitRate: 0.91, restErrProb: 0.10 },
+  },
+  {
+    id: "ti", sym: "Ti", icon: "🛡️", color: "#475569", minRp: 800, poolTierId: "bronze",
+    name: { ko: "티타늄", en: "Titanium", ja: "チタン" },
+    spec: { timeSig: "4/4", level: 3, numBars: 8, bpm: 90, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "TitanLock", sdMs: 25, biasMs: -3, hitRate: 0.93, restErrProb: 0.08 },
+  },
+  {
+    id: "ag", sym: "Ag", icon: "🥈", color: "#64748b", minRp: 1000, poolTierId: "silver",
+    name: { ko: "은", en: "Silver", ja: "銀" },
+    spec: { timeSig: "4/4", level: 4, numBars: 8, bpm: 95, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "SilverSwing", sdMs: 22, biasMs: 3, hitRate: 0.945, restErrProb: 0.06 },
+  },
+  {
+    id: "pd", sym: "Pd", icon: "✨", color: "#0891b2", minRp: 1200, poolTierId: "silver",
+    name: { ko: "팔라듐", en: "Palladium", ja: "パラジウム" },
+    spec: { timeSig: "4/4", level: 4, numBars: 8, bpm: 100, tripletMode: 1, staccatoOn: false, ghostOn: false },
+    ai: { name: "PalladiumQ", sdMs: 20, biasMs: -2, hitRate: 0.955, restErrProb: 0.05 },
+  },
+  {
+    id: "au", sym: "Au", icon: "🥇", color: "#d97706", minRp: 1400, poolTierId: "gold",
+    name: { ko: "금", en: "Gold", ja: "金" },
+    spec: { timeSig: "4/4", level: 4, numBars: 8, bpm: 105, tripletMode: 1, staccatoOn: true, ghostOn: false },
+    ai: { name: "GoldPocket", sdMs: 17, biasMs: 2, hitRate: 0.965, restErrProb: 0.04 },
+  },
+  {
+    id: "pt", sym: "Pt", icon: "💎", color: "#0284c7", minRp: 1600, poolTierId: "gold",
+    name: { ko: "백금", en: "Platinum", ja: "白金" },
+    spec: { timeSig: "4/4", level: 5, numBars: 8, bpm: 110, tripletMode: 1, staccatoOn: false, ghostOn: false },
+    ai: { name: "PlatSync", sdMs: 15, biasMs: -2, hitRate: 0.975, restErrProb: 0.03 },
+  },
+  {
+    id: "ir", sym: "Ir", icon: "🔮", color: "#7c3aed", minRp: 1800, poolTierId: "platinum",
+    name: { ko: "이리듐", en: "Iridium", ja: "イリジウム" },
+    spec: { timeSig: "4/4", level: 5, numBars: 8, bpm: 115, tripletMode: 1, staccatoOn: true, ghostOn: false },
+    ai: { name: "IridiumGrid", sdMs: 13, biasMs: 1, hitRate: 0.985, restErrProb: 0.02 },
+  },
+  {
+    id: "os", sym: "Os", icon: "⚡", color: "#4338ca", minRp: 2000, poolTierId: "platinum",
+    name: { ko: "오스뮴", en: "Osmium", ja: "オスミウム" },
+    spec: { timeSig: "4/4", level: 6, numBars: 8, bpm: 120, tripletMode: 1, staccatoOn: true, ghostOn: false },
+    ai: { name: "OsmiumCore", sdMs: 11, biasMs: -1, hitRate: 0.99, restErrProb: 0.015 },
+  },
+  {
+    id: "master", sym: "★", icon: "👑", color: "#9333ea", minRp: 2200, poolTierId: "master", apex: true,
+    name: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター" },
+    spec: { timeSig: "4/4", level: 6, numBars: 8, bpm: 125, tripletMode: 1, staccatoOn: true, ghostOn: true },
+    ai: { name: "PocketMaster", sdMs: 9, biasMs: 0, hitRate: 0.995, restErrProb: 0.01 },
+  },
 ];
+
+export const ELEM_MAP = new Map(ELEMENT_RANKS.map((el) => [el.id, el]));
 
 // Build 45 total steps: 11 elements × 4 divisions (50 RP each!) + single apex Pocket Master (2200+)
 export const RANKED_DIVISIONS = [];
@@ -306,23 +369,25 @@ function formatDateOffset(daysAgo = 0) {
   return `${y}-${m}-${day}`;
 }
 
-export function buildRankedChartSpecForKey(tierId, chartKey) {
-  const tier = TIER_MAP.get(tierId) || RANKED_TIERS[0];
+export function buildRankedChartSpecForKey(elemOrTierId, chartKey) {
+  const elem = ELEM_MAP.get(elemOrTierId) || null;
+  const fallbackTier = TIER_MAP.get(elemOrTierId) || RANKED_TIERS[0];
+  const base = elem ? elem.spec : fallbackTier.spec;
+  const rankId = elem ? elem.id : fallbackTier.id;
   const h = strHash32(chartKey);
   const seed = (h % 0xEFFFFFFF) + 1;
   const r = mulberry32(h ^ 0x9E3779B9);
-  const base = tier.spec;
   const bpmJitter = [-5, 0, +5][Math.floor(r() * 3)];
   const bpm = Math.max(60, Math.min(160, base.bpm + bpmJitter));
   let timeSig = "4/4";
   const meterRoll = r();
-  if (tier.id === "bronze") {
+  if (rankId === "cu" || rankId === "fe") {
+    timeSig = "4/4";
+  } else if (rankId === "ni" || rankId === "co" || rankId === "bronze") {
     timeSig = meterRoll < 0.78 ? "4/4" : "3/4";
-  } else if (tier.id === "silver") {
-    timeSig = meterRoll < 0.72 ? "4/4" : (meterRoll < 0.88 ? "3/4" : "6/8");
-  } else if (tier.id === "gold") {
-    timeSig = meterRoll < 0.68 ? "4/4" : (meterRoll < 0.84 ? "3/4" : "6/8");
-  } else if (tier.id === "platinum") {
+  } else if (rankId === "ti" || rankId === "ag" || rankId === "pd" || rankId === "au" || rankId === "silver" || rankId === "gold") {
+    timeSig = meterRoll < 0.70 ? "4/4" : (meterRoll < 0.85 ? "3/4" : "6/8");
+  } else if (rankId === "pt" || rankId === "ir" || rankId === "os" || rankId === "platinum") {
     timeSig = meterRoll < 0.62 ? "4/4" : (meterRoll < 0.76 ? "3/4" : (meterRoll < 0.90 ? "6/8" : "5/4"));
   } else {
     timeSig = meterRoll < 0.56 ? "4/4" : (meterRoll < 0.72 ? "6/8" : (meterRoll < 0.86 ? "5/4" : "3/4"));
@@ -330,6 +395,7 @@ export function buildRankedChartSpecForKey(tierId, chartKey) {
   const tripletMode = timeSig === "6/8" ? 0 : base.tripletMode;
   return {
     chartKey,
+    elemId: elem ? elem.id : null,
     seed,
     spec: {
       ...base,
@@ -340,15 +406,15 @@ export function buildRankedChartSpecForKey(tierId, chartKey) {
   };
 }
 
-// 16-chart sliding daily pool per (league, tier): 8 rolling days × 2 slots
-export function buildSlidingRankedPool(tierId, leagueId = "tap") {
+// 16-chart sliding daily pool per (league, element): 8 rolling days × 2 slots
+export function buildSlidingRankedPool(elemOrTierId, leagueId = "tap") {
   const lg = leagueId === "inst" ? "inst" : "tap";
   const pool = [];
   for (let ago = 0; ago < SLIDING_POOL_DAYS; ago++) {
     const dateStr = formatDateOffset(ago);
     for (let slot = 0; slot < SLIDING_SLOTS_PER_DAY; slot++) {
-      const chartKey = `ranked:${lg}:${tierId}:${dateStr}:${slot}`;
-      pool.push(buildRankedChartSpecForKey(tierId, chartKey));
+      const chartKey = `ranked:${lg}:${elemOrTierId}:${dateStr}:${slot}`;
+      pool.push(buildRankedChartSpecForKey(elemOrTierId, chartKey));
     }
   }
   return pool;
@@ -502,26 +568,29 @@ export function buildGhostTimeline(phrase, noteErrs, restErrs = 0, extraHits = 0
   return { hits, total, acc, sd, finalScore, maxScore: maxInfo.maxScore, cumScores: scaledCum };
 }
 
-export function buildAiGhostForPhrase(phrase, tierId = "bronze", seedSalt = 0) {
-  const tier = TIER_MAP.get(tierId) || RANKED_TIERS[0];
+export function buildAiGhostForPhrase(phrase, elemOrTierId = "ni", seedSalt = 0) {
+  const elem = ELEM_MAP.get(elemOrTierId) || null;
+  const tier = elem ? (TIER_MAP.get(elem.poolTierId) || RANKED_TIERS[0]) : (TIER_MAP.get(elemOrTierId) || RANKED_TIERS[0]);
+  const aiCfg = elem ? elem.ai : tier.ai;
+  const baseRp = elem ? elem.minRp + 100 : tier.minRp + 150;
   const tgts = (phrase && phrase.targets) || [];
-  const rand = mulberry32(strHash32(`AI:${tier.id}:${phrase?.seed || 1}:${seedSalt}`));
+  const rand = mulberry32(strHash32(`AI:${elem ? elem.id : tier.id}:${phrase?.seed || 1}:${seedSalt}`));
   const noteErrs = tgts.map(() => {
-    if (rand() > tier.ai.hitRate) return null;
-    const raw = tier.ai.biasMs + gaussianRand(rand) * tier.ai.sdMs;
+    if (rand() > aiCfg.hitRate) return null;
+    const raw = aiCfg.biasMs + gaussianRand(rand) * aiCfg.sdMs;
     return Math.max(-115, Math.min(115, Math.round(raw)));
   });
   const restCount = (phrase && phrase.rests) ? phrase.rests.length : 0;
   let restErrs = 0;
   for (let i = 0; i < restCount; i++) {
-    if (rand() < tier.ai.restErrProb) restErrs += 1;
+    if (rand() < aiCfg.restErrProb) restErrs += 1;
   }
   const tl = buildGhostTimeline(phrase, noteErrs, restErrs, 0);
   return {
     source: "AI",
-    nickname: tier.ai.name,
+    nickname: aiCfg.name,
     tierId: tier.id,
-    rating: tier.minRp + 150,
+    rating: baseRp,
     score: tl.finalScore,
     maxScore: tl.maxScore,
     acc: tl.acc,
@@ -660,7 +729,7 @@ export async function fetchSupabaseGhostFromPool(chartKeys, targetScore = 0, lea
       const sb = await getSupabaseClient();
       if (!sb) return null;
       const { data, error } = await sb.rpc("get_ghost_from_pool", {
-        p_chart_keys: chartKeys.slice(0, 24),
+        p_chart_keys: chartKeys.slice(0, 48),
         p_target_score: Math.max(0, Math.round(targetScore || 0)),
         p_league: leagueId || "all",
       });
@@ -751,9 +820,10 @@ function beginRankedPreviewCountdown() {
 
 // Start an Official True Sight-Reading Ranked Match:
 // - Uses active Input League ("tap" = KEY/PAD vs "inst" = AUDIO/MIDI)
-// - Picks a fresh unseen chart from today's 16-chart sliding pool
-// - Matches a same-league Real-Player Ghost (or Tier AI fallback)
-// - Flashes the new chart + starts a 5-second sight-read scan countdown -> auto-starts!
+// - Uses player's exact Element difficulty spec (12 smooth element steps: Cu Lv1 70BPM .. Master Lv6 125BPM)
+// - Searches player's own element pool first; if no real player yet, gracefully widens DOWNWARD
+//   into 1-2 lower elements so matching a lower-ranked opponent ALWAYS plays on the lower difficulty!
+// - Flashes the unseen chart + starts a 5-second sight-read scan countdown -> auto-starts!
 export async function startRankedMatch() {
   if (rankedState.matching || isRankedCountdown()) return;
   cbs.unlockAudio(); // Synchronously unlock audio inside tap gesture for mobile auto-start
@@ -762,28 +832,49 @@ export async function startRankedMatch() {
 
   const leagueId = getActiveLeagueId();
   const prof = getLeagueProfile(leagueId);
-  const tier = getTierForRp(prof.rp);
-  const pool = buildSlidingRankedPool(tier.id, leagueId);
-  const poolMap = new Map(pool.map((item) => [item.chartKey, item]));
+  const myDiv = getDivisionForRp(prof.rp);
+  const myElemIdx = Math.max(0, ELEMENT_RANKS.findIndex((el) => el.id === myDiv.elemId));
+  const myElem = ELEMENT_RANKS[myElemIdx];
+  const tier = myDiv.tier;
+
   const recentSet = new Set((prof.recentKeys || []).slice(-10));
-  let unseen = pool.filter((item) => !recentSet.has(item.chartKey));
-  if (!unseen.length) {
+  const ownPool = buildSlidingRankedPool(myElem.id, leagueId);
+  let ownUnseen = ownPool.filter((item) => !recentSet.has(item.chartKey));
+  if (!ownUnseen.length) {
     const lastTwo = new Set((prof.recentKeys || []).slice(-2));
-    unseen = pool.filter((item) => !lastTwo.has(item.chartKey));
-    if (!unseen.length) unseen = pool;
+    ownUnseen = ownPool.filter((item) => !lastTwo.has(item.chartKey));
+    if (!ownUnseen.length) ownUnseen = ownPool;
   }
+
+  // Also prepare downward fallback pools (1-2 elements below) so matching a lower player uses THEIR easier chart!
+  const lowerEntries = [];
+  for (let d = 1; d <= 2; d++) {
+    if (myElemIdx - d >= 0) {
+      const lowElem = ELEMENT_RANKS[myElemIdx - d];
+      const lowPool = buildSlidingRankedPool(lowElem.id, leagueId);
+      for (const item of lowPool) {
+        if (!recentSet.has(item.chartKey)) lowerEntries.push(item);
+      }
+    }
+  }
+  const allCandidateMap = new Map([...ownPool, ...lowerEntries].map((item) => [item.chartKey, item]));
 
   setRankedMsg(t("rankedMatching"), "var(--accent)");
   renderRankedUi();
   cbs.onStateChange();
 
-  const approxScoreByTier = { bronze: 2200, silver: 4800, gold: 6400, platinum: 8200, master: 9600 };
-  const targetScore = approxScoreByTier[tier.id] || 4000;
+  const approxScore = Math.round(1400 + myElemIdx * 780);
 
-  const poolHit = await fetchSupabaseGhostFromPool(unseen.map((u) => u.chartKey), targetScore, leagueId);
-  const chosenEntry = (poolHit && poolMap.has(poolHit.chartKey))
-    ? poolMap.get(poolHit.chartKey)
-    : unseen[Math.floor(Math.random() * unseen.length)];
+  // 1) Try player's own element pool first
+  let poolHit = await fetchSupabaseGhostFromPool(ownUnseen.map((u) => u.chartKey), approxScore, leagueId);
+  // 2) If empty, widen downward into 1-2 lower elements (plays on the LOWER opponent's difficulty!)
+  if (!poolHit && lowerEntries.length) {
+    poolHit = await fetchSupabaseGhostFromPool(lowerEntries.slice(0, 32).map((u) => u.chartKey), approxScore, leagueId);
+  }
+
+  const chosenEntry = (poolHit && allCandidateMap.has(poolHit.chartKey))
+    ? allCandidateMap.get(poolHit.chartKey)
+    : ownUnseen[Math.floor(Math.random() * ownUnseen.length)];
 
   prof.recentKeys = [...(prof.recentKeys || []).filter((k) => k !== chosenEntry.chartKey), chosenEntry.chartKey].slice(-10);
   saveRankedState();
@@ -793,13 +884,13 @@ export async function startRankedMatch() {
   rankedState.rankedTierId = tier.id;
   rankedState.rankedLeagueId = leagueId;
 
-  // Flash the unseen chart right now!
+  // Flash the unseen chart (either my element's spec or the matched lower player's easier spec!)
   cbs.applyRankedChartSpec({ ...chosenEntry.spec, seed: chosenEntry.seed });
 
   let onlineGhost = poolHit;
   if (!onlineGhost) {
     const maxInfo = computeChartMaxInfo(app.phrase);
-    const fallbackTarget = Math.round(maxInfo.maxScore * (tier.id === "bronze" ? 0.72 : (tier.id === "silver" ? 0.80 : (tier.id === "gold" ? 0.86 : (tier.id === "platinum" ? 0.91 : 0.95)))));
+    const fallbackTarget = Math.round(maxInfo.maxScore * Math.min(0.95, 0.70 + myElemIdx * 0.022));
     onlineGhost = await fetchSupabaseGhostOpponent(chosenEntry.chartKey, fallbackTarget, leagueId);
   }
 
@@ -809,8 +900,8 @@ export async function startRankedMatch() {
     ghost = { ...onlineGhost, score: tl.finalScore, maxScore: tl.maxScore, acc: tl.acc, sd: tl.sd, cumScores: tl.cumScores };
     setRankedMsg(t("rankedMatchedReal", ghost.nickname, getDivisionLabel(ghost.rating), ghost.score.toLocaleString(), ghost.poolSize), "var(--green)");
   } else {
-    ghost = buildAiGhostForPhrase(app.phrase, tier.id, chosenEntry.seed + prof.wins + prof.losses);
-    ghost.rating = Math.max(tier.minRp, Math.min(4999, prof.rp));
+    ghost = buildAiGhostForPhrase(app.phrase, chosenEntry.elemId || myElem.id, chosenEntry.seed + prof.wins + prof.losses);
+    ghost.rating = Math.max(myElem.minRp, Math.min(4999, prof.rp));
     setRankedMsg(t("rankedMatchedAi", ghost.nickname, getDivisionLabel(prof.rp), ghost.score.toLocaleString()), "var(--accent)");
   }
 
@@ -1198,7 +1289,8 @@ export function renderRankedUi() {
   }
   const specEl = document.getElementById("rankedSpecText");
   if (specEl) {
-    const sp = tier.spec;
+    const elObj = ELEM_MAP.get(divInfo.elemId);
+    const sp = elObj ? elObj.spec : tier.spec;
     const modTag = `${sp.tripletMode ? "T1" : ""}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
     specEl.textContent = t("rankedTierSpec", `${divInfo.icon} ${getDivisionLabel(prof.rp)}`, `Lv${sp.level}${modTag}`, sp.bpm, sp.numBars);
   }
