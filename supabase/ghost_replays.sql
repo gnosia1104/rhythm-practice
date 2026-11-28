@@ -20,6 +20,7 @@ drop function if exists public.submit_ghost_replay(
   text, text, text, integer, integer, integer, numeric, numeric, integer, integer, text, text, integer
 );
 drop function if exists public.get_ghost_opponent(text, integer);
+drop function if exists public.get_ghost_from_pool(text[], integer);
 
 -- 1) Table keyed by (chart_key, user_id)
 create table if not exists public.ghost_replays (
@@ -146,6 +147,97 @@ begin
 end;
 $$;
 
+-- 2B) Pool Read RPC: searches a sliding window of unseen chart_keys in 1 query so
+--     real-player ghosts match frequently even when active user count is small!
+create or replace function public.get_ghost_from_pool(
+  p_chart_keys   text[],
+  p_target_score integer default 0
+)
+returns table (
+  chart_key  text,
+  nickname   text,
+  tier_id    text,
+  rating     integer,
+  score      integer,
+  max_score  integer,
+  acc        numeric,
+  sd_ms      numeric,
+  bpm        integer,
+  level      integer,
+  input_mode text,
+  replay_b64 text,
+  note_count integer,
+  updated_at timestamptz,
+  pool_size  integer
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid   uuid := auth.uid();
+  v_tgt   integer := greatest(0, coalesce(p_target_score, 0));
+  v_len   integer := coalesce(array_length(p_chart_keys, 1), 0);
+  v_count integer := 0;
+begin
+  if v_len < 1 or v_len > 24 then
+    return;
+  end if;
+
+  select count(*)::integer into v_count
+  from public.ghost_replays g
+  where g.chart_key = any(p_chart_keys)
+    and (v_uid is null or g.user_id <> v_uid);
+
+  if v_count = 0 then
+    return;
+  end if;
+
+  return query
+  with nearby as (
+    select
+      g.chart_key,
+      g.nickname,
+      g.tier_id,
+      g.rating,
+      g.score,
+      g.max_score,
+      g.acc,
+      g.sd_ms,
+      g.bpm,
+      g.level,
+      g.input_mode,
+      g.replay_b64,
+      g.note_count,
+      g.updated_at
+    from public.ghost_replays g
+    where g.chart_key = any(p_chart_keys)
+      and (v_uid is null or g.user_id <> v_uid)
+    order by abs(g.score - v_tgt) asc, g.updated_at desc
+    limit 12
+  )
+  select
+    n.chart_key,
+    n.nickname,
+    n.tier_id,
+    n.rating,
+    n.score,
+    n.max_score,
+    n.acc,
+    n.sd_ms,
+    n.bpm,
+    n.level,
+    n.input_mode,
+    n.replay_b64,
+    n.note_count,
+    n.updated_at,
+    v_count as pool_size
+  from nearby n
+  order by random()
+  limit 1;
+end;
+$$;
+
 -- 3) Write RPC: saves/updates caller's real per-note timing replay (best score wins)
 create or replace function public.submit_ghost_replay(
   p_chart_key  text,
@@ -183,7 +275,7 @@ begin
     raise exception 'auth_required' using errcode = '42501';
   end if;
 
-  if v_key = '' or length(v_key) > 64 or v_key !~ '^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|dailyplus:[0-9]{4}-[0-9]{2}-[0-9]{2}|ranked:(bronze|silver|gold|platinum|master):[0-9]{4}-W[0-9]{2}:[0-9])$' then
+  if v_key = '' or length(v_key) > 64 or v_key !~ '^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|dailyplus:[0-9]{4}-[0-9]{2}-[0-9]{2}|ranked:(bronze|silver|gold|platinum|master):([0-9]{4}-W[0-9]{2}:[0-9]|[0-9]{4}-[0-9]{2}-[0-9]{2}:[0-9]))$' then
     raise exception 'invalid_chart_key' using errcode = '22023';
   end if;
 
@@ -278,6 +370,9 @@ $$;
 
 revoke all on function public.get_ghost_opponent(text, integer) from public;
 grant execute on function public.get_ghost_opponent(text, integer) to anon, authenticated;
+
+revoke all on function public.get_ghost_from_pool(text[], integer) from public;
+grant execute on function public.get_ghost_from_pool(text[], integer) to anon, authenticated;
 
 revoke all on function public.submit_ghost_replay(
   text, text, text, integer, integer, integer, numeric, numeric, integer, integer, text, text, integer

@@ -83,6 +83,7 @@ export const rankedState = {
   ghostWins: 0,
   realGhostWins: 0,
   pbGhosts: {}, // chartKey -> { score, acc, sd, b64, noteCount, date }
+  recentKeys: [], // sliding anti-repeat deck (last 10 played ranked chart keys)
   // Active duel state
   isRankedMatch: false,
   rankedChartKey: "",
@@ -151,6 +152,66 @@ export function getCurrentIsoWeekKey() {
   return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
 }
 
+// Sliding-Window Ranked Chart Pool:
+// 8 rolling days × 2 charts/day = 16 active charts per tier (80 charts across 5 tiers!).
+// Every day, the 2 oldest charts retire and 2 fresh charts enter automatically.
+const SLIDING_POOL_DAYS = 8;
+const SLIDING_SLOTS_PER_DAY = 2;
+
+function formatUtcDateOffset(daysAgo = 0) {
+  const d = new Date(Date.now() - daysAgo * 86400000);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function buildRankedChartSpecForKey(tierId, chartKey) {
+  const tier = TIER_MAP.get(tierId) || RANKED_TIERS[0];
+  const h = strHash32(chartKey);
+  const seed = (h % 0xEFFFFFFF) + 1;
+  const r = mulberry32(h ^ 0x9E3779B9);
+  const base = tier.spec;
+  const bpmJitter = [-5, 0, +5][Math.floor(r() * 3)];
+  const bpm = Math.max(60, Math.min(160, base.bpm + bpmJitter));
+  let timeSig = "4/4";
+  const meterRoll = r();
+  if (tier.id === "bronze") {
+    timeSig = meterRoll < 0.78 ? "4/4" : "3/4";
+  } else if (tier.id === "silver") {
+    timeSig = meterRoll < 0.72 ? "4/4" : (meterRoll < 0.88 ? "3/4" : "6/8");
+  } else if (tier.id === "gold") {
+    timeSig = meterRoll < 0.68 ? "4/4" : (meterRoll < 0.84 ? "3/4" : "6/8");
+  } else if (tier.id === "platinum") {
+    timeSig = meterRoll < 0.62 ? "4/4" : (meterRoll < 0.76 ? "3/4" : (meterRoll < 0.90 ? "6/8" : "5/4"));
+  } else {
+    timeSig = meterRoll < 0.56 ? "4/4" : (meterRoll < 0.72 ? "6/8" : (meterRoll < 0.86 ? "5/4" : "3/4"));
+  }
+  const tripletMode = timeSig === "6/8" ? 0 : base.tripletMode;
+  return {
+    chartKey,
+    seed,
+    spec: {
+      ...base,
+      timeSig,
+      bpm,
+      tripletMode,
+    },
+  };
+}
+
+export function buildSlidingRankedPool(tierId) {
+  const pool = [];
+  for (let ago = 0; ago < SLIDING_POOL_DAYS; ago++) {
+    const dateStr = formatUtcDateOffset(ago);
+    for (let slot = 0; slot < SLIDING_SLOTS_PER_DAY; slot++) {
+      const chartKey = `ranked:${tierId}:${dateStr}:${slot}`;
+      pool.push(buildRankedChartSpecForKey(tierId, chartKey));
+    }
+  }
+  return pool;
+}
+
 export function loadRankedState() {
   try {
     const raw = localStorage.getItem(RANKED_STORAGE_KEY);
@@ -167,6 +228,7 @@ export function loadRankedState() {
       rankedState.ghostWins = Math.max(0, Number(p.ghostWins) || 0);
       rankedState.realGhostWins = Math.max(0, Number(p.realGhostWins) || 0);
       rankedState.pbGhosts = (p.pbGhosts && typeof p.pbGhosts === "object") ? p.pbGhosts : {};
+      rankedState.recentKeys = Array.isArray(p.recentKeys) ? p.recentKeys.slice(-10) : [];
     }
   } catch (_) {}
 }
@@ -188,6 +250,7 @@ export function saveRankedState() {
       ghostWins: rankedState.ghostWins,
       realGhostWins: rankedState.realGhostWins,
       pbGhosts: rankedState.pbGhosts,
+      recentKeys: (rankedState.recentKeys || []).slice(-10),
     }));
   } catch (_) {}
 }
@@ -479,29 +542,95 @@ async function submitGhostReplayOnline({ chartKey, score, maxScore, acc, sd, bpm
   } catch (_) {}
 }
 
-// Start an Official Ranked Match (locks tier-appropriate difficulty & matches Real-Player Ghost or AI fallback!)
+// Fetch Real-Player Ghost across an entire sliding pool of unseen chart_keys in 1 RPC!
+export async function fetchSupabaseGhostFromPool(chartKeys, targetScore = 0) {
+  if (!Array.isArray(chartKeys) || !chartKeys.length || !isSupabaseConfigured()) return null;
+  try {
+    const queryPromise = (async () => {
+      const sb = await getSupabaseClient();
+      if (!sb) return null;
+      const { data, error } = await sb.rpc("get_ghost_from_pool", {
+        p_chart_keys: chartKeys.slice(0, 24),
+        p_target_score: Math.max(0, Math.round(targetScore || 0)),
+      });
+      if (error || !Array.isArray(data) || !data.length) return null;
+      return data[0];
+    })();
+    const timeoutPromise = new Promise((resolve) => window.setTimeout(() => resolve(null), 3000));
+    const row = await Promise.race([queryPromise, timeoutPromise]);
+    if (!row || !row.chart_key) return null;
+    const decoded = decodeGhostReplayBytes(row.replay_b64);
+    if (!decoded || !decoded.noteErrs.length) return null;
+    return {
+      chartKey: String(row.chart_key),
+      source: "REAL",
+      nickname: String(row.nickname || "Rival").slice(0, 16),
+      tierId: TIER_MAP.has(row.tier_id) ? row.tier_id : "bronze",
+      rating: Math.max(0, Math.round(Number(row.rating) || 500)),
+      score: Math.max(0, Math.round(Number(row.score) || 0)),
+      acc: Number(row.acc) || 0,
+      sd: Number(row.sd_ms) || 0,
+      noteErrs: decoded.noteErrs,
+      restErrs: decoded.restErrs,
+      extraHits: decoded.extraHits,
+      poolSize: Math.max(1, Number(row.pool_size) || 1),
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+// Start an Official Ranked Match:
+// 1. Builds today's 16-chart sliding window (8 rolling days × 2 slots, retires 2 oldest / adds 2 new daily)
+// 2. Excludes recently played charts so you ALWAYS sight-read fresh random charts (no memorization!)
+// 3. Searches all unseen charts in 1 RPC to maximize real-player ghost matches even with small user count!
 export async function startRankedMatch() {
   if (rankedState.matching) return;
   rankedState.matching = true;
   const tier = getTierForRp();
-  const weekKey = getCurrentIsoWeekKey();
-  const slotIdx = Math.floor(Math.random() * 4); // 4 shared weekly charts per tier so real ghosts cluster fast!
-  const chartKey = `ranked:${tier.id}:${weekKey}:${slotIdx}`;
-  const seedNum = (strHash32(chartKey) % 0xEFFFFFFF) + 1;
+  const pool = buildSlidingRankedPool(tier.id);
+  const poolMap = new Map(pool.map((item) => [item.chartKey, item]));
+  const recentSet = new Set((rankedState.recentKeys || []).slice(-10));
+  let unseen = pool.filter((item) => !recentSet.has(item.chartKey));
+  if (!unseen.length) {
+    // Played all 16 charts recently — exclude only the last 2 so you never repeat back-to-back
+    const lastTwo = new Set((rankedState.recentKeys || []).slice(-2));
+    unseen = pool.filter((item) => !lastTwo.has(item.chartKey));
+    if (!unseen.length) unseen = pool;
+  }
 
   setRankedMsg(t("rankedMatching"), "var(--accent)");
   renderRankedUi();
 
+  // Rough target score estimate for tier matching before loading final phrase
+  const approxScoreByTier = { bronze: 2200, silver: 4800, gold: 6400, platinum: 8200, master: 9600 };
+  const targetScore = approxScoreByTier[tier.id] || 4000;
+
+  // Query all unseen pool charts at once for a real-player ghost!
+  const poolHit = await fetchSupabaseGhostFromPool(unseen.map((u) => u.chartKey), targetScore);
+
+  let chosenEntry = (poolHit && poolMap.has(poolHit.chartKey))
+    ? poolMap.get(poolHit.chartKey)
+    : unseen[Math.floor(Math.random() * unseen.length)];
+
+  // Remember chosen chart in anti-repeat deck
+  rankedState.recentKeys = [...(rankedState.recentKeys || []).filter((k) => k !== chosenEntry.chartKey), chosenEntry.chartKey].slice(-10);
+  saveRankedState();
+
   rankedState.isRankedMatch = true;
-  rankedState.rankedChartKey = chartKey;
+  rankedState.rankedChartKey = chosenEntry.chartKey;
   rankedState.rankedTierId = tier.id;
 
-  // Apply tier-required chart settings (prevents low-level RP farming!)
-  cbs.applyRankedChartSpec({ ...tier.spec, seed: seedNum });
+  // Apply chosen chart's deterministic tier spec (meter, BPM, level, seed)
+  cbs.applyRankedChartSpec({ ...chosenEntry.spec, seed: chosenEntry.seed });
 
-  const maxInfo = computeChartMaxInfo(app.phrase);
-  const targetScore = Math.round(maxInfo.maxScore * (tier.id === "bronze" ? 0.72 : (tier.id === "silver" ? 0.80 : (tier.id === "gold" ? 0.86 : (tier.id === "platinum" ? 0.91 : 0.95)))));
-  const onlineGhost = await fetchSupabaseGhostOpponent(chartKey, targetScore);
+  // If pool RPC wasn't deployed yet, try single-chart RPC as graceful fallback
+  let onlineGhost = poolHit;
+  if (!onlineGhost) {
+    const maxInfo = computeChartMaxInfo(app.phrase);
+    const fallbackTarget = Math.round(maxInfo.maxScore * (tier.id === "bronze" ? 0.72 : (tier.id === "silver" ? 0.80 : (tier.id === "gold" ? 0.86 : (tier.id === "platinum" ? 0.91 : 0.95)))));
+    onlineGhost = await fetchSupabaseGhostOpponent(chosenEntry.chartKey, fallbackTarget);
+  }
 
   let ghost;
   if (onlineGhost && app.phrase && onlineGhost.noteErrs.length === app.phrase.targets.length) {
@@ -509,7 +638,7 @@ export async function startRankedMatch() {
     ghost = { ...onlineGhost, score: tl.finalScore, maxScore: tl.maxScore, acc: tl.acc, sd: tl.sd, cumScores: tl.cumScores };
     setRankedMsg(t("rankedMatchedReal", ghost.nickname, getTierName(ghost.tierId), ghost.score.toLocaleString(), ghost.poolSize), "var(--green)");
   } else {
-    ghost = buildAiGhostForPhrase(app.phrase, tier.id, slotIdx + rankedState.wins + rankedState.losses);
+    ghost = buildAiGhostForPhrase(app.phrase, tier.id, chosenEntry.seed + rankedState.wins + rankedState.losses);
     setRankedMsg(t("rankedMatchedAi", ghost.nickname, getTierName(tier), ghost.score.toLocaleString()), "var(--accent)");
   }
 

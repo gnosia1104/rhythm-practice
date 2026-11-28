@@ -58,7 +58,7 @@ import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
   onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
-} from "./ranked.js?v=20261128t";
+} from "./ranked.js?v=20261128u";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js";
