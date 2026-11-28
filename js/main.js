@@ -59,7 +59,7 @@ import {
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
   onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
   isRankedCountdown, getRankedCountdownText, isRankedLocked, cancelRankedCountdown,
-} from "./ranked.js?v=20261128v";
+} from "./ranked.js?v=20261128y";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js";
