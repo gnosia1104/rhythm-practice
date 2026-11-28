@@ -294,14 +294,18 @@ export function renderScoreCardPngBlob() {
     }
   }
 
-  // Footer viral URL watermark + Equipped Title & Achievement Badges
+  // Footer viral URL watermark + Equipped Title, Ranked Tier & Achievement Badges
   const achInfo = getEquippedTitleAndBadges();
-  if (achInfo.title || achInfo.badges.length) {
+  const tierInfo = snap.rankedTier;
+  const tierTag = tierInfo ? `${tierInfo.icon} ${tierInfo.name} (${tierInfo.rp} RP)` : "";
+  if (achInfo.title || achInfo.badges.length || tierTag) {
     c.fillStyle = "#cbd5e1";
     c.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif';
-    const badgeStrip = achInfo.badges.length ? `   ${achInfo.badges.join(" ")}` : "";
-    const titleTxt = achInfo.title ? `${achInfo.title}${badgeStrip}` : achInfo.badges.join(" ");
-    c.fillText(titleTxt, 64, H - 84);
+    const parts = [];
+    if (tierTag) parts.push(tierTag);
+    if (achInfo.title) parts.push(achInfo.title);
+    if (achInfo.badges.length) parts.push(achInfo.badges.join(" "));
+    c.fillText(parts.join("   ·   "), 64, H - 84, W - 128);
   }
   c.fillStyle = "#64748b";
   c.font = '600 17px ui-monospace, Menlo, Consolas, monospace';

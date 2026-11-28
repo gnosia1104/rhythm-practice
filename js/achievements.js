@@ -17,6 +17,7 @@ const BACKUP_KEYS = [
   "rhythm_practice_click_vol",
   "rhythm_room_nick_v1",
   "rhythm_practice_lang",
+  "rhythm_ranked_v1",
 ];
 
 export const ACHIEVEMENTS = [
@@ -93,6 +94,36 @@ export const ACHIEVEMENTS = [
     name: { ko: "방 대결 우승", en: "Room Champion", ja: "ルーム対戦優勝" },
     desc: { ko: "실시간 방 대결(2인 이상)에서 1등 달성", en: "Win 1st place in a 2+ player live room", ja: "2名以上のリアルタイム対戦で1位獲得" },
     title: { ko: "방 대결 챔피언", en: "Room Champion", ja: "対戦チャンピオン" },
+  },
+  {
+    id: "ghost_first_win", cat: "skill", icon: "👻",
+    name: { ko: "고스트 버스터", en: "Ghost Buster", ja: "ゴーストバスター" },
+    desc: { ko: "고스트 1:1 대결에서 첫 승리 달성", en: "Win your first 1v1 Ghost duel", ja: "ゴースト1v1対戦で初勝利" },
+    title: { ko: "고스트 헌터", en: "Ghost Hunter", ja: "ゴーストハンター" },
+  },
+  {
+    id: "ghost_real_win", cat: "skill", icon: "🤝",
+    name: { ko: "도전장 격파", en: "Rival Slayer", ja: "挑戦状撃破" },
+    desc: { ko: "실제 유저 고스트 또는 친구 도전장 격파", en: "Beat a real-player Ghost or friend challenge link", ja: "実ユーザーゴーストまたは友達の挑戦状に勝利" },
+    title: { ko: "라이벌 킬러", en: "Rival Slayer", ja: "ライバルキラー" },
+  },
+  {
+    id: "tier_silver", cat: "skill", icon: "🥈",
+    name: { ko: "실버 승급", en: "Silver Groove", ja: "シルバー昇格" },
+    desc: { ko: "레이팅전 실버 티어(1,000 RP) 달성", en: "Reach Silver tier (1,000 RP) in Ranked mode", ja: "ランク戦でシルバー(1,000 RP)に到達" },
+    title: { ko: "실버 그루브", en: "Silver Groove", ja: "シルバーグルーヴ" },
+  },
+  {
+    id: "tier_gold", cat: "skill", icon: "🥇",
+    name: { ko: "골드 승급", en: "Gold Standard", ja: "ゴールド昇格" },
+    desc: { ko: "레이팅전 골드 티어(1,400 RP) 달성", en: "Reach Gold tier (1,400 RP) in Ranked mode", ja: "ランク戦でゴールド(1,400 RP)に到達" },
+    title: { ko: "골드 포켓", en: "Gold Pocket", ja: "ゴールドポケット" },
+  },
+  {
+    id: "tier_master", cat: "skill", icon: "👑",
+    name: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター" },
+    desc: { ko: "레이팅전 최상위 포켓 마스터(2,200 RP) 달성", en: "Reach Pocket Master tier (2,200 RP) in Ranked mode", ja: "ランク戦最高位ポケットマスター(2,200 RP)に到達" },
+    title: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター" },
   },
 ];
 
@@ -244,6 +275,20 @@ export function evaluateRoomWinAchievement(playerCount) {
   if ((playerCount || 0) >= 2) {
     unlockIds(["room_win"]);
   }
+}
+
+export function evaluateRankedGhostAchievements({ outcome, ghostSource, rp }) {
+  const toUnlock = [];
+  if (outcome === "WIN") {
+    toUnlock.push("ghost_first_win");
+    if (ghostSource === "REAL" || ghostSource === "FRIEND") {
+      toUnlock.push("ghost_real_win");
+    }
+  }
+  if ((rp || 0) >= 1000) toUnlock.push("tier_silver");
+  if ((rp || 0) >= 1400) toUnlock.push("tier_gold");
+  if ((rp || 0) >= 2200) toUnlock.push("tier_master");
+  if (toUnlock.length) unlockIds(toUnlock);
 }
 
 export function formatLocalizedTitle(raw) {

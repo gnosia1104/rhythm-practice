@@ -52,7 +52,13 @@ import {
 import {
   initAchievements, syncAchievementsLanguage,
   evaluateStandardRunAchievements, evaluateEndlessAchievements, evaluateRoomWinAchievement,
+  evaluateRankedGhostAchievements,
 } from "./achievements.js";
+import {
+  rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
+  updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
+  onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
+} from "./ranked.js?v=20261128t";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js";
@@ -162,12 +168,13 @@ function abortActiveRunTracking(reason = "stop") {
   trackPracticeStop(app, elapsed, reason, phase);
 }
 
-function newPhrase(forcedSeed = null, keepDaily = false) {
+function newPhrase(forcedSeed = null, keepDaily = false, keepRanked = false) {
   abortActiveRunTracking("new");
   cancelRushTimer(true);
   app.runSeq += 1;
   if (app.state === "CAL") stopCalibration(false);
   stopScheduledAudio();
+  if (!keepRanked) onPhraseReplacedExternally();
   app.takeId += 1;
   if (keepDaily && app.endlessMode) {
     app.endlessMode = false;
@@ -249,6 +256,7 @@ async function startRun(demo = false, keepRushRound = false) {
   app.startAudioT = ctx.currentTime + PRE_DELAY_SEC;
   app.state = demo ? "DEMO" : "COUNTIN";
   setHitBadge(demo ? t("badgeDemo") : t("badgeCountIn"), "");
+  if (!demo && rankedState.activeGhost) renderGhostHud(0, 0, "PLAY");
   syncTransportButtons();
   app.runTrackOpen = !demo;
   trackPracticeStart(app, demo);
@@ -656,6 +664,7 @@ function finalizeRun() {
       seedCode: currentFullSeedCode(),
       shareUrl: buildShareUrl(),
       streak: app.dailyDate ? getDailyStreak(app.dailyPlus) : 0,
+      rankedTier: getRankedSummaryForCard(),
     },
   };
   drawDistribution(errs, hits, total, mean, sd, tight, sustainStats, app.extraHits);
@@ -696,6 +705,20 @@ function finalizeRun() {
       bpm: app.bpm,
       level: app.level,
       inputMode: app.inputMode,
+    });
+  }
+  if (!isRoomPlaying()) {
+    handleRankedAndGhostFinish({
+      score: scoreDetail.score,
+      maxScore: scoreDetail.maxScore,
+      acc,
+      sd,
+      bpm: app.bpm,
+      level: app.level,
+      inputMode: app.inputMode,
+      targets: app.phrase.targets,
+      restErrs,
+      extraHits: app.extraHits,
     });
   }
   notifyRoomFinish({
@@ -1200,6 +1223,7 @@ function applyLanguage(lang) {
   syncDiagnosticsLanguage();
   syncFeedbackLanguage();
   syncAudioWizardLanguage();
+  syncRankedLanguage();
   updateMeta();
   app.dirtyScore = true;
 }
@@ -1359,6 +1383,9 @@ function frame() {
       if (changed) {
         if (!app.blindGrade) app.dirtyScore = true;
         pushLiveRoomProgress();
+      }
+      if (app.state === "PLAY" && rankedState.activeGhost) {
+        updateLiveGhostHud(elapsed);
       }
       checkSuddenDeathProgress();
     }
@@ -1925,7 +1952,7 @@ initTour({ stopRun, applyLanguage });
 
 // Boot
 const bootParams = new URLSearchParams(location.search || "");
-const arrivedViaSharedLink = ["seed", "daily", "dailyplus", "custom", "room"].some(k => bootParams.has(k));
+const arrivedViaSharedLink = ["seed", "daily", "dailyplus", "custom", "room", "ghost"].some(k => bootParams.has(k));
 if (bootParams.has("ref")) {
   trackRefVisit(bootParams.get("ref"));
 }
@@ -2066,6 +2093,8 @@ initAchievements({
     } catch (_) {}
     renderLog();
     renderEndlessHud();
+    loadRankedState();
+    renderRankedUi();
     updateMeta();
   },
 });
@@ -2115,6 +2144,34 @@ initAudioWizard({
   syncGain,
   setHitBadge,
 });
+initRanked({
+  applyRankedChartSpec: (spec) => {
+    if (isRoomPlaying() || isRoomGuest()) return;
+    if (app.endlessMode) setEndlessMode(false);
+    if (app.rushOn) { app.rushOn = false; syncDrillUi(); }
+    if (app.pitchMode) { app.pitchMode = false; syncPitchUi(); }
+    toggleEditorBar(false);
+    app.dailyDate = null;
+    app.dailyPlus = false;
+    app.customMode = false;
+    app.timeSig = spec.timeSig || "4/4";
+    app.level = spec.level || 2;
+    app.numBars = spec.numBars || 4;
+    app.bpm = spec.bpm || 80;
+    app.tripletMode = spec.tripletMode || 0;
+    app.staccatoOn = Boolean(spec.staccatoOn);
+    app.ghostOn = Boolean(spec.ghostOn);
+    newPhrase(spec.seed || null, false, true);
+  },
+  loadDailyChallenge,
+  setHitBadge,
+  onUiChange: () => syncToolsMenuBadge(),
+  onRankedAchievements: (info) => evaluateRankedGhostAchievements(info),
+});
+const bootGhostParam = bootParams.get("ghost");
+if (bootGhostParam) {
+  armFriendGhostFromParam(bootGhostParam);
+}
 syncToolsMenuBadge();
 renderLog();
 requestAnimationFrame(frame);
