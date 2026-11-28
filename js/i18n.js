@@ -100,7 +100,7 @@ export const I18N = {
     tourModeShortcuts: "⌨️ 단축키",
     btnFooterShortcutTour: "⌨️ 단축키 투어",
     btnGuideSpotlight: "✨ 하이라이트 설명서",
-    btnGuideGradingTour: "🎯 판정 기준 투어",
+    btnGuideGradingTour: "🎯 판정 기준",
     gradingTourSteps: [
       {
         target: ".status-strip",
@@ -875,7 +875,7 @@ export const I18N = {
     tourModeShortcuts: "⌨️ Shortcuts",
     btnFooterShortcutTour: "⌨️ Shortcut Tour",
     btnGuideSpotlight: "✨ Highlight Guide",
-    btnGuideGradingTour: "🎯 Grading Tour",
+    btnGuideGradingTour: "🎯 Grading",
     gradingTourSteps: [
       {
         target: ".status-strip",
@@ -1650,7 +1650,7 @@ export const I18N = {
     tourModeShortcuts: "⌨️ ショートカット",
     btnFooterShortcutTour: "⌨️ キー解説ツアー",
     btnGuideSpotlight: "✨ ハイライト解説",
-    btnGuideGradingTour: "🎯 判定基準ツアー",
+    btnGuideGradingTour: "🎯 判定基準",
     gradingTourSteps: [
       {
         target: ".status-strip",
