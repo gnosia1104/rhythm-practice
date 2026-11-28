@@ -656,6 +656,12 @@ function finalizeRun() {
     audioExtra: app.audioExtraHits,
     inputMode: app.inputMode,
     sustainStats,
+    pitchStats: scoreDetail.pitchMax > 0 ? {
+      hits: scoreDetail.pitchHits,
+      total: scoreDetail.pitchCount,
+      earned: scoreDetail.pitchEarned,
+      max: scoreDetail.pitchMax,
+    } : null,
     score: scoreDetail.score,
     maxScore: scoreDetail.maxScore,
     noteGrades: app.phrase.targets.map(tgt => {
@@ -751,16 +757,21 @@ function finalizeRun() {
   rankEl.className = `rank-pill ${rank.cls}`;
   celebrateRankReveal(rankEl, rank.grade);
   const scoreEl = document.getElementById("scoreBadge");
-  if (scoreDetail.sustainMax > 0) {
-    animateScoreRollup(scoreEl, scoreDetail.score, (val) => `${scoreDetail.noteScore.toLocaleString()} + Sus ${scoreDetail.sustainEarned.toLocaleString()} = ${val.toLocaleString()} / ${scoreDetail.maxScore.toLocaleString()}`);
+  if (scoreDetail.sustainMax > 0 || scoreDetail.pitchMax > 0) {
+    const parts = [scoreDetail.noteScore.toLocaleString()];
+    if (scoreDetail.sustainMax > 0) parts.push(`Sus ${scoreDetail.sustainEarned.toLocaleString()}`);
+    if (scoreDetail.pitchMax > 0) parts.push(`Pitch ${scoreDetail.pitchEarned.toLocaleString()}`);
+    const prefix = parts.join(" + ");
+    animateScoreRollup(scoreEl, scoreDetail.score, (val) => `${prefix} = ${val.toLocaleString()} / ${scoreDetail.maxScore.toLocaleString()}`);
   } else {
     animateScoreRollup(scoreEl, scoreDetail.score, (val) => `${val.toLocaleString()} / ${scoreDetail.maxScore.toLocaleString()}`);
   }
   const susTip = scoreDetail.sustainMax > 0 ? ` · Note ${scoreDetail.noteScore}/${scoreDetail.noteMax} + Sus ${scoreDetail.sustainEarned}/${scoreDetail.sustainMax}` : "";
+  const pitchTip = scoreDetail.pitchMax > 0 ? ` · Pitch ${scoreDetail.pitchEarned}/${scoreDetail.pitchMax} (${scoreDetail.pitchHits}/${scoreDetail.pitchCount})` : "";
   const sdTip = scoreDetail.sdBonus > 0 ? ` · SD +${scoreDetail.sdBonus}` : "";
   const penTip = scoreDetail.penalty > 0 ? ` · Pen -${scoreDetail.penalty}` : "";
   const modTipStr = scoreDetail.info.modTags.length ? ` · ${scoreDetail.info.modTags.join(", ")}` : "";
-  scoreEl.title = `Score ${scoreDetail.pct.toFixed(1)}% (Meter ×${scoreDetail.info.meterMult.toFixed(2)} · BPM ×${scoreDetail.info.bpmMult.toFixed(2)}${modTipStr}${susTip}${sdTip}${penTip})`;
+  scoreEl.title = `Score ${scoreDetail.pct.toFixed(1)}% (Meter ×${scoreDetail.info.meterMult.toFixed(2)} · BPM ×${scoreDetail.info.bpmMult.toFixed(2)}${modTipStr}${susTip}${pitchTip}${sdTip}${penTip})`;
   scoreEl.classList.remove("hidden");
   const openLbBtn = document.getElementById("btnOpenLbFromResult");
   if (openLbBtn) openLbBtn.classList.toggle("hidden", !app.dailyDate);
@@ -994,14 +1005,18 @@ function updateMeta() {
   const maxEl = document.getElementById("metaMaxScore");
   if (app.endlessMode) {
     maxEl.textContent = isSdEndless() ? "💀 3-Miss Survival" : "♾️ Survival";
+  } else if (chartMax.sustainMax > 0 || chartMax.pitchMax > 0) {
+    const parts = [`Max ${chartMax.noteMax.toLocaleString()}`];
+    if (chartMax.sustainMax > 0) parts.push(`Sus ${chartMax.sustainMax.toLocaleString()}`);
+    if (chartMax.pitchMax > 0) parts.push(`Pitch ${chartMax.pitchMax.toLocaleString()}`);
+    maxEl.textContent = parts.join(" + ");
   } else {
-    maxEl.textContent = chartMax.sustainMax > 0
-      ? `Max ${chartMax.noteMax.toLocaleString()} + Sus ${chartMax.sustainMax.toLocaleString()}`
-      : `Max ${chartMax.maxScore.toLocaleString()}`;
+    maxEl.textContent = `Max ${chartMax.maxScore.toLocaleString()}`;
   }
   const modDesc = chartMax.modTags.length ? ` · ${chartMax.modTags.join(", ")}` : "";
   const susDesc = chartMax.sustainMax > 0 ? ` · Note ${chartMax.noteMax.toLocaleString()} + Sus ${chartMax.sustainMax.toLocaleString()} (${chartMax.sustainCount} notes)` : "";
-  maxEl.title = `Chart Max: ${chartMax.maxScore.toLocaleString()} pts (Meter ×${chartMax.meterMult.toFixed(2)} · Log BPM ×${chartMax.bpmMult.toFixed(2)}${modDesc}${susDesc})`;
+  const pitchDesc = chartMax.pitchMax > 0 ? ` · Pitch ${chartMax.pitchMax.toLocaleString()} (${chartMax.pitchCount} notes)` : "";
+  maxEl.title = `Chart Max: ${chartMax.maxScore.toLocaleString()} pts (Meter ×${chartMax.meterMult.toFixed(2)} · Log BPM ×${chartMax.bpmMult.toFixed(2)}${modDesc}${susDesc}${pitchDesc})`;
   const twMeta = getTimingThresholds(app.bpm);
   document.getElementById("legendLine").innerHTML = t("legendHtml")
     .replace(/35ms/g, `${twMeta.tight}ms`)

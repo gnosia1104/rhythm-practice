@@ -94,8 +94,11 @@ export function buildResultCardText() {
   const susTxt = (r.sustainStats && r.sustainStats.total > 0)
     ? ` · Sus ${Math.round((r.sustainStats.ok / r.sustainStats.total) * 100)}%`
     : "";
+  const pitchTxt = (r.pitchStats && r.pitchStats.total > 0)
+    ? ` · 🎼 Pitch ${r.pitchStats.hits}/${r.pitchStats.total} (+${r.pitchStats.earned.toLocaleString()})`
+    : "";
   const scoreTxt = (r.maxScore > 0) ? ` · 🎯 ${r.score.toLocaleString()}/${r.maxScore.toLocaleString()}` : "";
-  const stat = `🏅 Rank ${rank.grade}${scoreTxt} · ${r.hits}/${r.total} (${pct}%) · TIGHT ${r.tight}${r.hits ? ` · Mean ${sign}${r.mean.toFixed(1)}ms` : ""}${susTxt}`;
+  const stat = `🏅 Rank ${rank.grade}${scoreTxt} · ${r.hits}/${r.total} (${pct}%) · TIGHT ${r.tight}${r.hits ? ` · Mean ${sign}${r.mean.toFixed(1)}ms` : ""}${susTxt}${pitchTxt}`;
   const grades = r.noteGrades || [];
   const emojis = grades.map(g => g === "tight" ? "🟩" : (g === "ok" ? "🟨" : "🟥"));
   const rows = [];
@@ -214,16 +217,24 @@ export function renderScoreCardPngBlob() {
   // Right Metrics Grid (4 clean stat tiles)
   const acc = r.total ? ((r.hits / r.total) * 100).toFixed(1) : "0.0";
   const sign = r.mean >= 0 ? "+" : "";
-  const susStr = (r.sustainStats && r.sustainStats.total > 0)
-    ? `${Math.round((r.sustainStats.ok / r.sustainStats.total) * 100)}%`
-    : `${r.sustainStats ? (r.sustainStats.restErrs || 0) : 0} err`;
-  const susLbl = (r.sustainStats && r.sustainStats.total > 0) ? "SUSTAIN / ART" : "REST ERRORS";
+  const hasPitchBonus = Boolean(r.pitchStats && r.pitchStats.total > 0);
+  const susStr = hasPitchBonus
+    ? `${Math.round((r.pitchStats.hits / r.pitchStats.total) * 100)}%`
+    : ((r.sustainStats && r.sustainStats.total > 0)
+      ? `${Math.round((r.sustainStats.ok / r.sustainStats.total) * 100)}%`
+      : `${r.sustainStats ? (r.sustainStats.restErrs || 0) : 0} err`);
+  const susLbl = hasPitchBonus
+    ? "PITCH BONUS"
+    : ((r.sustainStats && r.sustainStats.total > 0) ? "SUSTAIN / ART" : "REST ERRORS");
+  const fourthSub = hasPitchBonus
+    ? `${r.pitchStats.hits}/${r.pitchStats.total} (+${r.pitchStats.earned.toLocaleString()} pts)`
+    : `Extra hits: ${r.extra}`;
   const twCard = getTimingThresholds(bpm);
   const tiles = [
     { lbl: "ACCURACY", val: `${acc}%`, sub: `${r.hits} / ${r.total} notes`, col: "#22c55e" },
     { lbl: `TIGHT (≤${twCard.tight}ms)`, val: `${r.tight}`, sub: `${r.total ? Math.round((r.tight / r.total) * 100) : 0}% in pocket`, col: "#38bdf8" },
     { lbl: "TIMING MEAN", val: r.hits ? `${sign}${r.mean.toFixed(1)}ms` : "—", sub: r.hits ? `SD ${r.sd.toFixed(1)}ms` : "—", col: "#f8fafc" },
-    { lbl: susLbl, val: susStr, sub: `Extra hits: ${r.extra}`, col: "#fbbf24" },
+    { lbl: susLbl, val: susStr, sub: fourthSub, col: hasPitchBonus ? "#a78bfa" : "#fbbf24" },
   ];
   tiles.forEach((tl, idx) => {
     const col = idx % 2, row = Math.floor(idx / 2);

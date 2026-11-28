@@ -97,8 +97,10 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   if (c.fadeBeats === 1) { modMult *= 1.08; modTags.push("Fade1b ×1.08"); }
   else if (c.fadeBeats === 2) { modMult *= 1.15; modTags.push("Fade2b ×1.15"); }
 
+  const hasPitch = Boolean(app.pitchMode && phrase && phrase.pitchMeta);
   const attackUnitScale = 100 * meterMult * bpmMult * modMult;
   const sustainPtsPerNote = isAudio ? (50 * meterMult * modMult) : 0;
+  const pitchPtsPerNote = hasPitch ? (60 * meterMult * bpmMult * modMult) : 0;
   const sustainEligible = tgts.map(t => {
     if (!isAudio) return false;
     if (t.art === "staccato" || t.art === "ghost") return true;
@@ -106,15 +108,19 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
     if (t.hasRestAfter && Number.isFinite(t.restEndSec) && (t.restEndSec - t.endSec) >= 0.18) return true;
     return !Number.isFinite(t.durSec) && (t.durSlots || 0) >= 6;
   });
+  const pitchEligible = tgts.map(t => Boolean(hasPitch && t.pitch && t.art !== "ghost"));
   const sustainCount = sustainEligible.filter(Boolean).length;
+  const pitchCount = pitchEligible.filter(Boolean).length;
   const baseMax = Math.round(rawWeightSum * 100 * meterMult * bpmMult);
   const noteMax = Math.round(rawWeightSum * attackUnitScale);
   const sustainMax = isAudio ? Math.round(sustainCount * sustainPtsPerNote) : 0;
-  const maxScore = noteMax + sustainMax;
+  const pitchMax = hasPitch ? Math.round(pitchCount * pitchPtsPerNote) : 0;
+  const maxScore = noteMax + sustainMax + pitchMax;
   return {
-    weights, rawWeightSum, meterMult, bpmMult, modMult, modTags, isAudio,
+    weights, rawWeightSum, meterMult, bpmMult, modMult, modTags, isAudio, hasPitch,
     attackUnitScale, sustainPtsPerNote, sustainEligible, sustainCount,
-    baseMax, noteMax, sustainMax, maxScore
+    pitchPtsPerNote, pitchEligible, pitchCount,
+    baseMax, noteMax, sustainMax, pitchMax, maxScore
   };
 }
 
@@ -168,10 +174,17 @@ export function computeAttackPrecision(absMs, bpm = app.bpm) {
 export function computeDetailedScore(phrase, hits, total, sd, extraHits, restErrs, keyExtraHits = null, audioExtraHits = null) {
   const info = computeChartMaxInfo(phrase);
   if (!total || !info.maxScore) {
-    return { score: 0, maxScore: info.maxScore, noteScore: 0, noteMax: info.noteMax, sustainEarned: 0, sustainMax: info.sustainMax, pct: 0, penalty: 0, sdBonus: 0, info };
+    return {
+      score: 0, maxScore: info.maxScore, noteScore: 0, noteMax: info.noteMax,
+      sustainEarned: 0, sustainMax: info.sustainMax,
+      pitchEarned: 0, pitchMax: info.pitchMax, pitchHits: 0, pitchCount: info.pitchCount,
+      pct: 0, penalty: 0, sdBonus: 0, info,
+    };
   }
   let rawAttack = 0;
   let rawSustain = 0;
+  let rawPitch = 0;
+  let pitchHits = 0;
   for (let i = 0; i < phrase.targets.length; i++) {
     const tgt = phrase.targets[i];
     if (!tgt.hit || tgt.errMs === null) continue;
@@ -184,6 +197,10 @@ export function computeDetailedScore(phrase, hits, total, sd, extraHits, restErr
     rawAttack += info.weights[i] * info.attackUnitScale * atkRatio;
     if (info.isAudio && info.sustainEligible[i]) {
       rawSustain += info.sustainPtsPerNote * computeSustainQuality(tgt);
+    }
+    if (info.hasPitch && info.pitchEligible[i] && tgt.pitchOk === true) {
+      rawPitch += info.pitchPtsPerNote;
+      pitchHits += 1;
     }
   }
   // Split KEY/PAD extra hits (strict anti-mashing) vs AUDIO extra hits (real-bass string/pickup tolerance)
@@ -219,9 +236,15 @@ export function computeDetailedScore(phrase, hits, total, sd, extraHits, restErr
     ? Math.max(0, 1 - (kExtraRatio - 0.45) * 1.6)
     : ((aSpam > 0 && restErrs >= 2) ? Math.max(0.25, 1 - (aSpam / Math.max(1, total)) * 0.6) : 1.0);
   const sustainEarned = Math.max(0, Math.min(info.sustainMax, Math.round(rawSustain * susSpamMult)));
-  const score = noteScore + sustainEarned;
+  const pitchEarned = Math.max(0, Math.min(info.pitchMax, Math.round(rawPitch * susSpamMult)));
+  const score = noteScore + sustainEarned + pitchEarned;
   const pct = (score / info.maxScore) * 100;
-  return { score, maxScore: info.maxScore, noteScore, noteMax: info.noteMax, sustainEarned, sustainMax: info.sustainMax, pct, penalty, sdBonus, info };
+  return {
+    score, maxScore: info.maxScore, noteScore, noteMax: info.noteMax,
+    sustainEarned, sustainMax: info.sustainMax,
+    pitchEarned, pitchMax: info.pitchMax, pitchHits, pitchCount: info.pitchCount,
+    pct, penalty, sdBonus, info,
+  };
 }
 
 export function computeScoreRank(r) {
