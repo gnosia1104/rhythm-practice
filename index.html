@@ -62,7 +62,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128at" />
+<link rel="stylesheet" href="css/styles.css?v=20261128aw" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
@@ -90,20 +90,14 @@
         <button id="btnDemo" title="H">♪ 정답 듣기</button>
       </div>
 
-      <div class="divider"></div>
-
-      <div class="group">
+      <div class="group toolbar-chart-cfg">
         <div class="bpm-stepper" title="BPM (40–180 · 클릭해서 직접 입력)">
           <span class="bpm-lbl">BPM</span>
           <button id="btnBpmDown" type="button" class="bpm-step-btn" title="- (−5 BPM)">−</button>
           <input id="bpmVal" class="bpm-val" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="60" aria-label="BPM" autocomplete="off" />
           <button id="btnBpmUp" type="button" class="bpm-step-btn" title="+ (+5 BPM)">+</button>
         </div>
-      </div>
 
-      <div class="divider"></div>
-
-      <div class="group">
         <div id="diffWrap" class="tools-wrap">
           <button id="btnDiffMenu" type="button" aria-haspopup="true" aria-expanded="false" title="난이도 · 박자 · 마디 · 리듬 옵션 · 연습 옵션">🎚️ <span id="lblLevel" class="sr-only">난이도</span><span id="diffSummaryBadge" class="diff-pill-val">Lv1 · 4/4 · 4B</span> <span class="caret-sm">▾</span></button>
           <div id="diffDropdown" class="tools-dropdown align-left diff-dropdown hidden" role="dialog" aria-label="Difficulty settings">

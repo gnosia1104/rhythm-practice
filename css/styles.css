@@ -207,61 +207,87 @@ button.icon-btn {
 
 .bpm-stepper {
   display: inline-flex;
-  align-items: center;
-  background: #f4f4f5;
+  align-items: stretch;
+  background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 2px 3px 2px 9px;
-  gap: 3px;
+  border-radius: 8px;
+  height: 33px;
+  overflow: hidden;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.bpm-stepper:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
 }
 
 .bpm-lbl {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
   font-size: 11px;
   font-weight: 700;
   color: var(--muted);
-  letter-spacing: 0.04em;
-  margin-right: 3px;
+  letter-spacing: 0.05em;
+  background: #f4f4f5;
+  border-right: 1px solid var(--border);
   user-select: none;
 }
 
 .bpm-step-btn {
   border: none;
-  background: transparent;
+  border-radius: 0;
+  background: #fafafa;
   color: var(--ink);
-  border-radius: 6px;
-  padding: 3px 8px;
-  min-width: 26px;
+  padding: 0 9px;
+  min-width: 28px;
   font-size: 14px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#btnBpmDown {
+  border-right: 1px solid #e7e5e0;
+}
+
+#btnBpmUp {
+  border-left: 1px solid #e7e5e0;
 }
 
 .bpm-step-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.85);
+  background: #eef2f6;
+}
+
+.bpm-step-btn:active:not(:disabled) {
+  transform: none;
+  background: #e2e8f0;
 }
 
 .bpm-val {
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   width: 44px;
   text-align: center;
-  border: 1px solid transparent;
+  border: none;
   background: #ffffff;
   color: var(--ink);
-  border-radius: 6px;
-  padding: 3px 4px;
+  border-radius: 0;
+  padding: 0 4px;
   outline: none;
-  transition: border-color 0.12s, box-shadow 0.12s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .bpm-val:hover {
-  border-color: #d4d4d8;
+  background: #f8fafc;
 }
 
 .bpm-val:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+  background: #eff6ff;
+  color: var(--accent);
 }
 
 input[type="range"] {
@@ -3270,6 +3296,9 @@ body.has-dock .ach-toast-stack {
 .toolbar-row.primary-row {
   justify-content: space-between;
 }
+.toolbar-chart-cfg {
+  gap: 8px;
+}
 .toolbar-row.secondary {
   justify-content: space-between;
 }
@@ -3300,6 +3329,10 @@ body.has-dock .ach-toast-stack {
   .toolbar-row select {
     padding: 5px 8px;
     font-size: 12px;
+  }
+  .toolbar-row .bpm-step-btn {
+    padding: 0 8px;
+    font-size: 14px;
   }
   .toolbar-row.secondary button,
   .toolbar-row.secondary select {
