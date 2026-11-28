@@ -1,7 +1,7 @@
-// Flat-Key Jazz Harmony & Musical Voice-Leading Bassline Generator (Pitch BETA)
-// Features real jazz harmonic blocks (Secondary Dominants, Tritone Subs, Backdoor Cadences,
-// Passing Diminished, Modal Interchange) + Contour-Guided Basslines (Enclosures, Walking, Pocket)
-// with strict flat/natural diatonic spelling (zero sharps!).
+// Major & Minor Key Jazz Harmony & Musical Voice-Leading Bassline Generator (Pitch BETA)
+// Supports all 0♭~7♭ flat keys AND 0♯~7♯ sharp keys with authentic diatonic spelling
+// + real jazz harmonic blocks (Secondary Dominants, Tritone Subs, Backdoor Cadences,
+// Passing Diminished, Modal Interchange) + Contour-Guided Basslines.
 
 import { TIME_SIGS } from "./rhythm.js";
 
@@ -13,38 +13,77 @@ export const BASS_FLAT_SIG_POS = [-2, 1, -3, 0, -4, -1, -5];
 // Treble clef flat key signature order (up to 7 flats): Bb(0), Eb(+3), Ab(-1), Db(+2), Gb(-2), Cb(+1), Fb(-3)
 export const TREBLE_FLAT_SIG_POS = [0, 3, -1, 2, -2, 1, -3];
 export const FLAT_ORDER_LETTERS = [6, 2, 5, 1, 4, 0, 3]; // B, E, A, D, G, C, F
+// Bass clef sharp key signature order (up to 7 sharps): F#(+2), C#(-1), G#(+3), D#(0), A#(-3), E#(+1), B#(-2)
+export const BASS_SHARP_SIG_POS = [2, -1, 3, 0, -3, 1, -2];
+// Treble clef sharp key signature order (up to 7 sharps): F#(+4), C#(+1), G#(+5), D#(+2), A#(-1), E#(+3), B#(0)
+export const TREBLE_SHARP_SIG_POS = [4, 1, 5, 2, -1, 3, 0];
+export const SHARP_ORDER_LETTERS = [3, 0, 4, 1, 5, 2, 6]; // F, C, G, D, A, E, B
 
-// All flat-side jazz keys (Major 0♭~7♭ & Minor 1♭~7♭)
+// All 30 Major & Minor Keys: 0♭~7♭ Flat Keys + 0♯~7♯ Sharp Keys
 export const JAZZ_KEYS = {
-  "C":   { label: "C Maj (0♭)",   rootPc: 0,  flats: 0, minor: false },
-  "F":   { label: "F Maj (1♭)",   rootPc: 5,  flats: 1, minor: false },
-  "Bb":  { label: "B♭ Maj (2♭)",  rootPc: 10, flats: 2, minor: false },
-  "Eb":  { label: "E♭ Maj (3♭)",  rootPc: 3,  flats: 3, minor: false },
-  "Ab":  { label: "A♭ Maj (4♭)",  rootPc: 8,  flats: 4, minor: false },
-  "Db":  { label: "D♭ Maj (5♭)",  rootPc: 1,  flats: 5, minor: false },
-  "Gb":  { label: "G♭ Maj (6♭)",  rootPc: 6,  flats: 6, minor: false },
-  "Cb":  { label: "C♭ Maj (7♭)",  rootPc: 11, flats: 7, minor: false },
-  "Dm":  { label: "D min (1♭)",   rootPc: 2,  flats: 1, minor: true  },
-  "Gm":  { label: "G min (2♭)",   rootPc: 7,  flats: 2, minor: true  },
-  "Cm":  { label: "C min (3♭)",   rootPc: 0,  flats: 3, minor: true  },
-  "Fm":  { label: "F min (4♭)",   rootPc: 5,  flats: 4, minor: true  },
-  "Bbm": { label: "B♭ min (5♭)",  rootPc: 10, flats: 5, minor: true  },
-  "Ebm": { label: "E♭ min (6♭)",  rootPc: 3,  flats: 6, minor: true  },
-  "Abm": { label: "A♭ min (7♭)",  rootPc: 8,  flats: 7, minor: true  },
+  // Neutral & Flat Major (0♭~7♭)
+  "C":   { label: "C Maj (0)",    rootPc: 0,  flats: 0, sharps: 0, minor: false },
+  "F":   { label: "F Maj (1♭)",   rootPc: 5,  flats: 1, sharps: 0, minor: false },
+  "Bb":  { label: "B♭ Maj (2♭)",  rootPc: 10, flats: 2, sharps: 0, minor: false },
+  "Eb":  { label: "E♭ Maj (3♭)",  rootPc: 3,  flats: 3, sharps: 0, minor: false },
+  "Ab":  { label: "A♭ Maj (4♭)",  rootPc: 8,  flats: 4, sharps: 0, minor: false },
+  "Db":  { label: "D♭ Maj (5♭)",  rootPc: 1,  flats: 5, sharps: 0, minor: false },
+  "Gb":  { label: "G♭ Maj (6♭)",  rootPc: 6,  flats: 6, sharps: 0, minor: false },
+  "Cb":  { label: "C♭ Maj (7♭)",  rootPc: 11, flats: 7, sharps: 0, minor: false },
+  // Sharp Major (1♯~7♯)
+  "G":   { label: "G Maj (1♯)",   rootPc: 7,  flats: 0, sharps: 1, minor: false },
+  "D":   { label: "D Maj (2♯)",   rootPc: 2,  flats: 0, sharps: 2, minor: false },
+  "A":   { label: "A Maj (3♯)",   rootPc: 9,  flats: 0, sharps: 3, minor: false },
+  "E":   { label: "E Maj (4♯)",   rootPc: 4,  flats: 0, sharps: 4, minor: false },
+  "B":   { label: "B Maj (5♯)",   rootPc: 11, flats: 0, sharps: 5, minor: false },
+  "Fs":  { label: "F♯ Maj (6♯)",  rootPc: 6,  flats: 0, sharps: 6, minor: false },
+  "Cs":  { label: "C♯ Maj (7♯)",  rootPc: 1,  flats: 0, sharps: 7, minor: false },
+  // Flat Minor (1♭~7♭)
+  "Dm":  { label: "D min (1♭)",   rootPc: 2,  flats: 1, sharps: 0, minor: true  },
+  "Gm":  { label: "G min (2♭)",   rootPc: 7,  flats: 2, sharps: 0, minor: true  },
+  "Cm":  { label: "C min (3♭)",   rootPc: 0,  flats: 3, sharps: 0, minor: true  },
+  "Fm":  { label: "F min (4♭)",   rootPc: 5,  flats: 4, sharps: 0, minor: true  },
+  "Bbm": { label: "B♭ min (5♭)",  rootPc: 10, flats: 5, sharps: 0, minor: true  },
+  "Ebm": { label: "E♭ min (6♭)",  rootPc: 3,  flats: 6, sharps: 0, minor: true  },
+  "Abm": { label: "A♭ min (7♭)",  rootPc: 8,  flats: 7, sharps: 0, minor: true  },
+  // Neutral & Sharp Minor (0♯~7♯)
+  "Am":  { label: "A min (0)",    rootPc: 9,  flats: 0, sharps: 0, minor: true  },
+  "Em":  { label: "E min (1♯)",   rootPc: 4,  flats: 0, sharps: 1, minor: true  },
+  "Bm":  { label: "B min (2♯)",   rootPc: 11, flats: 0, sharps: 2, minor: true  },
+  "Fsm": { label: "F♯ min (3♯)",  rootPc: 6,  flats: 0, sharps: 3, minor: true  },
+  "Csm": { label: "C♯ min (4♯)",  rootPc: 1,  flats: 0, sharps: 4, minor: true  },
+  "Gsm": { label: "G♯ min (5♯)",  rootPc: 8,  flats: 0, sharps: 5, minor: true  },
+  "Dsm": { label: "D♯ min (6♯)",  rootPc: 3,  flats: 0, sharps: 6, minor: true  },
+  "Asm": { label: "A♯ min (7♯)",  rootPc: 10, flats: 0, sharps: 7, minor: true  },
 };
 
-export const JAZZ_KEY_OPTIONS = ["C", "F", "Bb", "Eb", "Ab", "Db", "Gb", "Cb", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm", "Abm"];
+export const FLAT_KEY_OPTIONS = ["C", "F", "Bb", "Eb", "Ab", "Db", "Gb", "Cb", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm", "Abm"];
+export const SHARP_KEY_OPTIONS = ["G", "D", "A", "E", "B", "Fs", "Cs", "Am", "Em", "Bm", "Fsm", "Csm", "Gsm", "Dsm", "Asm"];
+export const JAZZ_KEY_OPTIONS = [...FLAT_KEY_OPTIONS, ...SHARP_KEY_OPTIONS];
 
 export const JAZZ_PROG_OPTIONS = ["auto", "ii-V-I", "tritone", "backdoor", "I-vi-ii-V", "blues", "modal"];
 
-// Flat-priority pitch-class names (zero sharps!) & Movable-Do relative degree names
+// Pitch-class display names (flat vs sharp spelling) & Movable-Do relative degree names
 export const FLAT_PC_NAMES = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
+export const SHARP_PC_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 export const DEGREE_NAMES = ["1", "♭2", "2", "♭3", "3", "4", "♭5", "5", "♭6", "6", "♭7", "7"];
 
+export function isSharpKey(keyId) {
+  return Boolean(JAZZ_KEYS[keyId] && JAZZ_KEYS[keyId].sharps > 0);
+}
+
+export function getPcNameForKey(pc, keyId = "C") {
+  const idx = ((pc % 12) + 12) % 12;
+  return isSharpKey(keyId) ? SHARP_PC_NAMES[idx] : FLAT_PC_NAMES[idx];
+}
+
 export function resolvePitchKey(keySetting, seed = 1) {
-  if (keySetting && keySetting !== "RND" && JAZZ_KEYS[keySetting]) return keySetting;
+  if (keySetting && !keySetting.startsWith("RND") && JAZZ_KEYS[keySetting]) return keySetting;
   const r = mulberry32(((seed || 1) ^ 0x51F15EED) >>> 0);
-  return JAZZ_KEY_OPTIONS[Math.floor(r() * JAZZ_KEY_OPTIONS.length)];
+  const pool = keySetting === "RND_FLAT"
+    ? FLAT_KEY_OPTIONS
+    : (keySetting === "RND_SHARP" ? SHARP_KEY_OPTIONS : JAZZ_KEY_OPTIONS);
+  return pool[Math.floor(r() * pool.length)];
 }
 
 export function getRelativeDegreeName(midi, keyId) {
@@ -66,6 +105,20 @@ const FLAT_PC_SPELL = [
   [6, -1], // Bb
   [6, 0],  // B
 ];
+const SHARP_PC_SPELL = [
+  [0, 0], // C
+  [0, 1], // C#
+  [1, 0], // D
+  [1, 1], // D#
+  [2, 0], // E
+  [3, 0], // F
+  [3, 1], // F#
+  [4, 0], // G
+  [4, 1], // G#
+  [5, 0], // A
+  [5, 1], // A#
+  [6, 0], // B
+];
 
 export function midiToFreq(midi) {
   return 440 * Math.pow(2, (midi - 69) / 12);
@@ -74,17 +127,24 @@ export function midiToFreq(midi) {
 export function getKeySignatureAcc(keyId) {
   const k = JAZZ_KEYS[keyId] || JAZZ_KEYS.C;
   const acc = [0, 0, 0, 0, 0, 0, 0];
-  for (let i = 0; i < k.flats; i++) {
-    acc[FLAT_ORDER_LETTERS[i]] = -1;
+  if (k.sharps > 0) {
+    for (let i = 0; i < k.sharps; i++) {
+      acc[SHARP_ORDER_LETTERS[i]] = 1;
+    }
+  } else {
+    for (let i = 0; i < (k.flats || 0); i++) {
+      acc[FLAT_ORDER_LETTERS[i]] = -1;
+    }
   }
   return acc;
 }
 
 // Spell a sounding MIDI note for either Bass Clef (E1..D3, written 1 oct up, mid=D3)
-// or Treble Clef (C4..A5, concert pitch, mid=B4) using strict flat/natural spelling (zero sharps!)
+// or Treble Clef (C4..A5, concert pitch, mid=B4) using key-authentic flat or sharp spelling!
 export function spellBassMidi(midi, keyId = "C", clef = "bass") {
   const pc = ((midi % 12) + 12) % 12;
   const keyAcc = getKeySignatureAcc(keyId);
+  const useSharp = isSharpKey(keyId);
 
   let chosenLetter = -1;
   let chosenAcc = 0;
@@ -97,7 +157,7 @@ export function spellBassMidi(midi, keyId = "C", clef = "bass") {
     }
   }
   if (chosenLetter === -1) {
-    [chosenLetter, chosenAcc] = FLAT_PC_SPELL[pc];
+    [chosenLetter, chosenAcc] = useSharp ? SHARP_PC_SPELL[pc] : FLAT_PC_SPELL[pc];
   }
 
   const basePc = LETTER_PC[chosenLetter];
@@ -108,7 +168,7 @@ export function spellBassMidi(midi, keyId = "C", clef = "bass") {
   const staffPos = isTreble
     ? ((writtenOct - 4) * 7 + (chosenLetter - 6))
     : ((writtenOct - 3) * 7 + (chosenLetter - 1));
-  const accStr = chosenAcc === -1 ? "♭" : "";
+  const accStr = chosenAcc === 1 ? "♯" : (chosenAcc === -1 ? "♭" : "");
   const name = `${LETTER_NAMES[chosenLetter]}${accStr}`;
   return {
     midi,
@@ -497,12 +557,14 @@ export function assignPitchesToPhrase(phrase, keySetting = "Bb", progType = "aut
 
   const barChords = generateChordProgression(numBars, keyId, progType, rand);
   const songForm = buildSongForm(numBars);
+  const keyMeta = JAZZ_KEYS[keyId] || JAZZ_KEYS.C;
   phrase.pitchMeta = {
     key: keyId,
-    randomKey: keySetting === "RND",
+    randomKey: String(keySetting || "").startsWith("RND"),
     prog: progType,
     clef: isTreble ? "treble" : "bass",
-    flats: (JAZZ_KEYS[keyId] || JAZZ_KEYS.C).flats,
+    flats: keyMeta.flats || 0,
+    sharps: keyMeta.sharps || 0,
     chords: barChords,
     sections: songForm.map(f => (numBars >= 8 && f.isSectionStart) ? f.section : null),
   };

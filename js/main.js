@@ -12,7 +12,7 @@ import {
   formatPlayMods, computeChartMaxInfo,
   getTimingThresholds, computeDetailedScore, computeScoreRank,
 } from "./scoring.js";
-import { renderScore } from "./engraver.js?v=20261127o";
+import { renderScore } from "./engraver.js?v=20261128af";
 import {
   getAudioCtx, isAudioCtxRunning, onAudioStateChange, ensureAudioCtx, ensureAudioCtxReady,
   stopScheduledAudio, scheduleClick, scheduleRunAudio,
@@ -59,13 +59,15 @@ import {
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
   onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
   isRankedCountdown, getRankedCountdownText, isRankedLocked, cancelRankedCountdown,
-} from "./ranked.js?v=20261128ad";
+  getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
+  isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
+} from "./ranked.js?v=20261128af";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261128e";
+} from "./leaderboard.js?v=20261128af";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,
@@ -87,7 +89,7 @@ import {
   PITCH_KEY_MAP, PITCH_TOP_ROW_SWALLOW,
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, handleMidiNoteOn, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261128x";
+} from "./pitch-ui.js?v=20261128af";
 import { drawDistribution, renderLog, initResultsUi } from "./results-ui.js";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
@@ -810,8 +812,9 @@ function finalizeRun() {
       inputMode: app.inputMode,
     });
   }
+  let rankedFinishRes = null;
   if (!isRoomPlaying()) {
-    handleRankedAndGhostFinish({
+    rankedFinishRes = handleRankedAndGhostFinish({
       score: scoreDetail.score,
       maxScore: scoreDetail.maxScore,
       acc,
@@ -823,6 +826,9 @@ function finalizeRun() {
       restErrs,
       extraHits: app.extraHits,
     });
+    if (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial) && app.lastResult) {
+      app.lastResult.rankedLeague = rankedFinishRes.leagueId || getActiveLeagueId();
+    }
   }
   notifyRoomFinish({
     score: scoreDetail.score,
@@ -859,7 +865,8 @@ function finalizeRun() {
   scoreEl.title = `Score ${scoreDetail.pct.toFixed(1)}% (Meter ×${scoreDetail.info.meterMult.toFixed(2)} · BPM ×${scoreDetail.info.bpmMult.toFixed(2)}${modTipStr}${susTip}${pitchTip}${sdTip}${penTip})`;
   scoreEl.classList.remove("hidden");
   const openLbBtn = document.getElementById("btnOpenLbFromResult");
-  if (openLbBtn) openLbBtn.classList.toggle("hidden", !app.dailyDate);
+  const showOpenLb = Boolean(app.dailyDate || (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial)));
+  if (openLbBtn) openLbBtn.classList.toggle("hidden", !showOpenLb);
   document.getElementById("btnShareResult").classList.remove("hidden");
   document.getElementById("btnBragCard").classList.remove("hidden");
   resetJuiceCombo();
@@ -1068,7 +1075,7 @@ function updateMeta() {
   const baseTitle = LEVEL_TITLES[app.level].replace(/^Lv\d+/, `Lv${app.level}${lvFlags}`);
   const clefIcon = app.pitchClef === "treble" ? "𝄞" : "𝄢";
   const resolvedPitchKey = getActivePitchKeyId();
-  const rndPrefix = app.pitchKey === "RND" ? "🎲 " : "";
+  const rndPrefix = String(app.pitchKey || "").startsWith("RND") ? "🎲 " : "";
   const relSuffix = app.pitchRelative ? " · 123" : "";
   const pitchTag = app.pitchMode ? ` · ${clefIcon} ${rndPrefix}${(JAZZ_KEYS[resolvedPitchKey] || JAZZ_KEYS.Bb).label}${relSuffix}` : "";
   if (app.endlessMode) {
@@ -1239,6 +1246,10 @@ function applyLanguage(lang) {
   }
   const keyRndOpt = document.querySelector('#pitchKeySelect option[value="RND"]');
   if (keyRndOpt) keyRndOpt.textContent = t("pitchKeyRnd");
+  const keyRndFlatOpt = document.querySelector('#pitchKeySelect option[value="RND_FLAT"]');
+  if (keyRndFlatOpt) keyRndFlatOpt.textContent = t("pitchKeyRndFlat");
+  const keyRndSharpOpt = document.querySelector('#pitchKeySelect option[value="RND_SHARP"]');
+  if (keyRndSharpOpt) keyRndSharpOpt.textContent = t("pitchKeyRndSharp");
   const progOpts = t("pitchProgOpts") || [];
   const progSel = document.getElementById("pitchProgSelect");
   for (let i = 0; i < progSel.options.length && i < progOpts.length; i++) {
@@ -2018,10 +2029,14 @@ initResultsUi({
   applyFullSeedObj,
   setHitBadge,
   onOpenLeaderboard: () => {
-    const targetTab = app.endlessMode
-      ? (app.suddenDeath ? "endless_sd3" : "endless")
-      : (app.dailyDate ? (app.dailyPlus ? "dailyplus" : "daily") : "daily");
-    toggleLeaderboardBar(true, targetTab);
+    if (app.lastResult && app.lastResult.rankedLeague) {
+      toggleLeaderboardBar(true, "ranked", app.lastResult.rankedLeague);
+    } else {
+      const targetTab = app.endlessMode
+        ? (app.suddenDeath ? "endless_sd3" : "endless")
+        : (app.dailyDate ? (app.dailyPlus ? "dailyplus" : "daily") : "daily");
+      toggleLeaderboardBar(true, targetTab);
+    }
     document.getElementById("lbBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   },
 });
@@ -2244,6 +2259,29 @@ initSuddenDeath({
 initLeaderboard({
   onUiChange: () => syncToolsMenuBadge(),
   setHitBadge,
+  getActiveRankedLeague: () => getActiveLeagueId(),
+  getRankedDivisionInfo: (rp) => {
+    const d = getDivisionForRp(rp);
+    return { icon: d.icon, label: getDivisionLabel(rp), color: d.color };
+  },
+  getMyRankedSnapshot: (lg) => {
+    if (!isOfficialRankedSignedIn()) return null;
+    const p = getLeagueProfile(lg);
+    if ((p.wins + p.losses + p.draws) <= 0) return null;
+    return {
+      nickname: getRankedDisplayNickname(),
+      rp: p.rp,
+      peak_rp: p.peakRp,
+      wins: p.wins,
+      losses: p.losses,
+      draws: p.draws,
+      best_streak: p.bestStreak,
+    };
+  },
+  onSyncRankedNickname: async (nick) => {
+    if (!isOfficialRankedSignedIn()) return false;
+    return saveRankedNickname(nick);
+  },
 });
 initJuice({
   updateMeta,
@@ -2304,6 +2342,14 @@ initRanked({
   setHitBadge,
   onUiChange: () => syncToolsMenuBadge(),
   onRankedAchievements: (info) => evaluateRankedGhostAchievements(info),
+  onRankedPromoted: () => {
+    const pill = document.getElementById("rankedTierPill");
+    if (pill) celebrateRankReveal(pill, "S+");
+  },
+  onOpenRankedLeaderboard: (leagueId) => {
+    toggleLeaderboardBar(true, "ranked", leagueId);
+    document.getElementById("lbBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  },
   onStateChange: () => syncTransportButtons(),
 });
 const bootGhostParam = bootParams.get("ghost");

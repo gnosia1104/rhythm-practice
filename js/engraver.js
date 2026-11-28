@@ -3,7 +3,11 @@ import { TIME_SIGS } from "./rhythm.js";
 import { app, edState, getTimeSig, isGapBar } from "./state.js";
 import { t } from "./i18n.js";
 import { getTimingThresholds } from "./scoring.js";
-import { BASS_FLAT_SIG_POS, TREBLE_FLAT_SIG_POS, getKeySignatureAcc, getRelativeDegreeName } from "./pitch-gen.js";
+import {
+  BASS_FLAT_SIG_POS, TREBLE_FLAT_SIG_POS,
+  BASS_SHARP_SIG_POS, TREBLE_SHARP_SIG_POS,
+  getKeySignatureAcc, getRelativeDegreeName,
+} from "./pitch-gen.js";
 
 // -------------------------------------------------------------------------
 // 2. Print-Quality SVG Vector Sheet Music Engraver
@@ -146,7 +150,19 @@ export function drawNotehead(g, dur, x, y, art = null, color = "#111", stemDown 
   }
 }
 
-function drawKeySigFlats(g, x0, midY, flats, clef = "bass") {
+function drawKeySig(g, x0, midY, flats, sharps, clef = "bass") {
+  if (sharps > 0) {
+    const posList = clef === "treble" ? TREBLE_SHARP_SIG_POS : BASS_SHARP_SIG_POS;
+    for (let i = 0; i < sharps && i < posList.length; i++) {
+      const sy = midY - posList[i] * 5 + 5.5;
+      g.appendChild(el("text", {
+        x: x0 + i * 10, y: sy, fill: "#111",
+        "font-family": 'Georgia, "Times New Roman", serif',
+        "font-size": 17.5, "font-weight": 600
+      }, "♯"));
+    }
+    return;
+  }
   const posList = clef === "treble" ? TREBLE_FLAT_SIG_POS : BASS_FLAT_SIG_POS;
   for (let i = 0; i < flats && i < posList.length; i++) {
     const fy = midY - posList[i] * 5 + 5.5;
@@ -159,7 +175,7 @@ function drawKeySigFlats(g, x0, midY, flats, clef = "bass") {
 }
 
 function drawAccidental(g, x, y, acc) {
-  const sym = acc === -1 ? "♭" : "♮";
+  const sym = acc === 1 ? "♯" : (acc === -1 ? "♭" : "♮");
   g.appendChild(el("text", {
     x, y: y + 5.0, fill: "#111",
     stroke: "#ffffff", "stroke-width": 2.6, "paint-order": "stroke",
@@ -254,10 +270,12 @@ export function renderScore(svg, phrase) {
   const isNarrow = window.innerWidth <= 640;
   const hasPitch = Boolean(app.pitchMode && phrase.pitchMeta);
   const pitchFlats = hasPitch ? (phrase.pitchMeta.flats || 0) : 0;
+  const pitchSharps = hasPitch ? (phrase.pitchMeta.sharps || 0) : 0;
+  const pitchSigCount = pitchFlats + pitchSharps;
   const keyAcc = hasPitch ? getKeySignatureAcc(phrase.pitchMeta.key) : null;
   const hasDenseNotes = hasPitch && phrase.bars.some(bar => bar.some(bt => bt.some(ev => !ev.rest && ev.dur <= 4)));
 
-  const isWideNeed = phrase.timeSig === "5/4" || hasDenseNotes || (hasPitch && pitchFlats >= 5);
+  const isWideNeed = phrase.timeSig === "5/4" || hasDenseNotes || (hasPitch && pitchSigCount >= 5);
   let barsPerSystem;
   if (phrase.endless && phrase.endlessSlotBars) {
     // Double-buffered Endless Mode ALWAYS renders exactly 2 lines (Slot 0 top, Slot 1 bottom)
@@ -276,8 +294,8 @@ export function renderScore(svg, phrase) {
 
   const leftPad = 14;
   const rightPad = 16;
-  const flatsW = pitchFlats > 0 ? (pitchFlats * 10 + 10) : 0;
-  const clefArea = 74 + flatsW; // Bass/Treble clef + flat key sig + time sig on first system
+  const sigW = pitchSigCount > 0 ? (pitchSigCount * 10 + 10) : 0;
+  const clefArea = 74 + sigW; // Bass/Treble clef + flat/sharp key sig + time sig on first system
   const barLayouts = [];
 
   // Map target & rest feedback by (bar, beat, slot)
@@ -343,11 +361,11 @@ export function renderScore(svg, phrase) {
     } else {
       drawBassClef(g, leftPad + 6, staffTop);
     }
-    if (pitchFlats > 0) {
-      drawKeySigFlats(g, leftPad + 37, midY, pitchFlats, activeClef);
+    if (pitchSigCount > 0) {
+      drawKeySig(g, leftPad + 37, midY, pitchFlats, pitchSharps, activeClef);
     }
-    const headerW = sys === 0 ? clefArea : (42 + flatsW);
-    if (sys === 0) drawTimeSig(g, leftPad + 54 + flatsW, staffTop, ts.num, ts.den);
+    const headerW = sys === 0 ? clefArea : (42 + sigW);
+    if (sys === 0) drawTimeSig(g, leftPad + 54 + sigW, staffTop, ts.num, ts.den);
 
     const sysBars = Math.min(barsPerSystem, numBars - sys * barsPerSystem);
     const usableW = (W - rightPad) - (leftPad + headerW);

@@ -297,6 +297,56 @@ begin
 end;
 $$;
 
+-- 4) Public Read-Only Global Ranked Leaderboard (Top 50 per League: tap / inst)
+--    Never exposes user_id/email; returns custom handle + RP + W/L + is_me boolean.
+create or replace function public.get_ranked_leaderboard(
+  p_league text default 'tap',
+  p_limit  integer default 50
+)
+returns table (
+  rank_pos    integer,
+  nickname    text,
+  rp          integer,
+  peak_rp     integer,
+  wins        integer,
+  losses      integer,
+  draws       integer,
+  best_streak integer,
+  is_me       boolean,
+  updated_at  timestamptz
+)
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_league text := case when lower(btrim(coalesce(p_league, 'tap'))) = 'inst' then 'inst' else 'tap' end;
+  v_limit  integer := greatest(1, least(50, coalesce(p_limit, 50)));
+  v_uid    uuid := auth.uid();
+begin
+  return query
+  select
+    row_number() over (order by p.rp desc, p.wins desc, p.updated_at asc)::integer as rank_pos,
+    case
+      when btrim(coalesce(p.nickname, '')) <> '' then p.nickname
+      else 'Player-' || upper(substr(replace(p.user_id::text, '-', ''), 1, 4))
+    end as nickname,
+    p.rp,
+    p.peak_rp,
+    p.wins,
+    p.losses,
+    p.draws,
+    p.best_streak,
+    (v_uid is not null and p.user_id = v_uid) as is_me,
+    p.updated_at
+  from public.ranked_profiles p
+  where p.league = v_league
+    and (p.wins + p.losses + p.draws) > 0
+  order by p.rp desc, p.wins desc, p.updated_at asc
+  limit v_limit;
+end;
+$$;
+
 revoke all on function public.get_my_ranked_profiles() from public, anon, authenticated;
 grant execute on function public.get_my_ranked_profiles() to authenticated;
 
@@ -305,3 +355,6 @@ grant execute on function public.record_ranked_match(text, text, text, integer, 
 
 revoke all on function public.update_ranked_nickname(text) from public, anon, authenticated;
 grant execute on function public.update_ranked_nickname(text) to authenticated;
+
+revoke all on function public.get_ranked_leaderboard(text, integer) from public, anon, authenticated;
+grant execute on function public.get_ranked_leaderboard(text, integer) to anon, authenticated;

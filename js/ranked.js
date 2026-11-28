@@ -144,6 +144,8 @@ let cbs = {
   setHitBadge: () => {},
   onUiChange: () => {},
   onRankedAchievements: () => {},
+  onRankedPromoted: () => {},
+  onOpenRankedLeaderboard: () => {},
   onStateChange: () => {},
 };
 
@@ -1205,7 +1207,7 @@ export async function armDailyGhostBattle(isPlus = false) {
   if (onlineGhost && app.phrase && onlineGhost.noteErrs.length === app.phrase.targets.length) {
     const tl = buildGhostTimeline(app.phrase, onlineGhost.noteErrs, onlineGhost.restErrs, onlineGhost.extraHits, onlineGhost.score);
     ghost = { ...onlineGhost, score: tl.finalScore, maxScore: tl.maxScore, acc: tl.acc, sd: tl.sd, cumScores: tl.cumScores };
-    setRankedMsg(t("rankedMatchedReal", ghost.nickname, getTierName(ghost.tierId), ghost.score.toLocaleString(), ghost.poolSize), "var(--green)");
+    setRankedMsg(t("rankedMatchedReal", ghost.nickname, getDivisionLabel(ghost.rating), ghost.score.toLocaleString(), ghost.poolSize), "var(--green)");
   } else if (pb && app.phrase) {
     const dec = decodeGhostReplayBytes(pb.b64);
     if (dec && dec.noteErrs.length === app.phrase.targets.length) {
@@ -1229,9 +1231,9 @@ export async function armDailyGhostBattle(isPlus = false) {
     }
   }
   if (!ghost) {
-    const tier = getTierForRp(prof.rp);
-    ghost = buildAiGhostForPhrase(app.phrase, tier.id, 99);
-    setRankedMsg(t("rankedMatchedAi", ghost.nickname, getTierName(tier), ghost.score.toLocaleString()), "var(--accent)");
+    const myDiv = getDivisionForRp(prof.rp);
+    ghost = buildAiGhostForPhrase(app.phrase, myDiv.elemId, 99);
+    setRankedMsg(t("rankedMatchedAi", ghost.nickname, getDivisionLabel(prof.rp), ghost.score.toLocaleString()), "var(--accent)");
   }
 
   rankedState.activeGhost = ghost;
@@ -1473,6 +1475,7 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
     );
   } else if (promoted) {
     setRankedMsg(t("rankedPromotedMsg", `${curDiv.icon} ${getDivisionLabel(prof.rp)}`, prof.rp), "var(--green)");
+    cbs.onRankedPromoted({ div: curDiv, rp: prof.rp });
   } else if (rpDelta !== null) {
     setRankedMsg(
       t("rankedMatchResultMsg", outcomeLabel, g.nickname, rpDelta >= 0 ? `+${rpDelta}` : `${rpDelta}`, prof.rp),
@@ -1692,6 +1695,7 @@ export function syncRankedLanguage() {
   };
   setTxt("btnRankedText", "btnRanked");
   setTxt("lblRankedTitle", "rankedTitle");
+  setTxt("btnRankedOpenLb", "btnRankedOpenLb");
   setTxt("btnRankedDailyGhost", "rankedDailyGhostBtn");
   setTxt("btnRankedDailyPlusGhost", "rankedDailyPlusGhostBtn");
   setTxt("btnGhostClear", "ghostClearBtn");
@@ -1779,6 +1783,13 @@ export function initRanked(callbacks = {}) {
     btnMatch.addEventListener("click", (e) => {
       e.currentTarget.blur();
       startRankedMatch();
+    });
+  }
+  const btnOpenLb = document.getElementById("btnRankedOpenLb");
+  if (btnOpenLb) {
+    btnOpenLb.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      cbs.onOpenRankedLeaderboard(getActiveLeagueId());
     });
   }
   const btnDailyGhost = document.getElementById("btnRankedDailyGhost");

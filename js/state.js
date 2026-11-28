@@ -162,7 +162,7 @@ export function hitWindowSec() {
 export function currentFullSeedCode() {
   const resolvedKey = (app.phrase && app.phrase.pitchMeta && app.phrase.pitchMeta.key)
     ? app.phrase.pitchMeta.key
-    : (app.pitchKey === "RND" ? "Bb" : app.pitchKey);
+    : (String(app.pitchKey || "").startsWith("RND") ? "Bb" : app.pitchKey);
   return encodeFullSeedCode({
     timeSig: app.timeSig,
     level: app.level,

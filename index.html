@@ -61,7 +61,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128ad" />
+<link rel="stylesheet" href="css/styles.css?v=20261128af" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io"></script>
 </head>
 <body>
@@ -434,24 +434,51 @@
         <option value="treble">𝄞 높은음자리표</option>
       </select>
       <label class="group">
-        <span id="lblPitchKey" class="label">조표(♭)</span>
-        <select id="pitchKeySelect" title="재즈 플랫 키 선택 (랜덤 또는 0♭ ~ 7♭)">
-          <option value="RND">🎲 랜덤 (0♭~7♭)</option>
-          <option value="C">C Maj (0♭)</option>
-          <option value="F">F Maj (1♭)</option>
-          <option value="Bb" selected>B♭ Maj (2♭)</option>
-          <option value="Eb">E♭ Maj (3♭)</option>
-          <option value="Ab">A♭ Maj (4♭)</option>
-          <option value="Db">D♭ Maj (5♭)</option>
-          <option value="Gb">G♭ Maj (6♭)</option>
-          <option value="Cb">C♭ Maj (7♭)</option>
-          <option value="Dm">D min (1♭)</option>
-          <option value="Gm">G min (2♭)</option>
-          <option value="Cm">C min (3♭)</option>
-          <option value="Fm">F min (4♭)</option>
-          <option value="Bbm">B♭ min (5♭)</option>
-          <option value="Ebm">E♭ min (6♭)</option>
-          <option value="Abm">A♭ min (7♭)</option>
+        <span id="lblPitchKey" class="label">조표(♭/♯)</span>
+        <select id="pitchKeySelect" title="조표 선택 (랜덤 또는 0♭~7♭ · 1♯~7♯)">
+          <optgroup label="Random">
+            <option value="RND">🎲 랜덤 (전체 ♭·♯)</option>
+            <option value="RND_FLAT">🎲 랜덤 플랫 (0♭~7♭)</option>
+            <option value="RND_SHARP">🎲 랜덤 샵 (1♯~7♯)</option>
+          </optgroup>
+          <optgroup label="Major · Flat (0♭–7♭)">
+            <option value="C">C Maj (0)</option>
+            <option value="F">F Maj (1♭)</option>
+            <option value="Bb" selected>B♭ Maj (2♭)</option>
+            <option value="Eb">E♭ Maj (3♭)</option>
+            <option value="Ab">A♭ Maj (4♭)</option>
+            <option value="Db">D♭ Maj (5♭)</option>
+            <option value="Gb">G♭ Maj (6♭)</option>
+            <option value="Cb">C♭ Maj (7♭)</option>
+          </optgroup>
+          <optgroup label="Major · Sharp (1♯–7♯)">
+            <option value="G">G Maj (1♯)</option>
+            <option value="D">D Maj (2♯)</option>
+            <option value="A">A Maj (3♯)</option>
+            <option value="E">E Maj (4♯)</option>
+            <option value="B">B Maj (5♯)</option>
+            <option value="Fs">F♯ Maj (6♯)</option>
+            <option value="Cs">C♯ Maj (7♯)</option>
+          </optgroup>
+          <optgroup label="Minor · Flat (1♭–7♭)">
+            <option value="Dm">D min (1♭)</option>
+            <option value="Gm">G min (2♭)</option>
+            <option value="Cm">C min (3♭)</option>
+            <option value="Fm">F min (4♭)</option>
+            <option value="Bbm">B♭ min (5♭)</option>
+            <option value="Ebm">E♭ min (6♭)</option>
+            <option value="Abm">A♭ min (7♭)</option>
+          </optgroup>
+          <optgroup label="Minor · Sharp (0–7♯)">
+            <option value="Am">A min (0)</option>
+            <option value="Em">E min (1♯)</option>
+            <option value="Bm">B min (2♯)</option>
+            <option value="Fsm">F♯ min (3♯)</option>
+            <option value="Csm">C♯ min (4♯)</option>
+            <option value="Gsm">G♯ min (5♯)</option>
+            <option value="Dsm">D♯ min (6♯)</option>
+            <option value="Asm">A♯ min (7♯)</option>
+          </optgroup>
         </select>
       </label>
       <label class="group">
@@ -471,7 +498,7 @@
       <button id="btnPitchClose" type="button" class="cal-close" title="닫기">✕</button>
     </div>
     <div id="pitchPiano" class="pitch-piano" role="group" aria-label="QWERTY Pitch Keyboard"></div>
-    <span id="pitchMsg" class="pitch-msg">재즈 플랫 키(0♭~7♭) · C부터 e4r5ty7u8i9op(좌측 q2w=A·B♭·B) / MIDI / 오디오 입력 (옥타브 무관 정답).</span>
+    <span id="pitchMsg" class="pitch-msg">전 조표(0♭~7♭ · 1♯~7♯) 5선보 초견 · C부터 e4r5ty7u8i9op(좌측 q2w) / MIDI / 오디오 입력 (옥타브 무관 정답).</span>
   </div>
 
   <!-- Real-Time Multiplayer Room Panel (Gartic Phone / Kahoot Style) -->
@@ -617,18 +644,23 @@
         <button type="button" class="lb-tab-btn" data-lb-tab="dailyplus">🔥 데일리+</button>
         <button type="button" class="lb-tab-btn" data-lb-tab="endless">♾️ 엔드리스</button>
         <button type="button" class="lb-tab-btn" data-lb-tab="endless_sd3">💀 서든데스</button>
+        <button type="button" class="lb-tab-btn" data-lb-tab="ranked">⚔️ 랭크 매치</button>
       </div>
       <div class="lb-nick-pair">
         <input id="lbNickInput" class="room-input lb-nick-in" type="text" maxlength="16" placeholder="닉네임 (예: GrooveKing)" />
         <button id="btnLbSaveNick" type="button">닉네임 저장</button>
       </div>
     </div>
-    <div class="lb-filter-row" role="group" aria-label="Input mode filter">
+    <div id="lbFilterRow" class="lb-filter-row" role="group" aria-label="Input mode filter">
       <button type="button" class="lb-filter-btn active" data-lb-filter="ALL">🌐 전체</button>
       <button type="button" class="lb-filter-btn" data-lb-filter="KEY">⌨️ 키</button>
       <button type="button" class="lb-filter-btn" data-lb-filter="AUDIO">🎤 오디오</button>
       <button type="button" class="lb-filter-btn" data-lb-filter="MIDI">🎹 MIDI</button>
       <button type="button" class="lb-filter-btn" data-lb-filter="PAD">👆 패드</button>
+    </div>
+    <div id="lbLeagueRow" class="lb-league-row hidden" role="group" aria-label="Ranked league filter">
+      <button type="button" class="lb-league-btn active" data-lb-league="tap">⌨️ 탭 리그 (KEY/PAD)</button>
+      <button type="button" class="lb-league-btn" data-lb-league="inst">🎸 악기 리그 (AUDIO/MIDI)</button>
     </div>
     <div id="lbList" class="lb-list"></div>
     <span id="lbMsg" class="lb-msg"></span>
@@ -723,6 +755,7 @@
     </div>
     <div class="ranked-actions">
       <button id="btnRankedMatch" type="button" class="primary">⚔️ 랭크 매치 시작</button>
+      <button id="btnRankedOpenLb" type="button">📊 순위표</button>
       <button id="btnRankedDailyGhost" type="button">👻 데일리 고스트</button>
       <button id="btnRankedDailyPlusGhost" type="button">🔥 데일리+ 고스트</button>
       <button id="btnGhostClear" type="button" class="hidden">✕ 고스트 해제</button>
@@ -912,7 +945,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128ae"></script>
+<script type="module" src="js/main.js?v=20261128af"></script>
 </body>
 </html>
 

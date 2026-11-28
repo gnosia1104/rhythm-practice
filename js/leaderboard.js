@@ -23,12 +23,13 @@ const VALID_FILTERS = ["ALL", "KEY", "AUDIO", "MIDI", "PAD"];
 
 export const lbState = {
   open: false,
-  tab: "daily",        // "daily" | "dailyplus" | "endless" | "endless_sd3"
+  tab: "daily",        // "daily" | "dailyplus" | "endless" | "endless_sd3" | "ranked"
   inputFilter: "ALL",  // "ALL" | "KEY" | "AUDIO" | "MIDI" | "PAD"
+  rankedLeague: "tap", // "tap" | "inst"
   mode: "local",       // "online" | "local"
   loading: false,
   clientId: getPersistentClientId(), // used only for default fallback nickname suffix
-  rowsByCacheKey: new Map(), // `${boardKey}|${inputFilter}` -> array of rows
+  rowsByCacheKey: new Map(), // `${boardKey}|${inputFilter}` or `ranked:${league}` -> array of rows
   localBestByBoard: {},      // boardKey -> best local entry
   lastSubmittedByBoard: new Map(),
 };
@@ -36,6 +37,10 @@ export const lbState = {
 let cbs = {
   onUiChange: () => {},
   setHitBadge: () => {},
+  getActiveRankedLeague: () => "tap",
+  getRankedDivisionInfo: () => ({ icon: "🎸", label: "Ni 3", color: "#0d9488" }),
+  getMyRankedSnapshot: () => null,
+  onSyncRankedNickname: async () => false,
 };
 
 function escapeHtml(str) {
@@ -123,6 +128,45 @@ function setLbMsg(text, color = "var(--muted)") {
 }
 
 export async function fetchLeaderboardTab(tab = lbState.tab, inputFilter = lbState.inputFilter) {
+  if (tab === "ranked") {
+    const lg = lbState.rankedLeague === "inst" ? "inst" : "tap";
+    const cKey = `ranked:${lg}`;
+    lbState.loading = true;
+    renderLeaderboardUi();
+
+    if (isSupabaseConfigured()) {
+      try {
+        const sb = await getSupabaseClient();
+        await getExistingSupabaseUser();
+        const { data, error } = await sb.rpc("get_ranked_leaderboard", {
+          p_league: lg,
+          p_limit: 50,
+        });
+        if (!error && Array.isArray(data)) {
+          lbState.mode = "online";
+          lbState.rowsByCacheKey.set(cKey, data);
+          lbState.loading = false;
+          setLbMsg(t("lbRankedHint"), "var(--muted)");
+          renderLeaderboardUi();
+          return data;
+        }
+        lbState.mode = "local";
+      } catch (_) {
+        lbState.mode = "local";
+      }
+    } else {
+      lbState.mode = "local";
+    }
+
+    const snap = cbs.getMyRankedSnapshot(lg);
+    const localRows = snap ? [{ ...snap, is_me: true }] : [];
+    lbState.rowsByCacheKey.set(cKey, localRows);
+    lbState.loading = false;
+    setLbMsg(t("lbLocalHint"), "var(--muted)");
+    renderLeaderboardUi();
+    return localRows;
+  }
+
   const boardKey = boardKeyForTab(tab);
   const filter = VALID_FILTERS.includes(inputFilter) ? inputFilter : "ALL";
   const cKey = cacheKeyFor(boardKey, filter);
@@ -293,8 +337,17 @@ export function renderLeaderboardUi() {
   document.querySelectorAll(".lb-tab-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.lbTab === lbState.tab);
   });
+  const isRankedTab = lbState.tab === "ranked";
+  const filterRow = document.getElementById("lbFilterRow");
+  const leagueRow = document.getElementById("lbLeagueRow");
+  if (filterRow) filterRow.classList.toggle("hidden", isRankedTab);
+  if (leagueRow) leagueRow.classList.toggle("hidden", !isRankedTab);
+
   document.querySelectorAll(".lb-filter-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.lbFilter === lbState.inputFilter);
+  });
+  document.querySelectorAll(".lb-league-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.lbLeague === lbState.rankedLeague);
   });
 
   const listEl = document.getElementById("lbList");
@@ -302,6 +355,55 @@ export function renderLeaderboardUi() {
 
   if (lbState.loading) {
     listEl.innerHTML = `<div class="lb-empty">${escapeHtml(t("lbLoading"))}</div>`;
+    return;
+  }
+
+  if (isRankedTab) {
+    const lg = lbState.rankedLeague === "inst" ? "inst" : "tap";
+    const rows = lbState.rowsByCacheKey.get(`ranked:${lg}`) || [];
+    const myRankEl = document.getElementById("lbMyRank");
+    if (myRankEl) {
+      const myIdx = rows.findIndex((r) => Boolean(r.is_me));
+      if (myIdx >= 0) {
+        const r = rows[myIdx];
+        myRankEl.textContent = t("lbMyRankFmt", myIdx + 1, `${Number(r.rp || 0).toLocaleString()} RP`);
+        myRankEl.classList.remove("hidden");
+      } else {
+        myRankEl.classList.add("hidden");
+      }
+    }
+    if (!rows.length) {
+      listEl.innerHTML = `<div class="lb-empty">${escapeHtml(t("lbRankedEmpty"))}</div>`;
+      return;
+    }
+    listEl.innerHTML = rows.map((r, idx) => {
+      const isMe = Boolean(r.is_me);
+      const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
+      const rpVal = Math.max(0, Math.round(Number(r.rp) || 0));
+      const peakVal = Math.max(rpVal, Math.round(Number(r.peak_rp) || rpVal));
+      const wins = Math.max(0, Number(r.wins) || 0);
+      const losses = Math.max(0, Number(r.losses) || 0);
+      const draws = Math.max(0, Number(r.draws) || 0);
+      const total = wins + losses + draws;
+      const wr = total > 0 ? Math.round((wins / total) * 100) : 0;
+      const divInfo = cbs.getRankedDivisionInfo(rpVal);
+      const tierPill = `<span class="lb-tier-pill" style="border-color:${escapeHtml(divInfo.color)};color:${escapeHtml(divInfo.color)}">${escapeHtml(divInfo.icon)} ${escapeHtml(divInfo.label)}</span>`;
+      const meTag = isMe ? `<span class="room-me-tag">YOU</span>` : "";
+      const subTxt = t("lbRankedStats", wins, losses, draws, wr, peakVal);
+      return `<div class="lb-row${isMe ? " is-me" : ""}${idx < 3 ? " is-top" : ""}">
+        <span class="lb-rank">${medal}</span>
+        <div class="lb-player">
+          <div class="lb-name-line">
+            <span class="lb-name">${escapeHtml(r.nickname || "Player")}</span>
+            ${tierPill}${meTag}
+          </div>
+          <div class="lb-sub">${escapeHtml(subTxt)}</div>
+        </div>
+        <div class="lb-score-col">
+          <strong>${escapeHtml(rpVal.toLocaleString())} RP</strong>
+        </div>
+      </div>`;
+    }).join("");
     return;
   }
 
@@ -372,6 +474,7 @@ export function syncLeaderboardLanguage() {
     dailyplus: "lbTabDailyPlus",
     endless: "lbTabEndless",
     endless_sd3: "lbTabEndlessSd",
+    ranked: "lbTabRanked",
   };
   document.querySelectorAll(".lb-tab-btn").forEach((b) => {
     const key = tabMap[b.dataset.lbTab];
@@ -390,14 +493,28 @@ export function syncLeaderboardLanguage() {
     if (key) b.textContent = t(key);
   });
 
-  setLbMsg(lbState.mode === "online" ? t("lbOnlineHint") : t("lbLocalHint"));
+  const leagueMap = {
+    tap: "lbLeagueTap",
+    inst: "lbLeagueInst",
+  };
+  document.querySelectorAll(".lb-league-btn").forEach((b) => {
+    const key = leagueMap[b.dataset.lbLeague];
+    if (key) b.textContent = t(key);
+  });
+
+  setLbMsg(lbState.mode === "online" ? (lbState.tab === "ranked" ? t("lbRankedHint") : t("lbOnlineHint")) : t("lbLocalHint"));
   renderLeaderboardUi();
 }
 
-export function toggleLeaderboardBar(forceOpen = null, targetTab = null) {
+export function toggleLeaderboardBar(forceOpen = null, targetTab = null, targetLeague = null) {
   const bar = document.getElementById("lbBar");
   if (!bar) return;
   if (targetTab) lbState.tab = targetTab;
+  if (targetLeague === "tap" || targetLeague === "inst") {
+    lbState.rankedLeague = targetLeague;
+  } else if (targetTab === "ranked") {
+    lbState.rankedLeague = cbs.getActiveRankedLeague();
+  }
   const open = forceOpen !== null ? forceOpen : bar.classList.contains("hidden");
   lbState.open = open;
   bar.classList.toggle("hidden", !open);
@@ -443,6 +560,12 @@ export function initLeaderboard(callbacks = {}) {
     if (!saved) return;
     const roomNick = document.getElementById("roomNickInput");
     if (roomNick && !roomNick.value) roomNick.value = saved;
+    await cbs.onSyncRankedNickname(saved);
+    if (lbState.tab === "ranked") {
+      setLbMsg(t("lbNickSaved", saved), "var(--green)");
+      await fetchLeaderboardTab("ranked", lbState.inputFilter);
+      return;
+    }
     const boardKey = boardKeyForTab(lbState.tab);
     const mine = lbState.localBestByBoard[boardKey];
     if (mine) {
@@ -492,6 +615,9 @@ export function initLeaderboard(callbacks = {}) {
       const nextTab = b.dataset.lbTab;
       if (!nextTab) return;
       lbState.tab = nextTab;
+      if (nextTab === "ranked" && !lbState.rankedLeague) {
+        lbState.rankedLeague = cbs.getActiveRankedLeague();
+      }
       fetchLeaderboardTab(nextTab, lbState.inputFilter);
     });
   });
@@ -503,6 +629,15 @@ export function initLeaderboard(callbacks = {}) {
       if (!nextFilter || !VALID_FILTERS.includes(nextFilter)) return;
       lbState.inputFilter = nextFilter;
       fetchLeaderboardTab(lbState.tab, nextFilter);
+    });
+  });
+
+  document.querySelectorAll(".lb-league-btn").forEach((b) => {
+    b.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      const nextLg = b.dataset.lbLeague === "inst" ? "inst" : "tap";
+      lbState.rankedLeague = nextLg;
+      fetchLeaderboardTab("ranked", lbState.inputFilter);
     });
   });
 

@@ -3,7 +3,7 @@ import { app } from "./state.js";
 import { t } from "./i18n.js";
 import { generatePhrase } from "./rhythm.js";
 import {
-  JAZZ_KEYS, FLAT_PC_NAMES, DEGREE_NAMES, getRelativeDegreeName, midiToFreq,
+  JAZZ_KEYS, DEGREE_NAMES, getRelativeDegreeName, getPcNameForKey, isSharpKey, midiToFreq,
   assignPitchesToPhrase, clearPitchesFromPhrase,
 } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js";
@@ -74,6 +74,7 @@ export function applyPitchToCurrentPhrase(rebuildRhythm = false) {
   } else {
     clearPitchesFromPhrase(app.phrase);
   }
+  syncPitchPianoLabels();
   app.dirtyScore = true;
 }
 
@@ -81,7 +82,7 @@ export function getActivePitchKeyId() {
   if (app.phrase && app.phrase.pitchMeta && app.phrase.pitchMeta.key) {
     return app.phrase.pitchMeta.key;
   }
-  return app.pitchKey === "RND" ? "Bb" : app.pitchKey;
+  return String(app.pitchKey || "").startsWith("RND") ? "Bb" : app.pitchKey;
 }
 
 export function getActiveKeyRootPc() {
@@ -111,7 +112,7 @@ export function handlePitchFreeStep(playedMidiFloat, sourceTag = "KEY") {
   const keyId = getActivePitchKeyId();
   const cmp = comparePitchClass(playedMidiFloat, tgt.pitch.midi, 45);
   const tgtLbl = useRel ? getRelativeDegreeName(tgt.pitch.midi, keyId) : tgt.pitch.name;
-  const detLbl = useRel ? getRelativeDegreeName(Math.round(playedMidiFloat), keyId) : cmp.detectedName;
+  const detLbl = useRel ? getRelativeDegreeName(Math.round(playedMidiFloat), keyId) : getPcNameForKey(cmp.detectedPc, keyId);
 
   if (cmp.ok) {
     tgt.hit = true;
@@ -179,7 +180,8 @@ export function triggerPitchPianoKey(keySpec, fromPointer = false) {
   } else if (app.pitchFreeMode) {
     handlePitchFreeStep(effectiveMidi, fromPointer ? "PAD" : "KEY");
   } else {
-    const lbl = app.pitchRelative ? DEGREE_NAMES[((keySpec.midi % 12) + 12) % 12] : keySpec.note;
+    const keyId = getActivePitchKeyId();
+    const lbl = app.pitchRelative ? DEGREE_NAMES[((keySpec.midi % 12) + 12) % 12] : getPcNameForKey(keySpec.midi % 12, keyId);
     const srcTag = fromPointer ? "PAD" : "KEY";
     cbs.setHitBadge(keySpec.kbd ? `[${srcTag}] ${lbl} (${keySpec.kbd})` : `[${srcTag}] ${lbl}`, "tight");
   }
@@ -192,7 +194,7 @@ export function handleMidiNoteOn(midiNote) {
   const pc = ((effectiveMidi % 12) + 12) % 12;
   const noteName = (app.pitchMode && app.pitchRelative)
     ? DEGREE_NAMES[((midiNote % 12) + 12) % 12]
-    : FLAT_PC_NAMES[pc];
+    : getPcNameForKey(pc, getActivePitchKeyId());
   if (app.pitchMode) {
     flashPianoKeyByMidi(midiNote);
     if (ctx) {
@@ -214,17 +216,20 @@ export function handleMidiNoteOn(midiNote) {
 }
 
 export function syncPitchPianoLabels() {
+  const keyId = getActivePitchKeyId();
+  const sharp = isSharpKey(keyId);
+  const labelFor = (k) => (
+    app.pitchRelative
+      ? DEGREE_NAMES[((k.midi % 12) + 12) % 12]
+      : (sharp ? getPcNameForKey(k.midi % 12, keyId) : k.note)
+  );
   for (const k of [...PITCH_WHITE_KEYS, ...PITCH_BLACK_KEYS]) {
     const node = document.querySelector(`#pitchPiano [data-code="${k.code}"] .pk-note`);
-    if (node) {
-      node.textContent = app.pitchRelative ? DEGREE_NAMES[((k.midi % 12) + 12) % 12] : k.note;
-    }
+    if (node) node.textContent = labelFor(k);
   }
   for (const k of [...DOCK_WHITE_KEYS, ...DOCK_BLACK_KEYS]) {
     const node = document.querySelector(`#dockPitchPiano [data-code="${k.code}"] .pk-note`);
-    if (node) {
-      node.textContent = app.pitchRelative ? DEGREE_NAMES[((k.midi % 12) + 12) % 12] : k.note;
-    }
+    if (node) node.textContent = labelFor(k);
   }
 }
 

@@ -412,7 +412,10 @@ const PROG_TO_CODE = {
 const CODE_TO_PROG = Object.fromEntries(Object.entries(PROG_TO_CODE).map(([k, v]) => [v, k]));
 const CODE_TO_KEY = {
   C: "C", F: "F", BB: "Bb", EB: "Eb", AB: "Ab", DB: "Db", GB: "Gb", CB: "Cb",
-  DM: "Dm", GM: "Gm", CM: "Cm", FM: "Fm", BBM: "Bbm", EBM: "Ebm", ABM: "Abm", RND: "RND",
+  G: "G", D: "D", A: "A", E: "E", B: "B", FS: "Fs", CS: "Cs",
+  DM: "Dm", GM: "Gm", CM: "Cm", FM: "Fm", BBM: "Bbm", EBM: "Ebm", ABM: "Abm",
+  AM: "Am", EM: "Em", BM: "Bm", FSM: "Fsm", CSM: "Csm", GSM: "Gsm", DSM: "Dsm", ASM: "Asm",
+  RND: "RND",
 };
 
 export function encodeFullSeedCode(cfg) {
