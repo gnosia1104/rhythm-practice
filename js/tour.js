@@ -117,8 +117,7 @@ export function syncTourButtonsLanguage() {
     if (el) el.textContent = t(key);
   };
   setTxt("btnFooterShortcutTour", "btnFooterShortcutTour");
-  setTxt("btnGuideSpotlight", "btnGuideSpotlight");
-  setTxt("btnGuideGradingTour", "btnGuideGradingTour");
+  setTxt("btnTopGuide", "btnTopGuide");
   const modeLabels = {
     tour: "tourModeTour",
     guide: "tourModeGuide",
@@ -251,22 +250,11 @@ export function initTour(cbs) {
       openTour(0, "guide");
     });
   }
-  const btnGuideSpot = document.getElementById("btnGuideSpotlight");
-  if (btnGuideSpot) {
-    btnGuideSpot.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+  const btnTopGuide = document.getElementById("btnTopGuide");
+  if (btnTopGuide) {
+    btnTopGuide.addEventListener("click", (e) => {
       e.currentTarget.blur();
       openTour(0, "guide");
-    });
-  }
-  const btnGuideGrade = document.getElementById("btnGuideGradingTour");
-  if (btnGuideGrade) {
-    btnGuideGrade.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      e.currentTarget.blur();
-      openTour(0, "grading");
     });
   }
   const btnFooterSc = document.getElementById("btnFooterShortcutTour");

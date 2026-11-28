@@ -64,6 +64,7 @@ export const I18N = {
     btnInKey: "⌨️ 키",
     btnInAudio: "🎤 오디오",
     btnInMidi: "🎹 MIDI",
+    inputMenuPrefix: "입력 방식",
     inputSecLbl: "입력 방식 (단축키 /)",
     btnPad: "👆 패드",
     midiConnected: (name) => `🎹 MIDI 연결됨 (${name})`,
@@ -100,8 +101,7 @@ export const I18N = {
     tourModeGrading: "🎯 판정 기준",
     tourModeShortcuts: "⌨️ 단축키",
     btnFooterShortcutTour: "⌨️ 단축키 투어",
-    btnGuideSpotlight: "✨ 하이라이트 설명서",
-    btnGuideGradingTour: "🎯 판정 기준",
+    btnTopGuide: "📖 가이드",
     gradingTourSteps: [
       {
         target: ".status-strip",
@@ -421,6 +421,14 @@ export const I18N = {
     ],
     lbLoading: "랭킹 불러오는 중...",
     lbEmpty: "아직 등록된 기록이 없습니다. 첫 번째 1등에 도전해 보세요!",
+    lbArchiveEmpty: (d) => `${d} 등록된 기록이 없습니다. '▶ 이 날짜 도전'으로 그날의 악보를 연습해 볼 수 있어요!`,
+    lbDateToday: "📅 오늘",
+    lbDateYesterday: "📅 어제",
+    lbDateArchive: "🏛️ 아카이브 (기록 보존)",
+    lbTodayBtn: "오늘",
+    lbPlayDateBtn: "▶ 이 날짜 도전",
+    lbPrevDayTip: "이전 날짜",
+    lbNextDayTip: "다음 날짜",
     lbOnlineHint: "데일리 · 데일리+ · 엔드리스 완주 시 최고 기록이 자동으로 글로벌 TOP 20에 등록됩니다.",
     lbLocalHint: "현재 로컬 개인 최고 기록 모드입니다. Supabase 테이블 연결 시 글로벌 TOP 20으로 자동 전환됩니다.",
     lbNickSaved: (n) => `닉네임 '${n}' 저장 완료!`,
@@ -702,9 +710,6 @@ export const I18N = {
     susLongTip: (ms) => `서스테인 쉼표 침범 (+${ms}ms — 뮤트가 늦음)`,
     padLeftSub: "검지 · J",
     padRightSub: "중지 · K",
-    guideTitle: "📖 사용 설명서 & 판정 기준",
-    guideOpen: "글로 보기 ▾",
-    guideClose: "접기 ▴",
     resultsSummaryTitle: "📊 타이밍 분포 & 최근 기록",
     resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt}회`,
     resultsToggleOpen: "펼치기 ▾",
@@ -713,67 +718,6 @@ export const I18N = {
     logCountFmt: (cnt) => `${cnt}회`,
     logDetailsOff: "세부 수치 ▾",
     logDetailsOn: "세부 수치 접기 ▴",
-    guideHtml: `
-      <div class="guide-sec">
-        <h3>1. 기본 연습 방법</h3>
-        <ul>
-          <li><strong>시작 / 정지</strong>: <kbd>Enter</kbd> / <kbd>A</kbd> 또는 <strong>▶ 시작</strong>을 누르면 1마디 카운트인(1박 초록 LED, 나머지 박 노랑 LED) 후 연주가 시작됩니다. 중간에 멈추려면 <kbd>Esc</kbd> 또는 <strong>■ 정지</strong>를 누르세요.</li>
-          <li><strong>정답 미리듣기</strong>: <kbd>H</kbd> 또는 <strong>♪ 정답 듣기</strong>를 누르면 메트로놈에 맞춰 가이드 음이 재생됩니다.</li>
-          <li><strong>악보 커스터마이즈</strong>: 6단계 리듬 난이도(<kbd>↑</kbd><kbd>↓</kbd>: 정박 기초 → 정박 8분 → 8분 엇박 → 8분 싱코페이션 → 16분 기초 → 16분음표 심화)에 3연음(<kbd>Z</kbd>) · 고스트(<kbd>X</kbd>) · 스타카토(<kbd>C</kbd>)를 자유롭게 조합할 수 있습니다. 박자표(<kbd>S</kbd>), 마디 수(<kbd>L</kbd>, 2~32마디), BPM(<kbd>+</kbd>/<kbd>−</kbd>), <strong>박자표기(<kbd>B</kbd>)</strong>도 지원합니다.</li>
-          <li><strong>시창(초견) · 특수 모드</strong>: 기본은 커서 없이 메트로놈과 LED만 보고 읽습니다. <strong>🔇 메트로놈 OFF(<kbd>M</kbd>)</strong> 시 카운트인 1마디만 울리고 본 연주에서는 소리·LED가 모두 꺼져 순수 내면 박자 훈련이 가능합니다. 입문용 <strong>커서(<kbd>V</kbd>)</strong>, <strong>채점: 완료후(<kbd>G</kbd>)</strong>, <strong>🏆 데일리(4/4) / 🔥 데일리+(변박)</strong>, <strong>✏️ 커스텀 에디터</strong>, 악보 우측 <strong>#시드 클릭·🔗 공유</strong>도 지원합니다.</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>2. 판정 기호 &amp; 서스테인 보는 법</h3>
-        <ul>
-          <li><strong style="color:var(--green)">★</strong> : 음표 정박(<code>±35ms</code> 이내) 또는 <strong>쉼표 통과</strong>(쉼표 끝까지 조용히 유지)</li>
-          <li><strong style="color:var(--amber)">− / +</strong> : 약간 빠름(<code>−35~−80ms</code>) / 약간 느림(<code>+35~+80ms</code>)</li>
-          <li><strong style="color:var(--red)">&lt; / &gt;</strong> : 많이 빠름(<code>&lt; −80ms</code>) / 많이 느림(<code>&gt; +80ms</code>)</li>
-          <li><strong style="color:var(--red)">×</strong> : 음표를 놓침(miss) 또는 <strong>쉼표 구간에 치거나 음이 울림</strong>(쉼표 빨간 음영)</li>
-          <li><strong>오디오 서스테인 바</strong>(<code>AUDIO</code> 전용, 음표 아래 막대):
-            <strong style="color:var(--green)">▬ 양호</strong>(충분히 유지) ·
-            <strong style="color:var(--amber)">▬ 짧음</strong>(표기 길이의 62% 미만으로 빨리 끊음) ·
-            <strong style="color:var(--red)">▬ 침범</strong>(뒤 쉼표까지 뮤트가 늦음)
-          </li>
-          <li><strong>스타카토(<code>•</code>) &amp; 고스트 노트(<code>×</code>)</strong>: <kbd>C</kbd>(스타카토)를 켜면 음표 아래 점이 붙어 표기 길이의 <strong>절반(약 50%)만큼 유지한 뒤 깔끔히 끊었는지</strong>(너무 짧으면 노랑, 절반 넘게 길면 빨강) 채점합니다. <kbd>X</kbd>(고스트)를 켜면 <code>×</code> 데드노트가 등장하며, 오디오 모드에서는 퍼커시브 뮤트 여부를 자동 판별하고 키보드에서는 <kbd>F</kbd>/<kbd>D</kbd>(모바일은 <code>× GHOST</code> 패드)로 입력합니다.</li>
-          <li>기호나 서스테인 바 위에 <strong>마우스를 올리면</strong> 정확한 <code>ms</code> 오차와 서스테인 <code>%</code> 툴팁이 표시됩니다.</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>3. 악기 / 오디오 인터페이스 연결 팁</h3>
-        <ul>
-          <li><kbd>/</kbd> 키 또는 상단 <strong>🎤 오디오</strong> 토글 버튼을 켜면 오디오 인터페이스/마이크 입력이 활성화됩니다(<strong>⌨️ 키</strong>·<strong>🎹 MIDI</strong>·<strong>👆 패드</strong>와 동시 사용 가능).</li>
-          <li>오디오 바의 장치 목록에서 인터페이스를 고르고, 대기 상태에서 악기를 연주해 미터와 <code>-XXdB (Ch1)</code> 반응을 확인하세요.</li>
-          <li><strong>안 칠 때도 노이즈가 잡히면</strong>: 소리를 내지 않은 상태에서 <strong>🔇 노이즈 보정</strong>을 한 번 누르면 0.6초간 바닥 노이즈를 측정해 임계값을 자동 설정합니다.</li>
-          <li><strong>미터 선 의미</strong>: 빨간선 = 어택 감지 임계값 / 파란선 = 서스테인 유지 하한선.</li>
-          <li><strong>지연 보정 (⏱ 보정)</strong>: 블루투스 이어폰이나 오디오 인터페이스에서 박자가 일정하게 밀리면 툴바의 <strong>⏱ 보정</strong>을 눌러 16박 자동 측정을 실행하세요(키보드/오디오 모두 자동 저장).</li>
-          <li><strong>내장 마이크만 잡힐 때</strong>: 브라우저 주소창 왼쪽 <strong>사이트 설정(마이크 권한 허용)</strong>을 확인한 뒤 오디오 바의 장치 드롭다운에서 오디오 인터페이스를 고르고 <strong>↻ 재연결</strong>을 누르세요. macOS에서는 상단 메뉴바 주황색 마이크 아이콘의 <strong>마이크 모드 → 표준</strong>(음성 분리 OFF)으로 설정해야 저음 악기 소리가 잘리지 않습니다.</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>4. 전체 단축키 (한글 입력 상태에서도 동작)</h3>
-        <div class="shortcut-grid">
-          <div><kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd></div><div>리듬 입력 (대기 중엔 바로 시작)</div>
-          <div><kbd>Enter</kbd> / <kbd>A</kbd></div><div>시작 / 같은 악보 재시도</div>
-          <div><kbd>Esc</kbd></div><div>즉시 정지</div>
-          <div><kbd>N</kbd> / <kbd>H</kbd></div><div>새 악보 생성 / 정답 미리듣기</div>
-          <div><kbd>↑</kbd> <kbd>↓</kbd></div><div>난이도 ±1 조절</div>
-          <div><kbd>Z</kbd> / <kbd>X</kbd> / <kbd>C</kbd> / <kbd>F</kbd> <kbd>D</kbd></div><div>3연음 순환 · 고스트 ON/OFF · 스타카토 ON/OFF · 고스트 뮤트 입력</div>
-          <div><kbd>S</kbd> / <kbd>L</kbd></div><div>박자표 변경 (4/4·3/4·2/4·5/4·6/8) · 마디 수 변경</div>
-          <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5 조절</div>
-          <div><kbd>M</kbd> / <kbd>B</kbd> / <kbd>V</kbd> / <kbd>G</kbd></div><div>메트로놈 · 박자표기 · 입문 커서 · 채점시점(즉시/완료후)</div>
-          <div><kbd>/</kbd></div><div>입력 모드 전환 (KEY → AUDIO → MIDI → PAD)</div>
-          <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>오디오 임계값 ±2% / 지연보정 ±5ms</div>
-        </div>
-      </div>
-      <div class="guide-sec">
-        <h3>5. 🏆 랭크 매치 (주기율표 원소 티어 · 1:1 고스트 대결)</h3>
-        <ul>
-          <li><strong>45단계 원소 래더</strong>: 구리(Cu · 0 RP) → 철(Fe · 200) → 니켈(Ni · 400) → 코발트(Co · 600) → 티타늄(Ti · 800) → 은(Ag · 1,000) → 팔라듐(Pd · 1,200) → 금(Au · 1,400) → 백금(Pt · 1,600) → 이리듐(Ir · 1,800) → 오스뮴(Os · 2,000) 각 4단계(50 RP) → 최상위 <strong>👑 포켓 마스터(2,200+ RP)</strong>.</li>
-          <li><strong>듀얼 리그 &amp; 난이도</strong>: <strong>⌨️ 탭 리그(KEY/PAD)</strong>와 <strong>🎸 악기 리그(AUDIO/MIDI)</strong>가 별도 RP·글로벌 TOP 50으로 운영되며, 원소가 올라갈수록 Lv1 70 BPM 4마디에서 Lv6(T1SG) 125 BPM 8마디까지 점진적으로 어려워집니다.</li>
-          <li><strong>로그인 · 체험 · 일반 연습</strong>: 비로그인으로도 <strong>🧪 랭크 체험(RP 미반영)</strong>이 가능하고, <strong>Google 로그인</strong> 시 공식 RP(니켈 3 · 500 RP 시작)와 커스텀 닉네임(실명 비공개)이 서버에 저장됩니다. 랭크 창을 열어두면 <kbd>Enter</kbd>로 바로 연속 매칭되며, <strong>🎵 일반 연습</strong>(또는 창 닫기 ✕ · <kbd>N</kbd>)을 누르면 로그인을 유지한 채 언제든 자유 연습할 수 있습니다.</li>
-        </ul>
-      </div>`,
   },
   en: {
     btnStart: "▶ Start / Retry",
@@ -837,6 +781,7 @@ export const I18N = {
     btnInKey: "⌨️ Key",
     btnInAudio: "🎤 Audio",
     btnInMidi: "🎹 MIDI",
+    inputMenuPrefix: "Input",
     inputSecLbl: "Input Mode (Key /)",
     btnPad: "👆 Pad",
     midiConnected: (name) => `🎹 MIDI Ready (${name})`,
@@ -873,8 +818,7 @@ export const I18N = {
     tourModeGrading: "🎯 Grading",
     tourModeShortcuts: "⌨️ Shortcuts",
     btnFooterShortcutTour: "⌨️ Shortcut Tour",
-    btnGuideSpotlight: "✨ Highlight Guide",
-    btnGuideGradingTour: "🎯 Grading",
+    btnTopGuide: "📖 Guide",
     gradingTourSteps: [
       {
         target: ".status-strip",
@@ -1194,6 +1138,14 @@ export const I18N = {
     ],
     lbLoading: "Loading rankings...",
     lbEmpty: "No records yet. Play a run and claim #1!",
+    lbArchiveEmpty: (d) => `No records saved for ${d}. Click '▶ Play This Day' to practice that chart!`,
+    lbDateToday: "📅 Today",
+    lbDateYesterday: "📅 Yesterday",
+    lbDateArchive: "🏛️ Archive (Preserved)",
+    lbTodayBtn: "Today",
+    lbPlayDateBtn: "▶ Play This Day",
+    lbPrevDayTip: "Previous day",
+    lbNextDayTip: "Next day",
     lbOnlineHint: "Your best Daily, Daily+, and Endless runs automatically submit to the Global Top 20.",
     lbLocalHint: "Local best mode active — switches to Global Top 20 automatically once the Supabase table is enabled.",
     lbNickSaved: (n) => `Nickname '${n}' saved!`,
@@ -1475,9 +1427,6 @@ export const I18N = {
     susLongTip: (ms) => `Rest bleed (+${ms}ms — mute earlier)`,
     padLeftSub: "Index · J",
     padRightSub: "Middle · K",
-    guideTitle: "📖 User Guide & Grading Reference",
-    guideOpen: "Read Text ▾",
-    guideClose: "Close ▴",
     resultsSummaryTitle: "📊 Timing Distribution & Practice Log",
     resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt} runs`,
     resultsToggleOpen: "Show ▾",
@@ -1486,67 +1435,6 @@ export const I18N = {
     logCountFmt: (cnt) => `${cnt} runs`,
     logDetailsOff: "Details ▾",
     logDetailsOn: "Hide Details ▴",
-    guideHtml: `
-      <div class="guide-sec">
-        <h3>1. How to Practice</h3>
-        <ul>
-          <li><strong>Start / Stop</strong>: Press <kbd>Enter</kbd> / <kbd>A</kbd> or <strong>▶ Start</strong> for a 1-bar count-in (Beat 1 green LED, other beats amber LED). Press <kbd>Esc</kbd> or <strong>■ Stop</strong> anytime to abort while keeping the same sheet.</li>
-          <li><strong>Demo Playback</strong>: Press <kbd>H</kbd> or <strong>♪ Play Demo</strong> to hear the exact rhythm played with the metronome.</li>
-          <li><strong>Customize</strong>: Combine 6 rhythm levels (<kbd>↑</kbd><kbd>↓</kbd>: Quarter Basics → Straight 8ths → 8th Off-beats → Syncopation → 16th Basics → 16th Advanced) with independent Triplets (<kbd>Z</kbd>), Ghost Note (<kbd>X</kbd>), and Staccato (<kbd>C</kbd>) toggles, plus meter (<kbd>S</kbd>), length (<kbd>L</kbd>), BPM (<kbd>+</kbd>/<kbd>−</kbd>), and beat numbers (<kbd>B</kbd>).</li>
-          <li><strong>True Sight-Reading &amp; Modes</strong>: Cursor is off by default. Turning <strong>🔇 Metronome OFF (<kbd>M</kbd>)</strong> plays the 1-bar count-in and then mutes both click and LED during play for pure internal-clock training. Also includes optional <strong>Cursor (<kbd>V</kbd>)</strong>, <strong>Grade: End (<kbd>G</kbd>)</strong>, <strong>🏆 Daily (4/4) / 🔥 Daily+ (odd meters)</strong>, <strong>✏️ Custom Editor</strong>, and clickable <strong>#Seed / 🔗 Share</strong> links.</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>2. Grading Symbols &amp; Sustain Bars</h3>
-        <ul>
-          <li><strong style="color:var(--green)">★</strong> : Tight attack (within <code>±35ms</code>) or <strong>Clean Rest</strong> (silent through the full rest)</li>
-          <li><strong style="color:var(--amber)">− / +</strong> : Slightly early (<code>−35 to −80ms</code>) / Slightly late (<code>+35 to +80ms</code>)</li>
-          <li><strong style="color:var(--red)">&lt; / &gt;</strong> : Very early (<code>&lt; −80ms</code>) / Very late (<code>&gt; +80ms</code>)</li>
-          <li><strong style="color:var(--red)">×</strong> : Missed note or <strong>Rest Violation</strong> (played or rang during a rest, shaded red)</li>
-          <li><strong>Audio Sustain Bar</strong> (<code>AUDIO</code> only, below each note):
-            <strong style="color:var(--green)">▬ OK</strong> (held well) ·
-            <strong style="color:var(--amber)">▬ Short</strong> (cut off under 62% of written value) ·
-            <strong style="color:var(--red)">▬ Bleed</strong> (rang past the note into a rest)
-          </li>
-          <li><strong>Staccato (<code>•</code>) &amp; Ghost Notes (<code>×</code>)</strong>: Enable <strong>Staccato (<kbd>C</kbd>)</strong> to grade half-value articulation (hold ~<strong>50%</strong> of written duration, then mute cleanly—amber if too dead/short, red if held past half). Enable <strong>Ghost Notes (<kbd>X</kbd>)</strong> for percussive dead-notes (<code>×</code>)—auto-detected via fast percussive decay in Audio mode, or played with <kbd>F</kbd>/<kbd>D</kbd> (or the <code>× GHOST</code> touch pad) in Key mode.</li>
-          <li><strong>Hover</strong> over any symbol or sustain bar for exact <code>ms</code> error and sustain <code>%</code> tooltips.</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>3. Instrument &amp; Audio Interface Setup</h3>
-        <ul>
-          <li>Press <kbd>/</kbd> or toggle <strong>🎤 Audio</strong> in the input bar to enable your audio interface or mic (can be combined with <strong>⌨️ Key</strong>, <strong>🎹 MIDI</strong>, or <strong>👆 Pad</strong>).</li>
-          <li>Choose your interface in the device dropdown and play a note while idle to verify the meter and <code>-XXdB (Ch1)</code> readout.</li>
-          <li><strong>If idle noise triggers hits</strong>: Keep quiet and click <strong>🔇 Noise Cal</strong> (measures 0.6s noise floor and sets threshold automatically).</li>
-          <li><strong>Meter markers</strong>: Red line = attack threshold / Blue line = sustain hold floor.</li>
-          <li><strong>Auto Latency Calibration (⏱ Sync)</strong>: If hits feel consistently delayed (Bluetooth headphones or audio interface), click <strong>⏱ Sync</strong> in the toolbar to run the 16-beat auto-calibration (saved locally for both KEY and AUDIO).</li>
-          <li><strong>Stuck on Built-in Mic?</strong> Allow microphone access via the browser address-bar site icon, choose your interface in the Audio Bar dropdown, and click <strong>↻ Reconnect</strong>. On macOS, set the orange menu-bar Mic Mode to <strong>Standard</strong> (Voice Isolation filters out low-pitched instruments).</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>4. Keyboard Shortcuts (IME-Independent)</h3>
-        <div class="shortcut-grid">
-          <div><kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd></div><div>Tap rhythm (starts take if ready)</div>
-          <div><kbd>Enter</kbd> / <kbd>A</kbd></div><div>Start / Retry current score</div>
-          <div><kbd>Esc</kbd></div><div>Stop immediately</div>
-          <div><kbd>N</kbd> / <kbd>H</kbd></div><div>New score / Play demo guide</div>
-          <div><kbd>↑</kbd> <kbd>↓</kbd></div><div>Adjust difficulty level (±1)</div>
-          <div><kbd>Z</kbd> / <kbd>X</kbd> / <kbd>C</kbd> / <kbd>F</kbd> <kbd>D</kbd></div><div>Triplets · Ghost Notes ON/OFF · Staccato ON/OFF · Ghost mute hit</div>
-          <div><kbd>S</kbd> / <kbd>L</kbd></div><div>Cycle time signature (4/4..6/8) · Cycle bar count</div>
-          <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5</div>
-          <div><kbd>M</kbd> / <kbd>B</kbd> / <kbd>V</kbd> / <kbd>G</kbd></div><div>Metronome · Beat numbers · Guide cursor · Grading (Live/End)</div>
-          <div><kbd>/</kbd></div><div>Cycle input mode (KEY → AUDIO → MIDI → PAD)</div>
-          <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>Audio threshold ±2% / Latency ±5ms</div>
-        </div>
-      </div>
-      <div class="guide-sec">
-        <h3>5. 🏆 Ranked Match (Periodic-Table Ladder &amp; 1v1 Ghosts)</h3>
-        <ul>
-          <li><strong>45-Step Element Ladder</strong>: Copper (Cu · 0 RP) → Iron (Fe · 200) → Nickel (Ni · 400) → Cobalt (Co · 600) → Titanium (Ti · 800) → Silver (Ag · 1,000) → Palladium (Pd · 1,200) → Gold (Au · 1,400) → Platinum (Pt · 1,600) → Iridium (Ir · 1,800) → Osmium (Os · 2,000), 4 divisions (50 RP) each → Apex <strong>👑 Pocket Master (2,200+ RP)</strong>.</li>
-          <li><strong>Dual Leagues &amp; Scaling Difficulty</strong>: <strong>⌨️ Tap League (KEY/PAD)</strong> and <strong>🎸 Instrument League (AUDIO/MIDI)</strong> maintain separate RP and Global Top 50 rankings, scaling smoothly from Lv1 70 BPM 4 bars up to Lv6 (T1SG) 125 BPM 8 bars.</li>
-          <li><strong>Login, Guest Trial &amp; Normal Practice</strong>: Try <strong>🧪 Ranked Trial (unrated)</strong> with no login, or sign in with <strong>Google</strong> for official server-authoritative RP (starts at Ni 3 · 500 RP) and a private custom handle. Keep the Ranked bar open to start consecutive matches via <kbd>Enter</kbd>, or click <strong>🎵 Practice Mode</strong> (✕ / <kbd>N</kbd>) anytime for normal unrated practice.</li>
-        </ul>
-      </div>`,
   },
   ja: {
     btnStart: "▶ 開始 / 再挑戦",
@@ -1610,6 +1498,7 @@ export const I18N = {
     btnInKey: "⌨️ キー",
     btnInAudio: "🎤 音声",
     btnInMidi: "🎹 MIDI",
+    inputMenuPrefix: "入力方式",
     inputSecLbl: "入力方式（/ で切替）",
     btnPad: "👆 パッド",
     midiConnected: (name) => `🎹 MIDI接続 (${name})`,
@@ -1646,8 +1535,7 @@ export const I18N = {
     tourModeGrading: "🎯 判定基準",
     tourModeShortcuts: "⌨️ ショートカット",
     btnFooterShortcutTour: "⌨️ キー解説ツアー",
-    btnGuideSpotlight: "✨ ハイライト解説",
-    btnGuideGradingTour: "🎯 判定基準",
+    btnTopGuide: "📖 ガイド",
     gradingTourSteps: [
       {
         target: ".status-strip",
@@ -1967,6 +1855,14 @@ export const I18N = {
     ],
     lbLoading: "ランキングを読み込み中...",
     lbEmpty: "まだ記録がありません。最初の1位を目指しましょう！",
+    lbArchiveEmpty: (d) => `${d} の記録はありません。「▶ この日に挑戦」で当時の譜面を練習できます！`,
+    lbDateToday: "📅 今日",
+    lbDateYesterday: "📅 昨日",
+    lbDateArchive: "🏛️ アーカイブ（記録保存）",
+    lbTodayBtn: "今日",
+    lbPlayDateBtn: "▶ この日に挑戦",
+    lbPrevDayTip: "前の日",
+    lbNextDayTip: "次の日",
     lbOnlineHint: "デイリー・デイリー+・エンドレス完走時に自己ベストが自動でグローバルTOP 20へ登録されます。",
     lbLocalHint: "ローカル記録モードです。Supabaseテーブル作成後に自動でグローバルTOP 20へ切り替わります。",
     lbNickSaved: (n) => `ニックネーム「${n}」を保存しました！`,
@@ -2248,9 +2144,6 @@ export const I18N = {
     susLongTip: (ms) => `休符へのはみ出し (+${ms}ms — ミュートが遅い)`,
     padLeftSub: "人差指 · J",
     padRightSub: "中指 · K",
-    guideTitle: "📖 使い方・判定ガイド",
-    guideOpen: "テキストで読む ▾",
-    guideClose: "閉じる ▴",
     resultsSummaryTitle: "📊 タイミング分布 & 練習履歴",
     resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt}回`,
     resultsToggleOpen: "開く ▾",
@@ -2259,67 +2152,6 @@ export const I18N = {
     logCountFmt: (cnt) => `${cnt}回`,
     logDetailsOff: "詳細数値 ▾",
     logDetailsOn: "詳細を隠す ▴",
-    guideHtml: `
-      <div class="guide-sec">
-        <h3>1. 基本的な練習方法</h3>
-        <ul>
-          <li><strong>開始 / 停止</strong>: <kbd>Enter</kbd> / <kbd>A</kbd> または <strong>▶ 開始</strong> で1小節カウントイン（1拍目 緑LED、その他の拍 黄LED）のあと演奏が始まります。途中で止めるには <kbd>Esc</kbd> または <strong>■ 停止</strong> を押してください。</li>
-          <li><strong>お手本再生</strong>: <kbd>H</kbd> または <strong>♪ お手本再生</strong> でメトロノームに合わせたガイド音を確認できます。</li>
-          <li><strong>譜面設定</strong>: 6段階のリズム難易度（<kbd>↑</kbd><kbd>↓</kbd>：4分基礎→表拍8分→8分裏拍→シンコペ→16分基礎→16分音符応用）に3連符（<kbd>Z</kbd>）・ゴースト（<kbd>X</kbd>）・スタッカート（<kbd>C</kbd>）を自由に組み合わせられます。拍子（<kbd>S</kbd>）・小節数（<kbd>L</kbd>）・BPM（<kbd>+</kbd>/<kbd>−</kbd>）・拍番号（<kbd>B</kbd>）も調整可能です。</li>
-          <li><strong>初見（サイトリーディング）＆各種モード</strong>: 既定はカーソルなし。<strong>🔇 メトロノーム OFF（<kbd>M</kbd>）</strong>ではカウントイン1小節だけ鳴り、演奏中は音もLEDも消えて体内リズム訓練ができます。入門用<strong>カーソル（<kbd>V</kbd>）</strong>・<strong>採点: 終了後（<kbd>G</kbd>）</strong>・<strong>🏆 デイリー(4/4)／🔥 デイリー+(変拍子)</strong>・<strong>✏️ カスタム編集</strong>・<strong>#シード入力／🔗 共有</strong>も利用できます。</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>2. 判定記号とサステインの見方</h3>
-        <ul>
-          <li><strong style="color:var(--green)">★</strong> : ジャスト（<code>±35ms</code>以内）または <strong>休符クリア</strong>（休符の最後まで静かにミュート）</li>
-          <li><strong style="color:var(--amber)">− / +</strong> : やや早い（<code>−35〜−80ms</code>）/ やや遅い（<code>+35〜+80ms</code>）</li>
-          <li><strong style="color:var(--red)">&lt; / &gt;</strong> : かなり早い（<code>&lt; −80ms</code>）/ かなり遅い（<code>&gt; +80ms</code>）</li>
-          <li><strong style="color:var(--red)">×</strong> : 音符ミス、または <strong>休符エラー</strong>（休符中に弾いた・音が鳴り続けた場合は赤ハイライト）</li>
-          <li><strong>オーディオ・サステインバー</strong>（<code>AUDIO</code>専用、音符の下のバー）:
-            <strong style="color:var(--green)">▬ 良好</strong>（十分にキープ） ·
-            <strong style="color:var(--amber)">▬ 短い</strong>（音価の62%未満で早く途切れた） ·
-            <strong style="color:var(--red)">▬ はみ出し</strong>（次の休符までミュートが遅れた）
-          </li>
-          <li><strong>スタッカート（<code>•</code>）＆ゴーストノート（<code>×</code>）</strong>: <kbd>C</kbd> でスタッカートをオンにすると音価の <strong>半分（約50%）伸ばしてから綺麗に切ったか</strong>（短すぎると黄、半分超えで赤）を判定します。<kbd>X</kbd> でゴーストノート（<code>×</code>）をオンにすると、オーディオではパーカッシブなミュート減衰を自動判別し、キーボードでは <kbd>F</kbd>/<kbd>D</kbd>（モバイルは <code>× GHOST</code> パッド）で入力します。</li>
-          <li>記号やバーに <strong>マウスを合わせる</strong> と正確な <code>ms</code> 誤差やサステイン <code>%</code> が表示されます。</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>3. 楽器／オーディオインターフェース接続のコツ</h3>
-        <ul>
-          <li><kbd>/</kbd> キーまたは上部の <strong>🎤 音声</strong> トグルをオンにするとオーディオI/F・マイク入力が有効になります（<strong>⌨️ キー</strong>・<strong>🎹 MIDI</strong>・<strong>👆 パッド</strong>との同時使用も可能）。</li>
-          <li>機器プルダウンからインターフェースを選び、待機中に音を鳴らしてメーターと <code>-XXdB (Ch1)</code> の反応を確認してください。</li>
-          <li><strong>弾いていないのにノイズが反応する場合</strong>: 無音状態で <strong>🔇 ノイズ補正</strong> を押すと、0.6秒間ノイズを測定してしきい値を自動設定します。</li>
-          <li><strong>メーターの基準線</strong>: 赤線 = アタック検出しきい値 / 青線 = サステイン維持ライン。</li>
-          <li><strong>自動遅延補正（⏱ 補正）</strong>: BluetoothイヤホンやオーディオI/Fでタイミングが一定にずれる場合は、ツールバーの <strong>⏱ 補正</strong> から16拍自動テストを実行してください（KEY/AUDIOとも自動保存）。</li>
-          <li><strong>内蔵マイクしか選ばれない場合</strong>: アドレスバーのサイト設定でマイク権限を許可し、オーディオバーのプルダウンからインターフェースを選んで <strong>↻ 再接続</strong> を押してください。macOSではメニューバーのオレンジ色マイクアイコンから <strong>マイクモード → 標準</strong>（声を分離OFF）にすると低音楽器の音が途切れません。</li>
-        </ul>
-      </div>
-      <div class="guide-sec">
-        <h3>4. ショートカット一覧（日本語・韓国語IMEオンでも動作）</h3>
-        <div class="shortcut-grid">
-          <div><kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd></div><div>リズム入力（待機中はそのまま開始）</div>
-          <div><kbd>Enter</kbd> / <kbd>A</kbd></div><div>開始 / 同じ譜面で再挑戦</div>
-          <div><kbd>Esc</kbd></div><div>即座に停止</div>
-          <div><kbd>N</kbd> / <kbd>H</kbd></div><div>新しい譜面 / お手本ガイド再生</div>
-          <div><kbd>↑</kbd> <kbd>↓</kbd></div><div>難易度 ±1 調整</div>
-          <div><kbd>Z</kbd> / <kbd>X</kbd> / <kbd>C</kbd> / <kbd>F</kbd> <kbd>D</kbd></div><div>3連符 · ゴースト ON/OFF · スタッカート ON/OFF · ゴーストミュート入力</div>
-          <div><kbd>S</kbd> / <kbd>L</kbd></div><div>拍子切替（4/4·3/4·2/4·5/4·6/8）· 小節数切替</div>
-          <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5 調整</div>
-          <div><kbd>M</kbd> / <kbd>B</kbd> / <kbd>V</kbd> / <kbd>G</kbd></div><div>メトロノーム · 拍番号 · 入門カーソル · 採点表示（即時/終了後）</div>
-          <div><kbd>/</kbd></div><div>入力モード切替（KEY → AUDIO → MIDI → PAD）</div>
-          <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>しきい値 ±2% / 遅延補正 ±5ms</div>
-        </div>
-      </div>
-      <div class="guide-sec">
-        <h3>5. 🏆 ランクマッチ（元素ティア・1v1ゴースト対戦）</h3>
-        <ul>
-          <li><strong>全45段階の元素ラダー</strong>: 銅(Cu・0 RP) → 鉄(Fe・200) → ニッケル(Ni・400) → コバルト(Co・600) → チタン(Ti・800) → 銀(Ag・1,000) → パラジウム(Pd・1,200) → 金(Au・1,400) → 白金(Pt・1,600) → イリジウム(Ir・1,800) → オスミウム(Os・2,000) 各4段階(50 RP) → 最高位 <strong>👑 ポケットマスター(2,200+ RP)</strong>。</li>
-          <li><strong>デュアルリーグ＆段階的難易度</strong>: <strong>⌨️ タップリーグ(KEY/PAD)</strong>と<strong>🎸 楽器リーグ(AUDIO/MIDI)</strong>が別RP・世界TOP 50で集計され、Lv1 70 BPM 4小節から Lv6(T1SG) 125 BPM 8小節まで段階的に上昇します。</li>
-          <li><strong>ログイン・体験・通常練習</strong>: ログイン不要の<strong>🧪 ランク体験（RP変動なし）</strong>で試せるほか、<strong>Googleログイン</strong>で公式RP（Ni 3・500 RP開始）とニックネーム（本名非公開）を保存できます。ランク画面中は <kbd>Enter</kbd> で連続マッチでき、<strong>🎵 通常練習</strong>（✕ / <kbd>N</kbd>）でいつでも通常の自由練習へ切り替えられます。</li>
-        </ul>
-      </div>`,
   },
 };
 

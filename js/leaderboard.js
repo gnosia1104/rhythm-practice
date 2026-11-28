@@ -18,12 +18,14 @@ import {
 } from "./supabase-client.js";
 
 const LOCAL_LB_KEY = "rhythm_leaderboard_local_v1";
+const MIN_ARCHIVE_DATE = "2025-01-01";
 const MAX_ROWS = 20;
 const VALID_FILTERS = ["ALL", "KEY", "AUDIO", "MIDI", "PAD"];
 
 export const lbState = {
   open: false,
   tab: "daily",        // "daily" | "dailyplus" | "endless" | "endless_sd3" | "ranked"
+  dailyDate: getTodayDateStr(), // YYYY-MM-DD for Daily / Daily+ archive browsing
   inputFilter: "ALL",  // "ALL" | "KEY" | "AUDIO" | "MIDI" | "PAD"
   rankedLeague: "tap", // "tap" | "inst"
   mode: "local",       // "online" | "local"
@@ -41,6 +43,7 @@ let cbs = {
   getRankedDivisionInfo: () => ({ icon: "🎸", label: "Ni 3", color: "#0d9488" }),
   getMyRankedSnapshot: () => null,
   onSyncRankedNickname: async () => false,
+  onPlayDailyDate: () => {},
 };
 
 function escapeHtml(str) {
@@ -51,10 +54,42 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function boardKeyForTab(tab = lbState.tab) {
+function isDailyTab(tab = lbState.tab) {
+  return tab === "daily" || tab === "dailyplus";
+}
+
+export function shiftDateStr(dateStr, deltaDays) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+  if (!m) return getTodayDateStr();
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(deltaDays || 0)));
+  const y = dt.getUTCFullYear();
+  const mo = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dt.getUTCDate()).padStart(2, "0");
+  return `${y}-${mo}-${d}`;
+}
+
+export function clampArchiveDate(dateStr) {
   const today = getTodayDateStr();
-  if (tab === "daily") return `daily:${today}`;
-  if (tab === "dailyplus") return `dailyplus:${today}`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ""))) return today;
+  if (dateStr > today) return today;
+  if (dateStr < MIN_ARCHIVE_DATE) return MIN_ARCHIVE_DATE;
+  return dateStr;
+}
+
+function daysAgoFromToday(dateStr) {
+  const today = getTodayDateStr();
+  const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(today);
+  const md = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+  if (!mt || !md) return 0;
+  const tUtc = Date.UTC(Number(mt[1]), Number(mt[2]) - 1, Number(mt[3]));
+  const dUtc = Date.UTC(Number(md[1]), Number(md[2]) - 1, Number(md[3]));
+  return Math.round((tUtc - dUtc) / 86400000);
+}
+
+function boardKeyForTab(tab = lbState.tab, dateStr = lbState.dailyDate) {
+  const d = clampArchiveDate(dateStr);
+  if (tab === "daily") return `daily:${d}`;
+  if (tab === "dailyplus") return `dailyplus:${d}`;
   if (tab === "endless_sd3") return "endless_sd3:all";
   return "endless:all";
 }
@@ -269,9 +304,10 @@ export async function recordLeaderboardRun({
   if (!survival && score <= 0) return;
   if (!survival && maxScore > 0 && score > maxScore) return;
 
+  const targetDate = dateStr ? clampArchiveDate(dateStr) : getTodayDateStr();
   const boardKey = survival
     ? boardKeyForTab(tab)
-    : `${tab}:${dateStr || getTodayDateStr()}`;
+    : `${tab}:${targetDate}`;
   const { titleId } = getEquippedTitleAndBadges();
   const cleanMode = ["KEY", "AUDIO", "MIDI", "PAD", "BOTH"].includes(String(inputMode || "").toUpperCase())
     ? String(inputMode).toUpperCase()
@@ -302,6 +338,12 @@ export async function recordLeaderboardRun({
   }
   lbState.localBestByBoard[boardKey] = entry;
   persistLocalBests();
+
+  // Archive daily charts (>1 day old) are read-only Hall of Fame on server; keep personal best locally only
+  if (!survival && daysAgoFromToday(targetDate) > 1) {
+    if (lbState.open) renderLeaderboardUi();
+    return;
+  }
 
   const res = await submitEntryToSupabase(entry);
   if (res.ok && res.nicknameSanitized) {
@@ -338,6 +380,34 @@ export function renderLeaderboardUi() {
     b.classList.toggle("active", b.dataset.lbTab === lbState.tab);
   });
   const isRankedTab = lbState.tab === "ranked";
+  const dailyTab = isDailyTab(lbState.tab);
+  const dateRow = document.getElementById("lbDateRow");
+  if (dateRow) {
+    dateRow.classList.toggle("hidden", !dailyTab);
+    if (dailyTab) {
+      const today = getTodayDateStr();
+      const activeDate = clampArchiveDate(lbState.dailyDate);
+      lbState.dailyDate = activeDate;
+      const ago = daysAgoFromToday(activeDate);
+      const dateIn = document.getElementById("lbDateInput");
+      if (dateIn) {
+        dateIn.min = MIN_ARCHIVE_DATE;
+        dateIn.max = today;
+        dateIn.value = activeDate;
+      }
+      const nextBtn = document.getElementById("btnLbNextDay");
+      if (nextBtn) nextBtn.disabled = activeDate >= today;
+      const prevBtn = document.getElementById("btnLbPrevDay");
+      if (prevBtn) prevBtn.disabled = activeDate <= MIN_ARCHIVE_DATE;
+      const todayBtn = document.getElementById("btnLbToday");
+      if (todayBtn) todayBtn.classList.toggle("hidden", activeDate === today);
+      const badgeEl = document.getElementById("lbDateBadge");
+      if (badgeEl) {
+        badgeEl.textContent = ago === 0 ? t("lbDateToday") : (ago === 1 ? t("lbDateYesterday") : t("lbDateArchive"));
+        badgeEl.classList.toggle("archive", ago >= 2);
+      }
+    }
+  }
   const filterRow = document.getElementById("lbFilterRow");
   const leagueRow = document.getElementById("lbLeagueRow");
   if (filterRow) filterRow.classList.toggle("hidden", isRankedTab);
@@ -423,7 +493,10 @@ export function renderLeaderboardUi() {
     }
   }
   if (!rows.length) {
-    listEl.innerHTML = `<div class="lb-empty">${escapeHtml(t("lbEmpty"))}</div>`;
+    const emptyMsg = (dailyTab && daysAgoFromToday(lbState.dailyDate) >= 2)
+      ? t("lbArchiveEmpty", lbState.dailyDate)
+      : t("lbEmpty");
+    listEl.innerHTML = `<div class="lb-empty">${escapeHtml(emptyMsg)}</div>`;
     return;
   }
 
@@ -465,6 +538,12 @@ export function syncLeaderboardLanguage() {
   setTxt("btnLbRefresh", "lbRefresh");
   setTxt("btnLbSaveNick", "lbSaveNick");
   setTxt("btnOpenLbFromResult", "btnOpenLb");
+  setTxt("btnLbToday", "lbTodayBtn");
+  setTxt("btnLbPlayDate", "lbPlayDateBtn");
+  const prevBtn = document.getElementById("btnLbPrevDay");
+  if (prevBtn) prevBtn.title = t("lbPrevDayTip");
+  const nextBtn = document.getElementById("btnLbNextDay");
+  if (nextBtn) nextBtn.title = t("lbNextDayTip");
 
   const nickIn = document.getElementById("lbNickInput");
   if (nickIn) nickIn.placeholder = t("roomNickPlaceholder");
@@ -506,10 +585,11 @@ export function syncLeaderboardLanguage() {
   renderLeaderboardUi();
 }
 
-export function toggleLeaderboardBar(forceOpen = null, targetTab = null, targetLeague = null) {
+export function toggleLeaderboardBar(forceOpen = null, targetTab = null, targetLeague = null, targetDate = null) {
   const bar = document.getElementById("lbBar");
   if (!bar) return;
   if (targetTab) lbState.tab = targetTab;
+  if (targetDate) lbState.dailyDate = clampArchiveDate(targetDate);
   if (targetLeague === "tap" || targetLeague === "inst") {
     lbState.rankedLeague = targetLeague;
   } else if (targetTab === "ranked") {
@@ -640,6 +720,49 @@ export function initLeaderboard(callbacks = {}) {
       fetchLeaderboardTab("ranked", lbState.inputFilter);
     });
   });
+
+  const btnPrevDay = document.getElementById("btnLbPrevDay");
+  if (btnPrevDay) {
+    btnPrevDay.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      lbState.dailyDate = clampArchiveDate(shiftDateStr(lbState.dailyDate, -1));
+      fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
+    });
+  }
+  const btnNextDay = document.getElementById("btnLbNextDay");
+  if (btnNextDay) {
+    btnNextDay.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      lbState.dailyDate = clampArchiveDate(shiftDateStr(lbState.dailyDate, 1));
+      fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
+    });
+  }
+  const btnToday = document.getElementById("btnLbToday");
+  if (btnToday) {
+    btnToday.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      lbState.dailyDate = getTodayDateStr();
+      fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
+    });
+  }
+  const dateIn = document.getElementById("lbDateInput");
+  if (dateIn) {
+    dateIn.addEventListener("change", (e) => {
+      lbState.dailyDate = clampArchiveDate(e.target.value);
+      e.target.blur();
+      fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
+    });
+  }
+  const btnPlayDate = document.getElementById("btnLbPlayDate");
+  if (btnPlayDate) {
+    btnPlayDate.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      const dateStr = clampArchiveDate(lbState.dailyDate);
+      const isPlus = lbState.tab === "dailyplus";
+      toggleLeaderboardBar(false);
+      cbs.onPlayDailyDate(dateStr, isPlus);
+    });
+  }
 
   syncLeaderboardLanguage();
 }

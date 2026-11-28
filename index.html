@@ -62,7 +62,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261129d" />
+<link rel="stylesheet" href="css/styles.css?v=20261129e" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
@@ -73,11 +73,14 @@
       <h1 class="sheet-title">Rhythm Sight-Reader</h1>
       <p id="brandTagline" class="brand-tagline">오디오 인터페이스 직결 · 어택/서스테인/쉼표 뮤트 실시간 채점 · 설치 없는 리듬·음정 초견</p>
     </div>
-    <select id="langSelect" class="lang-select" title="Language / 언어 / 言語">
-      <option value="ko">🌐 한국어</option>
-      <option value="en">🌐 English</option>
-      <option value="ja">🌐 日本語</option>
-    </select>
+    <div class="top-bar-right">
+      <button id="btnTopGuide" type="button" class="top-guide-btn" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
+      <select id="langSelect" class="lang-select" title="Language / 언어 / 言語">
+        <option value="ko">🌐 한국어</option>
+        <option value="en">🌐 English</option>
+        <option value="ja">🌐 日本語</option>
+      </select>
+    </div>
   </div>
 
   <!-- Main Control Toolbar (Row 1: Primary Controls / Row 2: Settings) -->
@@ -165,7 +168,8 @@
       <div class="group toolbar-inputs">
         <div id="inputGroup" class="tools-wrap">
           <button id="btnInputMenu" type="button" class="input-menu-btn" aria-haspopup="true" aria-expanded="false" title="입력 방식 선택 (단축키 /)">
-            <span id="inputMenuLabel">⌨️ 키</span> <span class="caret-sm">▾</span>
+            <span id="inputMenuPrefix" class="input-menu-prefix">입력 방식</span>
+            <span class="input-menu-val"><span id="inputMenuLabel">⌨️ 키</span> <span class="caret-sm">▾</span></span>
           </button>
           <div id="inputDropdown" class="tools-dropdown input-dropdown hidden" role="menu" aria-label="Input mode">
             <div id="lblInputSec" class="tools-sec-lbl">입력 방식 (단축키 /)</div>
@@ -655,6 +659,18 @@
         <button id="btnLbSaveNick" type="button">닉네임 저장</button>
       </div>
     </div>
+    <div id="lbDateRow" class="lb-date-row">
+      <div class="lb-date-nav">
+        <button id="btnLbPrevDay" type="button" class="lb-date-btn" title="이전 날짜">◀</button>
+        <input id="lbDateInput" class="lb-date-input" type="date" aria-label="Daily archive date" />
+        <button id="btnLbNextDay" type="button" class="lb-date-btn" title="다음 날짜" disabled>▶</button>
+        <button id="btnLbToday" type="button" class="lb-date-today hidden">오늘</button>
+      </div>
+      <div class="lb-date-right">
+        <span id="lbDateBadge" class="lb-date-badge">📅 오늘</span>
+        <button id="btnLbPlayDate" type="button" class="lb-play-date-btn">▶ 이 날짜 도전</button>
+      </div>
+    </div>
     <div id="lbFilterRow" class="lb-filter-row" role="group" aria-label="Input mode filter">
       <button type="button" class="lb-filter-btn active" data-lb-filter="ALL">🌐 전체</button>
       <button type="button" class="lb-filter-btn" data-lb-filter="KEY">⌨️ 키</button>
@@ -916,25 +932,6 @@
     </div>
   </details>
 
-  <!-- Collapsible Detailed Guide -->
-  <details id="guideCard" class="card guide-card">
-    <summary class="guide-summary">
-      <div class="guide-summary-left">
-        <span id="guideSummaryTitle">📖 사용 설명서 &amp; 판정 기준</span>
-        <div class="guide-tour-cta">
-          <button id="btnGuideSpotlight" type="button" class="guide-cta-pill">✨ 하이라이트 설명서</button>
-          <button id="btnGuideGradingTour" type="button" class="guide-cta-pill">🎯 판정 기준</button>
-        </div>
-      </div>
-      <span id="guideToggleHint" class="guide-toggle-hint">글로 보기 ▾</span>
-    </summary>
-    <div id="guideBody" class="guide-body">
-      <div class="guide-sec">
-        <h3>무료 리듬 · 음정 초견 &amp; 박자 연습 사이트 (Rhythm Sight-Reader)</h3>
-        <p>브라우저에서 설치·로그인 없이 바로 6단계 리듬 난이도(정박 기초·8분음표·싱코페이션·16분음표 심화), 5종 박자표(4/4·3/4·2/4·5/4·6/8), 셋잇단음표(3연음), 스타카토, 고스트 노트(데드노트), 재즈 5선보 음정 초견(낮은·높은음자리표) 악보를 무한 생성해 연습할 수 있는 온라인 초견 트레이너입니다. 키보드, USB MIDI, 모바일 터치 패드, 오디오 인터페이스(실제 악기 입력)로 정박 타이밍(ms), 쉼표 뮤트, 서스테인 길이를 실시간 채점하며 데일리 챌린지, 커스텀 악보 에디터, 갭 클릭 메트로놈, 시야 방해 선독 훈련, BPM 러쉬, PNG 점수 자랑 카드를 제공합니다. Free online rhythm &amp; pitch sight-reading trainer, gap click metronome &amp; daily challenge in English, Korean, and Japanese (リズム初見・音程初見・ギャップクリック).</p>
-      </div>
-    </div>
-  </details>
   <!-- Mobile Two-Finger Touch Pad Dock + Fixed Transport Bar -->
   <div id="touchDock" class="touch-dock" aria-label="Mobile controls and two-finger touch pads">
     <div class="dock-controls">
@@ -1001,7 +998,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129d"></script>
+<script type="module" src="js/main.js?v=20261129e"></script>
 </body>
 </html>
 

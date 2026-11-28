@@ -104,13 +104,14 @@ export function syncClickVol(val, persist = true) {
 export function syncGuideUi() {
   const guideCard = document.getElementById("guideCard");
   const guideToggleHint = document.getElementById("guideToggleHint");
+  if (!guideCard || !guideToggleHint) return;
   const opened = guideCard.open;
   guideToggleHint.textContent = opened ? t("guideClose") : t("guideOpen");
 }
 
 export function initToolbarMenus() {
   const guideCard = document.getElementById("guideCard");
-  guideCard.addEventListener("toggle", syncGuideUi);
+  if (guideCard) guideCard.addEventListener("toggle", syncGuideUi);
 
   document.getElementById("btnDiffClose").addEventListener("click", (e) => {
     e.stopPropagation();

@@ -97,6 +97,31 @@ body {
   letter-spacing: -0.005em;
 }
 
+.top-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.top-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border-color: var(--border);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.top-guide-btn:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
 .lang-select {
   font-size: 12px;
   padding: 4px 10px;
@@ -2234,11 +2259,41 @@ button.active .beta-tag {
   opacity: 0.02;
 }
 
-/* Compact Input Mode Dropdown Pill (⌨️ 키 ▾ → KEY / AUDIO / MIDI / PAD) */
-.input-menu-btn {
+/* Compact Input Mode Dropdown Pill ([ 입력 방식 | ⌨️ 키 ▾ ] -> KEY / AUDIO / MIDI / PAD) */
+.toolbar-row.secondary button.input-menu-btn {
+  display: inline-flex;
+  align-items: stretch;
+  padding: 0;
+  height: 31px;
+  overflow: hidden;
+  background: #ffffff;
+  font-weight: 700;
+}
+
+.input-menu-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  background: #f4f4f5;
+  border-right: 1px solid var(--border);
+  letter-spacing: 0.01em;
+}
+
+.input-menu-btn.active .input-menu-prefix {
+  background: rgba(29, 78, 216, 0.08);
+  color: var(--accent);
+  border-right-color: #bfdbfe;
+}
+
+.input-menu-val {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 0 9px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -3565,6 +3620,75 @@ body.has-dock .ach-toast-stack {
   padding: 5px 10px;
   font-size: 12px;
   flex-shrink: 0;
+}
+.lb-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.lb-date-nav,
+.lb-date-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.lb-date-btn {
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 28px;
+  background: #ffffff;
+}
+.lb-date-input {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.lb-date-today {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #eff6ff;
+  color: var(--accent);
+  border-color: #bfdbfe;
+}
+.lb-date-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+.lb-date-badge.archive {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fde68a;
+}
+.lb-play-date-btn {
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+.lb-play-date-btn:hover {
+  background: #2b2b2b;
+  color: #ffffff;
 }
 .lb-filter-row {
   display: flex;

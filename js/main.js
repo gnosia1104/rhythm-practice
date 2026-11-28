@@ -33,7 +33,7 @@ import {
 } from "./editor.js?v=20261128p";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
-} from "./tour.js?v=20261129a";
+} from "./tour.js?v=20261129e";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";
@@ -71,7 +71,7 @@ import {
 } from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261128af";
+} from "./leaderboard.js?v=20261129e";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,
@@ -97,7 +97,7 @@ import {
 import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261128au";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
-} from "./toolbar-menus.js?v=20261129d";
+} from "./toolbar-menus.js?v=20261129e";
 import { initKeyboard } from "./keyboard.js?v=20261128ar";
 
 function resetTargets() {
@@ -1234,6 +1234,8 @@ function applyLanguage(lang) {
   document.getElementById("btnInAudio").textContent = t("btnInAudio");
   document.getElementById("btnInMidi").textContent = t("btnInMidi");
   document.getElementById("btnTouchPad").textContent = t("btnPad");
+  const inPrefix = document.getElementById("inputMenuPrefix");
+  if (inPrefix) inPrefix.textContent = t("inputMenuPrefix");
   const inSec = document.getElementById("lblInputSec");
   if (inSec) inSec.textContent = t("inputSecLbl");
   document.getElementById("lblClickVol").textContent = t("lblClickVol");
@@ -1362,8 +1364,6 @@ function applyLanguage(lang) {
   }
   document.getElementById("tapHint").innerHTML = t("tapHintHtml");
   document.getElementById("legendLine").innerHTML = t("legendHtml");
-  document.getElementById("guideSummaryTitle").textContent = t("guideTitle");
-  document.getElementById("guideBody").innerHTML = t("guideHtml");
   document.getElementById("padGhostSub").textContent = t("padGhostSub");
   document.getElementById("padLeftSub").textContent = t("padLeftSub");
   document.getElementById("padRightSub").textContent = t("padRightSub");
@@ -2149,7 +2149,7 @@ initResultsUi({
       const targetTab = app.endlessMode
         ? (app.suddenDeath ? "endless_sd3" : "endless")
         : (app.dailyDate ? (app.dailyPlus ? "dailyplus" : "daily") : "daily");
-      toggleLeaderboardBar(true, targetTab);
+      toggleLeaderboardBar(true, targetTab, null, app.dailyDate || null);
     }
     document.getElementById("lbBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   },
@@ -2406,6 +2406,11 @@ initLeaderboard({
   onSyncRankedNickname: async (nick) => {
     if (!isOfficialRankedSignedIn()) return false;
     return saveRankedNickname(nick);
+  },
+  onPlayDailyDate: (dateStr, isPlus) => {
+    if (isRoomPlaying() || isRoomGuest()) return;
+    loadDailyChallenge(dateStr, Boolean(isPlus));
+    document.querySelector(".sheet-paper")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   },
 });
 initJuice({
