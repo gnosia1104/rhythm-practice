@@ -1392,7 +1392,7 @@ function applyLanguage(lang) {
 
 async function applyInputToggles(nextKey, nextAudio, nextPad) {
   // Keep at least one input method active
-  if (!nextKey && !nextAudio && !nextPad) {
+  if (!nextKey && !nextAudio && !nextPad && !app.midiOn) {
     nextKey = true;
   }
   const prevAudio = app.audioOn;
@@ -1414,13 +1414,24 @@ async function applyInputToggles(nextKey, nextAudio, nextPad) {
 }
 
 async function cycleInputMode() {
-  // Keyboard shortcut '/' cycles: KEY -> AUDIO -> BOTH -> KEY
-  if (app.keyOn && !app.audioOn) {
-    await applyInputToggles(false, true, app.showTouchDock);
-  } else if (!app.keyOn && app.audioOn) {
-    await applyInputToggles(true, true, app.showTouchDock);
+  // Keyboard shortcut '/' cycles all 4 toolbar input modes: KEY -> AUDIO -> MIDI -> PAD -> KEY
+  if (app.audioOn) {
+    const res = await startMidiInput();
+    if (res.ok) {
+      setHitBadge(res.devices.length ? t("midiConnected", res.devices[0]) : t("midiNoDevice"), res.devices.length ? "tight" : "warn");
+      await applyInputToggles(false, false, false);
+    } else {
+      // Browser without Web MIDI (e.g., Safari/Firefox): skip MIDI cleanly to PAD
+      await applyInputToggles(false, false, true);
+    }
+  } else if (app.midiOn) {
+    stopMidiInput();
+    await applyInputToggles(false, false, true);
+  } else if (app.showTouchDock && !app.keyOn) {
+    await applyInputToggles(true, false, false);
   } else {
-    await applyInputToggles(true, false, app.showTouchDock);
+    if (app.midiOn) stopMidiInput();
+    await applyInputToggles(false, true, false);
   }
 }
 
@@ -1911,6 +1922,8 @@ document.getElementById("btnInMidi").addEventListener("click", async (e) => {
   e.currentTarget.blur();
   if (app.midiOn) {
     stopMidiInput();
+    if (!app.keyOn && !app.audioOn && !app.showTouchDock) app.keyOn = true;
+    app.inputMode = deriveInputMode();
     updateMeta();
     return;
   }
@@ -1922,6 +1935,7 @@ document.getElementById("btnInMidi").addEventListener("click", async (e) => {
   } else {
     setHitBadge(t("midiNoDevice"), "warn");
   }
+  app.inputMode = deriveInputMode();
   updateMeta();
 });
 document.getElementById("btnPrint").addEventListener("click", () => window.print());
