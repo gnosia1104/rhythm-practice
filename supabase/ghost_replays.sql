@@ -289,10 +289,11 @@ create or replace function public.submit_ghost_replay(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, auth
 as $$
 declare
   v_uid           uuid := auth.uid();
+  v_is_anon       boolean := true;
   v_key           text := btrim(coalesce(p_chart_key, ''));
   v_nick          text := btrim(regexp_replace(coalesce(p_nickname, ''), '\s+', ' ', 'g'));
   v_nick_fallback boolean := false;
@@ -309,6 +310,19 @@ begin
 
   if v_key = '' or length(v_key) > 64 or v_key !~ '^(daily:[0-9]{4}-[0-9]{2}-[0-9]{2}|dailyplus:[0-9]{4}-[0-9]{2}-[0-9]{2}|ranked:((tap|inst):)?(cu|fe|ni|co|ti|ag|pd|au|pt|ir|os|bronze|silver|gold|platinum|master):([0-9]{4}-W[0-9]{2}:[0-9]|[0-9]{4}-[0-9]{2}-[0-9]{2}:[0-9]))$' then
     raise exception 'invalid_chart_key' using errcode = '22023';
+  end if;
+
+  -- Official Ranked ghost pool requires a real signed-in account (non-anonymous).
+  -- Daily & Daily+ ghost replays remain 100% open without login.
+  if v_key like 'ranked:%' then
+    select coalesce(u.is_anonymous, true)
+    into v_is_anon
+    from auth.users u
+    where u.id = v_uid;
+
+    if not found or v_is_anon then
+      raise exception 'account_required' using errcode = '42501';
+    end if;
   end if;
 
   if v_tier not in ('bronze', 'silver', 'gold', 'platinum', 'master') then

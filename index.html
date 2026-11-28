@@ -61,7 +61,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128v" />
+<link rel="stylesheet" href="css/styles.css?v=20261128ac" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io"></script>
 </head>
 <body>
@@ -698,11 +698,14 @@
       <div class="group">
         <strong id="lblRankedTitle">👻 레이팅전 &amp; 1:1 고스트 대결</strong>
         <span id="rankedLeaguePill" class="ranked-league-pill league-tap">⌨️ 탭 리그</span>
-        <span id="rankedTierPill" class="ranked-tier-pill">🥉 브론즈 · 500 RP</span>
+        <span id="rankedTierPill" class="ranked-tier-pill">🎸 니켈(Ni) 3 · 체험</span>
       </div>
-      <div class="group">
-        <span id="rankedOtherLeague" class="ranked-other-league">🎸 악기 🥉 500</span>
-        <span id="rankedStatsText" class="ranked-stats">0승 0패 · 최고 0연승 · 고스트 격파 0회</span>
+      <div class="group ranked-auth-group">
+        <span id="rankedAuthBadge" class="ranked-auth-badge guest">🧪 체험 모드 (RP 미반영)</span>
+        <button id="btnRankedGoogleSignIn" type="button" class="ranked-google-btn">🔐 Google 로그인</button>
+        <button id="btnRankedSignOut" type="button" class="ranked-signout-btn hidden">로그아웃</button>
+        <span id="rankedOtherLeague" class="ranked-other-league hidden">🎸 악기 🎸Ni3 (500)</span>
+        <span id="rankedStatsText" class="ranked-stats">체험 모드 · 로그인 시 공식 RP·전적 서버 저장</span>
         <button id="btnRankedClose" type="button" class="cal-close" title="닫기">✕</button>
       </div>
     </div>
@@ -903,7 +906,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128ab"></script>
+<script type="module" src="js/main.js?v=20261128ac"></script>
 </body>
 </html>
 

@@ -1,0 +1,257 @@
+-- ============================================================================
+-- Rhythm Sight-Reader: Server-Authoritative Ranked Profiles (Google Auth Only)
+-- ============================================================================
+-- Run this ONCE in Supabase SQL Editor (alongside leaderboard.sql & ghost_replays.sql).
+--
+-- Security design:
+-- 1. Only real authenticated accounts (auth.users.is_anonymous = false, e.g. Google OAuth)
+--    can read/write official Ranked RP, wins, losses, and streaks.
+-- 2. First login starts cleanly and fairly at 500 RP (Ni 3) for both leagues (tap & inst).
+-- 3. All RP math (Elo + win-streak bonus) runs server-side inside SECURITY DEFINER RPC
+--    so client-side localStorage tampering is impossible.
+-- 4. Zero direct table access for anon/authenticated (RLS enabled, grants revoked).
+-- ============================================================================
+
+create table if not exists public.ranked_profiles (
+  user_id         uuid not null,
+  league          text not null,
+  nickname        text not null default '',
+  rp              integer not null default 500,
+  peak_rp         integer not null default 500,
+  wins            integer not null default 0,
+  losses          integer not null default 0,
+  draws           integer not null default 0,
+  streak          integer not null default 0,
+  best_streak     integer not null default 0,
+  ghost_wins      integer not null default 0,
+  real_ghost_wins integer not null default 0,
+  updated_at      timestamptz not null default now(),
+  constraint ranked_profiles_pkey primary key (user_id, league),
+  constraint chk_rp_league check (league in ('tap', 'inst')),
+  constraint chk_rp_range check (rp >= 0 and rp <= 5000),
+  constraint chk_peak_rp_range check (peak_rp >= 0 and peak_rp <= 5000),
+  constraint chk_rp_counts check (
+    wins >= 0 and losses >= 0 and draws >= 0
+    and streak >= 0 and best_streak >= 0
+    and ghost_wins >= 0 and real_ghost_wins >= 0
+  )
+);
+
+create index if not exists idx_ranked_profiles_league_rp
+  on public.ranked_profiles (league, rp desc, wins desc, updated_at asc);
+
+alter table public.ranked_profiles enable row level security;
+
+revoke all on table public.ranked_profiles from public, anon, authenticated;
+
+-- 1) Read/Initialize caller's official Ranked profiles (tap & inst, fresh 500 RP = Ni 3)
+create or replace function public.get_my_ranked_profiles()
+returns table (
+  league          text,
+  nickname        text,
+  rp              integer,
+  peak_rp         integer,
+  wins            integer,
+  losses          integer,
+  draws           integer,
+  streak          integer,
+  best_streak     integer,
+  ghost_wins      integer,
+  real_ghost_wins integer,
+  updated_at      timestamptz
+)
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_uid     uuid := auth.uid();
+  v_is_anon boolean := true;
+begin
+  if v_uid is null then
+    raise exception 'account_required' using errcode = '42501';
+  end if;
+
+  select coalesce(u.is_anonymous, true)
+  into v_is_anon
+  from auth.users u
+  where u.id = v_uid;
+
+  if not found or v_is_anon then
+    raise exception 'account_required' using errcode = '42501';
+  end if;
+
+  insert into public.ranked_profiles (user_id, league)
+  values (v_uid, 'tap'), (v_uid, 'inst')
+  on conflict (user_id, league) do nothing;
+
+  return query
+  select
+    p.league,
+    p.nickname,
+    p.rp,
+    p.peak_rp,
+    p.wins,
+    p.losses,
+    p.draws,
+    p.streak,
+    p.best_streak,
+    p.ghost_wins,
+    p.real_ghost_wins,
+    p.updated_at
+  from public.ranked_profiles p
+  where p.user_id = v_uid
+  order by p.league asc;
+end;
+$$;
+
+-- 2) Authoritative Server-Side Ranked Match Settlement (Elo + Streak Bonus)
+create or replace function public.record_ranked_match(
+  p_league     text,
+  p_nickname   text,
+  p_outcome    text,
+  p_opp_rating integer,
+  p_opp_source text,
+  p_chart_key  text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_uid        uuid := auth.uid();
+  v_is_anon    boolean := true;
+  v_league     text := lower(btrim(coalesce(p_league, 'tap')));
+  v_outcome    text := upper(btrim(coalesce(p_outcome, '')));
+  v_src        text := upper(btrim(coalesce(p_opp_source, 'AI')));
+  v_opp_rating integer := greatest(0, least(5000, coalesce(p_opp_rating, 500)));
+  v_nick       text := btrim(regexp_replace(coalesce(p_nickname, ''), '\s+', ' ', 'g'));
+  v_row        public.ranked_profiles%rowtype;
+  v_gap        integer := 0;
+  v_elo        integer := 0;
+  v_streak_bon integer := 0;
+  v_delta      integer := 0;
+  v_new_rp     integer := 500;
+  v_new_peak   integer := 500;
+  v_new_wins   integer := 0;
+  v_new_losses integer := 0;
+  v_new_draws  integer := 0;
+  v_new_streak integer := 0;
+  v_new_best   integer := 0;
+  v_new_gw     integer := 0;
+  v_new_rgw    integer := 0;
+begin
+  if v_uid is null then
+    raise exception 'account_required' using errcode = '42501';
+  end if;
+
+  select coalesce(u.is_anonymous, true)
+  into v_is_anon
+  from auth.users u
+  where u.id = v_uid;
+
+  if not found or v_is_anon then
+    raise exception 'account_required' using errcode = '42501';
+  end if;
+
+  if v_league not in ('tap', 'inst') then
+    raise exception 'invalid_league' using errcode = '22023';
+  end if;
+  if v_outcome not in ('WIN', 'LOSE', 'DRAW') then
+    raise exception 'invalid_outcome' using errcode = '22023';
+  end if;
+  if v_src not in ('REAL', 'AI', 'FRIEND', 'PB') then
+    v_src := 'AI';
+  end if;
+
+  if v_nick = '' or length(v_nick) > 16 or not public.is_clean_nickname(v_nick, 16) then
+    v_nick := 'Player-' || upper(substr(replace(v_uid::text, '-', ''), 1, 4));
+  end if;
+
+  insert into public.ranked_profiles (user_id, league, nickname)
+  values (v_uid, v_league, v_nick)
+  on conflict (user_id, league) do nothing;
+
+  select * into v_row
+  from public.ranked_profiles
+  where user_id = v_uid and league = v_league
+  for update;
+
+  -- Prevent rapid replay/spam submissions (3-second per-league cooldown after at least 1 match)
+  if (v_row.wins + v_row.losses + v_row.draws) > 0
+     and v_row.updated_at > now() - interval '3 seconds' then
+    raise exception 'rate_limited' using errcode = 'P0001';
+  end if;
+
+  v_gap := v_opp_rating - v_row.rp;
+  v_elo := greatest(-8, least(12, round(v_gap::numeric / 45.0)::integer));
+
+  v_new_wins   := v_row.wins;
+  v_new_losses := v_row.losses;
+  v_new_draws  := v_row.draws;
+  v_new_streak := v_row.streak;
+  v_new_best   := v_row.best_streak;
+  v_new_gw     := v_row.ghost_wins;
+  v_new_rgw    := v_row.real_ghost_wins;
+
+  if v_outcome = 'WIN' then
+    v_new_wins   := v_row.wins + 1;
+    v_new_streak := v_row.streak + 1;
+    v_new_best   := greatest(v_row.best_streak, v_new_streak);
+    v_streak_bon := least(10, (v_new_streak - 1) * 3);
+    v_delta      := greatest(18, least(45, 26 + v_elo + v_streak_bon));
+    v_new_rp     := least(5000, v_row.rp + v_delta);
+    v_new_gw     := v_row.ghost_wins + 1;
+    if v_src in ('REAL', 'FRIEND') then
+      v_new_rgw  := v_row.real_ghost_wins + 1;
+    end if;
+  elsif v_outcome = 'DRAW' then
+    v_new_draws := v_row.draws + 1;
+    v_delta     := 8;
+    v_new_rp    := least(5000, v_row.rp + v_delta);
+  else
+    v_new_losses := v_row.losses + 1;
+    v_new_streak := 0;
+    v_delta      := -greatest(8, least(18, 14 - round(v_elo::numeric / 2.0)::integer));
+    v_new_rp     := greatest(0, v_row.rp + v_delta);
+  end if;
+
+  v_new_peak := greatest(v_row.peak_rp, v_new_rp);
+
+  update public.ranked_profiles
+  set
+    nickname        = v_nick,
+    rp              = v_new_rp,
+    peak_rp         = v_new_peak,
+    wins            = v_new_wins,
+    losses          = v_new_losses,
+    draws           = v_new_draws,
+    streak          = v_new_streak,
+    best_streak     = v_new_best,
+    ghost_wins      = v_new_gw,
+    real_ghost_wins = v_new_rgw,
+    updated_at      = now()
+  where user_id = v_uid and league = v_league;
+
+  return jsonb_build_object(
+    'league', v_league,
+    'rp', v_new_rp,
+    'peak_rp', v_new_peak,
+    'rp_delta', v_delta,
+    'wins', v_new_wins,
+    'losses', v_new_losses,
+    'draws', v_new_draws,
+    'streak', v_new_streak,
+    'best_streak', v_new_best,
+    'ghost_wins', v_new_gw,
+    'real_ghost_wins', v_new_rgw
+  );
+end;
+$$;
+
+revoke all on function public.get_my_ranked_profiles() from public, anon, authenticated;
+grant execute on function public.get_my_ranked_profiles() to authenticated;
+
+revoke all on function public.record_ranked_match(text, text, text, integer, text, text) from public, anon, authenticated;
+grant execute on function public.record_ranked_match(text, text, text, integer, text, text) to authenticated;
