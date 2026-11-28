@@ -1320,7 +1320,8 @@ function applyLanguage(lang) {
     calMsg.style.color = "var(--muted)";
     calMsg.textContent = t("calIdleMsg");
   }
-  document.getElementById("statusSub").textContent = t("statusSub");
+  const statusSubEl = document.getElementById("statusSub");
+  if (statusSubEl) statusSubEl.textContent = t("statusSub");
 
   document.getElementById("lblAudioTitle").textContent = t("audioTitle");
   document.getElementById("btnAudioReconnect").textContent = t("btnReconnect");
