@@ -61,7 +61,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128ac" />
+<link rel="stylesheet" href="css/styles.css?v=20261128ad" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io"></script>
 </head>
 <body>
@@ -702,6 +702,12 @@
       </div>
       <div class="group ranked-auth-group">
         <span id="rankedAuthBadge" class="ranked-auth-badge guest">🧪 체험 모드 (RP 미반영)</span>
+        <button id="btnRankedEditNick" type="button" class="ranked-nick-btn hidden" title="랭킹/고스트에 표시될 닉네임 변경">✏️ 닉네임</button>
+        <span id="rankedNickEditor" class="ranked-nick-editor hidden">
+          <input id="rankedNickInput" type="text" maxlength="16" placeholder="닉네임 (실명 비공개)" autocomplete="off" />
+          <button id="btnRankedSaveNick" type="button" class="primary">저장</button>
+          <button id="btnRankedCancelNick" type="button">취소</button>
+        </span>
         <button id="btnRankedGoogleSignIn" type="button" class="ranked-google-btn">🔐 Google 로그인</button>
         <button id="btnRankedSignOut" type="button" class="ranked-signout-btn hidden">로그아웃</button>
         <span id="rankedOtherLeague" class="ranked-other-league hidden">🎸 악기 🎸Ni3 (500)</span>
@@ -906,7 +912,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128ac"></script>
+<script type="module" src="js/main.js?v=20261128ad"></script>
 </body>
 </html>
 

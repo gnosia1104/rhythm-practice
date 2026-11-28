@@ -250,8 +250,58 @@ begin
 end;
 $$;
 
+-- 3) Update caller's custom public nickname (never exposes Google real name)
+--    Syncs across both ranked_profiles leagues & caller's existing ghost_replays!
+create or replace function public.update_ranked_nickname(
+  p_nickname text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_uid     uuid := auth.uid();
+  v_is_anon boolean := true;
+  v_nick    text := btrim(regexp_replace(coalesce(p_nickname, ''), '\s+', ' ', 'g'));
+begin
+  if v_uid is null then
+    raise exception 'account_required' using errcode = '42501';
+  end if;
+
+  select coalesce(u.is_anonymous, true)
+  into v_is_anon
+  from auth.users u
+  where u.id = v_uid;
+
+  if not found or v_is_anon then
+    raise exception 'account_required' using errcode = '42501';
+  end if;
+
+  if v_nick = '' or length(v_nick) > 16 or not public.is_clean_nickname(v_nick, 16) then
+    raise exception 'invalid_nickname' using errcode = '22023';
+  end if;
+
+  insert into public.ranked_profiles (user_id, league, nickname)
+  values (v_uid, 'tap', v_nick), (v_uid, 'inst', v_nick)
+  on conflict (user_id, league) do update
+    set nickname = excluded.nickname,
+        updated_at = now();
+
+  -- Also update caller's existing ghost replays so previous runs show the new handle (never real name)
+  update public.ghost_replays
+  set nickname = v_nick
+  where user_id = v_uid;
+
+  return jsonb_build_object('ok', true, 'nickname', v_nick);
+end;
+$$;
+
 revoke all on function public.get_my_ranked_profiles() from public, anon, authenticated;
 grant execute on function public.get_my_ranked_profiles() to authenticated;
 
 revoke all on function public.record_ranked_match(text, text, text, integer, text, text) from public, anon, authenticated;
 grant execute on function public.record_ranked_match(text, text, text, integer, text, text) to authenticated;
+
+revoke all on function public.update_ranked_nickname(text) from public, anon, authenticated;
+grant execute on function public.update_ranked_nickname(text) to authenticated;

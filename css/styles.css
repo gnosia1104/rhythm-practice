@@ -3977,6 +3977,37 @@ body.has-dock .ach-toast-stack {
   color: var(--red) !important;
   border-color: var(--red) !important;
 }
+.ranked-nick-btn {
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 999px !important;
+}
+.ranked-nick-btn:hover:not(:disabled) {
+  background: #dbeafe !important;
+}
+.ranked-nick-editor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ranked-nick-editor input {
+  width: 132px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1.5px solid #8b5cf6;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+}
+.ranked-nick-editor button {
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+}
 
 .ghost-hud {
   display: grid;

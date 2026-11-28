@@ -93,6 +93,8 @@ function makeEmptyLeagueProfile() {
 export const rankedState = {
   open: false,
   account: null,        // { id, email, name, provider } when signed in with Google; null = Guest Trial
+  serverNickname: "",   // Custom public game handle synced from Supabase ranked_profiles (never Google real name)
+  editingNick: false,
   authReady: false,
   authBusy: false,
   profileSynced: false,
@@ -119,6 +121,18 @@ export const rankedState = {
 
 export function isOfficialRankedSignedIn() {
   return Boolean(rankedState.account && rankedState.account.id);
+}
+
+// Public handle used in Ranked UI, Ghosts & Leaderboard — NEVER exposes Google real name!
+export function getRankedDisplayNickname() {
+  const serverNick = String(rankedState.serverNickname || "").trim();
+  if (serverNick) return serverNick.slice(0, 16);
+  const localNick = loadSavedNickname();
+  if (localNick) return localNick;
+  if (rankedState.account && rankedState.account.id) {
+    return `Player-${rankedState.account.id.replace(/-/g, "").slice(0, 4).toUpperCase()}`;
+  }
+  return `Player-${getPersistentClientId().slice(-4)}`;
 }
 
 let cbs = {
@@ -786,7 +800,7 @@ async function submitGhostReplayOnline({ chartKey, leagueId, score, maxScore, ac
     if (!sb) return;
     const prof = getLeagueProfile(leagueId);
     const tier = getTierForRp(prof.rp);
-    const nick = loadSavedNickname() || (rankedState.account && rankedState.account.name) || `Player-${getPersistentClientId().slice(-4)}`;
+    const nick = getRankedDisplayNickname();
     const b64 = encodeGhostReplayBytes(targets, restErrs, extraHits);
     await sb.rpc("submit_ghost_replay", {
       p_chart_key: chartKey,
@@ -823,9 +837,13 @@ export async function syncServerRankedProfiles() {
     if (error || !Array.isArray(data)) return false;
     let totalGhostWins = 0;
     let totalRealGhostWins = 0;
+    let foundServerNick = "";
     for (const row of data) {
       const lg = row.league === "inst" ? "inst" : "tap";
       const prevRecent = (rankedState.leagues[lg]?.recentKeys || []).slice(-10);
+      if (row.nickname && String(row.nickname).trim() && !foundServerNick) {
+        foundServerNick = String(row.nickname).trim().slice(0, 16);
+      }
       rankedState.leagues[lg] = {
         rp: Math.max(0, Math.min(5000, Math.round(Number(row.rp ?? 500)))),
         peakRp: Math.max(0, Math.min(5000, Math.round(Number(row.peak_rp ?? 500)))),
@@ -838,6 +856,13 @@ export async function syncServerRankedProfiles() {
       };
       totalGhostWins += Math.max(0, Number(row.ghost_wins) || 0);
       totalRealGhostWins += Math.max(0, Number(row.real_ghost_wins) || 0);
+    }
+    if (foundServerNick) {
+      rankedState.serverNickname = foundServerNick;
+      saveNickname(foundServerNick);
+    } else if (!loadSavedNickname()) {
+      // Brand-new Google user with no custom nickname yet -> gently open inline handle editor (never expose real name!)
+      rankedState.editingNick = true;
     }
     rankedState.ghostWins = Math.max(rankedState.ghostWins, totalGhostWins);
     rankedState.realGhostWins = Math.max(rankedState.realGhostWins, totalRealGhostWins);
@@ -855,7 +880,7 @@ async function recordRankedMatchOnline({ leagueId, outcome, oppRating, oppSource
   try {
     const sb = await getSupabaseClient();
     if (!sb) return null;
-    const nick = loadSavedNickname() || (rankedState.account && rankedState.account.name) || `Player-${getPersistentClientId().slice(-4)}`;
+    const nick = getRankedDisplayNickname();
     const { data, error } = await sb.rpc("record_ranked_match", {
       p_league: leagueId === "inst" ? "inst" : "tap",
       p_nickname: nick,
@@ -884,6 +909,42 @@ async function recordRankedMatchOnline({ leagueId, outcome, oppRating, oppSource
   }
 }
 
+export async function saveRankedNickname(rawNick) {
+  const clean = String(rawNick || "").trim().replace(/\s+/g, " ").slice(0, 16);
+  if (!clean) {
+    setRankedMsg(t("rankedNickEmptyMsg"), "var(--amber)");
+    return false;
+  }
+  if (isOfficialRankedSignedIn() && isSupabaseConfigured()) {
+    try {
+      const sb = await getSupabaseClient();
+      if (sb) {
+        const { error } = await sb.rpc("update_ranked_nickname", { p_nickname: clean });
+        if (error) {
+          const msg = String(error.message || "");
+          if (msg.includes("invalid_nickname")) {
+            setRankedMsg(t("rankedNickInvalidMsg"), "var(--red)");
+            return false;
+          }
+          // If RPC not yet deployed on Supabase, still persist locally cleanly
+        }
+      }
+    } catch (_) {}
+  }
+  saveNickname(clean);
+  rankedState.serverNickname = clean;
+  rankedState.editingNick = false;
+  // Keep Leaderboard & Multiplayer Room nickname inputs synced on the same page
+  const lbNick = document.getElementById("lbNickInput");
+  if (lbNick && lbNick.value !== clean) lbNick.value = clean;
+  const roomNick = document.getElementById("roomNickInput");
+  if (roomNick && roomNick.value !== clean) roomNick.value = clean;
+
+  setRankedMsg(t("rankedNickSavedMsg", clean), "var(--green)");
+  renderRankedUi();
+  return true;
+}
+
 async function applyAuthAccount(account, { silent = false } = {}) {
   const prevId = rankedState.account ? rankedState.account.id : null;
   const nextId = account ? account.id : null;
@@ -892,15 +953,16 @@ async function applyAuthAccount(account, { silent = false } = {}) {
 
   if (nextId && nextId !== prevId) {
     resetLeaguesToFreshPreview();
-    if (!loadSavedNickname() && account.name) {
-      saveNickname(account.name);
-    }
+    rankedState.serverNickname = "";
+    rankedState.editingNick = false;
     await syncServerRankedProfiles();
     if (!silent && !rankedState.activeGhost) {
-      setRankedMsg(t("rankedSignedInWelcome", account.name), "var(--green)");
+      setRankedMsg(t("rankedSignedInWelcome", getRankedDisplayNickname()), "var(--green)");
     }
   } else if (!nextId && prevId) {
     resetLeaguesToFreshPreview();
+    rankedState.serverNickname = "";
+    rankedState.editingNick = false;
     if (!silent && !rankedState.activeGhost) {
       setRankedMsg(t("rankedSignedOutMsg"), "var(--muted)");
     }
@@ -946,7 +1008,7 @@ export async function hydrateRankedAuth(autoReopenCheck = false) {
         } catch (_) {}
         if (shouldOpen) {
           toggleRankedBar(true);
-          if (account) setRankedMsg(t("rankedSignedInWelcome", account.name), "var(--green)");
+          if (account) setRankedMsg(t("rankedSignedInWelcome", getRankedDisplayNickname()), "var(--green)");
         }
       }
     }
@@ -1492,19 +1554,37 @@ export function renderRankedUi() {
     ? Math.max(0, Math.min(100, ((shownRp - divInfo.minRp) / Math.max(1, nextRp - divInfo.minRp)) * 100))
     : 100;
 
-  // Auth / Guest Trial strip
+  // Auth / Guest Trial strip + Custom Nickname Editor (never exposes Google real name)
   const authBadge = document.getElementById("rankedAuthBadge");
+  const btnEditNick = document.getElementById("btnRankedEditNick");
+  const nickEditor = document.getElementById("rankedNickEditor");
+  const nickInput = document.getElementById("rankedNickInput");
+  const btnSaveNick = document.getElementById("btnRankedSaveNick");
+  const btnCancelNick = document.getElementById("btnRankedCancelNick");
   const btnSignIn = document.getElementById("btnRankedGoogleSignIn");
   const btnSignOut = document.getElementById("btnRankedSignOut");
   if (authBadge) {
     if (official) {
-      authBadge.textContent = t("rankedAccountSignedIn", rankedState.account.name);
+      authBadge.textContent = t("rankedAccountSignedIn", getRankedDisplayNickname());
       authBadge.className = "ranked-auth-badge signed-in";
     } else {
       authBadge.textContent = t("rankedAccountGuest");
       authBadge.className = "ranked-auth-badge guest";
     }
   }
+  if (btnEditNick) {
+    btnEditNick.classList.toggle("hidden", !official || rankedState.editingNick);
+    btnEditNick.disabled = isRankedLocked();
+    btnEditNick.textContent = t("rankedEditNickBtn");
+  }
+  if (nickEditor) {
+    nickEditor.classList.toggle("hidden", !official || !rankedState.editingNick);
+  }
+  if (nickInput) {
+    nickInput.placeholder = t("rankedNickPlaceholder");
+  }
+  if (btnSaveNick) btnSaveNick.textContent = t("rankedSaveNickBtn");
+  if (btnCancelNick) btnCancelNick.textContent = t("rankedCancelNickBtn");
   if (btnSignIn) {
     btnSignIn.classList.toggle("hidden", official);
     btnSignIn.disabled = rankedState.authBusy;
@@ -1649,6 +1729,48 @@ export function initRanked(callbacks = {}) {
     btnSignOut.addEventListener("click", (e) => {
       e.currentTarget.blur();
       handleGoogleSignOutClick();
+    });
+  }
+  const btnEditNick = document.getElementById("btnRankedEditNick");
+  const nickInput = document.getElementById("rankedNickInput");
+  const btnSaveNick = document.getElementById("btnRankedSaveNick");
+  const btnCancelNick = document.getElementById("btnRankedCancelNick");
+  if (btnEditNick) {
+    btnEditNick.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      rankedState.editingNick = true;
+      renderRankedUi();
+      if (nickInput) {
+        const cur = rankedState.serverNickname || loadSavedNickname() || "";
+        nickInput.value = cur;
+        nickInput.focus();
+        nickInput.select();
+      }
+    });
+  }
+  if (btnSaveNick) {
+    btnSaveNick.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      saveRankedNickname(nickInput ? nickInput.value : "");
+    });
+  }
+  if (btnCancelNick) {
+    btnCancelNick.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      rankedState.editingNick = false;
+      renderRankedUi();
+    });
+  }
+  if (nickInput) {
+    nickInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveRankedNickname(nickInput.value);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        rankedState.editingNick = false;
+        renderRankedUi();
+      }
     });
   }
 
