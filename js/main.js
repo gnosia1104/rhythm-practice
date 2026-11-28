@@ -91,7 +91,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, handleMidiNoteOn, syncPitchUi, initPitchUi,
 } from "./pitch-ui.js?v=20261128af";
-import { drawDistribution, renderLog, initResultsUi } from "./results-ui.js";
+import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261128aj";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261128ah";
@@ -888,6 +888,7 @@ function finalizeRun() {
   document.getElementById("btnBragCard").classList.remove("hidden");
   resetJuiceCombo();
   renderLog();
+  syncResultsCardSummary(true);
   clearFadeOutClasses();
 
   // Pitch BETA post-run summary (Audio pitch-class accuracy)
@@ -1360,6 +1361,7 @@ function applyLanguage(lang) {
   }
   renderLog();
   syncGuideUi();
+  syncResultsCardSummary(false);
   syncTourButtonsLanguage();
   syncRoomLanguage();
   syncEndlessLanguage();

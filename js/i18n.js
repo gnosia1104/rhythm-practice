@@ -186,7 +186,7 @@ export const I18N = {
         chips: ["🧭 3단계 오디오 셋업", "🔇 노이즈 자동 보정", "macOS 표준 모드", "⏱ 16박 지연 보정"],
       },
       {
-        target: ".results-grid",
+        target: "#resultsCard",
         title: "📖 6. 타이밍 분포 · 재도전 · 글로벌 랭킹",
         body: "완주 후 −150ms~+150ms 분포 차트에서 러시/드래그 성향을 확인하고, 최근 기록 표의 난이도 셀을 클릭하면 같은 악보를 다시 칠 수 있습니다. 데일리·엔드리스·랭크 매치 기록은 글로벌 리더보드에 등록되며 🖼️ 이미지 카드로 공유할 수 있습니다.",
         chips: ["타이밍 분포 차트", "기록 클릭 재도전", "🏆 글로벌 리더보드", "🖼️ PNG 자랑 카드"],
@@ -709,6 +709,10 @@ export const I18N = {
     guideTitle: "📖 사용 설명서 & 판정 기준",
     guideOpen: "글로 보기 ▾",
     guideClose: "접기 ▴",
+    resultsSummaryTitle: "📊 타이밍 분포 & 최근 기록",
+    resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt}회`,
+    resultsToggleOpen: "펼치기 ▾",
+    resultsToggleClose: "접기 ▴",
     guideHtml: `
       <div class="guide-sec">
         <h3>1. 기본 연습 방법</h3>
@@ -955,7 +959,7 @@ export const I18N = {
         chips: ["🧭 3-Step Setup Wizard", "🔇 Auto Noise Cal", "macOS Standard Mode", "⏱ 16-Beat Sync Cal"],
       },
       {
-        target: ".results-grid",
+        target: "#resultsCard",
         title: "📖 6. Timing Distribution, Replay & Rankings",
         body: "Inspect your rush/drag spread (−150ms..+150ms) after each take, click any past score in the Practice Log to replay it, climb the Global Leaderboard (Daily, Endless & Ranked Top 50), and share a 🖼️ PNG Score Card.",
         chips: ["Timing Distribution", "Click Log to Replay", "🏆 Global Leaderboard", "🖼️ PNG Share Card"],
@@ -1478,6 +1482,10 @@ export const I18N = {
     guideTitle: "📖 User Guide & Grading Reference",
     guideOpen: "Read Text ▾",
     guideClose: "Close ▴",
+    resultsSummaryTitle: "📊 Timing Distribution & Practice Log",
+    resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt} runs`,
+    resultsToggleOpen: "Show ▾",
+    resultsToggleClose: "Hide ▴",
     guideHtml: `
       <div class="guide-sec">
         <h3>1. How to Practice</h3>
@@ -1724,7 +1732,7 @@ export const I18N = {
         chips: ["🧭 3ステップ案内", "🔇 ノイズ自動補正", "macOS 標準モード", "⏱ 16拍遅延補正"],
       },
       {
-        target: ".results-grid",
+        target: "#resultsCard",
         title: "📖 6. タイミング分布 · 再挑戦 · ランキング",
         body: "完走後に−150ms〜+150msの分布で走り・もたりを確認でき、履歴の難易度をクリックすると同じ譜面を再挑戦できます。デイリー・エンドレス・ランクマッチはグローバルランキングに反映されます。",
         chips: ["タイミング分布", "履歴クリック再挑戦", "🏆 グローバルランキング", "🖼️ 画像カード共有"],
@@ -2247,6 +2255,10 @@ export const I18N = {
     guideTitle: "📖 使い方・判定ガイド",
     guideOpen: "テキストで読む ▾",
     guideClose: "閉じる ▴",
+    resultsSummaryTitle: "📊 タイミング分布 & 練習履歴",
+    resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt}回`,
+    resultsToggleOpen: "開く ▾",
+    resultsToggleClose: "閉じる ▴",
     guideHtml: `
       <div class="guide-sec">
         <h3>1. 基本的な練習方法</h3>

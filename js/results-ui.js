@@ -71,11 +71,38 @@ export function drawDistribution(errs, hits, total, mean, sd, tight, sustainStat
   }
 }
 
+export function syncResultsCardSummary(autoOpen = false) {
+  const card = document.getElementById("resultsCard");
+  if (!card) return;
+  if (autoOpen) card.open = true;
+
+  const titleEl = document.getElementById("resultsSummaryTitle");
+  if (titleEl) titleEl.textContent = t("resultsSummaryTitle");
+
+  const hintEl = document.getElementById("resultsToggleHint");
+  if (hintEl) hintEl.textContent = card.open ? t("resultsToggleClose") : t("resultsToggleOpen");
+
+  const pillEl = document.getElementById("resultsSummaryPill");
+  if (pillEl) {
+    const cnt = app.history.length;
+    if (cnt > 0) {
+      const latest = app.history[0];
+      const rk = latest.rank || "—";
+      const accTxt = Number.isFinite(latest.acc) ? `${latest.acc.toFixed(0)}%` : "";
+      pillEl.textContent = t("resultsSummaryPillFmt", rk, accTxt, cnt);
+      pillEl.classList.remove("hidden");
+    } else {
+      pillEl.classList.add("hidden");
+    }
+  }
+}
+
 export function renderLog() {
   const box = document.getElementById("logContainer");
   if (!app.history.length) {
     box.className = "log-empty";
     box.textContent = t("logEmpty");
+    syncResultsCardSummary(false);
     return;
   }
   box.className = "";
@@ -121,10 +148,17 @@ export function renderLog() {
     <thead><tr><th>#</th><th>Rank</th><th>Score</th><th>Lv</th><th>BPM</th><th>Opt</th><th>Hit</th><th>Tight</th><th>Sus</th><th>Mean</th><th>SD</th><th>Ext</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
+  syncResultsCardSummary(false);
 }
 
 export function initResultsUi(callbacks = {}) {
   cbs = { ...cbs, ...callbacks };
+
+  const resCard = document.getElementById("resultsCard");
+  if (resCard) {
+    resCard.addEventListener("toggle", () => syncResultsCardSummary(false));
+  }
+  syncResultsCardSummary(false);
 
   document.getElementById("logContainer").addEventListener("click", (e) => {
     const cell = e.target.closest("[data-replay-idx]");

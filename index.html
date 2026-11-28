@@ -61,7 +61,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128ai" />
+<link rel="stylesheet" href="css/styles.css?v=20261128aj" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
@@ -856,32 +856,41 @@
     </div>
   </div>
 
-  <!-- Timing Distribution & Practice Log -->
-  <div class="results-grid">
-    <div class="card">
-      <div class="card-title">Timing Distribution (−150ms .. 0 .. +150ms)</div>
-      <svg id="distSvg" class="dist-svg" viewBox="0 0 380 64"></svg>
-      <div class="result-actions">
-        <div class="result-top">
-          <div class="result-badges">
-            <span id="rankBadge" class="rank-pill hidden">S</span>
-            <span id="scoreBadge" class="score-pill hidden">0 / 0</span>
+  <!-- Collapsible Timing Distribution & Practice Log (auto-opens on finish, tucked away by default) -->
+  <details id="resultsCard" class="card results-card">
+    <summary class="guide-summary results-summary">
+      <div class="guide-summary-left">
+        <span id="resultsSummaryTitle">📊 타이밍 분포 &amp; 최근 기록</span>
+        <span id="resultsSummaryPill" class="results-summary-pill hidden"></span>
+      </div>
+      <span id="resultsToggleHint" class="guide-toggle-hint">펼치기 ▾</span>
+    </summary>
+    <div class="results-grid results-card-body">
+      <div class="card results-subcard">
+        <div class="card-title">Timing Distribution (−150ms .. 0 .. +150ms)</div>
+        <svg id="distSvg" class="dist-svg" viewBox="0 0 380 64"></svg>
+        <div class="result-actions">
+          <div class="result-top">
+            <div class="result-badges">
+              <span id="rankBadge" class="rank-pill hidden">S</span>
+              <span id="scoreBadge" class="score-pill hidden">0 / 0</span>
+            </div>
+            <div class="result-btns">
+              <button id="btnOpenLbFromResult" type="button" class="hidden">🏆 랭킹 보기</button>
+              <button id="btnShareGhost" type="button" class="hidden">👻 고스트 도전장</button>
+              <button id="btnShareResult" type="button" class="hidden">📋 텍스트 자랑</button>
+              <button id="btnBragCard" type="button" class="primary hidden">🖼️ 이미지 자랑</button>
+            </div>
           </div>
-          <div class="result-btns">
-            <button id="btnOpenLbFromResult" type="button" class="hidden">🏆 랭킹 보기</button>
-            <button id="btnShareGhost" type="button" class="hidden">👻 고스트 도전장</button>
-            <button id="btnShareResult" type="button" class="hidden">📋 텍스트 자랑</button>
-            <button id="btnBragCard" type="button" class="primary hidden">🖼️ 이미지 자랑</button>
-          </div>
+          <div id="summaryLine">연주를 마치면 타이밍 분포가 표시됩니다.</div>
         </div>
-        <div id="summaryLine">연주를 마치면 타이밍 분포가 표시됩니다.</div>
+      </div>
+      <div class="card results-subcard">
+        <div class="card-title">Recent Practice Log</div>
+        <div id="logContainer" class="log-empty">아직 완료된 기록이 없습니다.</div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-title">Recent Practice Log</div>
-      <div id="logContainer" class="log-empty">아직 완료된 기록이 없습니다.</div>
-    </div>
-  </div>
+  </details>
 
   <!-- Collapsible Detailed Guide -->
   <details id="guideCard" class="card guide-card">
@@ -968,7 +977,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128ah"></script>
+<script type="module" src="js/main.js?v=20261128aj"></script>
 </body>
 </html>
 
