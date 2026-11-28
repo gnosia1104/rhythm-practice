@@ -47,13 +47,16 @@ import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
   onEndlessHit, onEndlessMiss, onEndlessRestPassed, onEndlessRestError, onEndlessExtraHit,
-  saveEndlessBest,
-} from "./endless.js?v=20261127ag";
+  saveEndlessBest, reloadEndlessBestFromStorage,
+} from "./endless.js?v=20261128ao";
 import {
-  initAchievements, syncAchievementsLanguage,
+  initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
   evaluateStandardRunAchievements, evaluateEndlessAchievements, evaluateRoomWinAchievement,
   evaluateRankedGhostAchievements,
 } from "./achievements.js";
+import {
+  syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
+} from "./cloud-sync.js?v=20261128ao";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
@@ -62,7 +65,7 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261128an";
+} from "./ranked.js?v=20261128ao";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js";
@@ -74,8 +77,8 @@ import {
   animateScoreRollup, celebrateRankReveal,
 } from "./juice.js";
 import {
-  initDiagnostics, syncDiagnosticsLanguage, recordDiagnosticsRun,
-} from "./diagnostics.js";
+  initDiagnostics, syncDiagnosticsLanguage, recordDiagnosticsRun, reloadDiagnosticsFromStorage,
+} from "./diagnostics.js?v=20261128ao";
 import { initFeedback, syncFeedbackLanguage } from "./feedback.js";
 import {
   initAudioWizard, onAudioBarShown, onAudioNoiseCalDone, syncAudioWizardLanguage,
@@ -890,6 +893,7 @@ function finalizeRun() {
   renderLog();
   syncResultsCardSummary(true);
   clearFadeOutClasses();
+  scheduleCloudSavePush(1400);
 
   // Pitch BETA post-run summary (Audio pitch-class accuracy)
   if (app.pitchMode) {
@@ -2253,6 +2257,26 @@ initEndless({
   stopRun,
   newPhrase,
 });
+function reloadAllProgressAfterRestore() {
+  try {
+    const rawHist = localStorage.getItem("rhythm_practice_history_v1");
+    if (rawHist) {
+      const parsed = JSON.parse(rawHist);
+      if (Array.isArray(parsed)) app.history = parsed.slice(0, 20);
+    } else {
+      app.history = [];
+    }
+  } catch (_) {}
+  reloadAchievementsFromStorage();
+  reloadDiagnosticsFromStorage();
+  reloadEndlessBestFromStorage();
+  syncDrillUi();
+  renderLog();
+  loadRankedState();
+  renderRankedUi();
+  updateMeta();
+}
+
 initAchievements({
   onUiChange: () => syncToolsMenuBadge(),
   playUnlockChime: () => {
@@ -2263,19 +2287,10 @@ initAchievements({
       scheduleClick(ctx, t0 + 0.11, 1318.51, 0.22);
     }
   },
+  onProgressChanged: () => scheduleCloudSavePush(1800),
   onDataRestored: () => {
-    try {
-      const rawHist = localStorage.getItem("rhythm_practice_history_v1");
-      if (rawHist) {
-        const parsed = JSON.parse(rawHist);
-        if (Array.isArray(parsed)) app.history = parsed.slice(0, 12);
-      }
-    } catch (_) {}
-    renderLog();
-    renderEndlessHud();
-    loadRankedState();
-    renderRankedUi();
-    updateMeta();
+    reloadAllProgressAfterRestore();
+    scheduleCloudSavePush(1200);
   },
 });
 initSuddenDeath({
@@ -2385,6 +2400,13 @@ initRanked({
   onOpenRankedLeaderboard: (leagueId) => {
     toggleLeaderboardBar(true, "ranked", leagueId);
     document.getElementById("lbBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  },
+  onAccountChanged: (accountId) => {
+    if (accountId) {
+      syncCloudSaveForAccount(accountId, () => reloadAllProgressAfterRestore());
+    } else {
+      setCloudSyncSignedOut();
+    }
   },
   onStateChange: () => syncTransportButtons(),
 });

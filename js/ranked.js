@@ -148,6 +148,7 @@ let cbs = {
   onRankedAchievements: () => {},
   onRankedPromoted: () => {},
   onOpenRankedLeaderboard: () => {},
+  onAccountChanged: () => {},
   onStateChange: () => {},
 };
 
@@ -986,6 +987,7 @@ async function applyAuthAccount(account, { silent = false } = {}) {
     rankedState.serverNickname = "";
     rankedState.editingNick = false;
     await syncServerRankedProfiles();
+    cbs.onAccountChanged(nextId);
     if (!silent && !rankedState.activeGhost) {
       setRankedMsg(t("rankedSignedInWelcome", getRankedDisplayNickname()), "var(--green)");
     }
@@ -993,6 +995,7 @@ async function applyAuthAccount(account, { silent = false } = {}) {
     resetLeaguesToFreshPreview();
     rankedState.serverNickname = "";
     rankedState.editingNick = false;
+    cbs.onAccountChanged(null);
     if (!silent && !rankedState.activeGhost) {
       setRankedMsg(t("rankedSignedOutMsg"), "var(--muted)");
     }

@@ -174,6 +174,7 @@ const ACH_MAP = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
 let achCbs = {
   playUnlockChime: () => {},
   onDataRestored: () => {},
+  onProgressChanged: () => {},
   onUiChange: () => {},
 };
 
@@ -208,6 +209,17 @@ function loadAchState() {
   } catch (_) {}
 }
 
+export function reloadAchievementsFromStorage() {
+  achState.unlocked = {};
+  achState.equippedTitleId = "";
+  achState.totalHits = 0;
+  achState.totalTakes = 0;
+  achState.streak = 0;
+  achState.lastPlayDate = "";
+  loadAchState();
+  renderAchievementsUi();
+}
+
 function saveAchState() {
   try {
     localStorage.setItem(ACH_STORAGE_KEY, JSON.stringify({
@@ -219,6 +231,7 @@ function saveAchState() {
       lastPlayDate: achState.lastPlayDate,
     }));
   } catch (_) {}
+  achCbs.onProgressChanged();
 }
 
 function diffDays(prevStr, curStr) {

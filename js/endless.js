@@ -67,6 +67,12 @@ function loadBestByKey(key) {
   }
 }
 
+export function reloadEndlessBestFromStorage() {
+  endlessState.bestBars = loadBestByKey(ENDLESS_BEST_KEY);
+  endlessState.sdBestBars = loadBestByKey(SD_BEST_KEY);
+  renderEndlessHud();
+}
+
 export function saveEndlessBest(bars) {
   const b = Math.max(0, Math.floor(Number(bars) || 0));
   if (app.suddenDeath) {

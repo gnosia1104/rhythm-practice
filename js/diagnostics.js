@@ -81,6 +81,12 @@ function loadStore() {
   } catch (_) {}
 }
 
+export function reloadDiagnosticsFromStorage() {
+  diagState.store = makeEmptyStore();
+  loadStore();
+  renderDiagnosticsUi();
+}
+
 function persistStore() {
   try {
     localStorage.setItem(DIAG_STORAGE_KEY, JSON.stringify(diagState.store));
