@@ -1,16 +1,62 @@
 // Privacy-friendly cookieless analytics wrapper (Umami Cloud)
-// Fires strictly anonymous aggregate practice events; no PII, no cookies.
+// Fires strictly anonymous aggregate practice events; NEVER sends OAuth hashes (#access_token),
+// PKCE codes (?code=), ghost payloads, or any personal data in URLs.
 
 let sessionCompletedTakes = 0;
 let refTracked = false;
+let pageViewTracked = false;
+
+export function getSanitizedAnalyticsUrl(rawHref = null) {
+  try {
+    const href = rawHref || (typeof window !== "undefined" && window.location ? window.location.href : "");
+    if (!href) return "/";
+    const u = new URL(href, "https://gnosia1104.github.io");
+    // Allowlist ONLY safe non-PII query params (never code, access_token, refresh_token, ghost, custom, room)
+    const safeQs = new URLSearchParams();
+    const lang = u.searchParams.get("lang");
+    if (lang && /^(ko|en|ja)$/i.test(lang)) safeQs.set("lang", lang.toLowerCase());
+    const qsStr = safeQs.toString();
+    return `${u.pathname}${qsStr ? `?${qsStr}` : ""}`;
+  } catch (_) {
+    return (typeof window !== "undefined" && window.location && window.location.pathname)
+      ? window.location.pathname
+      : "/";
+  }
+}
+
+export function trackCleanPageView() {
+  if (pageViewTracked) return true;
+  const send = () => {
+    try {
+      if (typeof window !== "undefined" && window.umami && typeof window.umami.track === "function") {
+        pageViewTracked = true;
+        const cleanUrl = getSanitizedAnalyticsUrl();
+        window.umami.track((props) => ({ ...props, url: cleanUrl }));
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+  if (send()) return true;
+  // Umami script loads with defer; retry briefly until window.umami attaches
+  let attempts = 0;
+  const retry = () => {
+    attempts += 1;
+    if (send() || attempts >= 10) return;
+    window.setTimeout(retry, 350);
+  };
+  if (typeof window !== "undefined") window.setTimeout(retry, 300);
+  return false;
+}
 
 export function trackEvent(name, data) {
   try {
     if (typeof window !== "undefined" && window.umami && typeof window.umami.track === "function") {
+      const cleanUrl = getSanitizedAnalyticsUrl();
       if (data && typeof data === "object") {
-        window.umami.track(name, data);
+        window.umami.track((props) => ({ ...props, url: cleanUrl, name, data }));
       } else {
-        window.umami.track(name);
+        window.umami.track((props) => ({ ...props, url: cleanUrl, name }));
       }
       return true;
     }

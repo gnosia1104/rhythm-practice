@@ -56,6 +56,12 @@ export async function getSupabaseClient() {
   if (!supabaseClientPromise) {
     supabaseClientPromise = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
       .then((mod) => mod.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim(), {
+        auth: {
+          flowType: "pkce",
+          detectSessionInUrl: true,
+          persistSession: true,
+          autoRefreshToken: true,
+        },
         realtime: { params: { eventsPerSecond: 10 } },
       }));
   }

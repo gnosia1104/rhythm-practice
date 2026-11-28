@@ -61,8 +61,8 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128ag" />
-<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io"></script>
+<link rel="stylesheet" href="css/styles.css?v=20261128ah" />
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
 <div class="app">
@@ -103,7 +103,7 @@
 
       <div class="group">
         <div id="diffWrap" class="tools-wrap">
-          <button id="btnDiffMenu" type="button" aria-haspopup="true" aria-expanded="false" title="난이도 · 박자 · 마디 · 리듬 옵션 · 연습 옵션">🎚️ <span id="lblLevel">난이도</span><span id="diffSummaryBadge" class="tools-badge">Lv1 · 4/4 · 4B</span></button>
+          <button id="btnDiffMenu" type="button" aria-haspopup="true" aria-expanded="false" title="난이도 · 박자 · 마디 · 리듬 옵션 · 연습 옵션">🎚️ <span id="lblLevel" class="sr-only">난이도</span><span id="diffSummaryBadge" class="diff-pill-val">Lv1 · 4/4 · 4B</span> <span class="caret-sm">▾</span></button>
           <div id="diffDropdown" class="tools-dropdown align-left diff-dropdown hidden" role="dialog" aria-label="Difficulty settings">
             <div class="diff-head">
               <span>🎚️ <span id="lblDiffPanelTitle">난이도 &amp; 연습 설정</span></span>
@@ -155,6 +155,11 @@
               <button id="btnEndless" type="button" class="endless-btn diff-span-2" title="2줄 교차 무한 초견 서바이벌 모드 (HP 게이지 · 최고 생존 마디 기록)"><span id="btnEndlessText">♾️ 엔드리스 OFF</span><span class="beta-tag">BETA</span></button>
               <button id="btnSuddenDeath" type="button" class="diff-span-2" title="3미스 시 즉시 탈락 서든데스 모드 ON/OFF"><span id="btnSuddenDeathText">💀 서든데스 (3미스) OFF</span><span class="beta-tag">BETA</span></button>
             </div>
+            <label class="group click-vol-group diff-vol-row" title="메트로놈 클릭 볼륨 (0~200%)">
+              <span id="lblClickVol" class="label">🔊 클릭</span>
+              <input id="clickVolSlider" type="range" min="0" max="200" step="5" value="100" />
+              <span id="clickVolVal" class="click-vol-val">100%</span>
+            </label>
           </div>
         </div>
       </div>
@@ -168,26 +173,30 @@
           <button id="btnInMidi" type="button" title="USB MIDI 건반 / 패드 입력 ON/OFF (Web MIDI)">🎹 MIDI</button>
           <button id="btnTouchPad" type="button" title="모바일 / 화면 터치 패드 ON/OFF">👆 패드</button>
         </div>
-        <label class="group click-vol-group" title="메트로놈 클릭 볼륨 (0~200%)">
-          <span id="lblClickVol" class="label">🔊 클릭</span>
-          <input id="clickVolSlider" type="range" min="0" max="200" step="5" value="100" style="width:68px" />
-          <span id="clickVolVal" class="click-vol-val">100%</span>
-        </label>
       </div>
 
-      <div class="divider"></div>
-
       <div class="group toolbar-modes">
+        <button id="btnRanked" class="ranked-btn" title="랭크 매치 &amp; 1:1 고스트 대결"><span id="btnRankedText">🏆 랭크 매치</span> <span id="rankedMenuBadge" class="ranked-mini-badge">🧪 체험</span></button>
+        <div id="challengeWrap" class="tools-wrap">
+          <button id="btnChallengeMenu" type="button" aria-haspopup="true" aria-expanded="false" title="오늘의 데일리 · 데일리+ · 실시간 방 대결 · 글로벌 리더보드"><span id="btnChallengeText">⚔️ 챌린지</span> <span class="caret-sm">▾</span><span id="challengeActiveDot" class="tools-dot hidden"></span></button>
+          <div id="challengeDropdown" class="tools-dropdown hidden" role="menu">
+            <div id="lblChallengeSecModes" class="tools-sec-lbl">데일리 · 대전 · 랭킹</div>
+            <button id="btnDaily" type="button" class="daily-btn" role="menuitem" title="오늘의 4/4 데일리 챌린지 (고정 8마디)">🏆 데일리</button>
+            <button id="btnDailyPlus" type="button" class="daily-plus-btn" role="menuitem" title="오늘의 변박·고급 데일리+ 챌린지 (3/4·2/4·5/4·6/8)">🔥 데일리+</button>
+            <button id="btnRoom" type="button" class="room-btn" role="menuitem" title="실시간 멀티플레이어 방 대결 (4자리 코드 · 초대 링크)">⚔️ 방 대결</button>
+            <div class="tools-sep"></div>
+            <button id="btnLeaderboard" type="button" role="menuitem" title="데일리 · 엔드리스 · 랭크 매치 글로벌 랭킹"><span id="btnLbText">🏆 리더보드</span><span class="beta-tag">TOP 50</span></button>
+          </div>
+        </div>
         <div id="toolsWrap" class="tools-wrap">
-          <button id="btnToolsMenu" type="button" aria-haspopup="true" aria-expanded="false" title="에디터 · 특수훈련 · 싱크보정 · PDF · 튜토리얼 · 설명"><span id="btnToolsText">⋯ 도구</span><span id="toolsActiveDot" class="tools-dot hidden"></span></button>
+          <button id="btnToolsMenu" type="button" aria-haspopup="true" aria-expanded="false" title="음정초견 · 에디터 · 특수훈련 · 분석 · 도전과제 · 보정 · PDF · 안내"><span id="btnToolsText">⋯ 도구</span><span id="toolsActiveDot" class="tools-dot hidden"></span></button>
           <div id="toolsDropdown" class="tools-dropdown hidden" role="menu">
             <div id="lblToolsSecCreate" class="tools-sec-lbl">제작 · 훈련</div>
+            <button id="btnPitchBeta" type="button" role="menuitem" title="전 조표(♭/♯) 5선보 음정 초견 베타 (오디오 피치 판정 지원)"><span id="btnPitchText">🎼 음정 초견</span><span class="beta-tag">BETA</span></button>
             <button id="btnEditor" type="button" role="menuitem" title="커스텀 악보 에디터 열기/닫기">✏️ 에디터</button>
             <button id="btnDrill" type="button" role="menuitem" title="특수 훈련 베타 (갭 클릭 · 시야 방해 · BPM 러쉬)"><span id="btnDrillText">🧪 특수훈련</span><span class="beta-tag">BETA</span></button>
-            <button id="btnPitchBeta" type="button" role="menuitem" title="재즈 플랫 키 5선보 음정 초견 베타 (오디오 피치 판정 지원)"><span id="btnPitchText">🎼 음정 초견</span><span class="beta-tag">BETA</span></button>
-            <button id="btnAchievements" type="button" role="menuitem" title="달성 과제 · 칭호 · 기록 JSON 백업/복원"><span id="btnAchText">🏅 도전과제</span><span id="achCountBadge" class="tools-badge">0/24</span></button>
-            <button id="btnLeaderboard" type="button" role="menuitem" title="오늘의 데일리 · 데일리+ · 엔드리스 글로벌 랭킹"><span id="btnLbText">🏆 리더보드</span><span class="beta-tag">TOP 20</span></button>
             <button id="btnDiagnostics" type="button" role="menuitem" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 로컬 분석 및 약점 드릴"><span id="btnDiagText">📊 연주 분석</span><span class="beta-tag">BETA</span></button>
+            <button id="btnAchievements" type="button" role="menuitem" title="달성 과제 · 칭호 · 기록 JSON 백업/복원"><span id="btnAchText">🏅 도전과제</span><span id="achCountBadge" class="tools-badge">0/24</span></button>
             <div class="tools-sep"></div>
             <div id="lblToolsSecUtil" class="tools-sec-lbl">보정 · 출력</div>
             <button id="btnSyncCal" type="button" role="menuitem" title="타이밍 지연 보정 (블루투스 이어폰 / 오디오 인터페이스)">⏱ 보정</button>
@@ -200,10 +209,6 @@
             <button id="btnFeedback" type="button" role="menuitem" title="버그 제보 · 기능 제안 · 악기/오디오 피드백 보내기">💬 피드백</button>
           </div>
         </div>
-        <button id="btnDaily" class="daily-btn" title="오늘의 4/4 데일리 챌린지 (고정 8마디)">🏆 데일리</button>
-        <button id="btnDailyPlus" class="daily-plus-btn" title="오늘의 변박·고급 데일리+ 챌린지 (3/4·2/4·5/4·6/8)">🔥 데일리+</button>
-        <button id="btnRanked" class="ranked-btn" title="랭크 매치 &amp; 1:1 고스트 대결 (실제 유저 리플레이 · AI 폴백 · 친구 도전장)"><span id="btnRankedText">🏆 랭크 매치</span> <span id="rankedMenuBadge" class="ranked-mini-badge">🧪 체험</span></button>
-        <button id="btnRoom" class="room-btn" title="실시간 멀티플레이어 방 대결 (4자리 코드 · 초대 링크)">⚔️ 방 대결</button>
       </div>
     </div>
   </div>
@@ -819,17 +824,19 @@
           <kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> 입력 · <kbd>Enter</kbd>/<kbd>A</kbd> 시작 · <kbd>N</kbd> 새 악보 · <kbd>H</kbd> 정답 듣기
         </div>
         <div class="sheet-footer-actions">
-          <button id="btnFooterShortcutTour" type="button" class="footer-toggle-btn footer-sc-btn">⌨️ 단축키 투어</button>
           <button id="btnFooterToggle" type="button" class="footer-toggle-btn" aria-expanded="false">단축키 · 판정 기준 ▾</button>
         </div>
       </div>
       <div id="footerDetails" class="footer-details hidden">
-        <div id="tapHint" class="tap-hint">
-          입력: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> 또는 오디오 ·
-          <kbd>Enter</kbd>/<kbd>A</kbd> 시작 · <kbd>Esc</kbd> 정지 · <kbd>N</kbd> 새 악보 · <kbd>H</kbd> 정답 듣기 ·
-          <kbd>Z</kbd> 3연음 · <kbd>X</kbd> 고스트 · <kbd>C</kbd> 스타카토 ·
-          <kbd>L</kbd> 마디 수 · <kbd>+</kbd><kbd>−</kbd> BPM ·
-          <kbd>M</kbd> 메트로놈 · <kbd>B</kbd> 박자표기 · <kbd>V</kbd> 커서 · <kbd>/</kbd> 입력모드
+        <div class="footer-details-top">
+          <div id="tapHint" class="tap-hint">
+            입력: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> 또는 오디오 ·
+            <kbd>Enter</kbd>/<kbd>A</kbd> 시작 · <kbd>Esc</kbd> 정지 · <kbd>N</kbd> 새 악보 · <kbd>H</kbd> 정답 듣기 ·
+            <kbd>Z</kbd> 3연음 · <kbd>X</kbd> 고스트 · <kbd>C</kbd> 스타카토 ·
+            <kbd>L</kbd> 마디 수 · <kbd>+</kbd><kbd>−</kbd> BPM ·
+            <kbd>M</kbd> 메트로놈 · <kbd>B</kbd> 박자표기 · <kbd>V</kbd> 커서 · <kbd>/</kbd> 입력모드
+          </div>
+          <button id="btnFooterShortcutTour" type="button" class="footer-toggle-btn footer-sc-btn">⌨️ 단축키 투어</button>
         </div>
         <div id="legendLine">
           판정: <strong style="color:var(--green)">★ ≤35ms/쉼표통과</strong> ·
@@ -955,7 +962,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128ag"></script>
+<script type="module" src="js/main.js?v=20261128ah"></script>
 </body>
 </html>
 

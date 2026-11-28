@@ -5,6 +5,7 @@ import { setClickMasterGainVol, ensureAudioCtx, scheduleClick } from "./audio-ou
 
 const TOOLBAR_MENUS = [
   { wrapId: "diffWrap", btnId: "btnDiffMenu", dropId: "diffDropdown", closeOnClick: false },
+  { wrapId: "challengeWrap", btnId: "btnChallengeMenu", dropId: "challengeDropdown", closeOnClick: true },
   { wrapId: "toolsWrap", btnId: "btnToolsMenu", dropId: "toolsDropdown", closeOnClick: true },
 ];
 
@@ -43,13 +44,25 @@ export function syncAllDropdownBadges() {
     !document.getElementById("drillBar").classList.contains("hidden") ||
     !document.getElementById("pitchBar").classList.contains("hidden") ||
     !document.getElementById("achBar").classList.contains("hidden") ||
-    !document.getElementById("lbBar").classList.contains("hidden") ||
     !document.getElementById("diagBar").classList.contains("hidden") ||
     !document.getElementById("feedbackBar").classList.contains("hidden") ||
     !document.getElementById("calBar").classList.contains("hidden");
   const toolsDropOpen = !document.getElementById("toolsDropdown").classList.contains("hidden");
   document.getElementById("btnToolsMenu").classList.toggle("active", toolsDropOpen || anyDrill || anyPanelOpen);
   document.getElementById("toolsActiveDot").classList.toggle("hidden", !anyDrill);
+
+  const chDrop = document.getElementById("challengeDropdown");
+  const chBtn = document.getElementById("btnChallengeMenu");
+  const chDot = document.getElementById("challengeActiveDot");
+  if (chDrop && chBtn) {
+    const chOpen = !chDrop.classList.contains("hidden");
+    const chPanelActive =
+      Boolean(app.dailyDate) ||
+      !document.getElementById("roomBar").classList.contains("hidden") ||
+      !document.getElementById("lbBar").classList.contains("hidden");
+    chBtn.classList.toggle("active", chOpen || chPanelActive);
+    if (chDot) chDot.classList.toggle("hidden", !chPanelActive);
+  }
 }
 
 export const syncToolsMenuBadge = syncAllDropdownBadges;
@@ -138,7 +151,7 @@ export function initToolbarMenus() {
       syncAllDropdownBadges();
     }
   });
-  ["btnEdClose", "btnCalClose", "btnDrillClose", "btnPitchClose", "btnFbClose"].forEach((id) => {
+  ["btnEdClose", "btnCalClose", "btnDrillClose", "btnPitchClose", "btnFbClose", "btnRoomClose", "btnLbClose"].forEach((id) => {
     const elBtn = document.getElementById(id);
     if (elBtn) elBtn.addEventListener("click", () => window.setTimeout(syncAllDropdownBadges, 0));
   });

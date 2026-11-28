@@ -35,7 +35,7 @@ import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
 } from "./tour.js";
 import {
-  trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
+  trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";
 import {
   initRoom, syncRoomLanguage, isRoomActive, isRoomGuest, isRoomSuddenDeath, isRoomPlaying, isRoomCountingDown, getRoomCountdownText,
@@ -94,7 +94,7 @@ import {
 import { drawDistribution, renderLog, initResultsUi } from "./results-ui.js";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
-} from "./toolbar-menus.js";
+} from "./toolbar-menus.js?v=20261128ah";
 import { initKeyboard } from "./keyboard.js";
 
 function resetTargets() {
@@ -1229,6 +1229,10 @@ function applyLanguage(lang) {
   document.getElementById("lblDiffPanelTitle").textContent = t("diffPanelTitle");
   document.getElementById("lblDiffSecScore").textContent = t("diffSecScore");
   document.getElementById("btnToolsText").textContent = t("btnToolsMenu");
+  const chTxt = document.getElementById("btnChallengeText");
+  if (chTxt) chTxt.textContent = t("btnChallengeMenu");
+  const chSec = document.getElementById("lblChallengeSecModes");
+  if (chSec) chSec.textContent = t("challengeSecModes");
   document.getElementById("lblToolsSecCreate").textContent = t("toolsSecCreate");
   document.getElementById("lblToolsSecUtil").textContent = t("toolsSecUtil");
   document.getElementById("lblToolsSecHelp").textContent = t("toolsSecHelp");
@@ -2121,6 +2125,7 @@ initEditor({
 initTour({ stopRun, applyLanguage });
 
 // Boot
+trackCleanPageView();
 const bootParams = new URLSearchParams(location.search || "");
 const arrivedViaSharedLink = ["seed", "daily", "dailyplus", "custom", "room", "ghost"].some(k => bootParams.has(k));
 if (bootParams.has("ref")) {
