@@ -1171,6 +1171,8 @@ function updateMeta() {
   const btnCursor = document.getElementById("btnCursor");
   btnCursor.textContent = app.showCursor ? t("cursorOn") : t("cursorOff");
   btnCursor.classList.toggle("active", app.showCursor);
+  const statusSubEl = document.getElementById("statusSub");
+  if (statusSubEl) statusSubEl.textContent = t("statusSub", app.showCursor);
 
   const btnBlind = document.getElementById("btnBlindGrade");
   btnBlind.textContent = app.blindGrade ? t("gradeEnd") : t("gradeLive");
@@ -1321,7 +1323,7 @@ function applyLanguage(lang) {
     calMsg.textContent = t("calIdleMsg");
   }
   const statusSubEl = document.getElementById("statusSub");
-  if (statusSubEl) statusSubEl.textContent = t("statusSub");
+  if (statusSubEl) statusSubEl.textContent = t("statusSub", app.showCursor);
 
   document.getElementById("lblAudioTitle").textContent = t("audioTitle");
   document.getElementById("btnAudioReconnect").textContent = t("btnReconnect");
@@ -2341,10 +2343,6 @@ initAchievements({
     }
   },
   onProgressChanged: () => scheduleCloudSavePush(1800),
-  onDataRestored: () => {
-    reloadAllProgressAfterRestore();
-    scheduleCloudSavePush(1200);
-  },
 });
 initSuddenDeath({
   isSdEndless,

@@ -1,24 +1,8 @@
-// Achievements, Titles, Steam-Style Unlock Toasts & Local JSON Backup/Restore
+// Achievements, Titles & Steam-Style Unlock Toasts
 import { getCurLang, t } from "./i18n.js";
 import { getTodayDateStr } from "./rhythm.js";
 
 const ACH_STORAGE_KEY = "rhythm_practice_achievements_v1";
-
-// LocalStorage keys included in full JSON backup/restore
-const BACKUP_KEYS = [
-  ACH_STORAGE_KEY,
-  "rhythm_practice_history_v1",
-  "rhythm_practice_endless_best_v1",
-  "rhythm_practice_rush_best",
-  "rhythm_practice_daily_v1",
-  "rhythm_practice_daily_plus_v1",
-  "rhythm_practice_aud_lat",
-  "rhythm_practice_key_lat",
-  "rhythm_practice_click_vol",
-  "rhythm_room_nick_v1",
-  "rhythm_practice_lang",
-  "rhythm_ranked_v1",
-];
 
 export const ACHIEVEMENTS = [
   // Habit & Cumulative
@@ -173,7 +157,6 @@ const ACH_MAP = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
 
 let achCbs = {
   playUnlockChime: () => {},
-  onDataRestored: () => {},
   onProgressChanged: () => {},
   onUiChange: () => {},
 };
@@ -400,53 +383,6 @@ export function getEquippedTitleAndBadges() {
   };
 }
 
-export function exportLocalDataJson() {
-  const payload = {
-    app: "Rhythm Sight-Reader",
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    data: {},
-  };
-  for (const key of BACKUP_KEYS) {
-    try {
-      const val = localStorage.getItem(key);
-      if (val !== null) payload.data[key] = val;
-    } catch (_) {}
-  }
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `rhythm-sight-reader-backup-${getTodayDateStr()}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-}
-
-export function importLocalDataJson(jsonText) {
-  try {
-    const parsed = JSON.parse(jsonText);
-    if (!parsed || typeof parsed !== "object" || !parsed.data || typeof parsed.data !== "object") {
-      return false;
-    }
-    const allowed = new Set(BACKUP_KEYS);
-    let count = 0;
-    for (const [k, v] of Object.entries(parsed.data)) {
-      if (!allowed.has(k) || typeof v !== "string") continue;
-      localStorage.setItem(k, v);
-      count += 1;
-    }
-    if (count === 0) return false;
-    loadAchState();
-    renderAchievementsUi();
-    achCbs.onDataRestored();
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
-
 export function renderAchievementsUi() {
   const unlockedCnt = Object.keys(achState.unlocked).filter((id) => ACH_MAP.has(id)).length;
   const totalCnt = ACHIEVEMENTS.length;
@@ -497,8 +433,6 @@ export function syncAchievementsLanguage() {
   setTxt("btnAchText", "btnAch");
   setTxt("lblAchTitle", "achPanelTitle");
   setTxt("lblAchEquip", "achEquipLbl");
-  setTxt("btnAchExport", "achExportBtn");
-  setTxt("btnAchImport", "achImportBtn");
   renderAchievementsUi();
 }
 
@@ -529,33 +463,6 @@ export function initAchievements(callbacks = {}) {
       achState.equippedTitleId = e.target.value;
       saveAchState();
       e.target.blur();
-    });
-  }
-
-  document.getElementById("btnAchExport").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    exportLocalDataJson();
-    const msg = document.getElementById("achMsg");
-    if (msg) { msg.style.color = "var(--green)"; msg.textContent = t("achExportedMsg"); }
-  });
-
-  const fileIn = document.getElementById("achImportFile");
-  document.getElementById("btnAchImport").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    if (fileIn) fileIn.click();
-  });
-  if (fileIn) {
-    fileIn.addEventListener("change", async (e) => {
-      const f = e.target.files && e.target.files[0];
-      e.target.value = "";
-      if (!f) return;
-      const text = await f.text();
-      const ok = importLocalDataJson(text);
-      const msg = document.getElementById("achMsg");
-      if (msg) {
-        msg.style.color = ok ? "var(--green)" : "var(--red)";
-        msg.textContent = ok ? t("achImportedMsg") : t("achImportFailMsg");
-      }
     });
   }
 

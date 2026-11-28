@@ -198,7 +198,7 @@
             <button id="btnEditor" type="button" role="menuitem" title="커스텀 악보 에디터 열기/닫기">✏️ 에디터</button>
             <button id="btnDrill" type="button" role="menuitem" title="특수 훈련 베타 (갭 클릭 · 시야 방해 · BPM 러쉬)"><span id="btnDrillText">🧪 특수훈련</span><span class="beta-tag">BETA</span></button>
             <button id="btnDiagnostics" type="button" role="menuitem" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 로컬 분석 및 약점 드릴"><span id="btnDiagText">📊 연주 분석</span><span class="beta-tag">BETA</span></button>
-            <button id="btnAchievements" type="button" role="menuitem" title="달성 과제 · 칭호 · 기록 JSON 백업/복원"><span id="btnAchText">🏅 도전과제</span><span id="achCountBadge" class="tools-badge">0/24</span></button>
+            <button id="btnAchievements" type="button" role="menuitem" title="달성 과제 · 칭호"><span id="btnAchText">🏅 도전과제</span><span id="achCountBadge" class="tools-badge">0/24</span></button>
             <div class="tools-sep"></div>
             <div id="lblToolsSecUtil" class="tools-sec-lbl">보정 · 출력</div>
             <button id="btnSyncCal" type="button" role="menuitem" title="타이밍 지연 보정 (블루투스 이어폰 / 오디오 인터페이스)">⏱ 보정</button>
@@ -223,7 +223,7 @@
       </div>
       <div class="status-text">
         <div id="statusMain" class="status-main">준비 완료</div>
-        <div id="statusSub" class="status-sub">1박 초록 / 나머지 박 노랑 · 악보 위치 표시 없음</div>
+        <div id="statusSub" class="status-sub">1박 초록 · 나머지 박 노랑 · 커서 OFF</div>
       </div>
     </div>
     <div class="status-badges">
@@ -608,7 +608,7 @@
     <span id="endlessMsg" class="endless-msg">2줄 교차 무한 초견: 아랫줄 절반을 지나면 지나간 윗줄이 자동으로 새 악보로 바뀝니다. HP가 0이 될 때까지 최대한 많은 마디를 생존하세요!</span>
   </div>
 
-  <!-- Achievements, Titles & Local JSON Backup/Restore Drawer -->
+  <!-- Achievements & Titles Drawer -->
   <div id="achBar" class="ach-bar hidden">
     <div class="ach-head">
       <div class="group">
@@ -622,9 +622,6 @@
             <option value="">칭호 없음</option>
           </select>
         </label>
-        <button id="btnAchExport" type="button" title="로컬 기록·도전과제 JSON 파일로 백업">📥 백업</button>
-        <button id="btnAchImport" type="button" title="JSON 백업 파일에서 기록·도전과제 복원">📤 복원</button>
-        <input id="achImportFile" type="file" accept="application/json,.json" class="hidden" />
         <button id="btnAchClose" type="button" class="cal-close" title="닫기">✕</button>
       </div>
     </div>
@@ -992,7 +989,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128au"></script>
+<script type="module" src="js/main.js?v=20261128av"></script>
 </body>
 </html>
 
