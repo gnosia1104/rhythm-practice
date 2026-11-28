@@ -1019,9 +1019,9 @@ export async function hydrateRankedAuth(autoReopenCheck = false) {
       });
     }
 
-    // Clean up OAuth callback params (?code=... or #access_token=...) after Supabase processes them
+    // Clean up OAuth callback params (?code=..., #access_token=..., or stray empty "#" left by Supabase)
     if (typeof window !== "undefined") {
-      const hasOAuthHash = window.location.hash && window.location.hash.includes("access_token=");
+      const hasOAuthHash = (window.location.hash && window.location.hash.includes("access_token=")) || window.location.href.endsWith("#");
       const params = new URLSearchParams(window.location.search || "");
       const hasOAuthCode = params.has("code");
       if (hasOAuthHash || hasOAuthCode) {

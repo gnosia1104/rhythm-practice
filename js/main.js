@@ -62,7 +62,7 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261128ag";
+} from "./ranked.js?v=20261128an";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js";
@@ -2127,6 +2127,9 @@ initEditor({
 initTour({ stopRun, applyLanguage });
 
 // Boot
+if (location.protocol !== "file:" && location.href.endsWith("#") && !location.hash) {
+  try { history.replaceState(null, "", `${location.pathname}${location.search}`); } catch (_) {}
+}
 trackCleanPageView();
 const bootParams = new URLSearchParams(location.search || "");
 const arrivedViaSharedLink = ["seed", "daily", "dailyplus", "custom", "room", "ghost"].some(k => bootParams.has(k));
