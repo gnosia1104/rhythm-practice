@@ -70,8 +70,6 @@ export function initKeyboard(cbs) {
     } else if (code === "Minus" || code === "NumpadSubtract" || e.key === "-" || e.key === "_") {
       e.preventDefault();
       cbs.setBpm(app.bpm - 5);
-    } else if (/^(Digit|Numpad)[1-6]$/.test(code)) {
-      cbs.setLevel(Number(code.slice(-1)));
     } else if (code === "ArrowUp") {
       e.preventDefault();
       if (app.level < 6) cbs.setLevel(app.level + 1);

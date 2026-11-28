@@ -98,7 +98,7 @@ import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } fr
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261128ah";
-import { initKeyboard } from "./keyboard.js";
+import { initKeyboard } from "./keyboard.js?v=20261128ar";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);

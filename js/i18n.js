@@ -215,9 +215,9 @@ export const I18N = {
       {
         target: "#btnDiffMenu",
         title: "⌨️ 2. 난이도 & 리듬 옵션 (Z · X · C)",
-        body: "리듬 옵션 3종이 왼손 아랫줄 Z · X · C에 나란히 모여 있습니다. 숫자 1~6이나 위·아래 화살표로 난이도를, +/-로 BPM을 ±5씩 빠르게 조절하세요.",
+        body: "리듬 옵션 3종이 왼손 아랫줄 Z · X · C에 나란히 모여 있습니다. 위·아래 화살표(↑↓)로 난이도를, +/-로 BPM을 ±5씩 빠르게 조절하세요.",
         chips: [
-          "<kbd>1</kbd>~<kbd>6</kbd> / <kbd>↑</kbd><kbd>↓</kbd> 난이도",
+          "<kbd>↑</kbd><kbd>↓</kbd> 난이도 ±1",
           "<kbd>Z</kbd> 3연음",
           "<kbd>X</kbd> 고스트",
           "<kbd>C</kbd> 스타카토",
@@ -688,7 +688,7 @@ export const I18N = {
     countinHintAudio: "🎤 카운트인 후 악기를 연주하세요 (커서 없음 · 상단 LED 참고)",
     countinHintPad: "👆 카운트인 후 하단 패드를 탭하세요 (커서 없음 · 상단 LED 참고)",
     countinHintPitch: "🎹 카운트인 후 음에 맞춰 연주하세요 (e4r5ty7u8i9op · MIDI · 오디오)",
-    tapHintHtml: `입력: <kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> (고스트 <kbd>F</kbd>/<kbd>D</kbd>) 또는 오디오 · <kbd>Enter</kbd>/<kbd>A</kbd> 시작 · <kbd>Esc</kbd> 정지 · <kbd>N</kbd> 새 악보 · <kbd>H</kbd> 정답 · <kbd>1</kbd>~<kbd>6</kbd>/<kbd>↑</kbd><kbd>↓</kbd> 난이도 · <kbd>Z</kbd> 3연음 · <kbd>X</kbd> 고스트 · <kbd>C</kbd> 스타카토 · <kbd>S</kbd> 박자표 · <kbd>L</kbd> 마디수 · <kbd>+</kbd><kbd>−</kbd> BPM · <kbd>M</kbd>/<kbd>B</kbd>/<kbd>V</kbd>/<kbd>G</kbd>/<kbd>/</kbd>`,
+    tapHintHtml: `입력: <kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> (고스트 <kbd>F</kbd>/<kbd>D</kbd>) 또는 오디오 · <kbd>Enter</kbd>/<kbd>A</kbd> 시작 · <kbd>Esc</kbd> 정지 · <kbd>N</kbd> 새 악보 · <kbd>H</kbd> 정답 · <kbd>↑</kbd><kbd>↓</kbd> 난이도 · <kbd>Z</kbd> 3연음 · <kbd>X</kbd> 고스트 · <kbd>C</kbd> 스타카토 · <kbd>S</kbd> 박자표 · <kbd>L</kbd> 마디수 · <kbd>+</kbd><kbd>−</kbd> BPM · <kbd>M</kbd>/<kbd>B</kbd>/<kbd>V</kbd>/<kbd>G</kbd>/<kbd>/</kbd>`,
     legendHtml: `판정: <strong style="color:var(--green)">★ ≤35ms/쉼표통과</strong> · <strong style="color:var(--amber)">−/+ ≤80ms</strong> · <strong style="color:var(--red)">&lt;/&gt; &gt;80ms · × miss/쉼표에러</strong> · 서스테인(AUD): <strong style="color:var(--green)">▬ 양호</strong> / <strong style="color:var(--amber)">▬ 짧음</strong> / <strong style="color:var(--red)">▬ 침범</strong>`,
     summaryIdle: "연주를 마치면 타이밍 분포가 표시됩니다.",
     summaryHits: (hits, total, pct, tight, sign, mean, sd, extra, sus, restErrs) => {
@@ -721,7 +721,7 @@ export const I18N = {
         <ul>
           <li><strong>시작 / 정지</strong>: <kbd>Enter</kbd> / <kbd>A</kbd> 또는 <strong>▶ 시작</strong>을 누르면 1마디 카운트인(1박 초록 LED, 나머지 박 노랑 LED) 후 연주가 시작됩니다. 중간에 멈추려면 <kbd>Esc</kbd> 또는 <strong>■ 정지</strong>를 누르세요.</li>
           <li><strong>정답 미리듣기</strong>: <kbd>H</kbd> 또는 <strong>♪ 정답 듣기</strong>를 누르면 메트로놈에 맞춰 가이드 음이 재생됩니다.</li>
-          <li><strong>악보 커스터마이즈</strong>: 6단계 리듬 난이도(<kbd>1</kbd>~<kbd>6</kbd>, <kbd>↑</kbd><kbd>↓</kbd>: 정박 기초 → 정박 8분 → 8분 엇박 → 8분 싱코페이션 → 16분 기초 → 16분음표 심화)에 3연음(<kbd>Z</kbd>) · 고스트(<kbd>X</kbd>) · 스타카토(<kbd>C</kbd>)를 자유롭게 조합할 수 있습니다. 박자표(<kbd>S</kbd>), 마디 수(<kbd>L</kbd>, 2~32마디), BPM(<kbd>+</kbd>/<kbd>−</kbd>), <strong>박자표기(<kbd>B</kbd>)</strong>도 지원합니다.</li>
+          <li><strong>악보 커스터마이즈</strong>: 6단계 리듬 난이도(<kbd>↑</kbd><kbd>↓</kbd>: 정박 기초 → 정박 8분 → 8분 엇박 → 8분 싱코페이션 → 16분 기초 → 16분음표 심화)에 3연음(<kbd>Z</kbd>) · 고스트(<kbd>X</kbd>) · 스타카토(<kbd>C</kbd>)를 자유롭게 조합할 수 있습니다. 박자표(<kbd>S</kbd>), 마디 수(<kbd>L</kbd>, 2~32마디), BPM(<kbd>+</kbd>/<kbd>−</kbd>), <strong>박자표기(<kbd>B</kbd>)</strong>도 지원합니다.</li>
           <li><strong>시창(초견) · 특수 모드</strong>: 기본은 커서 없이 메트로놈과 LED만 보고 읽습니다. <strong>🔇 메트로놈 OFF(<kbd>M</kbd>)</strong> 시 카운트인 1마디만 울리고 본 연주에서는 소리·LED가 모두 꺼져 순수 내면 박자 훈련이 가능합니다. 입문용 <strong>커서(<kbd>V</kbd>)</strong>, <strong>채점: 완료후(<kbd>G</kbd>)</strong>, <strong>🏆 데일리(4/4) / 🔥 데일리+(변박)</strong>, <strong>✏️ 커스텀 에디터</strong>, 악보 우측 <strong>#시드 클릭·🔗 공유</strong>도 지원합니다.</li>
         </ul>
       </div>
@@ -759,7 +759,7 @@ export const I18N = {
           <div><kbd>Enter</kbd> / <kbd>A</kbd></div><div>시작 / 같은 악보 재시도</div>
           <div><kbd>Esc</kbd></div><div>즉시 정지</div>
           <div><kbd>N</kbd> / <kbd>H</kbd></div><div>새 악보 생성 / 정답 미리듣기</div>
-          <div><kbd>1</kbd>~<kbd>6</kbd> / <kbd>↑</kbd> <kbd>↓</kbd></div><div>난이도 6단계 선택 · ±1 조절</div>
+          <div><kbd>↑</kbd> <kbd>↓</kbd></div><div>난이도 ±1 조절</div>
           <div><kbd>Z</kbd> / <kbd>X</kbd> / <kbd>C</kbd> / <kbd>F</kbd> <kbd>D</kbd></div><div>3연음 순환 · 고스트 ON/OFF · 스타카토 ON/OFF · 고스트 뮤트 입력</div>
           <div><kbd>S</kbd> / <kbd>L</kbd></div><div>박자표 변경 (4/4·3/4·2/4·5/4·6/8) · 마디 수 변경</div>
           <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5 조절</div>
@@ -990,9 +990,9 @@ export const I18N = {
       {
         target: "#btnDiffMenu",
         title: "⌨️ 2. Levels & Rhythm Toggles (Z · X · C)",
-        body: "The 3 rhythm toggles sit together on Z · X · C. Jump levels with 1–6 or ↑/↓, cycle meter/bars with S/L, and step BPM ±5 with +/−.",
+        body: "The 3 rhythm toggles sit together on Z · X · C. Adjust levels with ↑/↓, cycle meter/bars with S/L, and step BPM ±5 with +/−.",
         chips: [
-          "<kbd>1</kbd>–<kbd>6</kbd> / <kbd>↑</kbd><kbd>↓</kbd> Level",
+          "<kbd>↑</kbd><kbd>↓</kbd> Level ±1",
           "<kbd>Z</kbd> Triplets",
           "<kbd>X</kbd> Ghost",
           "<kbd>C</kbd> Staccato",
@@ -1463,7 +1463,7 @@ export const I18N = {
     countinHintAudio: "🎤 Play your instrument after count-in (no cursor · follow top LED)",
     countinHintPad: "👆 Tap the pads below after count-in (no cursor · follow top LED)",
     countinHintPitch: "🎹 Play the notated pitches after count-in (e4r5ty7u8i9op · MIDI · Audio)",
-    tapHintHtml: `Play: <kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> (Ghost <kbd>F</kbd>/<kbd>D</kbd>) or Audio · <kbd>Enter</kbd>/<kbd>A</kbd> Start · <kbd>Esc</kbd> Stop · <kbd>N</kbd> New · <kbd>H</kbd> Demo · <kbd>1</kbd>–<kbd>6</kbd>/<kbd>↑</kbd><kbd>↓</kbd> Level · <kbd>Z</kbd> Triplets · <kbd>X</kbd> Ghost · <kbd>C</kbd> Staccato · <kbd>S</kbd> Meter · <kbd>L</kbd> Bars · <kbd>+</kbd><kbd>−</kbd> BPM · <kbd>M</kbd>/<kbd>B</kbd>/<kbd>V</kbd>/<kbd>G</kbd>/<kbd>/</kbd>`,
+    tapHintHtml: `Play: <kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> (Ghost <kbd>F</kbd>/<kbd>D</kbd>) or Audio · <kbd>Enter</kbd>/<kbd>A</kbd> Start · <kbd>Esc</kbd> Stop · <kbd>N</kbd> New · <kbd>H</kbd> Demo · <kbd>↑</kbd><kbd>↓</kbd> Level · <kbd>Z</kbd> Triplets · <kbd>X</kbd> Ghost · <kbd>C</kbd> Staccato · <kbd>S</kbd> Meter · <kbd>L</kbd> Bars · <kbd>+</kbd><kbd>−</kbd> BPM · <kbd>M</kbd>/<kbd>B</kbd>/<kbd>V</kbd>/<kbd>G</kbd>/<kbd>/</kbd>`,
     legendHtml: `Grade: <strong style="color:var(--green)">★ ≤35ms/Rest OK</strong> · <strong style="color:var(--amber)">−/+ ≤80ms</strong> · <strong style="color:var(--red)">&lt;/&gt; &gt;80ms · × Miss/Rest Err</strong> · Sustain(AUD): <strong style="color:var(--green)">▬ OK</strong> / <strong style="color:var(--amber)">▬ Short</strong> / <strong style="color:var(--red)">▬ Bleed</strong>`,
     summaryIdle: "Finish a take to see your timing distribution.",
     summaryHits: (hits, total, pct, tight, sign, mean, sd, extra, sus, restErrs) => {
@@ -1496,7 +1496,7 @@ export const I18N = {
         <ul>
           <li><strong>Start / Stop</strong>: Press <kbd>Enter</kbd> / <kbd>A</kbd> or <strong>▶ Start</strong> for a 1-bar count-in (Beat 1 green LED, other beats amber LED). Press <kbd>Esc</kbd> or <strong>■ Stop</strong> anytime to abort while keeping the same sheet.</li>
           <li><strong>Demo Playback</strong>: Press <kbd>H</kbd> or <strong>♪ Play Demo</strong> to hear the exact rhythm played with the metronome.</li>
-          <li><strong>Customize</strong>: Combine 6 rhythm levels (<kbd>1</kbd>–<kbd>6</kbd>, <kbd>↑</kbd><kbd>↓</kbd>: Quarter Basics → Straight 8ths → 8th Off-beats → Syncopation → 16th Basics → 16th Advanced) with independent Triplets (<kbd>Z</kbd>), Ghost Note (<kbd>X</kbd>), and Staccato (<kbd>C</kbd>) toggles, plus meter (<kbd>S</kbd>), length (<kbd>L</kbd>), BPM (<kbd>+</kbd>/<kbd>−</kbd>), and beat numbers (<kbd>B</kbd>).</li>
+          <li><strong>Customize</strong>: Combine 6 rhythm levels (<kbd>↑</kbd><kbd>↓</kbd>: Quarter Basics → Straight 8ths → 8th Off-beats → Syncopation → 16th Basics → 16th Advanced) with independent Triplets (<kbd>Z</kbd>), Ghost Note (<kbd>X</kbd>), and Staccato (<kbd>C</kbd>) toggles, plus meter (<kbd>S</kbd>), length (<kbd>L</kbd>), BPM (<kbd>+</kbd>/<kbd>−</kbd>), and beat numbers (<kbd>B</kbd>).</li>
           <li><strong>True Sight-Reading &amp; Modes</strong>: Cursor is off by default. Turning <strong>🔇 Metronome OFF (<kbd>M</kbd>)</strong> plays the 1-bar count-in and then mutes both click and LED during play for pure internal-clock training. Also includes optional <strong>Cursor (<kbd>V</kbd>)</strong>, <strong>Grade: End (<kbd>G</kbd>)</strong>, <strong>🏆 Daily (4/4) / 🔥 Daily+ (odd meters)</strong>, <strong>✏️ Custom Editor</strong>, and clickable <strong>#Seed / 🔗 Share</strong> links.</li>
         </ul>
       </div>
@@ -1534,7 +1534,7 @@ export const I18N = {
           <div><kbd>Enter</kbd> / <kbd>A</kbd></div><div>Start / Retry current score</div>
           <div><kbd>Esc</kbd></div><div>Stop immediately</div>
           <div><kbd>N</kbd> / <kbd>H</kbd></div><div>New score / Play demo guide</div>
-          <div><kbd>1</kbd>–<kbd>6</kbd> / <kbd>↑</kbd> <kbd>↓</kbd></div><div>6 difficulty levels (±1)</div>
+          <div><kbd>↑</kbd> <kbd>↓</kbd></div><div>Adjust difficulty level (±1)</div>
           <div><kbd>Z</kbd> / <kbd>X</kbd> / <kbd>C</kbd> / <kbd>F</kbd> <kbd>D</kbd></div><div>Triplets · Ghost Notes ON/OFF · Staccato ON/OFF · Ghost mute hit</div>
           <div><kbd>S</kbd> / <kbd>L</kbd></div><div>Cycle time signature (4/4..6/8) · Cycle bar count</div>
           <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5</div>
@@ -1765,9 +1765,9 @@ export const I18N = {
       {
         target: "#btnDiffMenu",
         title: "⌨️ 2. 難易度＆リズム設定 (Z · X · C)",
-        body: "3種のリズム切替が左下 Z · X · C にまとまっています。数字1〜6や↑↓で難易度、S/Lで拍子・小節数、+/−でBPMを±5ずつ調整できます。",
+        body: "3種のリズム切替が左下 Z · X · C にまとまっています。↑↓で難易度、S/Lで拍子・小節数、+/−でBPMを±5ずつ調整できます。",
         chips: [
-          "<kbd>1</kbd>〜<kbd>6</kbd> / <kbd>↑</kbd><kbd>↓</kbd> 難易度",
+          "<kbd>↑</kbd><kbd>↓</kbd> 難易度 ±1",
           "<kbd>Z</kbd> 3連符",
           "<kbd>X</kbd> ゴースト",
           "<kbd>C</kbd> スタッカート",
@@ -2238,7 +2238,7 @@ export const I18N = {
     countinHintAudio: "🎤 カウントイン後に楽器を演奏（カーソルなし・上部LED参照）",
     countinHintPad: "👆 カウントイン後に下のパッドをタップ（カーソルなし・上部LED参照）",
     countinHintPitch: "🎹 カウントイン後に音程に合わせて演奏（e4r5ty7u8i9op・MIDI・音声）",
-    tapHintHtml: `入力: <kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd>（ゴースト <kbd>F</kbd>/<kbd>D</kbd>）またはオーディオ · <kbd>Enter</kbd>/<kbd>A</kbd> 開始 · <kbd>Esc</kbd> 停止 · <kbd>N</kbd> 新規 · <kbd>H</kbd> お手本 · <kbd>1</kbd>〜<kbd>6</kbd>/<kbd>↑</kbd><kbd>↓</kbd> 難易度 · <kbd>Z</kbd> 3連符 · <kbd>X</kbd> ゴースト · <kbd>C</kbd> スタッカート · <kbd>S</kbd> 拍子 · <kbd>L</kbd> 小節数 · <kbd>+</kbd><kbd>−</kbd> BPM · <kbd>M</kbd>/<kbd>B</kbd>/<kbd>V</kbd>/<kbd>G</kbd>/<kbd>/</kbd>`,
+    tapHintHtml: `入力: <kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd>（ゴースト <kbd>F</kbd>/<kbd>D</kbd>）またはオーディオ · <kbd>Enter</kbd>/<kbd>A</kbd> 開始 · <kbd>Esc</kbd> 停止 · <kbd>N</kbd> 新規 · <kbd>H</kbd> お手本 · <kbd>↑</kbd><kbd>↓</kbd> 難易度 · <kbd>Z</kbd> 3連符 · <kbd>X</kbd> ゴースト · <kbd>C</kbd> スタッカート · <kbd>S</kbd> 拍子 · <kbd>L</kbd> 小節数 · <kbd>+</kbd><kbd>−</kbd> BPM · <kbd>M</kbd>/<kbd>B</kbd>/<kbd>V</kbd>/<kbd>G</kbd>/<kbd>/</kbd>`,
     legendHtml: `判定: <strong style="color:var(--green)">★ ≤35ms/休符OK</strong> · <strong style="color:var(--amber)">−/+ ≤80ms</strong> · <strong style="color:var(--red)">&lt;/&gt; &gt;80ms · × ミス/休符エラー</strong> · サステイン(AUD): <strong style="color:var(--green)">▬ 良好</strong> / <strong style="color:var(--amber)">▬ 短い</strong> / <strong style="color:var(--red)">▬ はみ出し</strong>`,
     summaryIdle: "演奏を終えるとタイミング分布が表示されます。",
     summaryHits: (hits, total, pct, tight, sign, mean, sd, extra, sus, restErrs) => {
@@ -2271,7 +2271,7 @@ export const I18N = {
         <ul>
           <li><strong>開始 / 停止</strong>: <kbd>Enter</kbd> / <kbd>A</kbd> または <strong>▶ 開始</strong> で1小節カウントイン（1拍目 緑LED、その他の拍 黄LED）のあと演奏が始まります。途中で止めるには <kbd>Esc</kbd> または <strong>■ 停止</strong> を押してください。</li>
           <li><strong>お手本再生</strong>: <kbd>H</kbd> または <strong>♪ お手本再生</strong> でメトロノームに合わせたガイド音を確認できます。</li>
-          <li><strong>譜面設定</strong>: 6段階のリズム難易度（<kbd>1</kbd>〜<kbd>6</kbd>・<kbd>↑</kbd><kbd>↓</kbd>：4分基礎→表拍8分→8分裏拍→シンコペ→16分基礎→16分音符応用）に3連符（<kbd>Z</kbd>）・ゴースト（<kbd>X</kbd>）・スタッカート（<kbd>C</kbd>）を自由に組み合わせられます。拍子（<kbd>S</kbd>）・小節数（<kbd>L</kbd>）・BPM（<kbd>+</kbd>/<kbd>−</kbd>）・拍番号（<kbd>B</kbd>）も調整可能です。</li>
+          <li><strong>譜面設定</strong>: 6段階のリズム難易度（<kbd>↑</kbd><kbd>↓</kbd>：4分基礎→表拍8分→8分裏拍→シンコペ→16分基礎→16分音符応用）に3連符（<kbd>Z</kbd>）・ゴースト（<kbd>X</kbd>）・スタッカート（<kbd>C</kbd>）を自由に組み合わせられます。拍子（<kbd>S</kbd>）・小節数（<kbd>L</kbd>）・BPM（<kbd>+</kbd>/<kbd>−</kbd>）・拍番号（<kbd>B</kbd>）も調整可能です。</li>
           <li><strong>初見（サイトリーディング）＆各種モード</strong>: 既定はカーソルなし。<strong>🔇 メトロノーム OFF（<kbd>M</kbd>）</strong>ではカウントイン1小節だけ鳴り、演奏中は音もLEDも消えて体内リズム訓練ができます。入門用<strong>カーソル（<kbd>V</kbd>）</strong>・<strong>採点: 終了後（<kbd>G</kbd>）</strong>・<strong>🏆 デイリー(4/4)／🔥 デイリー+(変拍子)</strong>・<strong>✏️ カスタム編集</strong>・<strong>#シード入力／🔗 共有</strong>も利用できます。</li>
         </ul>
       </div>
@@ -2309,7 +2309,7 @@ export const I18N = {
           <div><kbd>Enter</kbd> / <kbd>A</kbd></div><div>開始 / 同じ譜面で再挑戦</div>
           <div><kbd>Esc</kbd></div><div>即座に停止</div>
           <div><kbd>N</kbd> / <kbd>H</kbd></div><div>新しい譜面 / お手本ガイド再生</div>
-          <div><kbd>1</kbd>〜<kbd>6</kbd> / <kbd>↑</kbd> <kbd>↓</kbd></div><div>難易度6段階選択 · ±1調整</div>
+          <div><kbd>↑</kbd> <kbd>↓</kbd></div><div>難易度 ±1 調整</div>
           <div><kbd>Z</kbd> / <kbd>X</kbd> / <kbd>C</kbd> / <kbd>F</kbd> <kbd>D</kbd></div><div>3連符 · ゴースト ON/OFF · スタッカート ON/OFF · ゴーストミュート入力</div>
           <div><kbd>S</kbd> / <kbd>L</kbd></div><div>拍子切替（4/4·3/4·2/4·5/4·6/8）· 小節数切替</div>
           <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5 調整</div>
