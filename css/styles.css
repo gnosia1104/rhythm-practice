@@ -1124,13 +1124,35 @@ input[type="range"] {
   background: #fafaf9;
 }
 
+.log-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.log-details-btn {
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: #faf9f6;
+  border-color: #e7e4dc;
+  border-radius: 999px;
+}
+
 .log-timing {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11.5px;
 }
 
+/* Hide pro detail columns (Opt/Tight/Sus/Timing/Ext) by default; reveal on Details toggle */
+#logContainer:not(.show-details) .log-col-extra {
+  display: none;
+}
+
 @media (max-width: 720px) {
-  .log-col-extra { display: none; }
   .log-table th, .log-table td { padding: 5px 5px; font-size: 11.5px; }
 }
 

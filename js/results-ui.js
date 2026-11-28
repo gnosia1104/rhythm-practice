@@ -9,6 +9,8 @@ import {
 } from "./share-card.js";
 import { trackShare } from "./analytics.js";
 
+let showLogDetails = false;
+
 let cbs = {
   loadDailyChallenge: () => {},
   loadCustomFromInput: () => {},
@@ -90,6 +92,15 @@ export function syncResultsCardSummary(autoOpen = false) {
   const hintEl = document.getElementById("resultsToggleHint");
   if (hintEl) hintEl.textContent = card.open ? t("resultsToggleClose") : t("resultsToggleOpen");
 
+  const detBtn = document.getElementById("btnLogDetailsToggle");
+  if (detBtn) {
+    detBtn.textContent = showLogDetails ? t("logDetailsOn") : t("logDetailsOff");
+    detBtn.classList.toggle("active", showLogDetails);
+    detBtn.classList.toggle("hidden", app.history.length === 0);
+  }
+  const logBox = document.getElementById("logContainer");
+  if (logBox) logBox.classList.toggle("show-details", showLogDetails);
+
   const pillEl = document.getElementById("resultsSummaryPill");
   if (pillEl) {
     const cnt = app.history.length;
@@ -139,22 +150,23 @@ export function renderLog() {
       : `<td class="log-score">—</td>`;
     const safeRankCls = ["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c"].includes(rk.cls) ? rk.cls : "rank-b";
     const timingStr = h.hits ? `${mStr} (±${sStr})` : "—";
-    return `<tr>
+    const rowDetailTip = `Opt:${modStr} | Tight:${Number(h.tight) || 0} | Sus:${susStr} | Timing:${timingStr} | Ext:${extStr}`;
+    return `<tr title="${escapeHtml(rowDetailTip)}">
       <td>#${Number(h.take) || 0}</td>
       <td><span class="log-rank ${safeRankCls}">${escapeHtml(rk.grade)}</span></td>
       ${scoreCell}
       <td class="log-lv${canReplay ? " replayable" : ""}"${canReplay ? ` data-replay-idx="${idx}"` : ""} title="${escapeHtml(lvTip)}">${escapeHtml(lvLabel)}</td>
       <td>${Number(h.bpm) || 0}</td>
-      <td class="log-col-extra" title="${escapeHtml(modTip)}">${escapeHtml(modStr)}</td>
       <td><strong>${Number(h.hits) || 0}/${Number(h.total) || 0}</strong> (${(Number(h.acc) || 0).toFixed(0)}%)</td>
+      <td class="log-col-extra" title="${escapeHtml(modTip)}">${escapeHtml(modStr)}</td>
       <td class="log-col-extra">${Number(h.tight) || 0}</td>
       <td class="log-col-extra">${escapeHtml(susStr)}</td>
-      <td class="log-timing">${escapeHtml(timingStr)}</td>
+      <td class="log-col-extra log-timing">${escapeHtml(timingStr)}</td>
       <td class="log-col-extra">${escapeHtml(extStr)}</td>
     </tr>`;
   }).join("");
   box.innerHTML = `<table class="log-table">
-    <thead><tr><th>#</th><th>Rank</th><th>Score</th><th>Score Spec</th><th>BPM</th><th class="log-col-extra">Opt</th><th>Hit</th><th class="log-col-extra">Tight</th><th class="log-col-extra">Sus</th><th>Timing (Mean / SD)</th><th class="log-col-extra">Ext</th></tr></thead>
+    <thead><tr><th>#</th><th>Rank</th><th>Score</th><th>Chart</th><th>BPM</th><th>Accuracy</th><th class="log-col-extra">Opt</th><th class="log-col-extra">Tight</th><th class="log-col-extra">Sus</th><th class="log-col-extra">Timing</th><th class="log-col-extra">Ext</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
   syncResultsCardSummary(false);
@@ -166,6 +178,14 @@ export function initResultsUi(callbacks = {}) {
   const resCard = document.getElementById("resultsCard");
   if (resCard) {
     resCard.addEventListener("toggle", () => syncResultsCardSummary(false));
+  }
+  const detBtn = document.getElementById("btnLogDetailsToggle");
+  if (detBtn) {
+    detBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      showLogDetails = !showLogDetails;
+      syncResultsCardSummary(false);
+    });
   }
   syncResultsCardSummary(false);
 
