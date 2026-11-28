@@ -1049,10 +1049,33 @@ input[type="range"] {
 .footer-details {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 6px;
+  gap: 8px;
+  padding-top: 8px;
   border-top: 1px dashed #eceae4;
-  line-height: 1.55;
+  line-height: 1.5;
+}
+
+.sc-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.sc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#legendLine {
+  padding-top: 7px;
+  border-top: 1px solid #f2f0ea;
+  word-break: keep-all;
 }
 
 .tap-hint kbd {
@@ -2288,10 +2311,25 @@ button.active .beta-tag {
 
 .footer-details-top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-wrap: nowrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px 14px;
+}
+
+.footer-details-top .tap-hint {
+  flex: 1 1 auto;
+}
+
+.footer-details-top .footer-sc-btn {
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+@media (max-width: 640px) {
+  .footer-details-top {
+    flex-wrap: wrap;
+  }
 }
 
 .tools-dropdown .daily-btn,
