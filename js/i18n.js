@@ -4,7 +4,14 @@
 export const I18N = {
   ko: {
     btnStart: "▶ 시작 / 재시도",
+    btnStartRanked: "⚔️ 랭크 매치 시작",
+    btnStartRankedNext: "⚔️ 다음 랭크 매치",
+    btnStartTrial: "🧪 랭크 체험 시작",
+    btnStartTrialNext: "🧪 다음 랭크 체험",
+    btnStartRankedTip: "랭크 매치 바로 시작 (Enter / A) · 일반 연습은 랭크 창 닫기(✕) 또는 N",
     btnDockStart: "▶ 시작",
+    btnDockStartRanked: "⚔️ 랭크",
+    btnDockStartTrial: "🧪 체험",
     btnStop: "■ 정지",
     btnNew: "새 악보",
     btnDockNew: "새 악보",
@@ -181,8 +188,14 @@ export const I18N = {
       {
         target: ".results-grid",
         title: "📖 6. 타이밍 분포 · 재도전 · 글로벌 랭킹",
-        body: "완주 후 −150ms~+150ms 분포 차트에서 러시/드래그 성향을 확인하고, 최근 기록 표의 난이도 셀을 클릭하면 같은 악보를 다시 칠 수 있습니다. 데일리·엔드리스 기록은 글로벌 TOP 20에 자동 등록되며 🖼️ 이미지 카드로 공유할 수 있습니다.",
-        chips: ["타이밍 분포 차트", "기록 클릭 재도전", "🏆 글로벌 TOP 20", "🖼️ PNG 자랑 카드"],
+        body: "완주 후 −150ms~+150ms 분포 차트에서 러시/드래그 성향을 확인하고, 최근 기록 표의 난이도 셀을 클릭하면 같은 악보를 다시 칠 수 있습니다. 데일리·엔드리스·랭크 매치 기록은 글로벌 리더보드에 등록되며 🖼️ 이미지 카드로 공유할 수 있습니다.",
+        chips: ["타이밍 분포 차트", "기록 클릭 재도전", "🏆 글로벌 리더보드", "🖼️ PNG 자랑 카드"],
+      },
+      {
+        target: "#btnRanked",
+        title: "📖 7. 랭크 매치 · 원소 등급표 & 일반 연습 전환",
+        body: "구리(Cu)~오스뮴(Os) 11개 금속 × 4단계(50 RP) → 최상위 👑 포켓 마스터(2,200+ RP)까지 총 45단계! 탭(KEY/PAD)과 악기(AUDIO/MIDI) 리그가 공정하게 분리됩니다. 랭크 창을 열어두면 Enter/A로 마우스 없이 연속 매칭되고, 창을 닫거나 🎵 일반 연습(또는 N)을 누르면 로그인을 유지한 채 언제든 일반 연습으로 전환됩니다.",
+        chips: ["Cu→Os→👑 마스터 (45단계)", "⌨️ 탭 / 🎸 악기 듀얼 리그", "<kbd>Enter</kbd> 연속 매칭", "🎵 일반 연습 언제든 전환"],
       },
     ],
     shortcutTourSteps: [
@@ -282,8 +295,13 @@ export const I18N = {
       },
       {
         target: "#btnToolsMenu",
-        title: "🧰 도구 — 분석 · 리더보드 · 음정초견 · 특수훈련",
-        body: "⋯ 도구 안에 📊 개인 연주 애널리틱스(약점 진단 & 원클릭 드릴), 🏆 글로벌 리더보드(입력방식별 필터), 🏅 도전과제·칭호, 🎼 음정 초견, 🧪 특수훈련(갭클릭·시야방해·BPM러쉬), ✏️ 커스텀 에디터, ⏱ 16박 싱크 보정이 모여 있습니다.",
+        title: "🧰 도구 — 분석 · 리더보드 · 전 조표 음정초견 · 특수훈련",
+        body: "⋯ 도구 안에 📊 개인 연주 애널리틱스, 🏆 글로벌 리더보드(데일리·엔드리스·랭크 매치 TOP 50), 🏅 도전과제·칭호(24종), 🎼 음정 초견(전 조표 0♭~7♭·1♯~7♯), 🧪 특수훈련, ✏️ 커스텀 에디터, ⏱ 16박 싱크 보정이 모여 있습니다.",
+      },
+      {
+        target: "#btnRanked",
+        title: "🏆 랭크 매치 — 원소 티어 & 1:1 고스트 대결",
+        body: "구리(Cu)→오스뮴(Os)→👑 포켓 마스터(45단계)까지 실제 유저 리플레이와 1:1 대결! 비로그인 🧪 체험 모드도 가능하며 Google 로그인 시 공식 RP·닉네임(실명 비공개)이 서버에 저장됩니다. 랭크 창이 열려 있으면 Enter로 바로 매칭, 닫거나 N을 누르면 언제든 일반 연습!",
       },
       {
         target: ".toolbar-modes",
@@ -386,6 +404,18 @@ export const I18N = {
     lbRankedHint: "Google 로그인 후 공식 랭크 매치를 1판 이상 완료하면 글로벌 TOP 50에 자동 반영됩니다 (실명 비공개 · 닉네임 표시).",
     lbRankedStats: (w, l, d, wr, peak) => `${w}승 ${l}패${d > 0 ? ` ${d}무` : ""} · 승률 ${wr}% · 최고 ${peak.toLocaleString()} RP`,
     btnRankedOpenLb: "📊 순위표",
+    btnRankedTierGuide: "ℹ️ 등급표",
+    btnRankedExitPractice: "🎵 일반 연습",
+    rankedPracticeReturnBadge: "🎵 일반 연습 모드 — Enter로 자유 연습",
+    rankedGuideTitle: "🏅 랭크 매치 원소 등급표 & 규칙",
+    rankedGuideSub: "11원소 × 4단계(50 RP) + 포켓 마스터 · 총 45스텝 · 첫 로그인 Ni 3 (500 RP)",
+    rankedGuideCurTag: "현재",
+    rankedGuideRules: [
+      "<strong>듀얼 리그 분리</strong>: ⌨️ 탭 리그(KEY/PAD)와 🎸 악기 리그(AUDIO/MIDI)의 RP와 순위표가 각각 공정하게 분리 집계됩니다.",
+      "<strong>실전 초견 5초 스캔</strong>: 매칭 직후 처음 보는 악보를 5초간 훑어본 뒤 자동 시작됩니다. 실제 유저 리플레이와 우선 매칭되며, 하위 티어 유저와 만나면 상대의 낮은 난이도 악보로 공정 대결합니다.",
+      "<strong>마우스 없는 연속 매칭 &amp; 일반 연습</strong>: 랭크 창을 열어두면 <kbd>Enter</kbd>/<kbd>A</kbd>로 다음 랭크 매치가 즉시 시작됩니다. 로그인 상태여도 <strong>🎵 일반 연습</strong>(또는 창 닫기 ✕ · <kbd>N</kbd>)을 누르면 언제든 비랭크 일반 연습을 할 수 있습니다.",
+      "<strong>프라이버시 &amp; 닉네임</strong>: Google 로그인 실명은 절대 공개되지 않으며, <strong>✏️ 닉네임</strong>으로 원하는 게임 닉네임을 자유롭게 설정·변경할 수 있습니다.",
+    ],
     lbLoading: "랭킹 불러오는 중...",
     lbEmpty: "아직 등록된 기록이 없습니다. 첫 번째 1등에 도전해 보세요!",
     lbOnlineHint: "데일리 · 데일리+ · 엔드리스 완주 시 최고 기록이 자동으로 글로벌 TOP 20에 등록됩니다.",
@@ -729,11 +759,26 @@ export const I18N = {
           <div><kbd>/</kbd></div><div>입력 모드 전환 (KEY → AUDIO → BOTH)</div>
           <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>오디오 임계값 ±2% / 지연보정 ±5ms</div>
         </div>
+      </div>
+      <div class="guide-sec">
+        <h3>5. 🏆 랭크 매치 (주기율표 원소 티어 · 1:1 고스트 대결)</h3>
+        <ul>
+          <li><strong>45단계 원소 래더</strong>: 구리(Cu · 0 RP) → 철(Fe · 200) → 니켈(Ni · 400) → 코발트(Co · 600) → 티타늄(Ti · 800) → 은(Ag · 1,000) → 팔라듐(Pd · 1,200) → 금(Au · 1,400) → 백금(Pt · 1,600) → 이리듐(Ir · 1,800) → 오스뮴(Os · 2,000) 각 4단계(50 RP) → 최상위 <strong>👑 포켓 마스터(2,200+ RP)</strong>.</li>
+          <li><strong>듀얼 리그 &amp; 난이도</strong>: <strong>⌨️ 탭 리그(KEY/PAD)</strong>와 <strong>🎸 악기 리그(AUDIO/MIDI)</strong>가 별도 RP·글로벌 TOP 50으로 운영되며, 원소가 올라갈수록 Lv1 70 BPM 4마디에서 Lv6(T1SG) 125 BPM 8마디까지 점진적으로 어려워집니다.</li>
+          <li><strong>로그인 · 체험 · 일반 연습</strong>: 비로그인으로도 <strong>🧪 랭크 체험(RP 미반영)</strong>이 가능하고, <strong>Google 로그인</strong> 시 공식 RP(니켈 3 · 500 RP 시작)와 커스텀 닉네임(실명 비공개)이 서버에 저장됩니다. 랭크 창을 열어두면 <kbd>Enter</kbd>로 바로 연속 매칭되며, <strong>🎵 일반 연습</strong>(또는 창 닫기 ✕ · <kbd>N</kbd>)을 누르면 로그인을 유지한 채 언제든 자유 연습할 수 있습니다.</li>
+        </ul>
       </div>`,
   },
   en: {
     btnStart: "▶ Start / Retry",
+    btnStartRanked: "⚔️ Start Ranked Match",
+    btnStartRankedNext: "⚔️ Next Ranked Match",
+    btnStartTrial: "🧪 Start Ranked Trial",
+    btnStartTrialNext: "🧪 Next Ranked Trial",
+    btnStartRankedTip: "Launch Ranked Match directly (Enter / A) · Close Ranked panel (✕) or press N for normal practice",
     btnDockStart: "▶ Start",
+    btnDockStartRanked: "⚔️ Ranked",
+    btnDockStartTrial: "🧪 Trial",
     btnStop: "■ Stop",
     btnNew: "New Score",
     btnDockNew: "Next",
@@ -910,8 +955,14 @@ export const I18N = {
       {
         target: ".results-grid",
         title: "📖 6. Timing Distribution, Replay & Rankings",
-        body: "Inspect your rush/drag spread (−150ms..+150ms) after each take, click any past score in the Practice Log to replay it, climb the Global Top 20 in Daily/Endless, and share a 🖼️ PNG Score Card.",
-        chips: ["Timing Distribution", "Click Log to Replay", "🏆 Global Top 20", "🖼️ PNG Share Card"],
+        body: "Inspect your rush/drag spread (−150ms..+150ms) after each take, click any past score in the Practice Log to replay it, climb the Global Leaderboard (Daily, Endless & Ranked Top 50), and share a 🖼️ PNG Score Card.",
+        chips: ["Timing Distribution", "Click Log to Replay", "🏆 Global Leaderboard", "🖼️ PNG Share Card"],
+      },
+      {
+        target: "#btnRanked",
+        title: "📖 7. Ranked Match Ladder & Practice Switching",
+        body: "Climb 11 periodic-table metals (Cu → Os, 4 divisions × 50 RP each) up to 👑 Pocket Master (2,200+ RP) in separate Tap (KEY/PAD) and Instrument (AUDIO/MIDI) leagues. While the Ranked panel is open, press Enter/A to start matches hands-free; close it or click 🎵 Normal Practice (or N) anytime to practice unrated while staying signed in.",
+        chips: ["Cu→Os→👑 Master (45 steps)", "⌨️ Tap / 🎸 Inst Leagues", "<kbd>Enter</kbd> Hands-Free Start", "🎵 Normal Practice Anytime"],
       },
     ],
     shortcutTourSteps: [
@@ -1011,8 +1062,13 @@ export const I18N = {
       },
       {
         target: "#btnToolsMenu",
-        title: "🧰 Tools — Analytics, Leaderboard, Pitch & Drills",
-        body: "Open ⋯ Tools for 📊 Performance Analytics (rush/drag report & 1-click weakness drills), 🏆 Global Leaderboard (input-mode filters), 🏅 Achievements & Titles, 🎼 Pitch Sight-Reading, 🧪 Special Drills, ✏️ Custom Editor & ⏱ 16-beat Sync Cal.",
+        title: "🧰 Tools — Analytics, Leaderboard, 30-Key Pitch & Drills",
+        body: "Open ⋯ Tools for 📊 Performance Analytics, 🏆 Global Leaderboard (Daily, Endless & Ranked Top 50), 🏅 24 Achievements & Titles, 🎼 Pitch Sight-Reading (all 0♭–7♭ & 1♯–7♯ keys), 🧪 Special Drills, ✏️ Custom Editor & ⏱ 16-beat Sync Cal.",
+      },
+      {
+        target: "#btnRanked",
+        title: "🏆 Ranked Match — Periodic-Table Tiers & 1v1 Ghosts",
+        body: "Battle real player replays across 45 steps (Cu → Os → 👑 Pocket Master)! Try 🧪 Guest Trial anytime, or sign in with Google for official server-saved RP & custom handle (real name stays private). Press Enter while the Ranked bar is open for hands-free matches, or close / press N for normal practice.",
       },
       {
         target: ".toolbar-modes",
@@ -1115,6 +1171,18 @@ export const I18N = {
     lbRankedHint: "Play 1+ official Ranked Match signed in with Google to appear on the Global Top 50 (custom handle only, real name private).",
     lbRankedStats: (w, l, d, wr, peak) => `${w}W ${l}L${d > 0 ? ` ${d}D` : ""} · ${wr}% WR · Peak ${peak.toLocaleString()} RP`,
     btnRankedOpenLb: "📊 Rankings",
+    btnRankedTierGuide: "ℹ️ Tier Guide",
+    btnRankedExitPractice: "🎵 Practice Mode",
+    rankedPracticeReturnBadge: "🎵 Normal Practice Mode — Press Enter to play unrated",
+    rankedGuideTitle: "🏅 Ranked Periodic-Table Ladder & Rules",
+    rankedGuideSub: "11 Elements × 4 Divisions (50 RP) + Pocket Master · 45 Steps · New Google login starts at Ni 3 (500 RP)",
+    rankedGuideCurTag: "YOU",
+    rankedGuideRules: [
+      "<strong>Dual-League Separation</strong>: ⌨️ Tap League (KEY/PAD) and 🎸 Instrument League (AUDIO/MIDI) track RP and Global Top 50 standings independently.",
+      "<strong>5-Second True Sight-Read Scan</strong>: Every match flashes an unseen score for 5 seconds, then auto-starts. Real-player replays are prioritized; if matched with a lower-tier player, both play on the lower difficulty chart.",
+      "<strong>Hands-Free Start &amp; Normal Practice</strong>: While the Ranked panel is open, press <kbd>Enter</kbd>/<kbd>A</kbd> to queue matches without the mouse. Click <strong>🎵 Practice Mode</strong> (or close ✕ / press <kbd>N</kbd>) anytime to practice unrated while staying signed in.",
+      "<strong>Privacy &amp; Custom Handle</strong>: Your Google real name is never shown publicly — set or change your game handle anytime via <strong>✏️ Handle</strong>.",
+    ],
     lbLoading: "Loading rankings...",
     lbEmpty: "No records yet. Play a run and claim #1!",
     lbOnlineHint: "Your best Daily, Daily+, and Endless runs automatically submit to the Global Top 20.",
@@ -1458,11 +1526,26 @@ export const I18N = {
           <div><kbd>/</kbd></div><div>Cycle input mode (KEY → AUDIO → BOTH)</div>
           <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>Audio threshold ±2% / Latency ±5ms</div>
         </div>
+      </div>
+      <div class="guide-sec">
+        <h3>5. 🏆 Ranked Match (Periodic-Table Ladder &amp; 1v1 Ghosts)</h3>
+        <ul>
+          <li><strong>45-Step Element Ladder</strong>: Copper (Cu · 0 RP) → Iron (Fe · 200) → Nickel (Ni · 400) → Cobalt (Co · 600) → Titanium (Ti · 800) → Silver (Ag · 1,000) → Palladium (Pd · 1,200) → Gold (Au · 1,400) → Platinum (Pt · 1,600) → Iridium (Ir · 1,800) → Osmium (Os · 2,000), 4 divisions (50 RP) each → Apex <strong>👑 Pocket Master (2,200+ RP)</strong>.</li>
+          <li><strong>Dual Leagues &amp; Scaling Difficulty</strong>: <strong>⌨️ Tap League (KEY/PAD)</strong> and <strong>🎸 Instrument League (AUDIO/MIDI)</strong> maintain separate RP and Global Top 50 rankings, scaling smoothly from Lv1 70 BPM 4 bars up to Lv6 (T1SG) 125 BPM 8 bars.</li>
+          <li><strong>Login, Guest Trial &amp; Normal Practice</strong>: Try <strong>🧪 Ranked Trial (unrated)</strong> with no login, or sign in with <strong>Google</strong> for official server-authoritative RP (starts at Ni 3 · 500 RP) and a private custom handle. Keep the Ranked bar open to start consecutive matches via <kbd>Enter</kbd>, or click <strong>🎵 Practice Mode</strong> (✕ / <kbd>N</kbd>) anytime for normal unrated practice.</li>
+        </ul>
       </div>`,
   },
   ja: {
     btnStart: "▶ 開始 / 再挑戦",
+    btnStartRanked: "⚔️ ランクマッチ開始",
+    btnStartRankedNext: "⚔️ 次のランクマッチ",
+    btnStartTrial: "🧪 ランク体験開始",
+    btnStartTrialNext: "🧪 次のランク体験",
+    btnStartRankedTip: "ランクマッチをそのまま開始 (Enter / A) · 通常練習はランク画面を閉じる(✕)か N",
     btnDockStart: "▶ 開始",
+    btnDockStartRanked: "⚔️ ランク",
+    btnDockStartTrial: "🧪 体験",
     btnStop: "■ 停止",
     btnNew: "新しい譜面",
     btnDockNew: "次の譜面",
@@ -1639,8 +1722,14 @@ export const I18N = {
       {
         target: ".results-grid",
         title: "📖 6. タイミング分布 · 再挑戦 · ランキング",
-        body: "完走後に−150ms〜+150msの分布で走り・もたりを確認でき、履歴の難易度をクリックすると同じ譜面を再挑戦できます。デイリー・エンドレスは世界TOP 20へ自動登録されます。",
-        chips: ["タイミング分布", "履歴クリック再挑戦", "🏆 世界TOP 20", "🖼️ 画像カード共有"],
+        body: "完走後に−150ms〜+150msの分布で走り・もたりを確認でき、履歴の難易度をクリックすると同じ譜面を再挑戦できます。デイリー・エンドレス・ランクマッチはグローバルランキングに反映されます。",
+        chips: ["タイミング分布", "履歴クリック再挑戦", "🏆 グローバルランキング", "🖼️ 画像カード共有"],
+      },
+      {
+        target: "#btnRanked",
+        title: "📖 7. ランクマッチ等級表＆通常練習への切替",
+        body: "銅(Cu)〜オスミウム(Os)の11元素×4段階(50 RP)→最高位 👑 ポケットマスター(2,200+ RP)の計45段階！タップ(KEY/PAD)と楽器(AUDIO/MIDI)で別集計されます。ランク画面を開いていれば Enter/A で連続マッチでき、閉じる(✕)か 🎵 通常練習（またはN）でログインしたままいつでも通常練習に戻れます。",
+        chips: ["Cu→Os→👑 マスター (45段階)", "⌨️ タップ / 🎸 楽器別集計", "<kbd>Enter</kbd> 連続マッチ", "🎵 いつでも通常練習"],
       },
     ],
     shortcutTourSteps: [
@@ -1740,8 +1829,13 @@ export const I18N = {
       },
       {
         target: "#btnToolsMenu",
-        title: "🧰 ツール — 分析 · ランキング · 音程初見 · 特訓",
-        body: "⋯ ツールの中に 📊 演奏分析（弱点診断＆集中ドリル）、🏆 グローバルランキング（入力別フィルタ）、🏅 実績・称号、🎼 音程初見、🧪 特訓（ギャップクリック・先読み・BPMラッシュ）、✏️ 編集、⏱ 16拍補正 が揃っています。",
+        title: "🧰 ツール — 分析 · ランキング · 全調号音程初見 · 特訓",
+        body: "⋯ ツールの中に 📊 演奏分析、🏆 グローバルランキング（デイリー・エンドレス・ランクTOP 50）、🏅 実績・称号(24種)、🎼 音程初見（全調号 0♭〜7♭・1♯〜7♯）、🧪 特訓、✏️ 編集、⏱ 16拍補正 が揃っています。",
+      },
+      {
+        target: "#btnRanked",
+        title: "🏆 ランクマッチ — 元素ティア＆1v1ゴースト対戦",
+        body: "銅(Cu)→オスミウム(Os)→👑 ポケットマスター（45段階）で実ユーザーのリプレイと1v1対戦！ログイン不要の 🧪 体験モードもあり、Googleログインで公式RP・ニックネーム（本名非公開）を保存できます。ランク画面中は Enter で即マッチ、閉じればいつでも通常練習！",
       },
       {
         target: ".toolbar-modes",
@@ -1844,6 +1938,18 @@ export const I18N = {
     lbRankedHint: "Googleログインで公式ランクマッチを1戦以上プレイするとグローバルTOP 50に自動反映されます（本名非公開・ニックネーム表示）。",
     lbRankedStats: (w, l, d, wr, peak) => `${w}勝${l}敗${d > 0 ? `${d}分` : ""} · 勝率${wr}% · 最高 ${peak.toLocaleString()} RP`,
     btnRankedOpenLb: "📊 ランキング",
+    btnRankedTierGuide: "ℹ️ 等級表",
+    btnRankedExitPractice: "🎵 通常練習",
+    rankedPracticeReturnBadge: "🎵 通常練習モード — Enterで自由に練習できます",
+    rankedGuideTitle: "🏅 ランクマッチ元素等級表＆ルール",
+    rankedGuideSub: "11元素×4段階(50 RP) + ポケットマスター · 全45ステップ · 初回ログイン Ni 3 (500 RP)",
+    rankedGuideCurTag: "現在",
+    rankedGuideRules: [
+      "<strong>デュアルリーグ分離</strong>: ⌨️ タップリーグ(KEY/PAD)と 🎸 楽器リーグ(AUDIO/MIDI)のRP・世界TOP 50が別々に集計されます。",
+      "<strong>実戦初見5秒スキャン</strong>: マッチ直後に初見譜面を5秒確認したあと自動開始。実ユーザーのリプレイと優先マッチし、下位ティア相手の場合は相手の易しい譜面で公平に対戦します。",
+      "<strong>マウス不要の連続マッチ＆通常練習</strong>: ランク画面を開いていれば <kbd>Enter</kbd>/<kbd>A</kbd> で次のマッチを即開始できます。ログイン中でも <strong>🎵 通常練習</strong>（✕ または <kbd>N</kbd>）でいつでも通常練習に戻れます。",
+      "<strong>プライバシー＆ニックネーム</strong>: Googleアカウントの本名は公開されず、<strong>✏️ ニックネーム</strong>から自由にゲーム名を設定・変更できます。",
+    ],
     lbLoading: "ランキングを読み込み中...",
     lbEmpty: "まだ記録がありません。最初の1位を目指しましょう！",
     lbOnlineHint: "デイリー・デイリー+・エンドレス完走時に自己ベストが自動でグローバルTOP 20へ登録されます。",
@@ -2187,6 +2293,14 @@ export const I18N = {
           <div><kbd>/</kbd></div><div>入力モード切替（KEY → AUDIO → BOTH）</div>
           <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>しきい値 ±2% / 遅延補正 ±5ms</div>
         </div>
+      </div>
+      <div class="guide-sec">
+        <h3>5. 🏆 ランクマッチ（元素ティア・1v1ゴースト対戦）</h3>
+        <ul>
+          <li><strong>全45段階の元素ラダー</strong>: 銅(Cu・0 RP) → 鉄(Fe・200) → ニッケル(Ni・400) → コバルト(Co・600) → チタン(Ti・800) → 銀(Ag・1,000) → パラジウム(Pd・1,200) → 金(Au・1,400) → 白金(Pt・1,600) → イリジウム(Ir・1,800) → オスミウム(Os・2,000) 各4段階(50 RP) → 最高位 <strong>👑 ポケットマスター(2,200+ RP)</strong>。</li>
+          <li><strong>デュアルリーグ＆段階的難易度</strong>: <strong>⌨️ タップリーグ(KEY/PAD)</strong>と<strong>🎸 楽器リーグ(AUDIO/MIDI)</strong>が別RP・世界TOP 50で集計され、Lv1 70 BPM 4小節から Lv6(T1SG) 125 BPM 8小節まで段階的に上昇します。</li>
+          <li><strong>ログイン・体験・通常練習</strong>: ログイン不要の<strong>🧪 ランク体験（RP変動なし）</strong>で試せるほか、<strong>Googleログイン</strong>で公式RP（Ni 3・500 RP開始）とニックネーム（本名非公開）を保存できます。ランク画面中は <kbd>Enter</kbd> で連続マッチでき、<strong>🎵 通常練習</strong>（✕ / <kbd>N</kbd>）でいつでも通常の自由練習へ切り替えられます。</li>
+        </ul>
       </div>`,
   },
 };

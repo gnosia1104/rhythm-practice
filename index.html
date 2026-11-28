@@ -61,7 +61,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128af" />
+<link rel="stylesheet" href="css/styles.css?v=20261128ag" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io"></script>
 </head>
 <body>
@@ -185,7 +185,7 @@
             <button id="btnEditor" type="button" role="menuitem" title="커스텀 악보 에디터 열기/닫기">✏️ 에디터</button>
             <button id="btnDrill" type="button" role="menuitem" title="특수 훈련 베타 (갭 클릭 · 시야 방해 · BPM 러쉬)"><span id="btnDrillText">🧪 특수훈련</span><span class="beta-tag">BETA</span></button>
             <button id="btnPitchBeta" type="button" role="menuitem" title="재즈 플랫 키 5선보 음정 초견 베타 (오디오 피치 판정 지원)"><span id="btnPitchText">🎼 음정 초견</span><span class="beta-tag">BETA</span></button>
-            <button id="btnAchievements" type="button" role="menuitem" title="달성 과제 · 칭호 · 기록 JSON 백업/복원"><span id="btnAchText">🏅 도전과제</span><span id="achCountBadge" class="tools-badge">0/17</span></button>
+            <button id="btnAchievements" type="button" role="menuitem" title="달성 과제 · 칭호 · 기록 JSON 백업/복원"><span id="btnAchText">🏅 도전과제</span><span id="achCountBadge" class="tools-badge">0/24</span></button>
             <button id="btnLeaderboard" type="button" role="menuitem" title="오늘의 데일리 · 데일리+ · 엔드리스 글로벌 랭킹"><span id="btnLbText">🏆 리더보드</span><span class="beta-tag">TOP 20</span></button>
             <button id="btnDiagnostics" type="button" role="menuitem" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 로컬 분석 및 약점 드릴"><span id="btnDiagText">📊 연주 분석</span><span class="beta-tag">BETA</span></button>
             <div class="tools-sep"></div>
@@ -756,12 +756,22 @@
     <div class="ranked-actions">
       <button id="btnRankedMatch" type="button" class="primary">⚔️ 랭크 매치 시작</button>
       <button id="btnRankedOpenLb" type="button">📊 순위표</button>
+      <button id="btnRankedTierGuide" type="button">ℹ️ 등급표</button>
       <button id="btnRankedDailyGhost" type="button">👻 데일리 고스트</button>
       <button id="btnRankedDailyPlusGhost" type="button">🔥 데일리+ 고스트</button>
       <button id="btnGhostClear" type="button" class="hidden">✕ 고스트 해제</button>
+      <button id="btnRankedExitPractice" type="button" title="로그인을 유지한 채 랭크 창을 닫고 일반 연습으로 전환">🎵 일반 연습</button>
       <span id="rankedSpecText" class="ranked-spec">현재 티어 시험: 🥉 브론즈 · Lv2 · 80 BPM · 4마디</span>
     </div>
     <span id="rankedMsg" class="ranked-msg">실제 유저 타이밍 리플레이(없으면 티어 AI 고스트)와 실시간 1:1 대결! 연주 후 '👻 고스트 도전장' 링크로 친구·선생님과 대결할 수도 있습니다.</span>
+    <div id="rankedGuideBox" class="ranked-guide-box hidden">
+      <div class="ranked-guide-head">
+        <strong id="lblRankedGuideTitle">🏅 랭크 매치 원소 등급표 &amp; 규칙</strong>
+        <span id="rankedGuideSub" class="ranked-guide-sub">원소별 4단계(50 RP) · 총 45스텝 · Google 로그인 시 니켈(Ni) 3 (500 RP) 출발</span>
+      </div>
+      <div id="rankedLadderGrid" class="ranked-ladder-grid"></div>
+      <ul id="rankedGuideRules" class="ranked-guide-rules"></ul>
+    </div>
   </div>
 
   <!-- PDF-Style Vector Sheet Music -->
@@ -945,7 +955,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128af"></script>
+<script type="module" src="js/main.js?v=20261128ag"></script>
 </body>
 </html>
 

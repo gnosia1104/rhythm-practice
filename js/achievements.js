@@ -108,6 +108,36 @@ export const ACHIEVEMENTS = [
     title: { ko: "라이벌 킬러", en: "Rival Slayer", ja: "ライバルキラー" },
   },
   {
+    id: "ranked_first_win", cat: "skill", icon: "⚔️",
+    name: { ko: "랭크 첫 승", en: "First Ranked Win", ja: "ランク初勝利" },
+    desc: { ko: "공식 랭크 매치에서 첫 승리 달성", en: "Win your first official Ranked Match", ja: "公式ランクマッチで初勝利を達成" },
+    title: { ko: "랭크 도전자", en: "Ranked Challenger", ja: "ランクチャレンジャー" },
+  },
+  {
+    id: "ranked_streak_3", cat: "skill", icon: "🔥",
+    name: { ko: "3연승 돌풍", en: "3-Win Hot Streak", ja: "3連勝の勢い" },
+    desc: { ko: "공식 랭크 매치 3연승 달성", en: "Achieve a 3-win streak in official Ranked Match", ja: "公式ランクマッチで3連勝を達成" },
+    title: { ko: "연승 스트라이커", en: "Streak Striker", ja: "連勝ストライカー" },
+  },
+  {
+    id: "ranked_streak_5", cat: "skill", icon: "☄️",
+    name: { ko: "5연승 무적", en: "Unstoppable 5", ja: "5連勝無敵" },
+    desc: { ko: "공식 랭크 매치 5연승 달성", en: "Achieve a 5-win streak in official Ranked Match", ja: "公式ランクマッチで5連勝を達成" },
+    title: { ko: "언스토퍼블", en: "Unstoppable", ja: "アンストッパブル" },
+  },
+  {
+    id: "ranked_dual_league", cat: "skill", icon: "🎛️",
+    name: { ko: "듀얼 리거", en: "Dual-League Ace", ja: "デュアルリーガー" },
+    desc: { ko: "탭(KEY/PAD) & 악기(AUDIO/MIDI) 두 리그 모두 공식 1승", en: "Win at least 1 official match in both Tap and Instrument leagues", ja: "タップ＆楽器の両リーグで公式1勝以上を達成" },
+    title: { ko: "올라운더", en: "All-Rounder", ja: "オールラウンダー" },
+  },
+  {
+    id: "tier_cobalt", cat: "skill", icon: "🔵",
+    name: { ko: "코발트(Co) 승급", en: "Cobalt (Co)", ja: "コバルト(Co) 昇格" },
+    desc: { ko: "랭크 매치 코발트(Co) 티어(600 RP) 달성", en: "Reach Cobalt (Co) tier (600 RP) in Ranked Match", ja: "ランクマッチでコバルト(Co・600 RP)に到達" },
+    title: { ko: "코발트(Co) 펄스", en: "Cobalt (Co) Pulse", ja: "コバルト(Co)パルス" },
+  },
+  {
     id: "tier_silver", cat: "skill", icon: "🥈",
     name: { ko: "은(Ag) 승급", en: "Silver (Ag)", ja: "銀(Ag) 昇格" },
     desc: { ko: "랭크 매치 은(Ag) 티어(1,000 RP) 달성", en: "Reach Silver (Ag) tier (1,000 RP) in Ranked Match", ja: "ランクマッチで銀(Ag・1,000 RP)に到達" },
@@ -118,6 +148,18 @@ export const ACHIEVEMENTS = [
     name: { ko: "금(Au) 승급", en: "Gold (Au)", ja: "金(Au) 昇格" },
     desc: { ko: "랭크 매치 금(Au) 티어(1,400 RP) 달성", en: "Reach Gold (Au) tier (1,400 RP) in Ranked Match", ja: "ランクマッチで金(Au・1,400 RP)に到達" },
     title: { ko: "골드(Au) 포켓", en: "Gold (Au) Pocket", ja: "金(Au)ポケット" },
+  },
+  {
+    id: "tier_platinum", cat: "skill", icon: "💎",
+    name: { ko: "백금(Pt) 승급", en: "Platinum (Pt)", ja: "白金(Pt) 昇格" },
+    desc: { ko: "랭크 매치 백금(Pt) 티어(1,600 RP) 달성", en: "Reach Platinum (Pt) tier (1,600 RP) in Ranked Match", ja: "ランクマッチで白金(Pt・1,600 RP)に到達" },
+    title: { ko: "플래티넘(Pt) 락", en: "Platinum (Pt) Lock", ja: "白金(Pt)ロック" },
+  },
+  {
+    id: "tier_osmium", cat: "skill", icon: "⚡",
+    name: { ko: "오스뮴(Os) 승급", en: "Osmium (Os)", ja: "オスミウム(Os) 昇格" },
+    desc: { ko: "랭크 매치 오스뮴(Os) 티어(2,000 RP) 달성", en: "Reach Osmium (Os) tier (2,000 RP) in Ranked Match", ja: "ランクマッチでオスミウム(Os・2,000 RP)に到達" },
+    title: { ko: "오스뮴(Os) 코어", en: "Osmium (Os) Core", ja: "オスミウム(Os)コア" },
   },
   {
     id: "tier_master", cat: "skill", icon: "👑",
@@ -277,16 +319,37 @@ export function evaluateRoomWinAchievement(playerCount) {
   }
 }
 
-export function evaluateRankedGhostAchievements({ outcome, ghostSource, rp }) {
+export function evaluateRankedGhostAchievements({
+  outcome = "",
+  ghostSource = "",
+  rp = 0,
+  wasOfficialRanked = false,
+  bestStreak = 0,
+  tapWins = 0,
+  instWins = 0,
+  totalOfficialWins = 0,
+}) {
   const toUnlock = [];
   if (outcome === "WIN") {
     toUnlock.push("ghost_first_win");
     if (ghostSource === "REAL" || ghostSource === "FRIEND") {
       toUnlock.push("ghost_real_win");
     }
+    if (wasOfficialRanked) {
+      toUnlock.push("ranked_first_win");
+    }
   }
+  if ((totalOfficialWins || 0) >= 1 || (tapWins || 0) >= 1 || (instWins || 0) >= 1) {
+    toUnlock.push("ranked_first_win");
+  }
+  if ((bestStreak || 0) >= 3) toUnlock.push("ranked_streak_3");
+  if ((bestStreak || 0) >= 5) toUnlock.push("ranked_streak_5");
+  if ((tapWins || 0) >= 1 && (instWins || 0) >= 1) toUnlock.push("ranked_dual_league");
+  if ((rp || 0) >= 600) toUnlock.push("tier_cobalt");
   if ((rp || 0) >= 1000) toUnlock.push("tier_silver");
   if ((rp || 0) >= 1400) toUnlock.push("tier_gold");
+  if ((rp || 0) >= 1600) toUnlock.push("tier_platinum");
+  if ((rp || 0) >= 2000) toUnlock.push("tier_osmium");
   if ((rp || 0) >= 2200) toUnlock.push("tier_master");
   if (toUnlock.length) unlockIds(toUnlock);
 }

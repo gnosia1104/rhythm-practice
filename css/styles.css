@@ -4041,6 +4041,100 @@ body.has-dock .ach-toast-stack {
   padding: 3px 8px !important;
   font-size: 11px !important;
 }
+button.primary.ranked-start-mode {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+  border-color: #92400e;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.28);
+}
+button.primary.ranked-start-mode:hover:not(:disabled) {
+  background: linear-gradient(135deg, #92400e 0%, #b45309 100%);
+}
+.ranked-guide-box {
+  margin-top: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #fde68a;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ranked-guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ranked-guide-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ranked-ladder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 6px;
+}
+.rl-card {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid var(--el-c, #64748b);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rl-card.is-cur {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.28);
+}
+.rl-card.is-apex {
+  background: linear-gradient(135deg, #faf5ff 0%, #fffbeb 100%);
+  border-color: #c084fc;
+}
+.rl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.rl-name {
+  font-weight: 800;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+.rl-cur-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+}
+.rl-rp {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+}
+.rl-spec {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+.ranked-guide-rules {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  color: #334155;
+  line-height: 1.45;
+}
 
 .ghost-hud {
   display: grid;

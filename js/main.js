@@ -59,9 +59,10 @@ import {
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
   onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
   isRankedCountdown, getRankedCountdownText, isRankedLocked, cancelRankedCountdown,
+  isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261128af";
+} from "./ranked.js?v=20261128ag";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js";
@@ -319,6 +320,7 @@ function syncTransportButtons() {
   const guestInRoom = isRoomGuest();
   const roomBusy = isRoomPlaying();
   const rankedBusy = isRankedLocked();
+  const rankedStartReady = !guestInRoom && !roomBusy && !rankedBusy && isRankedLobbyReadyForStart();
   const btnStart = document.getElementById("btnStart");
   const btnDockStart = document.getElementById("btnDockStart");
   const btnStop = document.getElementById("btnStop");
@@ -329,11 +331,26 @@ function syncTransportButtons() {
 
   if (btnStart) {
     btnStart.disabled = guestInRoom || roomBusy || rankedBusy;
-    btnStart.title = rankedBusy ? t("rankedLockedMsg") : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "Enter"));
+    btnStart.classList.toggle("ranked-start-mode", rankedStartReady);
+    if (rankedStartReady) {
+      const official = isOfficialRankedSignedIn();
+      btnStart.textContent = official
+        ? (rankedState.lastMatchWasRanked ? t("btnStartRankedNext") : t("btnStartRanked"))
+        : (rankedState.lastMatchWasRanked ? t("btnStartTrialNext") : t("btnStartTrial"));
+    } else {
+      btnStart.textContent = t("btnStart");
+    }
+    btnStart.title = rankedBusy
+      ? t("rankedLockedMsg")
+      : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : (rankedStartReady ? t("btnStartRankedTip") : "Enter / A")));
   }
   if (btnDockStart) {
     btnDockStart.disabled = guestInRoom || roomBusy || rankedBusy;
-    btnDockStart.title = rankedBusy ? t("rankedLockedMsg") : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "Enter"));
+    btnDockStart.classList.toggle("ranked-start-mode", rankedStartReady);
+    btnDockStart.textContent = rankedStartReady
+      ? (isOfficialRankedSignedIn() ? t("btnDockStartRanked") : t("btnDockStartTrial"))
+      : t("btnDockStart");
+    btnDockStart.title = rankedBusy ? t("rankedLockedMsg") : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "Enter / A"));
   }
   if (btnNew) {
     btnNew.disabled = guestInRoom || roomBusy || rankedBusy;
@@ -1676,6 +1693,13 @@ function handleMainStartAction() {
     setHitBadge(t("rankedLockedMsg"), "warn");
     return;
   }
+  // Hands-free Ranked Match start: when Ranked drawer is open (ready or after a Ranked match),
+  // Enter / A / Start button launches the next Ranked Match directly without needing the mouse!
+  // Close the Ranked drawer (✕ or 🎵 일반 연습) or press N anytime to return to normal unrated practice.
+  if (isRankedLobbyReadyForStart()) {
+    startRankedMatch();
+    return;
+  }
   startRun(false);
 }
 function handleMainStopAction() {
@@ -1695,6 +1719,8 @@ function handleMainNewAction() {
     return;
   }
   if (isRoomPlaying() || isRankedLocked()) return;
+  // Pressing N / New Score smoothly exits the Ranked lobby into normal unrated practice (keeps Google login!)
+  if (rankedState.open) toggleRankedBar(false);
   newPhrase();
 }
 function handleMainDemoAction() {

@@ -92,6 +92,7 @@ function makeEmptyLeagueProfile() {
 
 export const rankedState = {
   open: false,
+  guideOpen: false,
   account: null,        // { id, email, name, provider } when signed in with Google; null = Guest Trial
   serverNickname: "",   // Custom public game handle synced from Supabase ranked_profiles (never Google real name)
   editingNick: false,
@@ -108,6 +109,7 @@ export const rankedState = {
   // Active duel & sight-read countdown state
   isRankedMatch: false,
   isTrialRankedMatch: false,
+  lastMatchWasRanked: false,
   rankedChartKey: "",
   rankedTierId: "bronze",
   rankedLeagueId: "tap",
@@ -361,6 +363,17 @@ export function isRankedLocked() {
     rankedState.countdownSec > 0 ||
     (rankedState.isRankedMatch && (app.state === "COUNTIN" || app.state === "PLAY"))
   );
+}
+
+// True when the Ranked Match drawer is open and Enter / #btnStart should launch a Ranked Match hands-free
+// (Closing the drawer or switching to normal/daily/pitch/custom/endless immediately returns Start to normal practice!)
+export function isRankedLobbyReadyForStart() {
+  if (!rankedState.open) return false;
+  if (rankedState.isRankedMatch || isRankedCountdown() || rankedState.matching) return false;
+  // If a casual Daily/Daily+/Friend/PB ghost is armed, Enter should play that ghost instead of replacing it
+  if (rankedState.activeGhost && !rankedState.lastMatchWasRanked) return false;
+  if (app.dailyDate || app.customMode || app.pitchMode || app.endlessMode) return false;
+  return true;
 }
 
 function clearCountdownTimersOnly() {
@@ -693,6 +706,8 @@ export function armFriendGhostFromParam(rawToken) {
   cancelRankedCountdown(false);
   const tl = buildGhostTimeline(app.phrase, parsed.noteErrs, parsed.restErrs, parsed.extraHits, parsed.score);
   rankedState.isRankedMatch = false;
+  rankedState.isTrialRankedMatch = false;
+  rankedState.lastMatchWasRanked = false;
   rankedState.rankedChartKey = "";
   rankedState.activeGhost = {
     ...parsed,
@@ -869,8 +884,21 @@ export async function syncServerRankedProfiles() {
     rankedState.ghostWins = Math.max(rankedState.ghostWins, totalGhostWins);
     rankedState.realGhostWins = Math.max(rankedState.realGhostWins, totalRealGhostWins);
     rankedState.profileSynced = true;
+    const maxRpSynced = Math.max(rankedState.leagues.tap.peakRp, rankedState.leagues.inst.peakRp, rankedState.leagues.tap.rp, rankedState.leagues.inst.rp);
+    const bestStreakSynced = Math.max(rankedState.leagues.tap.bestStreak, rankedState.leagues.inst.bestStreak);
+    cbs.onRankedAchievements({
+      outcome: "",
+      ghostSource: "",
+      rp: maxRpSynced,
+      wasOfficialRanked: false,
+      bestStreak: bestStreakSynced,
+      tapWins: rankedState.leagues.tap.wins,
+      instWins: rankedState.leagues.inst.wins,
+      totalOfficialWins: rankedState.leagues.tap.wins + rankedState.leagues.inst.wins,
+    });
     renderRankedUi();
     cbs.onUiChange();
+    cbs.onStateChange();
     return true;
   } catch (_) {
     return false;
@@ -1136,6 +1164,7 @@ export async function startRankedMatch() {
 
   rankedState.isRankedMatch = true;
   rankedState.isTrialRankedMatch = !official;
+  rankedState.lastMatchWasRanked = true;
   rankedState.rankedChartKey = chosenEntry.chartKey;
   rankedState.rankedTierId = tier.id;
   rankedState.rankedLeagueId = leagueId;
@@ -1186,6 +1215,8 @@ export async function armDailyGhostBattle(isPlus = false) {
   rankedState.matching = true;
   cancelRankedCountdown(false);
   rankedState.isRankedMatch = false;
+  rankedState.isTrialRankedMatch = false;
+  rankedState.lastMatchWasRanked = false;
   rankedState.rankedChartKey = "";
 
   const leagueId = getActiveLeagueId();
@@ -1248,9 +1279,13 @@ export function clearActiveGhost(silent = false) {
   rankedState.activeGhost = null;
   rankedState.isRankedMatch = false;
   rankedState.isTrialRankedMatch = false;
+  rankedState.lastMatchWasRanked = false;
   rankedState.rankedChartKey = "";
   renderGhostHud(0, 0, "HIDDEN");
-  if (!silent) renderRankedUi();
+  if (!silent) {
+    renderRankedUi();
+    cbs.onStateChange();
+  }
 }
 
 export function onPhraseReplacedExternally() {
@@ -1489,8 +1524,11 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
   }
 
   const maxRpAcrossLeagues = isOfficialRankedSignedIn()
-    ? Math.max(rankedState.leagues.tap.rp, rankedState.leagues.inst.rp)
+    ? Math.max(rankedState.leagues.tap.rp, rankedState.leagues.inst.rp, rankedState.leagues.tap.peakRp, rankedState.leagues.inst.peakRp)
     : 500;
+  const bestStreakAcrossLeagues = isOfficialRankedSignedIn()
+    ? Math.max(rankedState.leagues.tap.bestStreak, rankedState.leagues.inst.bestStreak)
+    : 0;
   cbs.onRankedAchievements({
     outcome,
     ghostSource: g.source,
@@ -1498,6 +1536,11 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
     tierId: curTier.id,
     ghostWins: rankedState.ghostWins,
     realGhostWins: rankedState.realGhostWins,
+    wasOfficialRanked,
+    bestStreak: bestStreakAcrossLeagues,
+    tapWins: isOfficialRankedSignedIn() ? rankedState.leagues.tap.wins : 0,
+    instWins: isOfficialRankedSignedIn() ? rankedState.leagues.inst.wins : 0,
+    totalOfficialWins: isOfficialRankedSignedIn() ? (rankedState.leagues.tap.wins + rankedState.leagues.inst.wins) : 0,
   });
 
   renderRankedUi();
@@ -1671,6 +1714,57 @@ export function renderRankedUi() {
   }
   const clearBtn = document.getElementById("btnGhostClear");
   if (clearBtn) clearBtn.classList.toggle("hidden", !rankedState.activeGhost);
+
+  const guideBtn = document.getElementById("btnRankedTierGuide");
+  if (guideBtn) {
+    guideBtn.classList.toggle("active", rankedState.guideOpen);
+    guideBtn.textContent = t("btnRankedTierGuide");
+  }
+  const exitBtn = document.getElementById("btnRankedExitPractice");
+  if (exitBtn) {
+    exitBtn.disabled = isRankedLocked();
+    exitBtn.textContent = t("btnRankedExitPractice");
+  }
+  renderRankedTierGuide(divInfo.elemId);
+}
+
+function renderRankedTierGuide(activeElemId = "ni") {
+  const box = document.getElementById("rankedGuideBox");
+  if (!box) return;
+  box.classList.toggle("hidden", !rankedState.guideOpen);
+  if (!rankedState.guideOpen) return;
+
+  const titleEl = document.getElementById("lblRankedGuideTitle");
+  if (titleEl) titleEl.textContent = t("rankedGuideTitle");
+  const subEl = document.getElementById("rankedGuideSub");
+  if (subEl) subEl.textContent = t("rankedGuideSub");
+
+  const grid = document.getElementById("rankedLadderGrid");
+  if (grid) {
+    grid.innerHTML = ELEMENT_RANKS.map((el) => {
+      const isCur = el.id === activeElemId;
+      const nm = getElementName(el);
+      const sp = el.spec;
+      const modTag = `${sp.tripletMode ? "T1" : ""}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
+      const rpRange = el.apex ? `${el.minRp.toLocaleString()}+ RP` : `${el.minRp.toLocaleString()}–${(el.minRp + 199).toLocaleString()} RP`;
+      const symLabel = el.apex ? `${el.icon} ${nm}` : `${el.icon} ${nm}(${el.sym})`;
+      const curTag = isCur ? `<span class="rl-cur-tag">${t("rankedGuideCurTag")}</span>` : "";
+      return `<div class="rl-card${isCur ? " is-cur" : ""}${el.apex ? " is-apex" : ""}" style="--el-c:${el.color}">
+        <div class="rl-top">
+          <span class="rl-name">${symLabel}</span>
+          ${curTag}
+        </div>
+        <div class="rl-rp">${rpRange}</div>
+        <div class="rl-spec">Lv${sp.level}${modTag} · ${sp.bpm} BPM · ${sp.numBars}B</div>
+      </div>`;
+    }).join("");
+  }
+
+  const rulesEl = document.getElementById("rankedGuideRules");
+  if (rulesEl) {
+    const items = t("rankedGuideRules") || [];
+    rulesEl.innerHTML = items.map((line) => `<li>${line}</li>`).join("");
+  }
 }
 
 export function toggleRankedBar(forceOpen = null) {
@@ -1686,6 +1780,7 @@ export function toggleRankedBar(forceOpen = null) {
     if (!rankedState.authReady) hydrateRankedAuth(false);
   }
   cbs.onUiChange();
+  cbs.onStateChange();
 }
 
 export function syncRankedLanguage() {
@@ -1790,6 +1885,23 @@ export function initRanked(callbacks = {}) {
     btnOpenLb.addEventListener("click", (e) => {
       e.currentTarget.blur();
       cbs.onOpenRankedLeaderboard(getActiveLeagueId());
+    });
+  }
+  const btnTierGuide = document.getElementById("btnRankedTierGuide");
+  if (btnTierGuide) {
+    btnTierGuide.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      rankedState.guideOpen = !rankedState.guideOpen;
+      renderRankedUi();
+    });
+  }
+  const btnExitPractice = document.getElementById("btnRankedExitPractice");
+  if (btnExitPractice) {
+    btnExitPractice.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      if (isRankedLocked()) return;
+      toggleRankedBar(false);
+      cbs.setHitBadge(t("rankedPracticeReturnBadge"), "tight");
     });
   }
   const btnDailyGhost = document.getElementById("btnRankedDailyGhost");
