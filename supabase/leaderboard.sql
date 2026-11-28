@@ -285,7 +285,10 @@ begin
   if v_title not in (
     'first_take', 'notes_100', 'notes_1000', 'streak_3', 'streak_7',
     'clean_rest', 's_plus', 'human_metro', 'syncopation_16',
-    'endless_20', 'endless_50', 'room_win'
+    'endless_20', 'endless_50', 'room_win',
+    'ghost_first_win', 'ghost_real_win', 'ranked_first_win',
+    'ranked_streak_3', 'ranked_streak_5', 'ranked_dual_league',
+    'tier_cobalt', 'tier_silver', 'tier_gold', 'tier_platinum', 'tier_osmium', 'tier_master'
   ) then
     v_title := '';
   end if;

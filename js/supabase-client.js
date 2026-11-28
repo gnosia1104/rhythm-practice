@@ -97,13 +97,9 @@ export function isRealSignedInUser(user) {
 
 export function extractAccountInfo(user) {
   if (!isRealSignedInUser(user)) return null;
-  const meta = user.user_metadata || {};
-  const rawName = meta.full_name || meta.name || meta.user_name || (user.email ? user.email.split("@")[0] : "") || "Player";
-  const displayName = String(rawName).trim().replace(/\s+/g, " ").slice(0, 16) || "Player";
+  // Privacy minimization: NEVER store Google real name or email in client state
   return {
     id: user.id,
-    email: user.email || "",
-    name: displayName,
     provider: String((user.app_metadata && user.app_metadata.provider) || "google"),
   };
 }

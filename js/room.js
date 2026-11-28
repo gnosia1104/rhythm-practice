@@ -815,8 +815,14 @@ function handleIncomingMessage(msg) {
     p.total = Number(msg.total) || p.total;
     p.doneNotes = Number(msg.doneNotes) || 0;
     p.misses = Number(msg.misses) || 0;
-    if (msg.rank) p.rank = msg.rank;
-    if (msg.rankCls) p.rankCls = msg.rankCls;
+    if (msg.rank) {
+      const rStr = String(msg.rank).trim();
+      p.rank = (/^(S\+|S|A|B|C|\d{1,4}B)$/.test(rStr)) ? rStr : "";
+    }
+    if (msg.rankCls) {
+      const cStr = String(msg.rankCls).trim();
+      p.rankCls = ["rank-splus", "rank-s", "rank-a", "rank-b", "rank-c"].includes(cStr) ? cStr : "";
+    }
     if (Number.isFinite(msg.mean)) p.mean = msg.mean;
     if (Number.isFinite(msg.sd)) p.sd = msg.sd;
     if (Number.isFinite(msg.tight)) p.tight = msg.tight;
@@ -1828,7 +1834,7 @@ export function renderRoomUi() {
       const isEndlessSd = isInfiniteRule() && Boolean(app.suddenDeath);
       const subStat = isInfiniteRule()
         ? (p.status === "OUT" ? `💀 OUT · ${p.acc.toFixed(0)}%` : (isEndlessSd ? `❤️×${Math.max(1, Math.round((p.hp || 100) / 33.4))} · 👑` : `❤️ ${Math.round(p.hp || 0)}% · 👑`))
-        : `${p.rank || "—"} · ${p.acc.toFixed(0)}%${p.status === "OUT" ? " · 💀" : ""}`;
+        : `${escapeHtml(p.rank || "—")} · ${p.acc.toFixed(0)}%${p.status === "OUT" ? " · 💀" : ""}`;
       return `<div class="podium-slot ${m.cls}${isMe ? " is-me" : ""}">
         <div class="podium-medal">${m.icon}</div>
         <div class="podium-name">${escapeHtml(p.name)}</div>
@@ -1854,7 +1860,7 @@ export function renderRoomUi() {
     const statusBadge = p.status === "OUT"
       ? `<span class="room-st out">💀 ${isEndlessRule ? `${p.survivedBars || 0}B` : "OUT"}</span>`
       : (p.status === "DONE"
-        ? `<span class="room-st done">${p.rank || "DONE"}</span>`
+        ? `<span class="room-st done">${escapeHtml(p.rank || "DONE")}</span>`
         : (p.status === "PLAYING"
           ? `<span class="room-st play">${isSd3Rule ? `❤️×${sdLivesNow}` : (isEndlessRule ? `❤️ ${Math.round(p.hp ?? 100)}%` : `${p.doneNotes}/${p.total || "?"}`)}</span>`
           : `<span class="room-st ready">READY</span>`));

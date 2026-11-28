@@ -17,6 +17,14 @@ let cbs = {
   onOpenLeaderboard: () => {},
 };
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function svgEl(tag, attrs = {}, text = null) {
   const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
@@ -129,19 +137,20 @@ export function renderLog() {
     const scoreCell = Number.isFinite(h.score)
       ? `<td class="log-score" title="${h.score.toLocaleString()} / ${(h.maxScore || 0).toLocaleString()} pts">${h.score.toLocaleString()}</td>`
       : `<td class="log-score">—</td>`;
+    const safeRankCls = ["rank-splus", "rank-s", "rank-a", "rank-b", "rank-c"].includes(rk.cls) ? rk.cls : "rank-b";
     return `<tr>
-      <td>#${h.take}</td>
-      <td><span class="log-rank ${rk.cls}">${rk.grade}</span></td>
+      <td>#${Number(h.take) || 0}</td>
+      <td><span class="log-rank ${safeRankCls}">${escapeHtml(rk.grade)}</span></td>
       ${scoreCell}
-      <td class="log-lv${canReplay ? " replayable" : ""}"${canReplay ? ` data-replay-idx="${idx}"` : ""} title="${lvTip}">${lvLabel}</td>
-      <td>${h.bpm}</td>
-      <td title="${modTip}">${modStr}</td>
-      <td><strong>${h.hits}/${h.total}</strong> (${h.acc.toFixed(0)}%)</td>
-      <td>${h.tight}</td>
-      <td>${susStr}</td>
-      <td>${mStr}</td>
-      <td>${sStr}</td>
-      <td>${extStr}</td>
+      <td class="log-lv${canReplay ? " replayable" : ""}"${canReplay ? ` data-replay-idx="${idx}"` : ""} title="${escapeHtml(lvTip)}">${escapeHtml(lvLabel)}</td>
+      <td>${Number(h.bpm) || 0}</td>
+      <td title="${escapeHtml(modTip)}">${escapeHtml(modStr)}</td>
+      <td><strong>${Number(h.hits) || 0}/${Number(h.total) || 0}</strong> (${(Number(h.acc) || 0).toFixed(0)}%)</td>
+      <td>${Number(h.tight) || 0}</td>
+      <td>${escapeHtml(susStr)}</td>
+      <td>${escapeHtml(mStr)}</td>
+      <td>${escapeHtml(sStr)}</td>
+      <td>${escapeHtml(extStr)}</td>
     </tr>`;
   }).join("");
   box.innerHTML = `<table class="log-table">

@@ -164,6 +164,10 @@ begin
   if v_src not in ('REAL', 'AI', 'FRIEND', 'PB') then
     v_src := 'AI';
   end if;
+  if coalesce(btrim(p_chart_key), '') <> ''
+     and btrim(p_chart_key) !~ '^ranked:(tap|inst):(cu|fe|ni|co|ti|ag|pd|au|pt|ir|os|bronze|silver|gold|platinum|master):([0-9]{4}-W[0-9]{2}:[0-9]|[0-9]{4}-[0-9]{2}-[0-9]{2}:[0-9])$' then
+    raise exception 'invalid_chart_key' using errcode = '22023';
+  end if;
 
   if v_nick = '' or length(v_nick) > 16 or not public.is_clean_nickname(v_nick, 16) then
     v_nick := 'Player-' || upper(substr(replace(v_uid::text, '-', ''), 1, 4));
@@ -178,12 +182,14 @@ begin
   where user_id = v_uid and league = v_league
   for update;
 
-  -- Prevent rapid replay/spam submissions (3-second per-league cooldown after at least 1 match)
+  -- Prevent rapid console RP farming: a real 4-bar match + 5s scan + count-in takes >= 14s
   if (v_row.wins + v_row.losses + v_row.draws) > 0
-     and v_row.updated_at > now() - interval '3 seconds' then
+     and v_row.updated_at > now() - interval '12 seconds' then
     raise exception 'rate_limited' using errcode = 'P0001';
   end if;
 
+  -- Clamp client-supplied opponent rating near caller's own RP so nobody can spoof 5000 RP opponents
+  v_opp_rating := greatest(0, least(v_row.rp + 250, v_opp_rating));
   v_gap := v_opp_rating - v_row.rp;
   v_elo := greatest(-8, least(12, round(v_gap::numeric / 45.0)::integer));
 

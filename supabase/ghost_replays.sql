@@ -303,6 +303,8 @@ declare
   v_prev          public.ghost_replays%rowtype;
   v_found         boolean := false;
   v_is_better     boolean := false;
+  v_auth_rp       integer := greatest(0, least(5000, coalesce(p_rating, 500)));
+  v_rk_league     text := 'tap';
 begin
   if v_uid is null then
     raise exception 'auth_required' using errcode = '42501';
@@ -313,7 +315,7 @@ begin
   end if;
 
   -- Official Ranked ghost pool requires a real signed-in account (non-anonymous).
-  -- Daily & Daily+ ghost replays remain 100% open without login.
+  -- Also pull authoritative RP from ranked_profiles so nobody can spoof high RP on ghosts!
   if v_key like 'ranked:%' then
     select coalesce(u.is_anonymous, true)
     into v_is_anon
@@ -322,6 +324,15 @@ begin
 
     if not found or v_is_anon then
       raise exception 'account_required' using errcode = '42501';
+    end if;
+
+    v_rk_league := case when v_key like 'ranked:inst:%' then 'inst' else 'tap' end;
+    select coalesce(rp.rp, 500)
+    into v_auth_rp
+    from public.ranked_profiles rp
+    where rp.user_id = v_uid and rp.league = v_rk_league;
+    if not found then
+      v_auth_rp := 500;
     end if;
   end if;
 
@@ -379,7 +390,7 @@ begin
       chart_key, user_id, nickname, tier_id, rating, score, max_score,
       acc, sd_ms, bpm, level, input_mode, replay_b64, note_count, updated_at
     ) values (
-      v_key, v_uid, v_nick, v_tier, greatest(0, least(5000, coalesce(p_rating, 500))),
+      v_key, v_uid, v_nick, v_tier, v_auth_rp,
       p_score, p_max_score, round(p_acc::numeric, 1), round(p_sd_ms::numeric, 1),
       p_bpm, p_level, v_mode, v_b64, p_note_count, now()
     );
@@ -395,7 +406,7 @@ begin
     set
       nickname   = v_nick,
       tier_id    = v_tier,
-      rating     = greatest(0, least(5000, coalesce(p_rating, 500))),
+      rating     = v_auth_rp,
       score      = p_score,
       max_score  = p_max_score,
       acc        = round(p_acc::numeric, 1),
