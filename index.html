@@ -62,7 +62,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128ap" />
+<link rel="stylesheet" href="css/styles.css?v=20261128aq" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
@@ -93,11 +93,12 @@
       <div class="divider"></div>
 
       <div class="group">
-        <span class="label">BPM</span>
-        <button id="btnBpmDown" class="icon-btn" title="-">−</button>
-        <span id="bpmVal" class="bpm-val">60</span>
-        <button id="btnBpmUp" class="icon-btn" title="+">+</button>
-        <input id="bpmSlider" type="range" min="40" max="180" step="5" value="60" style="width:82px" />
+        <div class="bpm-stepper" title="BPM (40–180 · 클릭해서 직접 입력)">
+          <span class="bpm-lbl">BPM</span>
+          <button id="btnBpmDown" type="button" class="bpm-step-btn" title="- (−5 BPM)">−</button>
+          <input id="bpmVal" class="bpm-val" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="60" aria-label="BPM" autocomplete="off" />
+          <button id="btnBpmUp" type="button" class="bpm-step-btn" title="+ (+5 BPM)">+</button>
+        </div>
       </div>
 
       <div class="divider"></div>
@@ -983,7 +984,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128ao"></script>
+<script type="module" src="js/main.js?v=20261128aq"></script>
 </body>
 </html>
 

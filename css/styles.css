@@ -205,12 +205,63 @@ button.icon-btn {
   min-width: 30px;
 }
 
+.bpm-stepper {
+  display: inline-flex;
+  align-items: center;
+  background: #f4f4f5;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 2px 3px 2px 9px;
+  gap: 3px;
+}
+
+.bpm-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin-right: 3px;
+  user-select: none;
+}
+
+.bpm-step-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 3px 8px;
+  min-width: 26px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bpm-step-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.85);
+}
+
 .bpm-val {
   font-variant-numeric: tabular-nums;
-  font-size: 15px;
-  font-weight: 700;
-  min-width: 34px;
+  font-size: 14px;
+  font-weight: 800;
+  width: 44px;
   text-align: center;
+  border: 1px solid transparent;
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 3px 4px;
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.bpm-val:hover {
+  border-color: #d4d4d8;
+}
+
+.bpm-val:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
 }
 
 input[type="range"] {

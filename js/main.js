@@ -48,7 +48,7 @@ import {
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
   onEndlessHit, onEndlessMiss, onEndlessRestPassed, onEndlessRestError, onEndlessExtraHit,
   saveEndlessBest, reloadEndlessBestFromStorage,
-} from "./endless.js?v=20261128ao";
+} from "./endless.js?v=20261128aq";
 import {
   initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
   evaluateStandardRunAchievements, evaluateEndlessAchievements, evaluateRoomWinAchievement,
@@ -1086,8 +1086,10 @@ function finalizeEndlessGameOver(stats) {
 function updateMeta() {
   app.inputMode = deriveInputMode();
   const ts = getTimeSig();
-  document.getElementById("bpmVal").textContent = String(app.bpm);
-  document.getElementById("bpmSlider").value = String(app.bpm);
+  const bpmInput = document.getElementById("bpmVal");
+  if (bpmInput && document.activeElement !== bpmInput) {
+    bpmInput.value = String(app.bpm);
+  }
   document.getElementById("metaTempo").textContent = ts.compound ? `♩. = ${app.bpm}` : `♩ = ${app.bpm}`;
   const allowTri = tripletsAllowed(app.level, ts);
   const effTri = allowTri ? app.tripletMode : 0;
@@ -1415,16 +1417,24 @@ async function cycleInputMode() {
 }
 
 function setBpm(val) {
+  const n = Math.round(Number(val));
+  if (!Number.isFinite(n)) {
+    const inp = document.getElementById("bpmVal");
+    if (inp) inp.value = String(app.bpm);
+    return;
+  }
   abortActiveRunTracking("bpm");
   cancelRushTimer(true);
   if (app.state === "CAL") stopCalibration(true);
-  app.bpm = Math.max(40, Math.min(180, val));
+  app.bpm = Math.max(40, Math.min(180, n));
   stopScheduledAudio();
   resetTargets();
   if (app.state === "COUNTIN" || app.state === "PLAY" || app.state === "DEMO") {
     app.state = "READY";
   }
   updateMeta();
+  const inp = document.getElementById("bpmVal");
+  if (inp) inp.value = String(app.bpm);
 }
 
 
@@ -1751,9 +1761,46 @@ document.getElementById("btnDockStop").addEventListener("click", handleMainStopA
 document.getElementById("btnNew").addEventListener("click", handleMainNewAction);
 document.getElementById("btnDockNew").addEventListener("click", handleMainNewAction);
 document.getElementById("btnDemo").addEventListener("click", handleMainDemoAction);
-document.getElementById("btnBpmDown").addEventListener("click", () => setBpm(app.bpm - 5));
-document.getElementById("btnBpmUp").addEventListener("click", () => setBpm(app.bpm + 5));
-document.getElementById("bpmSlider").addEventListener("input", e => setBpm(Number(e.target.value)));
+document.getElementById("btnBpmDown").addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  setBpm(app.bpm - 5);
+});
+document.getElementById("btnBpmUp").addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  setBpm(app.bpm + 5);
+});
+const bpmValEl = document.getElementById("bpmVal");
+if (bpmValEl) {
+  const commitBpmInput = () => {
+    const digits = bpmValEl.value.replace(/[^0-9]/g, "");
+    if (!digits) {
+      bpmValEl.value = String(app.bpm);
+      return;
+    }
+    setBpm(Number(digits));
+  };
+  bpmValEl.addEventListener("focus", () => bpmValEl.select());
+  bpmValEl.addEventListener("blur", commitBpmInput);
+  bpmValEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitBpmInput();
+      bpmValEl.blur();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      bpmValEl.value = String(app.bpm);
+      bpmValEl.blur();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setBpm(app.bpm + 1);
+      bpmValEl.select();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setBpm(app.bpm - 1);
+      bpmValEl.select();
+    }
+  });
+}
 
 function setLevel(lv) {
   app.level = Math.max(1, Math.min(6, Number(lv) || 1));

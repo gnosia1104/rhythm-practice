@@ -464,10 +464,8 @@ export function stepEndlessFrame(elapsedSec) {
   if (curBar.bpm !== app.bpm) {
     app.bpm = curBar.bpm;
     const bpmVal = document.getElementById("bpmVal");
-    const bpmSl = document.getElementById("bpmSlider");
     const metaT = document.getElementById("metaTempo");
-    if (bpmVal) bpmVal.textContent = String(app.bpm);
-    if (bpmSl) bpmSl.value = String(app.bpm);
+    if (bpmVal && document.activeElement !== bpmVal) bpmVal.value = String(app.bpm);
     if (metaT) metaT.textContent = getTimeSig().compound ? `♩. = ${app.bpm}` : `♩ = ${app.bpm}`;
   }
 
