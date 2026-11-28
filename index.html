@@ -62,7 +62,7 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261128aq" />
+<link rel="stylesheet" href="css/styles.css?v=20261128as" />
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
@@ -868,34 +868,42 @@
       <span id="resultsToggleHint" class="guide-toggle-hint">펼치기 ▾</span>
     </summary>
     <div class="results-grid results-card-body">
-      <div class="card results-subcard">
-        <div class="card-title">Timing Distribution (−150ms .. 0 .. +150ms)</div>
+      <div class="card results-subcard dist-subcard">
+        <div class="dist-card-head">
+          <div class="card-title" style="margin-bottom:0">Timing Distribution (−150ms .. 0 .. +150ms)</div>
+          <div class="result-badges">
+            <span id="rankBadge" class="rank-pill hidden">S</span>
+            <span id="scoreBadge" class="score-pill hidden"></span>
+          </div>
+        </div>
         <div class="results-dist-body">
           <svg id="distSvg" class="dist-svg" viewBox="0 0 380 64"></svg>
           <div class="result-actions">
-            <div class="result-top">
-              <div class="result-badges">
-                <span id="rankBadge" class="rank-pill hidden">S</span>
-                <span id="scoreBadge" class="score-pill hidden">0 / 0</span>
-              </div>
-              <div class="result-btns">
-                <button id="btnOpenLbFromResult" type="button" class="hidden">🏆 랭킹 보기</button>
-                <button id="btnShareGhost" type="button" class="hidden">👻 고스트 도전장</button>
-                <button id="btnShareResult" type="button" class="hidden">📋 텍스트 자랑</button>
-                <button id="btnBragCard" type="button" class="primary hidden">🖼️ 이미지 자랑</button>
-              </div>
+            <div class="result-btns">
+              <button id="btnOpenLbFromResult" type="button" class="hidden">🏆 랭킹 보기</button>
+              <button id="btnShareGhost" type="button" class="hidden">👻 고스트 도전장</button>
+              <button id="btnShareResult" type="button" class="hidden">📋 텍스트 자랑</button>
+              <button id="btnBragCard" type="button" class="primary hidden">🖼️ 이미지 자랑</button>
             </div>
             <div id="summaryLine">연주를 마치면 타이밍 분포가 표시됩니다.</div>
           </div>
         </div>
       </div>
-      <div class="card results-subcard">
-        <div class="log-card-head">
-          <div class="card-title" style="margin-bottom:0">Recent Practice Log</div>
-          <button id="btnLogDetailsToggle" type="button" class="log-details-btn">세부 수치 ▾</button>
+      <details id="logCard" class="card results-subcard log-subcard">
+        <summary class="log-card-summary">
+          <div class="log-summary-left">
+            <span id="logSummaryTitle" class="card-title" style="margin-bottom:0">📋 최근 연습 로그</span>
+            <span id="logCountPill" class="results-summary-pill hidden"></span>
+          </div>
+          <div class="log-summary-right">
+            <button id="btnLogDetailsToggle" type="button" class="log-details-btn hidden">세부 수치 ▾</button>
+            <span id="logToggleHint" class="guide-toggle-hint">펼치기 ▾</span>
+          </div>
+        </summary>
+        <div class="log-card-body">
+          <div id="logContainer" class="log-empty">아직 완료된 기록이 없습니다.</div>
         </div>
-        <div id="logContainer" class="log-empty">아직 완료된 기록이 없습니다.</div>
-      </div>
+      </details>
     </div>
   </details>
 
@@ -984,7 +992,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261128ar"></script>
+<script type="module" src="js/main.js?v=20261128as"></script>
 </body>
 </html>
 

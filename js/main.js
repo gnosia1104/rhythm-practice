@@ -68,14 +68,14 @@ import {
 } from "./ranked.js?v=20261128ao";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
-} from "./sudden-death.js";
+} from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
 } from "./leaderboard.js?v=20261128af";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,
-} from "./juice.js";
+} from "./juice.js?v=20261128as";
 import {
   initDiagnostics, syncDiagnosticsLanguage, recordDiagnosticsRun, reloadDiagnosticsFromStorage,
 } from "./diagnostics.js?v=20261128ao";
@@ -94,7 +94,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, handleMidiNoteOn, syncPitchUi, initPitchUi,
 } from "./pitch-ui.js?v=20261128af";
-import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261128am";
+import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261128as";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261128ah";
@@ -863,6 +863,7 @@ function finalizeRun() {
     rank: rank.grade,
     rankCls: rank.cls,
   });
+  resetJuiceCombo();
   const rankEl = document.getElementById("rankBadge");
   rankEl.textContent = rank.grade;
   rankEl.className = `rank-pill ${rank.cls}`;
@@ -889,7 +890,6 @@ function finalizeRun() {
   if (openLbBtn) openLbBtn.classList.toggle("hidden", !showOpenLb);
   document.getElementById("btnShareResult").classList.remove("hidden");
   document.getElementById("btnBragCard").classList.remove("hidden");
-  resetJuiceCombo();
   renderLog();
   syncResultsCardSummary(true);
   clearFadeOutClasses();
@@ -1028,6 +1028,7 @@ function finalizeEndlessGameOver(stats) {
   try { localStorage.setItem("rhythm_practice_history_v1", JSON.stringify(app.history)); } catch (_) {}
 
   drawDistribution(stats.errs, stats.hits, total, mean, sd, stats.tight, { total: 0, ok: 0, short: 0, long: 0, restErrs: stats.restErrs }, stats.extra, stats.peakBpm || app.bpm);
+  resetJuiceCombo();
   const rankEl = document.getElementById("rankBadge");
   rankEl.textContent = rk.grade;
   rankEl.className = `rank-pill ${rk.cls}`;
@@ -1037,8 +1038,8 @@ function finalizeEndlessGameOver(stats) {
   scoreEl.classList.remove("hidden");
   const openLbBtn = document.getElementById("btnOpenLbFromResult");
   if (openLbBtn) openLbBtn.classList.remove("hidden");
-  resetJuiceCombo();
   renderLog();
+  syncResultsCardSummary(true);
 
   const goText = isSd
     ? t("sdGameOver", bars, stats.bestBars, stats.isNewBest, stats.maxCombo, stats.peakBpm || app.bpm)
@@ -1363,7 +1364,11 @@ function applyLanguage(lang) {
     const r = app.lastResult;
     drawDistribution(r.errs, r.hits, r.total, r.mean, r.sd, r.tight, r.sustainStats, r.extra);
   } else {
-    document.getElementById("summaryLine").textContent = t("summaryIdle");
+    const sumEl = document.getElementById("summaryLine");
+    if (sumEl) {
+      sumEl.textContent = t("summaryIdle");
+      sumEl.classList.remove("hidden");
+    }
   }
   renderLog();
   syncGuideUi();

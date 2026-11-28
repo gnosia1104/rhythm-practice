@@ -713,6 +713,8 @@ export const I18N = {
     resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt}회`,
     resultsToggleOpen: "펼치기 ▾",
     resultsToggleClose: "접기 ▴",
+    logSummaryTitle: "📋 최근 연습 로그",
+    logCountFmt: (cnt) => `${cnt}회`,
     logDetailsOff: "세부 수치 ▾",
     logDetailsOn: "세부 수치 접기 ▴",
     guideHtml: `
@@ -1488,6 +1490,8 @@ export const I18N = {
     resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt} runs`,
     resultsToggleOpen: "Show ▾",
     resultsToggleClose: "Hide ▴",
+    logSummaryTitle: "📋 Recent Practice Log",
+    logCountFmt: (cnt) => `${cnt} runs`,
     logDetailsOff: "Details ▾",
     logDetailsOn: "Hide Details ▴",
     guideHtml: `
@@ -2263,6 +2267,8 @@ export const I18N = {
     resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt}回`,
     resultsToggleOpen: "開く ▾",
     resultsToggleClose: "閉じる ▴",
+    logSummaryTitle: "📋 最近の練習履歴",
+    logCountFmt: (cnt) => `${cnt}回`,
     logDetailsOff: "詳細数値 ▾",
     logDetailsOn: "詳細を隠す ▴",
     guideHtml: `

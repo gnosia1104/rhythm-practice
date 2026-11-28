@@ -156,6 +156,7 @@ export function triggerSoloSuddenDeathOut() {
   const scoreEl = document.getElementById("scoreBadge");
   if (scoreEl) {
     scoreEl.textContent = `${scoreDetail.score.toLocaleString()} / ${scoreDetail.maxScore.toLocaleString()}`;
+    scoreEl.classList.remove("hidden");
   }
   cbs.renderLog();
   cbs.setHitBadge(t("sdOutBadge"), "err");

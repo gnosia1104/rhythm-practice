@@ -43,10 +43,6 @@ export function renderComboBadge(bounce = false) {
 export function resetJuiceCombo() {
   juiceState.combo = 0;
   juiceState.maxCombo = 0;
-  if (juiceState.rollupRafId) {
-    cancelAnimationFrame(juiceState.rollupRafId);
-    juiceState.rollupRafId = null;
-  }
   renderComboBadge(false);
 }
 
@@ -98,8 +94,8 @@ export function animateScoreRollup(scoreEl, targetScore, formatFn) {
     juiceState.rollupRafId = null;
   }
   const endVal = Math.max(0, Math.round(Number(targetScore) || 0));
+  scoreEl.textContent = formatFn(0);
   if (endVal === 0) {
-    scoreEl.textContent = formatFn(0);
     return;
   }
   const durMs = 540;

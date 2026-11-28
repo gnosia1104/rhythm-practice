@@ -64,20 +64,14 @@ export function drawDistribution(errs, hits, total, mean, sd, tight, sustainStat
   }
 
   const summary = document.getElementById("summaryLine");
-  if (total === 0) {
-    summary.textContent = t("summaryIdle");
-  } else if (hits > 0) {
-    const sign = mean >= 0 ? "+" : "";
-    const restErrs = sustainStats ? (sustainStats.restErrs || 0) : 0;
-    summary.textContent = t(
-      "summaryHits",
-      hits, total, ((hits / total) * 100).toFixed(1), tight,
-      sign, mean.toFixed(1), sd.toFixed(1), extraHits,
-      sustainStats, restErrs
-    );
-  } else {
-    const restErrs = sustainStats ? (sustainStats.restErrs || 0) : 0;
-    summary.textContent = t("summaryZero", total, extraHits, restErrs);
+  if (summary) {
+    if (total === 0) {
+      summary.textContent = t("summaryIdle");
+      summary.classList.remove("hidden");
+    } else {
+      summary.textContent = "";
+      summary.classList.add("hidden");
+    }
   }
 }
 
@@ -92,11 +86,30 @@ export function syncResultsCardSummary(autoOpen = false) {
   const hintEl = document.getElementById("resultsToggleHint");
   if (hintEl) hintEl.textContent = card.open ? t("resultsToggleClose") : t("resultsToggleOpen");
 
+  const logCard = document.getElementById("logCard");
+  const logOpen = Boolean(logCard && logCard.open);
+  const logTitleEl = document.getElementById("logSummaryTitle");
+  if (logTitleEl) logTitleEl.textContent = t("logSummaryTitle");
+
+  const logCountEl = document.getElementById("logCountPill");
+  if (logCountEl) {
+    const cnt = app.history.length;
+    if (cnt > 0) {
+      logCountEl.textContent = t("logCountFmt", cnt);
+      logCountEl.classList.remove("hidden");
+    } else {
+      logCountEl.classList.add("hidden");
+    }
+  }
+
+  const logHintEl = document.getElementById("logToggleHint");
+  if (logHintEl) logHintEl.textContent = logOpen ? t("resultsToggleClose") : t("resultsToggleOpen");
+
   const detBtn = document.getElementById("btnLogDetailsToggle");
   if (detBtn) {
     detBtn.textContent = showLogDetails ? t("logDetailsOn") : t("logDetailsOff");
     detBtn.classList.toggle("active", showLogDetails);
-    detBtn.classList.toggle("hidden", app.history.length === 0);
+    detBtn.classList.toggle("hidden", !logOpen || app.history.length === 0);
   }
   const logBox = document.getElementById("logContainer");
   if (logBox) logBox.classList.toggle("show-details", showLogDetails);
@@ -179,9 +192,15 @@ export function initResultsUi(callbacks = {}) {
   if (resCard) {
     resCard.addEventListener("toggle", () => syncResultsCardSummary(false));
   }
+  const logCard = document.getElementById("logCard");
+  if (logCard) {
+    logCard.addEventListener("toggle", () => syncResultsCardSummary(false));
+  }
   const detBtn = document.getElementById("btnLogDetailsToggle");
   if (detBtn) {
     detBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       e.currentTarget.blur();
       showLogDetails = !showLogDetails;
       syncResultsCardSummary(false);
