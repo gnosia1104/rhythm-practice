@@ -44,7 +44,7 @@ export const app = {
   midiOn: false,
   showTouchDock: false,
   audioOn: false,
-  inputMode: "KEY", // derived: KEY | PAD | AUDIO | BOTH
+  inputMode: "KEY", // derived: KEY | AUDIO | MIDI | PAD
   keyLatencyMs: 0,  // optional offset for KEY/Touch (e.g. Bluetooth headphones)
   state: "READY",   // READY | COUNTIN | PLAY | DEMO | CAL | DONE
   takeId: 1,
@@ -181,10 +181,8 @@ export function currentFullSeedCode() {
 
 
 export function deriveInputMode() {
-  const tap = app.keyOn || app.showTouchDock || app.midiOn;
-  if (app.audioOn && tap) return "BOTH";
   if (app.audioOn) return "AUDIO";
   if (app.midiOn) return "MIDI";
-  if (app.showTouchDock && !app.keyOn) return "PAD";
+  if (app.showTouchDock) return "PAD";
   return "KEY";
 }

@@ -1390,16 +1390,37 @@ function applyLanguage(lang) {
 }
 
 
-async function applyInputToggles(nextKey, nextAudio, nextPad) {
-  // Keep at least one input method active
-  if (!nextKey && !nextAudio && !nextPad && !app.midiOn) {
-    nextKey = true;
-  }
+async function selectInputMode(mode) {
   const prevAudio = app.audioOn;
-  app.keyOn = Boolean(nextKey);
-  app.audioOn = Boolean(nextAudio);
+  if (mode === "MIDI") {
+    if (app.midiOn && !app.keyOn && !app.audioOn && !app.showTouchDock) return true;
+    const res = await startMidiInput();
+    if (!res.ok) {
+      setHitBadge(res.reason === "unsupported" ? t("midiUnsupported") : `MIDI: ${res.reason}`, "err");
+      updateMeta();
+      return false;
+    }
+    setHitBadge(res.devices.length ? t("midiConnected", res.devices[0]) : t("midiNoDevice"), res.devices.length ? "tight" : "warn");
+    app.keyOn = false;
+    app.audioOn = false;
+    if (typeof app.showTouchDock !== "undefined") {
+      app.showTouchDock = false;
+      syncTouchDock();
+    }
+    if (prevAudio) {
+      stopAudioInput();
+      onAudioBarShown();
+    }
+    app.inputMode = deriveInputMode();
+    updateMeta();
+    return true;
+  }
+
+  if (app.midiOn) stopMidiInput();
+  app.keyOn = (mode === "KEY");
+  app.audioOn = (mode === "AUDIO");
   if (typeof app.showTouchDock !== "undefined") {
-    app.showTouchDock = Boolean(nextPad);
+    app.showTouchDock = (mode === "PAD");
     syncTouchDock();
   }
   app.inputMode = deriveInputMode();
@@ -1411,27 +1432,20 @@ async function applyInputToggles(nextKey, nextAudio, nextPad) {
     stopAudioInput();
     onAudioBarShown();
   }
+  return true;
 }
 
 async function cycleInputMode() {
-  // Keyboard shortcut '/' cycles all 4 toolbar input modes: KEY -> AUDIO -> MIDI -> PAD -> KEY
-  if (app.audioOn) {
-    const res = await startMidiInput();
-    if (res.ok) {
-      setHitBadge(res.devices.length ? t("midiConnected", res.devices[0]) : t("midiNoDevice"), res.devices.length ? "tight" : "warn");
-      await applyInputToggles(false, false, false);
-    } else {
-      // Browser without Web MIDI (e.g., Safari/Firefox): skip MIDI cleanly to PAD
-      await applyInputToggles(false, false, true);
-    }
-  } else if (app.midiOn) {
-    stopMidiInput();
-    await applyInputToggles(false, false, true);
-  } else if (app.showTouchDock && !app.keyOn) {
-    await applyInputToggles(true, false, false);
+  // Keyboard shortcut '/' cycles all 4 exclusive input modes: KEY -> AUDIO -> MIDI -> PAD -> KEY
+  if (app.inputMode === "KEY") {
+    await selectInputMode("AUDIO");
+  } else if (app.inputMode === "AUDIO") {
+    const ok = await selectInputMode("MIDI");
+    if (!ok) await selectInputMode("PAD");
+  } else if (app.inputMode === "MIDI") {
+    await selectInputMode("PAD");
   } else {
-    if (app.midiOn) stopMidiInput();
-    await applyInputToggles(false, true, false);
+    await selectInputMode("KEY");
   }
 }
 
@@ -1912,31 +1926,15 @@ document.getElementById("btnSuddenDeath").addEventListener("click", () => {
 
 document.getElementById("btnInKey").addEventListener("click", (e) => {
   e.currentTarget.blur();
-  applyInputToggles(!app.keyOn, app.audioOn, app.showTouchDock);
+  selectInputMode("KEY");
 });
 document.getElementById("btnInAudio").addEventListener("click", (e) => {
   e.currentTarget.blur();
-  applyInputToggles(app.keyOn, !app.audioOn, app.showTouchDock);
+  selectInputMode("AUDIO");
 });
 document.getElementById("btnInMidi").addEventListener("click", async (e) => {
   e.currentTarget.blur();
-  if (app.midiOn) {
-    stopMidiInput();
-    if (!app.keyOn && !app.audioOn && !app.showTouchDock) app.keyOn = true;
-    app.inputMode = deriveInputMode();
-    updateMeta();
-    return;
-  }
-  const res = await startMidiInput();
-  if (!res.ok) {
-    setHitBadge(res.reason === "unsupported" ? t("midiUnsupported") : `MIDI: ${res.reason}`, "err");
-  } else if (res.devices.length) {
-    setHitBadge(t("midiConnected", res.devices[0]), "tight");
-  } else {
-    setHitBadge(t("midiNoDevice"), "warn");
-  }
-  app.inputMode = deriveInputMode();
-  updateMeta();
+  await selectInputMode("MIDI");
 });
 document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
@@ -1957,13 +1955,16 @@ document.getElementById("langSelect").addEventListener("change", (e) => {
   e.target.blur();
 });
 
-// Mobile two-finger touch pad dock (auto-on only for touch devices; never disable keyboard on desktop split-screen)
+// Mobile two-finger touch pad dock (auto-on exclusively for touch-only devices)
 const touchDock = document.getElementById("touchDock");
 const btnTouchPad = document.getElementById("btnTouchPad");
 const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 const isTouchOnly = isCoarsePointer && !window.matchMedia("(any-pointer: fine)").matches;
-app.showTouchDock = isCoarsePointer;
-if (isTouchOnly) app.keyOn = false;
+if (isTouchOnly) {
+  app.showTouchDock = true;
+  app.keyOn = false;
+  app.inputMode = deriveInputMode();
+}
 
 function syncTouchDock() {
   touchDock.classList.toggle("visible", app.showTouchDock);
@@ -1973,7 +1974,7 @@ function syncTouchDock() {
 }
 btnTouchPad.addEventListener("click", (e) => {
   e.currentTarget.blur();
-  applyInputToggles(app.keyOn, app.audioOn, !app.showTouchDock);
+  selectInputMode("PAD");
 });
 
 function bindTouchPad(padEl, hitKind = "NORMAL") {
@@ -2016,7 +2017,7 @@ audioDeviceSelect.addEventListener("change", async (e) => {
   audioIn.deviceId = e.target.value;
   audioIn.userPickedDevice = Boolean(e.target.value);
   e.target.blur();
-  if (app.inputMode === "AUDIO" || app.inputMode === "BOTH") {
+  if (app.inputMode === "AUDIO") {
     await startAudioInput(true);
   }
 });
@@ -2028,7 +2029,7 @@ audioChSelect.addEventListener("change", (e) => {
 });
 
 document.getElementById("btnAudioReconnect").addEventListener("click", async () => {
-  if (app.inputMode === "AUDIO" || app.inputMode === "BOTH") {
+  if (app.inputMode === "AUDIO") {
     await startAudioInput(true);
   }
 });

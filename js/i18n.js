@@ -291,7 +291,7 @@ export const I18N = {
       {
         target: "#inputGroup",
         title: "🎤 키보드 · 오디오 · MIDI · 터치 패드",
-        body: "⌨️ 키 · 🎤 오디오 · 🎹 MIDI · 👆 패드 토글을 자유롭게 조합하세요. 🎤 오디오를 켜면 오디오 인터페이스나 마이크로 실제 악기 어택·서스테인·쉼표 뮤트까지 실시간 채점합니다.",
+        body: "⌨️ 키 · 🎤 오디오 · 🎹 MIDI · 👆 패드 중 원하는 입력 방식을 선택하세요(/ 키로 순환). 🎤 오디오를 선택하면 오디오 인터페이스나 마이크로 실제 악기 어택·서스테인·쉼표 뮤트까지 실시간 채점합니다.",
       },
       {
         target: "#btnToolsMenu",
@@ -729,7 +729,7 @@ export const I18N = {
           <li><strong style="color:var(--amber)">− / +</strong> : 약간 빠름(<code>−35~−80ms</code>) / 약간 느림(<code>+35~+80ms</code>)</li>
           <li><strong style="color:var(--red)">&lt; / &gt;</strong> : 많이 빠름(<code>&lt; −80ms</code>) / 많이 느림(<code>&gt; +80ms</code>)</li>
           <li><strong style="color:var(--red)">×</strong> : 음표를 놓침(miss) 또는 <strong>쉼표 구간에 치거나 음이 울림</strong>(쉼표 빨간 음영)</li>
-          <li><strong>오디오 서스테인 바</strong>(<code>AUDIO</code>/<code>BOTH</code> 전용, 음표 아래 막대):
+          <li><strong>오디오 서스테인 바</strong>(<code>AUDIO</code> 전용, 음표 아래 막대):
             <strong style="color:var(--green)">▬ 양호</strong>(충분히 유지) ·
             <strong style="color:var(--amber)">▬ 짧음</strong>(표기 길이의 62% 미만으로 빨리 끊음) ·
             <strong style="color:var(--red)">▬ 침범</strong>(뒤 쉼표까지 뮤트가 늦음)
@@ -761,7 +761,7 @@ export const I18N = {
           <div><kbd>S</kbd> / <kbd>L</kbd></div><div>박자표 변경 (4/4·3/4·2/4·5/4·6/8) · 마디 수 변경</div>
           <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5 조절</div>
           <div><kbd>M</kbd> / <kbd>B</kbd> / <kbd>V</kbd> / <kbd>G</kbd></div><div>메트로놈 · 박자표기 · 입문 커서 · 채점시점(즉시/완료후)</div>
-          <div><kbd>/</kbd></div><div>입력 모드 전환 (KEY → AUDIO → BOTH)</div>
+          <div><kbd>/</kbd></div><div>입력 모드 전환 (KEY → AUDIO → MIDI → PAD)</div>
           <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>오디오 임계값 ±2% / 지연보정 ±5ms</div>
         </div>
       </div>
@@ -1063,7 +1063,7 @@ export const I18N = {
       {
         target: "#inputGroup",
         title: "🎤 Keyboard, Audio, MIDI & Touch Pads",
-        body: "Combine ⌨️ Key · 🎤 Audio · 🎹 MIDI · 👆 Pad independently. Turn on 🎤 Audio to grade real instrument attacks, sustain length, and rest mutes via your audio interface or mic.",
+        body: "Choose between ⌨️ Key · 🎤 Audio · 🎹 MIDI · 👆 Pad (or press / to cycle). Select 🎤 Audio to grade real instrument attacks, sustain length, and rest mutes via your audio interface or mic.",
       },
       {
         target: "#btnToolsMenu",
@@ -1501,7 +1501,7 @@ export const I18N = {
           <li><strong style="color:var(--amber)">− / +</strong> : Slightly early (<code>−35 to −80ms</code>) / Slightly late (<code>+35 to +80ms</code>)</li>
           <li><strong style="color:var(--red)">&lt; / &gt;</strong> : Very early (<code>&lt; −80ms</code>) / Very late (<code>&gt; +80ms</code>)</li>
           <li><strong style="color:var(--red)">×</strong> : Missed note or <strong>Rest Violation</strong> (played or rang during a rest, shaded red)</li>
-          <li><strong>Audio Sustain Bar</strong> (<code>AUDIO</code>/<code>BOTH</code> only, below each note):
+          <li><strong>Audio Sustain Bar</strong> (<code>AUDIO</code> only, below each note):
             <strong style="color:var(--green)">▬ OK</strong> (held well) ·
             <strong style="color:var(--amber)">▬ Short</strong> (cut off under 62% of written value) ·
             <strong style="color:var(--red)">▬ Bleed</strong> (rang past the note into a rest)
@@ -1533,7 +1533,7 @@ export const I18N = {
           <div><kbd>S</kbd> / <kbd>L</kbd></div><div>Cycle time signature (4/4..6/8) · Cycle bar count</div>
           <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5</div>
           <div><kbd>M</kbd> / <kbd>B</kbd> / <kbd>V</kbd> / <kbd>G</kbd></div><div>Metronome · Beat numbers · Guide cursor · Grading (Live/End)</div>
-          <div><kbd>/</kbd></div><div>Cycle input mode (KEY → AUDIO → BOTH)</div>
+          <div><kbd>/</kbd></div><div>Cycle input mode (KEY → AUDIO → MIDI → PAD)</div>
           <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>Audio threshold ±2% / Latency ±5ms</div>
         </div>
       </div>
@@ -1835,7 +1835,7 @@ export const I18N = {
       {
         target: "#inputGroup",
         title: "🎤 キーボード · 音声 · MIDI · パッド",
-        body: "⌨️ キー・🎤 音声・🎹 MIDI・👆 パッドのトグルを自由に組み合わせられます。🎤 音声をオンにするとオーディオI/Fやマイクから楽器演奏のアタック・サステイン・休符ミュートまでリアルタイム採点します。",
+        body: "⌨️ キー・🎤 音声・🎹 MIDI・👆 パッドから入力方式を選択できます（/ キーで切替）。🎤 音声を選ぶとオーディオI/Fやマイクから楽器演奏のアタック・サステイン・休符ミュートまでリアルタイム採点します。",
       },
       {
         target: "#btnToolsMenu",
@@ -2273,7 +2273,7 @@ export const I18N = {
           <li><strong style="color:var(--amber)">− / +</strong> : やや早い（<code>−35〜−80ms</code>）/ やや遅い（<code>+35〜+80ms</code>）</li>
           <li><strong style="color:var(--red)">&lt; / &gt;</strong> : かなり早い（<code>&lt; −80ms</code>）/ かなり遅い（<code>&gt; +80ms</code>）</li>
           <li><strong style="color:var(--red)">×</strong> : 音符ミス、または <strong>休符エラー</strong>（休符中に弾いた・音が鳴り続けた場合は赤ハイライト）</li>
-          <li><strong>オーディオ・サステインバー</strong>（<code>AUDIO</code>/<code>BOTH</code>専用、音符の下のバー）:
+          <li><strong>オーディオ・サステインバー</strong>（<code>AUDIO</code>専用、音符の下のバー）:
             <strong style="color:var(--green)">▬ 良好</strong>（十分にキープ） ·
             <strong style="color:var(--amber)">▬ 短い</strong>（音価の62%未満で早く途切れた） ·
             <strong style="color:var(--red)">▬ はみ出し</strong>（次の休符までミュートが遅れた）
@@ -2305,7 +2305,7 @@ export const I18N = {
           <div><kbd>S</kbd> / <kbd>L</kbd></div><div>拍子切替（4/4·3/4·2/4·5/4·6/8）· 小節数切替</div>
           <div><kbd>+</kbd> / <kbd>−</kbd></div><div>BPM ±5 調整</div>
           <div><kbd>M</kbd> / <kbd>B</kbd> / <kbd>V</kbd> / <kbd>G</kbd></div><div>メトロノーム · 拍番号 · 入門カーソル · 採点表示（即時/終了後）</div>
-          <div><kbd>/</kbd></div><div>入力モード切替（KEY → AUDIO → BOTH）</div>
+          <div><kbd>/</kbd></div><div>入力モード切替（KEY → AUDIO → MIDI → PAD）</div>
           <div><kbd>[</kbd> <kbd>]</kbd> / <kbd>,</kbd> <kbd>.</kbd></div><div>しきい値 ±2% / 遅延補正 ±5ms</div>
         </div>
       </div>
