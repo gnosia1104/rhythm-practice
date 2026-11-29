@@ -26,7 +26,7 @@ import { comparePitchClass } from "./pitch-detect.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
 } from "./midi-in.js";
-import { clearShareQueryUrl, buildShareUrl } from "./share-card.js";
+import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261129g";
 import {
   makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, pushEdUndo,

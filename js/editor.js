@@ -2,10 +2,10 @@
 import { TIME_SIGS, BAR_OPTIONS, encodeCustomScore, decodeCustomScore, decodeFullSeedCode, buildPhraseFromBars } from "./rhythm.js";
 import { app, edState, getTimeSig, currentFullSeedCode } from "./state.js";
 import { t } from "./i18n.js";
-import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engraver.js";
+import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engraver.js?v=20261128af";
 import { stopScheduledAudio } from "./audio-out.js";
 import { stopCalibration } from "./calibration.js";
-import { buildShareUrl, copyToClipboard, flashBtnText } from "./share-card.js";
+import { buildShareUrl, copyToClipboard, flashBtnText } from "./share-card.js?v=20261129g";
 
 const edCbs = {
   stopRun: () => {},
