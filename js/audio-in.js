@@ -596,7 +596,7 @@ export function closeSustainTarget(tgt, endSec, stillRingingAtEnd) {
 
   tgt.sustainDone = true;
   if (app.activeSustainTgt === tgt) app.activeSustainTgt = null;
-  app.dirtyScore = true;
+  if (!app.blindGrade) app.dirtyScore = true;
 }
 
 export function updateAudioSustain(hitAudioT, level) {

@@ -48,22 +48,39 @@ function kbdGlowClassForCode(code) {
   return "kbd-lit-ctrl";
 }
 
+let kbdCache = null; // label -> HTMLElement[]
+
+function rebuildKbdCache() {
+  const map = new Map();
+  document.querySelectorAll("#tapHintBrief kbd, #tapHint kbd").forEach((el) => {
+    const lbl = (el.textContent || "").trim();
+    if (!lbl) return;
+    if (!map.has(lbl)) map.set(lbl, []);
+    map.get(lbl).push(el);
+  });
+  kbdCache = map;
+}
+
 function setShortcutKbdLit(code, lit) {
   const lbl = CODE_TO_KBD_LABEL[code];
   if (!lbl) return;
+  if (!kbdCache) rebuildKbdCache();
+  const els = kbdCache.get(lbl);
+  if (!els) return;
   const cls = kbdGlowClassForCode(code);
-  document.querySelectorAll("#tapHintBrief kbd, #tapHint kbd").forEach((el) => {
-    if ((el.textContent || "").trim() === lbl) {
-      el.classList.toggle("kbd-lit", lit);
-      el.classList.toggle(cls, lit);
-    }
-  });
+  for (let i = 0; i < els.length; i++) {
+    els[i].classList.toggle("kbd-lit", lit);
+    els[i].classList.toggle(cls, lit);
+  }
 }
 
 function clearKeyCheckLights() {
-  document.querySelectorAll("#tapHintBrief kbd.kbd-lit, #tapHint kbd.kbd-lit").forEach((el) => {
-    el.classList.remove("kbd-lit", "kbd-lit-rhythm", "kbd-lit-ghost", "kbd-lit-ctrl");
-  });
+  if (!kbdCache) return;
+  for (const els of kbdCache.values()) {
+    for (let i = 0; i < els.length; i++) {
+      els[i].classList.remove("kbd-lit", "kbd-lit-rhythm", "kbd-lit-ghost", "kbd-lit-ctrl");
+    }
+  }
 }
 
 function updateKeyCheckButton() {
@@ -87,6 +104,7 @@ export function setKeyCheckActive(nextOn) {
 }
 
 export function syncKeyCheckLanguage() {
+  kbdCache = null;
   updateKeyCheckButton();
 }
 
@@ -127,12 +145,12 @@ export function initKeyboard(cbs) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
 
+    // Capture hardware audio clock IMMEDIATELY before any DOM or synth work (zero timestamp jitter!)
+    const ctxNow = getAudioCtx();
+    const hitAudioT = ctxNow ? ctxNow.currentTime : null;
+
     // Physical key code (e.code) works regardless of KO/JA IME state
     const code = e.code;
-
-    if (keyCheckOn) {
-      setShortcutKbdLit(code, true);
-    }
 
     // In Pitch Sight-Reading BETA, top 2 rows (1..0 & Q..P) are dedicated to playable piano input
     if (app.pitchMode) {
@@ -151,20 +169,28 @@ export function initKeyboard(cbs) {
     if (code === "Space" || code === "KeyJ" || code === "KeyK" || code === "KeyF" || code === "KeyD") {
       e.preventDefault();
       const hitKind = (code === "KeyF" || code === "KeyD") ? "GHOST" : "NORMAL";
-      if (app.state === "CAL" && getAudioCtx()) {
-        cbs.recordCalibrationTap(getAudioCtx().currentTime, "KEY");
+      if (app.state === "CAL" && hitAudioT !== null) {
+        cbs.recordCalibrationTap(hitAudioT, "KEY");
       } else if (app.state === "COUNTIN" || app.state === "PLAY") {
-        if (app.keyOn && getAudioCtx()) {
+        if (app.keyOn && hitAudioT !== null) {
           if (hitKind === "NORMAL") {
             app.heldKeyCodes.add(code);
             startKeyHoldTone(code);
           }
-          cbs.handleHit(getAudioCtx().currentTime - app.keyLatencyMs / 1000, "KEY", hitKind, code);
+          cbs.handleHit(hitAudioT - app.keyLatencyMs / 1000, "KEY", hitKind, code);
         }
       } else if (app.state === "READY") {
         if (!cbs.isRoomCountingDown() && !cbs.isRankedCountdown()) cbs.handleMainStartAction();
       }
-    } else if (code === "Enter" || code === "NumpadEnter" || code === "KeyA") {
+      if (keyCheckOn) setShortcutKbdLit(code, true);
+      return;
+    }
+
+    if (keyCheckOn) {
+      setShortcutKbdLit(code, true);
+    }
+
+    if (code === "Enter" || code === "NumpadEnter" || code === "KeyA") {
       e.preventDefault();
       cbs.handleMainStartAction();
     } else if (code === "Escape") {

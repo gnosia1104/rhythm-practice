@@ -20,7 +20,7 @@ import {
 import {
   registerAudioInCallbacks, populateAudioDevices, populateChannelSelect, startAudioInput, stopAudioInput,
   closeSustainTarget, schedulePitchCheck,
-} from "./audio-in.js?v=20261128o";
+} from "./audio-in.js?v=20261129w";
 import { JAZZ_KEYS, getRelativeDegreeName } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js";
 import {
@@ -99,7 +99,7 @@ import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } fr
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261129e";
-import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129v";
+import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129w";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
