@@ -50,7 +50,7 @@ import {
   saveEndlessBest, reloadEndlessBestFromStorage,
 } from "./endless.js?v=20261128aq";
 import {
-  initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
+  achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
   evaluateStandardRunAchievements, evaluateEndlessAchievements, evaluateRoomWinAchievement,
   evaluateRankedGhostAchievements,
 } from "./achievements.js?v=20261129z";
@@ -106,7 +106,7 @@ import {
 import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129y";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
-} from "./home-ui.js?v=20261129zb";
+} from "./home-ui.js?v=20261129zc";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -2950,6 +2950,11 @@ initHomeUi({
   getAuthStatus: () => ({
     signedIn: isOfficialRankedSignedIn(),
     nickname: isOfficialRankedSignedIn() ? getRankedDisplayNickname() : "",
+  }),
+  getPracticeSummary: () => ({
+    totalHits: achState.totalHits,
+    totalTakes: achState.totalTakes,
+    streak: achState.streak,
   }),
   onToggleTheme: () => applyTheme(!isNightTheme(), true),
   onChangeLang: (lang) => applyLanguage(lang),

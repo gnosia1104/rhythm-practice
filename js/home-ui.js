@@ -1,7 +1,7 @@
 // Home Screen & Lightweight Lv1–Lv6 S-Rank Curriculum Controller
 import { app } from "./state.js";
 import { t } from "./i18n.js";
-import { getDailyStreak } from "./rhythm.js";
+import { getDailyStreak, getTodayDateStr } from "./rhythm.js";
 
 const HOME_SEEN_KEY = "rhythm_practice_home_seen_v1";
 const HOME_ON_BOOT_KEY = "rhythm_practice_home_on_boot_v1";
@@ -35,6 +35,7 @@ let cbs = {
   onToggleTheme: () => {},
   onChangeLang: () => {},
   getAuthStatus: () => ({ signedIn: false, nickname: "" }),
+  getPracticeSummary: () => ({ totalHits: 0, totalTakes: 0, streak: 0 }),
   getRankedCardSummary: () => "",
   getAchCountSummary: () => "0/24",
   isNightTheme: () => false,
@@ -205,8 +206,41 @@ export function renderHomeUi() {
     if (el) el.textContent = txt;
   };
 
-  setTxt("homeGreeting", t("homeGreeting"));
   setTxt("homeSub", t("homeSub"));
+
+  const statsEl = document.getElementById("homeStatsStrip");
+  if (statsEl) {
+    const ps = cbs.getPracticeSummary ? cbs.getPracticeSummary() : { totalHits: 0, totalTakes: 0, streak: 0 };
+    const totalHits = Number(ps.totalHits) || 0;
+    const totalTakes = Math.max(Number(ps.totalTakes) || 0, app.history.length);
+    const playStreak = Math.max(Number(ps.streak) || 0, getDailyStreak(false));
+    let todayDaily = null;
+    try {
+      const raw = localStorage.getItem(`rhythm_practice_daily_${getTodayDateStr()}`);
+      if (raw) todayDaily = JSON.parse(raw);
+    } catch (_) {}
+
+    if (totalHits > 0 || totalTakes > 0 || todayDaily) {
+      const chips = [];
+      if (playStreak > 0) {
+        chips.push(`<span class="home-stat-chip accent">${t("homeStatStreak", playStreak)}</span>`);
+      } else {
+        chips.push(`<span class="home-stat-chip">${t("homeStatTakes", totalTakes)}</span>`);
+      }
+      if (totalHits > 0) {
+        chips.push(`<span class="home-stat-chip">${t("homeStatNotes", totalHits.toLocaleString())}</span>`);
+      }
+      if (todayDaily && Number.isFinite(Number(todayDaily.acc))) {
+        chips.push(`<span class="home-stat-chip done">${t("homeStatDailyDone", Math.round(Number(todayDaily.acc)))}</span>`);
+      } else {
+        chips.push(`<span class="home-stat-chip">${t("homeStatDailyOpen")}</span>`);
+      }
+      statsEl.innerHTML = chips.join("");
+    } else {
+      const fresh = t("homeStatFresh") || [];
+      statsEl.innerHTML = fresh.map((txt) => `<span class="home-stat-chip">${txt}</span>`).join("");
+    }
+  }
 
   const heroTitleEl = document.getElementById("homeHeroTitle");
   const heroSubEl = document.getElementById("homeHeroSub");
