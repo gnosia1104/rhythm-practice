@@ -1,4 +1,4 @@
-// Results Visualization (Timing Distribution SVG), Recent Practice Log & Share/Brag Card UI
+// Results Visualization (Non-blocking Post-Run Result Card, Timing Distribution SVG, Recent Practice Log & Share/Brag Card UI)
 import { IS_MOBILE, app } from "./state.js";
 import { t } from "./i18n.js";
 import { decodeFullSeedCode, getTodayDateStr } from "./rhythm.js";
@@ -17,6 +17,8 @@ let cbs = {
   applyFullSeedObj: () => {},
   setHitBadge: () => {},
   onOpenLeaderboard: () => {},
+  onNextScore: () => {},
+  onRetryScore: () => {},
 };
 
 function escapeHtml(str) {
@@ -34,33 +36,125 @@ function svgEl(tag, attrs = {}, text = null) {
   return n;
 }
 
+function buildCoachingInsight({ hits, total, mean, sd, tight, sustainStats, pitchStats, bpm }) {
+  if (!total) return "";
+  const acc = (hits / total) * 100;
+  const restErrs = (sustainStats && sustainStats.restErrs) || 0;
+  if (pitchStats && pitchStats.total > 0 && (pitchStats.hits / pitchStats.total) < 0.8) {
+    return { text: t("resInsightPitch", pitchStats.hits, pitchStats.total), tone: "warn" };
+  }
+  if (restErrs >= 2) {
+    return { text: t("resInsightRest", restErrs), tone: "warn" };
+  }
+  if (hits >= 3) {
+    if (mean <= -18) {
+      return { text: t("resInsightRush", Math.round(Math.abs(mean))), tone: "warn" };
+    }
+    if (mean >= 18) {
+      return { text: t("resInsightDrag", Math.round(mean)), tone: "warn" };
+    }
+  }
+  const tw = getTimingThresholds(bpm || app.bpm);
+  if (acc >= 92 && (hits === 0 || (Math.abs(mean) <= tw.tight * 0.65 && sd <= tw.tight * 0.95))) {
+    return { text: t("resInsightTight"), tone: "good" };
+  }
+  return { text: t("resInsightKeep"), tone: "neutral" };
+}
+
+export function setResultCurriculumBadge(currResult) {
+  const el = document.getElementById("resCurrPill");
+  if (!el) return;
+  if (!currResult || (!currResult.progressed && !currResult.leveledUpTo)) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  if (currResult.leveledUpTo) {
+    el.textContent = t("resCurrLevelUp", currResult.lv, currResult.leveledUpTo);
+    el.classList.add("levelup");
+  } else {
+    el.textContent = t("resCurrStep", currResult.lv, currResult.curCount, currResult.req);
+    el.classList.remove("levelup");
+  }
+  el.classList.remove("hidden");
+}
+
+export function hideResultCard() {
+  const card = document.getElementById("resultsCard");
+  if (!card) return;
+  card.classList.add("hidden");
+  card.classList.remove("log-only-mode");
+}
+
+export function showResultCard(logOnly = false) {
+  const card = document.getElementById("resultsCard");
+  if (!card) return;
+  card.classList.toggle("log-only-mode", Boolean(logOnly));
+  card.classList.remove("hidden");
+  const logCard = document.getElementById("logCard");
+  if (logCard && logOnly) {
+    logCard.open = true;
+  }
+  syncResultsCardSummary(false);
+}
+
 export function drawDistribution(errs, hits, total, mean, sd, tight, sustainStats = null, extraHits = app.extraHits, distBpm = app.bpm) {
   const svg = document.getElementById("distSvg");
-  while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const W = 380, cy = 30, pad = 28;
-  const mapX = (ms) => pad + ((Math.max(-150, Math.min(150, ms)) + 150) / 300) * (W - pad * 2);
-  const tw = getTimingThresholds(distBpm);
+  if (svg) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const W = 380, cy = 30, pad = 28;
+    const mapX = (ms) => pad + ((Math.max(-150, Math.min(150, ms)) + 150) / 300) * (W - pad * 2);
+    const tw = getTimingThresholds(distBpm);
 
-  svg.appendChild(svgEl("rect", {
-    x: mapX(-tw.tight), y: 12, width: mapX(tw.tight) - mapX(-tw.tight), height: 36,
-    fill: "#dcfce7", rx: 4,
-  }));
-  svg.appendChild(svgEl("line", { x1: pad, y1: cy, x2: W - pad, y2: cy, stroke: "#cbd5e1", "stroke-width": 1.5 }));
-  for (const ms of [-150, -80, 0, 80, 150]) {
-    const x = mapX(ms);
-    svg.appendChild(svgEl("line", {
-      x1: x, y1: ms === 0 ? 8 : 22, x2: x, y2: ms === 0 ? 52 : 38,
-      stroke: ms === 0 ? "#16a34a" : "#94a3b8", "stroke-width": ms === 0 ? 2 : 1,
+    svg.appendChild(svgEl("rect", {
+      x: mapX(-tw.tight), y: 12, width: mapX(tw.tight) - mapX(-tw.tight), height: 36,
+      fill: "#dcfce7", rx: 4,
     }));
-    svg.appendChild(svgEl("text", {
-      x, y: 61, "text-anchor": "middle", "font-size": 10, fill: "#64748b",
-      "font-family": "ui-monospace, monospace",
-    }, ms === 0 ? "0" : (ms > 0 ? `+${ms}` : `${ms}`)));
+    svg.appendChild(svgEl("line", { x1: pad, y1: cy, x2: W - pad, y2: cy, stroke: "#cbd5e1", "stroke-width": 1.5 }));
+    for (const ms of [-150, -80, 0, 80, 150]) {
+      const x = mapX(ms);
+      svg.appendChild(svgEl("line", {
+        x1: x, y1: ms === 0 ? 8 : 22, x2: x, y2: ms === 0 ? 52 : 38,
+        stroke: ms === 0 ? "#16a34a" : "#94a3b8", "stroke-width": ms === 0 ? 2 : 1,
+      }));
+      svg.appendChild(svgEl("text", {
+        x, y: 61, "text-anchor": "middle", "font-size": 10, fill: "#64748b",
+        "font-family": "ui-monospace, monospace",
+      }, ms === 0 ? "0" : (ms > 0 ? `+${ms}` : `${ms}`)));
+    }
+    for (const e of errs) {
+      const ae = Math.abs(e);
+      const fill = ae <= tw.tight ? "#16a34a" : (ae <= tw.ok ? "#d97706" : "#dc2626");
+      svg.appendChild(svgEl("circle", { cx: mapX(e), cy, r: 5, fill, opacity: 0.85 }));
+    }
   }
-  for (const e of errs) {
-    const ae = Math.abs(e);
-    const fill = ae <= tw.tight ? "#16a34a" : (ae <= tw.ok ? "#d97706" : "#dc2626");
-    svg.appendChild(svgEl("circle", { cx: mapX(e), cy, r: 5, fill, opacity: 0.85 }));
+
+  // Update clean KPI chips & 1-line coaching insight inside the Result Card
+  const accEl = document.getElementById("resAccVal");
+  const meanEl = document.getElementById("resMeanVal");
+  const sdEl = document.getElementById("resSdVal");
+  const insightEl = document.getElementById("resInsightLine");
+
+  if (accEl) {
+    accEl.textContent = total > 0 ? `${Math.round((hits / total) * 100)}%` : "—";
+  }
+  if (meanEl) {
+    meanEl.textContent = errs.length > 0 ? `${mean >= 0 ? "+" : ""}${mean.toFixed(0)}ms` : "—";
+  }
+  if (sdEl) {
+    sdEl.textContent = errs.length > 1 ? `±${sd.toFixed(0)}ms` : "—";
+  }
+  if (insightEl) {
+    const pitchStats = app.lastResult ? app.lastResult.pitchStats : null;
+    const ins = buildCoachingInsight({ hits, total, mean, sd, tight, sustainStats, pitchStats, bpm: distBpm });
+    if (ins && ins.text) {
+      insightEl.textContent = ins.text;
+      insightEl.className = `res-insight ${ins.tone}`;
+      insightEl.classList.remove("hidden");
+    } else {
+      insightEl.textContent = "";
+      insightEl.classList.add("hidden");
+    }
   }
 
   const summary = document.getElementById("summaryLine");
@@ -78,18 +172,24 @@ export function drawDistribution(errs, hits, total, mean, sd, tight, sustainStat
 export function syncResultsCardSummary(autoOpen = false) {
   const card = document.getElementById("resultsCard");
   if (!card) return;
-  if (autoOpen) card.open = true;
+  if (autoOpen) {
+    card.classList.remove("hidden");
+    card.classList.remove("log-only-mode");
+  }
 
-  const titleEl = document.getElementById("resultsSummaryTitle");
-  if (titleEl) titleEl.textContent = t("resultsSummaryTitle");
-
-  const hintEl = document.getElementById("resultsToggleHint");
-  if (hintEl) hintEl.textContent = card.open ? t("resultsToggleClose") : t("resultsToggleOpen");
+  const setTxt = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+  setTxt("resAccLbl", t("resAccLbl"));
+  setTxt("resMeanLbl", t("resMeanLbl"));
+  setTxt("resSdLbl", t("resSdLbl"));
+  setTxt("btnResNext", t("resBtnNext"));
+  setTxt("btnResRetry", t("resBtnRetry"));
 
   const logCard = document.getElementById("logCard");
   const logOpen = Boolean(logCard && logCard.open);
-  const logTitleEl = document.getElementById("logSummaryTitle");
-  if (logTitleEl) logTitleEl.textContent = t("logSummaryTitle");
+  setTxt("logSummaryTitle", t("logSummaryTitle"));
 
   const logCountEl = document.getElementById("logCountPill");
   if (logCountEl) {
@@ -113,24 +213,11 @@ export function syncResultsCardSummary(autoOpen = false) {
   }
   const logBox = document.getElementById("logContainer");
   if (logBox) logBox.classList.toggle("show-details", showLogDetails);
-
-  const pillEl = document.getElementById("resultsSummaryPill");
-  if (pillEl) {
-    const cnt = app.history.length;
-    if (cnt > 0) {
-      const latest = app.history[0];
-      const rk = latest.rank || "—";
-      const accTxt = Number.isFinite(latest.acc) ? `${latest.acc.toFixed(0)}%` : "";
-      pillEl.textContent = t("resultsSummaryPillFmt", rk, accTxt, cnt);
-      pillEl.classList.remove("hidden");
-    } else {
-      pillEl.classList.add("hidden");
-    }
-  }
 }
 
 export function renderLog() {
   const box = document.getElementById("logContainer");
+  if (!box) return;
   if (!app.history.length) {
     box.className = "log-empty";
     box.textContent = t("logEmpty");
@@ -188,10 +275,6 @@ export function renderLog() {
 export function initResultsUi(callbacks = {}) {
   cbs = { ...cbs, ...callbacks };
 
-  const resCard = document.getElementById("resultsCard");
-  if (resCard) {
-    resCard.addEventListener("toggle", () => syncResultsCardSummary(false));
-  }
   const logCard = document.getElementById("logCard");
   if (logCard) {
     logCard.addEventListener("toggle", () => syncResultsCardSummary(false));
@@ -206,87 +289,124 @@ export function initResultsUi(callbacks = {}) {
       syncResultsCardSummary(false);
     });
   }
+
+  const btnResClose = document.getElementById("btnResultClose");
+  if (btnResClose) {
+    btnResClose.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      hideResultCard();
+    });
+  }
+
+  const btnResNext = document.getElementById("btnResNext");
+  if (btnResNext) {
+    btnResNext.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      cbs.onNextScore();
+    });
+  }
+
+  const btnResRetry = document.getElementById("btnResRetry");
+  if (btnResRetry) {
+    btnResRetry.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      cbs.onRetryScore();
+    });
+  }
+
   syncResultsCardSummary(false);
 
-  document.getElementById("logContainer").addEventListener("click", (e) => {
-    const cell = e.target.closest("[data-replay-idx]");
-    if (!cell) return;
-    const h = app.history[Number(cell.dataset.replayIdx)];
-    if (!h) return;
-    if (h.daily || h.dailyPlus) {
-      cbs.loadDailyChallenge(h.dailyDate || null, Boolean(h.dailyPlus));
-    } else if (h.fullSeed && h.fullSeed.startsWith("C1_")) {
-      if (Number.isFinite(Number(h.bpm))) app.bpm = Math.max(40, Math.min(180, Math.round(Number(h.bpm))));
-      cbs.loadCustomFromInput(h.fullSeed);
-    } else if (h.fullSeed) {
-      const cfg = decodeFullSeedCode(h.fullSeed);
-      if (cfg) cbs.applyFullSeedObj(cfg);
-    }
-    document.querySelector(".sheet-paper").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
-
-  document.getElementById("btnShareUrl").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    btn.blur();
-    const url = buildShareUrl();
-    await copyToClipboard(url);
-    trackShare("url", app);
-    flashBtnText(btn, t("btnShareCopied"), () => t("btnShareUrl"));
-    cbs.setHitBadge(app.customMode ? t("edUrlCopied") : t("edSeedCopied"), "tight");
-  });
-
-  document.getElementById("btnShareResult").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    btn.blur();
-    const text = buildResultCardText();
-    if (!text) return;
-    await copyToClipboard(text);
-    trackShare("text", app);
-    flashBtnText(btn, t("resultCopied"), () => t("btnShareResult"));
-  });
-
-  document.getElementById("btnBragCard").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    btn.blur();
-    const blob = await renderScoreCardPngBlob();
-    if (!blob) return;
-    trackShare("card", app);
-    const snap = (app.lastResult && app.lastResult.snap) || {};
-    const dDate = snap.dailyDate !== undefined ? snap.dailyDate : app.dailyDate;
-    const dPlus = snap.dailyPlus !== undefined ? snap.dailyPlus : app.dailyPlus;
-    const tag = dDate
-      ? `${dPlus ? "daily-plus" : "daily"}-${dDate}`
-      : `score-${getTodayDateStr()}`;
-    const filename = `rhythm-sight-reader-${tag}.png`;
-    try {
-      const file = new File([blob], filename, { type: "image/png" });
-      if (IS_MOBILE && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: "Rhythm Sight-Reader",
-          text: buildResultCardText(),
-          files: [file],
-        });
-        flashBtnText(btn, t("bragSaved"), () => t("btnBragCard"));
-        return;
+  const logBox = document.getElementById("logContainer");
+  if (logBox) {
+    logBox.addEventListener("click", (e) => {
+      const cell = e.target.closest("[data-replay-idx]");
+      if (!cell) return;
+      const h = app.history[Number(cell.dataset.replayIdx)];
+      if (!h) return;
+      if (h.daily || h.dailyPlus) {
+        cbs.loadDailyChallenge(h.dailyDate || null, Boolean(h.dailyPlus));
+      } else if (h.fullSeed && h.fullSeed.startsWith("C1_")) {
+        if (Number.isFinite(Number(h.bpm))) app.bpm = Math.max(40, Math.min(180, Math.round(Number(h.bpm))));
+        cbs.loadCustomFromInput(h.fullSeed);
+      } else if (h.fullSeed) {
+        const cfg = decodeFullSeedCode(h.fullSeed);
+        if (cfg) cbs.applyFullSeedObj(cfg);
       }
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
-    }
-    try {
-      if (navigator.clipboard && window.ClipboardItem) {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      document.querySelector(".sheet-paper")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+
+  const btnShareUrl = document.getElementById("btnShareUrl");
+  if (btnShareUrl) {
+    btnShareUrl.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.blur();
+      const url = buildShareUrl();
+      await copyToClipboard(url);
+      trackShare("url", app);
+      flashBtnText(btn, t("btnShareCopied"), () => t("btnShareUrl"));
+      cbs.setHitBadge(app.customMode ? t("edUrlCopied") : t("edSeedCopied"), "tight");
+    });
+  }
+
+  const btnShareResult = document.getElementById("btnShareResult");
+  if (btnShareResult) {
+    btnShareResult.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.blur();
+      const text = buildResultCardText();
+      if (!text) return;
+      await copyToClipboard(text);
+      trackShare("text", app);
+      flashBtnText(btn, t("resultCopied"), () => t("btnShareResult"));
+    });
+  }
+
+  const btnBragCard = document.getElementById("btnBragCard");
+  if (btnBragCard) {
+    btnBragCard.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.blur();
+      const blob = await renderScoreCardPngBlob();
+      if (!blob) return;
+      trackShare("card", app);
+      const snap = (app.lastResult && app.lastResult.snap) || {};
+      const dDate = snap.dailyDate !== undefined ? snap.dailyDate : app.dailyDate;
+      const dPlus = snap.dailyPlus !== undefined ? snap.dailyPlus : app.dailyPlus;
+      const tag = dDate
+        ? `${dPlus ? "daily-plus" : "daily"}-${dDate}`
+        : `score-${getTodayDateStr()}`;
+      const filename = `rhythm-sight-reader-${tag}.png`;
+      try {
+        const file = new File([blob], filename, { type: "image/png" });
+        if (IS_MOBILE && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "Rhythm Sight-Reader",
+            text: buildResultCardText(),
+            files: [file],
+          });
+          flashBtnText(btn, t("bragSaved"), () => t("btnBragCard"));
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
       }
-    } catch (_) {}
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-    flashBtnText(btn, t("bragSaved"), () => t("btnBragCard"));
-  });
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        }
+      } catch (_) {}
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      flashBtnText(btn, t("bragSaved"), () => t("btnBragCard"));
+    });
+  }
 
   const btnOpenLbFromRes = document.getElementById("btnOpenLbFromResult");
   if (btnOpenLbFromRes) {

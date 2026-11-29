@@ -33,7 +33,7 @@ import {
 } from "./editor.js?v=20261129x";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
-} from "./tour.js?v=20261129e";
+} from "./tour.js?v=20261129y";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";
@@ -95,11 +95,18 @@ import {
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, releaseMidiPolyNote, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
 } from "./pitch-ui.js?v=20261129x";
-import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261129g";
+import {
+  drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
+  showResultCard, hideResultCard, setResultCurriculumBadge,
+} from "./results-ui.js?v=20261129y";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
-} from "./toolbar-menus.js?v=20261129e";
-import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129x";
+  isSettingsDrawerOpen, setSettingsDrawerOpen,
+} from "./toolbar-menus.js?v=20261129y";
+import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129y";
+import {
+  initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
+} from "./home-ui.js?v=20261129y";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -180,6 +187,7 @@ function abortActiveRunTracking(reason = "stop") {
 }
 
 function newPhrase(forcedSeed = null, keepDaily = false, keepRanked = false) {
+  hideResultCard();
   abortActiveRunTracking("new");
   cancelRushTimer(true);
   app.runSeq += 1;
@@ -238,6 +246,7 @@ function isPitchFreeActive() {
 }
 
 async function startRun(demo = false, keepRushRound = false) {
+  hideResultCard();
   if (document.activeElement && typeof document.activeElement.blur === "function") {
     document.activeElement.blur();
   }
@@ -393,7 +402,11 @@ function syncTransportButtons() {
   const stopLabel = officialRankedActive
     ? (confirmArmed ? t("btnForfeitConfirm") : t("btnForfeit"))
     : t("btnStop");
+  if (btnStart) {
+    btnStart.classList.toggle("hidden", canStop);
+  }
   btnStop.disabled = !canStop;
+  btnStop.classList.toggle("hidden", !canStop);
   btnStop.classList.toggle("danger", canStop);
   btnStop.textContent = stopLabel;
   btnStop.title = roomBusy ? t("roomLockedPlaying") : (officialRankedActive ? t("rankedForfeitConfirmBadge") : "Esc");
@@ -985,8 +998,10 @@ function finalizeRun() {
   if (openLbBtn) openLbBtn.classList.toggle("hidden", !showOpenLb);
   document.getElementById("btnShareResult").classList.remove("hidden");
   document.getElementById("btnBragCard").classList.remove("hidden");
+  const currRes = (!app.customMode && !isRoomPlaying()) ? recordCurriculumRun(app.level, rank.grade) : null;
+  setResultCurriculumBadge(currRes);
   renderLog();
-  syncResultsCardSummary(true);
+  showResultCard(false);
   clearFadeOutClasses();
   scheduleCloudSavePush(1400);
 
@@ -1131,8 +1146,9 @@ function finalizeEndlessGameOver(stats) {
   scoreEl.classList.remove("hidden");
   const openLbBtn = document.getElementById("btnOpenLbFromResult");
   if (openLbBtn) openLbBtn.classList.remove("hidden");
+  setResultCurriculumBadge(null);
   renderLog();
-  syncResultsCardSummary(true);
+  showResultCard(false);
 
   const goText = isSd
     ? t("sdGameOver", bars, stats.bestBars, stats.isNewBest, stats.maxCombo, stats.peakBpm || app.bpm)
@@ -1344,18 +1360,28 @@ function applyLanguage(lang) {
   document.getElementById("btnDaily").textContent = t("btnDaily");
   document.getElementById("btnDailyPlus").textContent = t("btnDailyPlus");
   document.getElementById("btnEditor").textContent = t("btnEditor");
-  document.getElementById("btnTechText").textContent = t("btnTechMenu");
-  document.getElementById("btnOptsText").textContent = t("btnOptsMenu");
-  document.getElementById("lblDiffPanelTitle").textContent = t("diffPanelTitle");
-  document.getElementById("lblDiffSecScore").textContent = t("diffSecScore");
-  document.getElementById("btnToolsText").textContent = t("btnToolsMenu");
-  const chTxt = document.getElementById("btnChallengeText");
-  if (chTxt) chTxt.textContent = t("btnChallengeMenu");
-  const chSec = document.getElementById("lblChallengeSecModes");
-  if (chSec) chSec.textContent = t("challengeSecModes");
-  document.getElementById("lblToolsSecCreate").textContent = t("toolsSecCreate");
-  document.getElementById("lblToolsSecUtil").textContent = t("toolsSecUtil");
-  document.getElementById("lblToolsSecHelp").textContent = t("toolsSecHelp");
+  const setTxtSafe = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setTxtSafe("btnBackHome", t("btnBackHome"));
+  setTxtSafe("btnSettingsText", t("btnSettings"));
+  setTxtSafe("lblSettingsTitle", t("settingsTitle"));
+  setTxtSafe("lblSettingsSecScore", t("settingsSecScore"));
+  setTxtSafe("lblSettingsSecInput", t("settingsSecInput"));
+  setTxtSafe("lblSettingsSecPractice", t("settingsSecPractice"));
+  setTxtSafe("lblSettingsSecModes", t("settingsSecModes"));
+  setTxtSafe("btnSettingsOpenLog", t("btnSettingsLog"));
+  setTxtSafe("btnTechText", t("btnTechMenu"));
+  setTxtSafe("btnOptsText", t("btnOptsMenu"));
+  setTxtSafe("lblDiffPanelTitle", t("diffPanelTitle"));
+  setTxtSafe("lblDiffSecScore", t("diffSecScore"));
+  setTxtSafe("btnToolsText", t("btnToolsMenu"));
+  setTxtSafe("btnChallengeText", t("btnChallengeMenu"));
+  setTxtSafe("lblChallengeSecModes", t("challengeSecModes"));
+  setTxtSafe("lblToolsSecCreate", t("toolsSecCreate"));
+  setTxtSafe("lblToolsSecUtil", t("toolsSecUtil"));
+  setTxtSafe("lblToolsSecHelp", t("toolsSecHelp"));
   document.getElementById("btnLearnPage").textContent = t("btnLearnPage");
   document.getElementById("lnkPitchLearn").textContent = t("lnkPitchLearn");
   document.getElementById("btnDrillText").textContent = t("btnDrill");
@@ -1493,6 +1519,7 @@ function applyLanguage(lang) {
   syncFeedbackLanguage();
   syncAudioWizardLanguage();
   syncRankedLanguage();
+  renderHomeUi();
   updateMeta();
   app.dirtyScore = true;
 }
@@ -2094,12 +2121,22 @@ function applyTheme(night, persist = true) {
     try { localStorage.setItem(THEME_STORAGE_KEY, night ? "night" : "light"); } catch (_) {}
   }
   syncThemeButton();
+  renderHomeUi();
 }
 const btnDarkMode = document.getElementById("btnDarkMode");
 if (btnDarkMode) {
   btnDarkMode.addEventListener("click", (e) => {
     e.currentTarget.blur();
     applyTheme(!isNightTheme(), true);
+  });
+}
+const btnSettingsOpenLog = document.getElementById("btnSettingsOpenLog");
+if (btnSettingsOpenLog) {
+  btnSettingsOpenLog.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    renderLog();
+    showResultCard(true);
+    document.getElementById("resultsCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 }
 
@@ -2396,8 +2433,9 @@ initPitchUi({
     if (ghostBtn) ghostBtn.classList.add("hidden");
     document.getElementById("btnShareResult").classList.remove("hidden");
     document.getElementById("btnBragCard").classList.remove("hidden");
+    setResultCurriculumBadge(null);
     renderLog();
-    syncResultsCardSummary(true);
+    showResultCard(false);
     scheduleCloudSavePush(1400);
   },
   onUiChange: () => syncToolsMenuBadge(),
@@ -2407,6 +2445,8 @@ initResultsUi({
   loadCustomFromInput,
   applyFullSeedObj,
   setHitBadge,
+  onNextScore: handleMainNewAction,
+  onRetryScore: handleMainStartAction,
   onOpenLeaderboard: () => {
     if (app.lastResult && app.lastResult.rankedLeague) {
       toggleLeaderboardBar(true, "ranked", app.lastResult.rankedLeague);
@@ -2446,6 +2486,14 @@ initKeyboard({
   cycleInputMode,
   syncThreshold,
   syncLatency,
+  isSettingsOpen: isSettingsDrawerOpen,
+  closeSettings: () => setSettingsDrawerOpen(false),
+  hideResultCard,
+  onHomeEnter: () => {
+    const cur = getCurriculumStatus();
+    setAppView("practice");
+    enterContinuePractice(cur.activeLv);
+  },
 });
 
 registerAudioInCallbacks({ handleHit, handlePitchFreeStep, recordCalibrationTap, setHitBadge });
@@ -2769,9 +2817,139 @@ const bootGhostParam = bootParams.get("ghost");
 if (bootGhostParam) {
   armFriendGhostFromParam(bootGhostParam);
 }
+
+function closePracticeOverlaysForModeSwitch() {
+  setSettingsDrawerOpen(false);
+  hideResultCard();
+  if (!isRankedLocked() && rankedState.open) toggleRankedBar(false);
+  toggleLeaderboardBar(false);
+  toggleEditorBar(false);
+  ["drillBar", "diagBar", "achBar", "feedbackBar", "calBar"].forEach((id) => {
+    document.getElementById(id)?.classList.add("hidden");
+  });
+}
+
+function enterContinuePractice(targetLv) {
+  closePracticeOverlaysForModeSwitch();
+  if (app.endlessMode) setEndlessMode(false);
+  if (app.pitchMode) {
+    app.pitchMode = false;
+    document.getElementById("pitchBar")?.classList.add("hidden");
+    syncPitchUi();
+  }
+  app.dailyDate = null;
+  app.dailyPlus = false;
+  app.customMode = false;
+  app.level = Math.max(1, Math.min(6, Number(targetLv) || 1));
+  newPhrase();
+  syncToolsMenuBadge();
+}
+
+initHomeUi({
+  onBeforeLeavePractice: () => {
+    if (isRoomPlaying()) {
+      setHitBadge(t("roomLockedPlaying"), "warn");
+      return false;
+    }
+    if (isOfficialRankedActiveNow()) {
+      handleMainStopAction();
+      return false;
+    }
+    setSettingsDrawerOpen(false);
+    stopRun();
+    return true;
+  },
+  onStartContinue: (activeLv) => enterContinuePractice(activeLv),
+  onStartDaily: () => {
+    closePracticeOverlaysForModeSwitch();
+    loadDailyChallenge(null, false);
+    syncToolsMenuBadge();
+  },
+  onStartDailyPlus: () => {
+    closePracticeOverlaysForModeSwitch();
+    loadDailyChallenge(null, true);
+    syncToolsMenuBadge();
+  },
+  onStartRanked: () => {
+    closePracticeOverlaysForModeSwitch();
+    toggleRankedBar(true);
+    syncToolsMenuBadge();
+  },
+  onStartRoom: () => {
+    closePracticeOverlaysForModeSwitch();
+    document.getElementById("btnRoom")?.click();
+    syncToolsMenuBadge();
+  },
+  onStartFree: () => {
+    closePracticeOverlaysForModeSwitch();
+    syncToolsMenuBadge();
+  },
+  onStartPitch: () => {
+    closePracticeOverlaysForModeSwitch();
+    const pBar = document.getElementById("pitchBar");
+    if (pBar && pBar.classList.contains("hidden")) {
+      document.getElementById("btnPitchBeta")?.click();
+    }
+    if (!app.pitchMode) {
+      document.getElementById("btnPitchToggle")?.click();
+    }
+    syncToolsMenuBadge();
+  },
+  onStartEditor: () => {
+    closePracticeOverlaysForModeSwitch();
+    toggleEditorBar(true);
+    syncToolsMenuBadge();
+  },
+  onStartEndless: () => {
+    closePracticeOverlaysForModeSwitch();
+    if (!app.endlessMode) setEndlessMode(true);
+    syncToolsMenuBadge();
+  },
+  onStartDrill: () => {
+    closePracticeOverlaysForModeSwitch();
+    const dBar = document.getElementById("drillBar");
+    if (dBar && dBar.classList.contains("hidden")) {
+      document.getElementById("btnDrill")?.click();
+    }
+    syncToolsMenuBadge();
+  },
+  onOpenLeaderboard: () => {
+    closePracticeOverlaysForModeSwitch();
+    toggleLeaderboardBar(true);
+    syncToolsMenuBadge();
+  },
+  onOpenDiagnostics: () => {
+    closePracticeOverlaysForModeSwitch();
+    document.getElementById("btnDiagnostics")?.click();
+    syncToolsMenuBadge();
+  },
+  onOpenAchievements: () => {
+    closePracticeOverlaysForModeSwitch();
+    document.getElementById("btnAchievements")?.click();
+    syncToolsMenuBadge();
+  },
+  onOpenGuide: () => openTour(0, "guide"),
+  onToggleTheme: () => applyTheme(!isNightTheme(), true),
+  onChangeLang: (lang) => applyLanguage(lang),
+  getRankedCardSummary: () => {
+    const pill = document.getElementById("rankedTierPill");
+    if (pill && pill.textContent) return pill.textContent.trim();
+    return t("rankedTrialBadge");
+  },
+  getAchCountSummary: () => {
+    const b = document.getElementById("achCountBadge");
+    return (b && b.textContent) ? b.textContent.trim() : "0/24";
+  },
+  isNightTheme,
+  getCurLang,
+});
+
 syncToolsMenuBadge();
 renderLog();
+hideResultCard();
+const startOnHome = shouldStartOnHome(arrivedViaSharedLink);
+setAppView(startOnHome ? "home" : "practice");
 requestAnimationFrame(frame);
-if (!hasSeenTour() && !arrivedViaSharedLink) {
+if (!startOnHome && !hasSeenTour() && !arrivedViaSharedLink) {
   window.setTimeout(() => openTour(0), 260);
 }

@@ -23,9 +23,21 @@ function clearRepositionTimers() {
   tourRepositionTimers = [];
 }
 
+const LEGACY_SELECTOR_MAP = {
+  ".status-strip": ".sheet-status-bar",
+  "#btnDiffMenu": ".practice-header-center",
+  ".toolbar-chart-cfg": ".practice-header-center",
+  ".toolbar-transport": ".practice-actions",
+  "#inputGroup": "#btnQuickInput",
+  "#btnToolsMenu": "#btnSettingsDrawer",
+  "#btnChallengeMenu": "#btnSettingsDrawer",
+  "#btnRanked": "#btnSettingsDrawer",
+};
+
 function resolveVisibleTarget(selector) {
   if (!selector) return null;
-  let el = document.querySelector(selector);
+  const mapped = LEGACY_SELECTOR_MAP[selector] || selector;
+  let el = document.querySelector(mapped) || document.querySelector(selector);
   if (!el) return null;
   // If target lives inside a collapsed <details> body (outside its <summary>), highlight the <details> container itself
   const closedDetails = el.closest("details:not([open])");

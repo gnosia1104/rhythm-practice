@@ -145,6 +145,24 @@ export function initKeyboard(cbs) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
 
+    // On Home Screen: Enter launches "Continue Practicing"; ignore practice shortcuts
+    if (app.viewMode === "home") {
+      if (e.code === "Enter" || e.code === "NumpadEnter") {
+        e.preventDefault();
+        if (cbs.onHomeEnter) cbs.onHomeEnter();
+      }
+      return;
+    }
+
+    // While Settings Drawer is open: Escape closes it; pause practice shortcuts
+    if (cbs.isSettingsOpen && cbs.isSettingsOpen()) {
+      if (e.code === "Escape") {
+        e.preventDefault();
+        if (cbs.closeSettings) cbs.closeSettings();
+      }
+      return;
+    }
+
     // Capture hardware audio clock IMMEDIATELY before any DOM or synth work (zero timestamp jitter!)
     const ctxNow = getAudioCtx();
     const hitAudioT = ctxNow ? ctxNow.currentTime : null;
@@ -189,6 +207,9 @@ export function initKeyboard(cbs) {
     if (code === "Escape") {
       e.preventDefault();
       if (keyCheckOn) setShortcutKbdLit(code, true);
+      if (app.state === "DONE" && cbs.hideResultCard) {
+        cbs.hideResultCard();
+      }
       cbs.handleMainStopAction();
       return;
     }

@@ -1,0 +1,388 @@
+// Home Screen & Lightweight Lv1–Lv6 S-Rank Curriculum Controller
+import { app } from "./state.js";
+import { t } from "./i18n.js";
+import { getDailyStreak } from "./rhythm.js";
+
+const HOME_SEEN_KEY = "rhythm_practice_home_seen_v1";
+const HOME_ON_BOOT_KEY = "rhythm_practice_home_on_boot_v1";
+const CURR_STORAGE_KEY = "rhythm_practice_curriculum_v1";
+export const CURR_REQ_PER_LEVEL = 3;
+
+let currState = {
+  sCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+  totalRuns: 0,
+};
+
+let homeOnBoot = false;
+
+let cbs = {
+  onBeforeLeavePractice: () => true,
+  onStartContinue: () => {},
+  onStartDaily: () => {},
+  onStartDailyPlus: () => {},
+  onStartRanked: () => {},
+  onStartRoom: () => {},
+  onStartFree: () => {},
+  onStartPitch: () => {},
+  onStartEditor: () => {},
+  onStartEndless: () => {},
+  onStartDrill: () => {},
+  onOpenLeaderboard: () => {},
+  onOpenDiagnostics: () => {},
+  onOpenAchievements: () => {},
+  onOpenGuide: () => {},
+  onToggleTheme: () => {},
+  onChangeLang: () => {},
+  getRankedCardSummary: () => "",
+  getAchCountSummary: () => "0/24",
+  isNightTheme: () => false,
+  getCurLang: () => "ko",
+};
+
+function loadCurriculum() {
+  try {
+    const raw = localStorage.getItem(CURR_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        const sc = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+        if (parsed.sCounts && typeof parsed.sCounts === "object") {
+          for (let lv = 1; lv <= 6; lv++) {
+            sc[lv] = Math.max(0, Math.min(99, Number(parsed.sCounts[lv]) || 0));
+          }
+        }
+        currState = {
+          sCounts: sc,
+          totalRuns: Math.max(0, Number(parsed.totalRuns) || 0),
+        };
+      }
+    }
+  } catch (_) {}
+
+  // Retroactively seed from existing practice history if curriculum is fresh
+  if (currState.totalRuns === 0 && Array.isArray(app.history) && app.history.length > 0) {
+    currState.totalRuns = app.history.length;
+    for (const h of app.history) {
+      const lv = Number(h.lv);
+      if (lv >= 1 && lv <= 6 && (h.rank === "S" || h.rank === "S+")) {
+        currState.sCounts[lv] = Math.min(CURR_REQ_PER_LEVEL, (currState.sCounts[lv] || 0) + 1);
+      }
+    }
+    persistCurriculum();
+  }
+
+  try {
+    homeOnBoot = localStorage.getItem(HOME_ON_BOOT_KEY) === "1";
+  } catch (_) {}
+}
+
+function persistCurriculum() {
+  try {
+    localStorage.setItem(CURR_STORAGE_KEY, JSON.stringify(currState));
+  } catch (_) {}
+}
+
+export function getCurriculumStatus() {
+  let activeLv = 1;
+  let allMastered = true;
+  for (let lv = 1; lv <= 6; lv++) {
+    if ((currState.sCounts[lv] || 0) < CURR_REQ_PER_LEVEL) {
+      activeLv = lv;
+      allMastered = false;
+      break;
+    }
+  }
+  if (allMastered) activeLv = 6;
+  const curCount = Math.min(CURR_REQ_PER_LEVEL, currState.sCounts[activeLv] || 0);
+  return {
+    activeLv,
+    curCount,
+    req: CURR_REQ_PER_LEVEL,
+    allMastered,
+    isFirstTimer: currState.totalRuns === 0 && app.history.length === 0,
+    sCounts: { ...currState.sCounts },
+  };
+}
+
+export function recordCurriculumRun(level, rankGrade) {
+  const lv = Math.max(1, Math.min(6, Number(level) || 1));
+  currState.totalRuns += 1;
+  const prevCount = currState.sCounts[lv] || 0;
+  let leveledUpTo = null;
+  let progressed = false;
+
+  if (rankGrade === "S" || rankGrade === "S+") {
+    if (prevCount < CURR_REQ_PER_LEVEL) {
+      currState.sCounts[lv] = prevCount + 1;
+      progressed = true;
+      if (currState.sCounts[lv] >= CURR_REQ_PER_LEVEL && lv < 6) {
+        leveledUpTo = lv + 1;
+      }
+    }
+  }
+  persistCurriculum();
+  return {
+    lv,
+    curCount: Math.min(CURR_REQ_PER_LEVEL, currState.sCounts[lv] || 0),
+    req: CURR_REQ_PER_LEVEL,
+    progressed,
+    leveledUpTo,
+  };
+}
+
+export function isHomeOnBootEnabled() {
+  return homeOnBoot;
+}
+
+export function setHomeOnBootEnabled(on) {
+  homeOnBoot = Boolean(on);
+  try {
+    localStorage.setItem(HOME_ON_BOOT_KEY, homeOnBoot ? "1" : "0");
+  } catch (_) {}
+  syncHomeOnBootButton();
+}
+
+export function syncHomeOnBootButton() {
+  const btn = document.getElementById("btnHomeOnBootToggle");
+  if (!btn) return;
+  btn.textContent = homeOnBoot ? t("btnHomeOnBootOn") : t("btnHomeOnBootOff");
+  btn.classList.toggle("active", homeOnBoot);
+}
+
+export function hasSeenHome() {
+  try {
+    return localStorage.getItem(HOME_SEEN_KEY) === "1";
+  } catch (_) {
+    return false;
+  }
+}
+
+export function markHomeSeen() {
+  try {
+    localStorage.setItem(HOME_SEEN_KEY, "1");
+  } catch (_) {}
+}
+
+export function shouldStartOnHome(arrivedViaSharedLink) {
+  if (arrivedViaSharedLink) return false;
+  if (homeOnBoot) return true;
+  // First-time visitor sees Home; returning visitors skip directly to Practice!
+  if (!hasSeenHome() && app.history.length === 0) return true;
+  return false;
+}
+
+export function setAppView(mode) {
+  const next = mode === "home" ? "home" : "practice";
+  if (next === "home" && app.viewMode === "practice") {
+    const ok = cbs.onBeforeLeavePractice();
+    if (ok === false) return false;
+  }
+  app.viewMode = next;
+  if (next === "practice") {
+    markHomeSeen();
+  }
+  const homeEl = document.getElementById("homeView");
+  const pracEl = document.getElementById("practiceView");
+  if (homeEl) homeEl.classList.toggle("hidden", next !== "home");
+  if (pracEl) pracEl.classList.toggle("hidden", next !== "practice");
+  document.body.classList.toggle("view-home", next === "home");
+  if (next === "home") {
+    renderHomeUi();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  return true;
+}
+
+export function renderHomeUi() {
+  const cur = getCurriculumStatus();
+  const lvMap = t("lvBtns") || {};
+  const rawLvTitle = String(lvMap[cur.activeLv] || `Lv${cur.activeLv}`);
+  const cleanLvTitle = rawLvTitle.replace(/^Lv\d+\s*·\s*/i, "");
+
+  const setTxt = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+
+  setTxt("homeGreeting", t("homeGreeting"));
+  setTxt("homeSub", t("homeSub"));
+
+  const heroTitleEl = document.getElementById("homeHeroTitle");
+  const heroSubEl = document.getElementById("homeHeroSub");
+  const heroFillEl = document.getElementById("homeCurrFill");
+  const heroDotsEl = document.getElementById("homeCurrDots");
+  const basicsLinkEl = document.getElementById("homeBasicsLink");
+
+  if (heroTitleEl) {
+    heroTitleEl.textContent = cur.isFirstTimer ? t("homeStartBasicsTitle") : t("homeContinueTitle");
+  }
+  if (heroSubEl) {
+    if (cur.isFirstTimer) {
+      heroSubEl.textContent = t("homeStartBasicsSub");
+    } else if (cur.allMastered) {
+      heroSubEl.textContent = t("homeCurrMastered");
+    } else {
+      heroSubEl.textContent = t("homeCurrProgress", cur.activeLv, cleanLvTitle, cur.curCount, cur.req);
+    }
+  }
+  if (heroFillEl) {
+    const pct = cur.allMastered ? 100 : Math.round((cur.curCount / cur.req) * 100);
+    heroFillEl.style.width = `${pct}%`;
+  }
+  if (heroDotsEl) {
+    let html = "";
+    for (let lv = 1; lv <= 6; lv++) {
+      const cnt = cur.sCounts[lv] || 0;
+      const done = cnt >= cur.req;
+      const isCur = !cur.allMastered && lv === cur.activeLv;
+      const cls = done ? "done" : (isCur ? "current" : "");
+      html += `<span class="home-lv-dot ${cls}" title="Lv${lv}: ${Math.min(cnt, cur.req)}/${cur.req} S">Lv${lv}</span>`;
+    }
+    heroDotsEl.innerHTML = html;
+  }
+  if (basicsLinkEl) {
+    basicsLinkEl.textContent = t("homeBasicsLink");
+    basicsLinkEl.classList.toggle("hidden", !cur.isFirstTimer);
+  }
+
+  const streak = getDailyStreak(false);
+  setTxt("homeDailyTitle", t("homeCardDaily"));
+  setTxt("homeDailySub", t("homeCardDailySub", streak));
+  setTxt("homeDailyPlusChip", t("homeCardDailyPlusBtn"));
+
+  setTxt("homeRankedTitle", t("homeCardRanked"));
+  setTxt("homeRankedSub", cbs.getRankedCardSummary() || t("rankedTrialBadge"));
+
+  setTxt("homeRoomTitle", t("homeCardRoom"));
+  setTxt("homeRoomSub", t("homeCardRoomSub"));
+
+  setTxt("homeFreeTitle", t("homeCardFree"));
+  setTxt("homeFreeSub", t("homeCardFreeSub"));
+
+  setTxt("homeQuickPitch", t("homeQuickPitch"));
+  setTxt("homeQuickEditor", t("homeQuickEditor"));
+  setTxt("homeQuickEndless", t("homeQuickEndless"));
+  setTxt("homeQuickDrill", t("homeQuickDrill"));
+
+  setTxt("homeFootLb", t("btnLbText") || "🏆 리더보드");
+  setTxt("homeFootDiag", t("btnDiag") || "📊 연주 분석");
+  setTxt("homeFootAch", `${t("btnAch") || "🏅 도전과제"} (${cbs.getAchCountSummary()})`);
+  setTxt("homeFootLearn", t("btnLearnPage"));
+
+  const themeBtn = document.getElementById("btnHomeTheme");
+  if (themeBtn) {
+    const night = cbs.isNightTheme();
+    themeBtn.textContent = night ? "☀️" : "🌙";
+    themeBtn.title = night ? t("btnLightMode") : t("btnDarkMode");
+  }
+  const guideBtn = document.getElementById("btnHomeGuide");
+  if (guideBtn) guideBtn.textContent = t("btnTopGuide");
+
+  const homeLangSel = document.getElementById("homeLangSelect");
+  if (homeLangSel) homeLangSel.value = cbs.getCurLang();
+
+  syncHomeOnBootButton();
+}
+
+export function initHomeUi(callbacks = {}) {
+  cbs = { ...cbs, ...callbacks };
+  loadCurriculum();
+
+  const onClick = (id, fn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      fn(e);
+    });
+  };
+
+  onClick("btnBackHome", () => setAppView("home"));
+
+  onClick("homeCardContinue", () => {
+    const cur = getCurriculumStatus();
+    setAppView("practice");
+    cbs.onStartContinue(cur.activeLv);
+  });
+
+  onClick("homeCardDaily", () => {
+    setAppView("practice");
+    cbs.onStartDaily();
+  });
+
+  onClick("homeDailyPlusChip", () => {
+    setAppView("practice");
+    cbs.onStartDailyPlus();
+  });
+
+  onClick("homeCardRanked", () => {
+    setAppView("practice");
+    cbs.onStartRanked();
+  });
+
+  onClick("homeCardRoom", () => {
+    setAppView("practice");
+    cbs.onStartRoom();
+  });
+
+  onClick("homeCardFree", () => {
+    setAppView("practice");
+    cbs.onStartFree();
+  });
+
+  onClick("homeQuickPitch", () => {
+    setAppView("practice");
+    cbs.onStartPitch();
+  });
+
+  onClick("homeQuickEditor", () => {
+    setAppView("practice");
+    cbs.onStartEditor();
+  });
+
+  onClick("homeQuickEndless", () => {
+    setAppView("practice");
+    cbs.onStartEndless();
+  });
+
+  onClick("homeQuickDrill", () => {
+    setAppView("practice");
+    cbs.onStartDrill();
+  });
+
+  onClick("homeFootLb", () => {
+    setAppView("practice");
+    cbs.onOpenLeaderboard();
+  });
+
+  onClick("homeFootDiag", () => {
+    setAppView("practice");
+    cbs.onOpenDiagnostics();
+  });
+
+  onClick("homeFootAch", () => {
+    setAppView("practice");
+    cbs.onOpenAchievements();
+  });
+
+  onClick("btnHomeGuide", () => cbs.onOpenGuide());
+  onClick("btnHomeTheme", () => {
+    cbs.onToggleTheme();
+    renderHomeUi();
+  });
+
+  const homeLangSel = document.getElementById("homeLangSelect");
+  if (homeLangSel) {
+    homeLangSel.addEventListener("change", (e) => {
+      cbs.onChangeLang(e.target.value);
+      e.target.blur();
+    });
+  }
+
+  onClick("btnHomeOnBootToggle", () => {
+    setHomeOnBootEnabled(!homeOnBoot);
+  });
+
+  renderHomeUi();
+}
