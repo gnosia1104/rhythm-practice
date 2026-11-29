@@ -287,7 +287,24 @@ async function startRun(demo = false, keepRushRound = false) {
   }
 }
 
+let rankedForfeitConfirmUntil = 0;
+let rankedForfeitConfirmTimer = null;
+
+function isOfficialRankedActiveNow() {
+  const running = app.state === "COUNTIN" || app.state === "PLAY" || isRankedCountdown();
+  return Boolean(running && rankedState.isRankedMatch && !rankedState.isTrialRankedMatch && isOfficialRankedSignedIn());
+}
+
+function clearRankedForfeitConfirm() {
+  rankedForfeitConfirmUntil = 0;
+  if (rankedForfeitConfirmTimer) {
+    window.clearTimeout(rankedForfeitConfirmTimer);
+    rankedForfeitConfirmTimer = null;
+  }
+}
+
 function stopRun(fromRoom = false) {
+  clearRankedForfeitConfirm();
   const hadRushTimer = Boolean(app.rushTimerId);
   const hadRankedCountdown = isRankedCountdown();
   cancelRushTimer(true);
@@ -367,12 +384,22 @@ function syncTransportButtons() {
     btnDockNew.disabled = guestInRoom || roomBusy || rankedBusy;
   }
   const canStop = running && !roomBusy && !guestInRoom;
+  const officialRankedActive = isOfficialRankedActiveNow();
+  if (!officialRankedActive && rankedForfeitConfirmUntil > 0) {
+    clearRankedForfeitConfirm();
+  }
+  const confirmArmed = officialRankedActive && Date.now() < rankedForfeitConfirmUntil;
+  const stopLabel = officialRankedActive
+    ? (confirmArmed ? t("btnForfeitConfirm") : t("btnForfeit"))
+    : t("btnStop");
   btnStop.disabled = !canStop;
   btnStop.classList.toggle("danger", canStop);
-  btnStop.title = roomBusy ? t("roomLockedPlaying") : "Esc";
+  btnStop.textContent = stopLabel;
+  btnStop.title = roomBusy ? t("roomLockedPlaying") : (officialRankedActive ? t("rankedForfeitConfirmBadge") : "Esc");
   if (btnDockStop) {
     btnDockStop.disabled = !canStop;
     btnDockStop.classList.toggle("danger", canStop);
+    btnDockStop.textContent = stopLabel;
   }
   btnDemo.disabled = guestInRoom || roomBusy || rankedBusy;
   btnDemo.classList.toggle("active", app.state === "DEMO");
@@ -1784,6 +1811,21 @@ function handleMainStopAction() {
     setHitBadge(t("roomHostOnlyStart"), "warn");
     return;
   }
+  if (isOfficialRankedActiveNow()) {
+    const now = Date.now();
+    if (now >= rankedForfeitConfirmUntil) {
+      rankedForfeitConfirmUntil = now + 3000;
+      if (rankedForfeitConfirmTimer) window.clearTimeout(rankedForfeitConfirmTimer);
+      rankedForfeitConfirmTimer = window.setTimeout(() => {
+        clearRankedForfeitConfirm();
+        syncTransportButtons();
+      }, 3050);
+      setHitBadge(t("rankedForfeitConfirmBadge"), "warn");
+      syncTransportButtons();
+      return;
+    }
+    clearRankedForfeitConfirm();
+  }
   stopRun();
 }
 function handleMainNewAction() {
@@ -1812,8 +1854,14 @@ document.getElementById("btnStart").addEventListener("click", (e) => {
   handleMainStartAction();
 });
 document.getElementById("btnDockStart").addEventListener("click", handleMainStartAction);
-document.getElementById("btnStop").addEventListener("click", handleMainStopAction);
-document.getElementById("btnDockStop").addEventListener("click", handleMainStopAction);
+document.getElementById("btnStop").addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  handleMainStopAction();
+});
+document.getElementById("btnDockStop").addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  handleMainStopAction();
+});
 document.getElementById("btnNew").addEventListener("click", handleMainNewAction);
 document.getElementById("btnDockNew").addEventListener("click", handleMainNewAction);
 document.getElementById("btnDemo").addEventListener("click", handleMainDemoAction);
