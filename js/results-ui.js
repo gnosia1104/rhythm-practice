@@ -6,7 +6,7 @@ import { formatPlayModsCompact, getTimingThresholds, computeScoreRank } from "./
 import {
   buildShareUrl, copyToClipboard, flashBtnText,
   buildResultCardText, renderScoreCardPngBlob,
-} from "./share-card.js?v=20261129z";
+} from "./share-card.js?v=20261129zg";
 import { trackShare } from "./analytics.js";
 
 let showLogDetails = false;

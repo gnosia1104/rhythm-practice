@@ -451,11 +451,18 @@ export function initAchievements(callbacks = {}) {
   achCbs = { ...achCbs, ...callbacks };
   loadAchState();
 
-  document.getElementById("btnAchievements").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    toggleAchBar();
-  });
-  document.getElementById("btnAchClose").addEventListener("click", () => toggleAchBar(false));
+  const bar = document.getElementById("achBar");
+  const btnAch = document.getElementById("btnAchievements");
+  if (bar && btnAch) {
+    btnAch.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      toggleAchBar();
+    });
+  }
+  const btnClose = document.getElementById("btnAchClose");
+  if (bar && btnClose) {
+    btnClose.addEventListener("click", () => toggleAchBar(false));
+  }
 
   const sel = document.getElementById("achTitleSelect");
   if (sel) {

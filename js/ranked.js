@@ -7,7 +7,7 @@ import { app } from "./state.js";
 import { t } from "./i18n.js";
 import { getTodayDateStr } from "./rhythm.js";
 import { computeChartMaxInfo, computeDetailedScore, computeAttackPrecision } from "./scoring.js";
-import { copyToClipboard, flashBtnText, buildShareUrl } from "./share-card.js?v=20261129z";
+import { copyToClipboard, flashBtnText, buildShareUrl } from "./share-card.js?v=20261129zg";
 import { trackEvent } from "./analytics.js";
 import {
   isSupabaseConfigured, getSupabaseClient, ensureSupabaseAuth,

@@ -399,21 +399,6 @@ export function initHomeUi(callbacks = {}) {
     cbs.onStartDrill();
   });
 
-  onClick("homeFootLb", () => {
-    setAppView("practice");
-    cbs.onOpenLeaderboard();
-  });
-
-  onClick("homeFootDiag", () => {
-    setAppView("practice");
-    cbs.onOpenDiagnostics();
-  });
-
-  onClick("homeFootAch", () => {
-    setAppView("practice");
-    cbs.onOpenAchievements();
-  });
-
   onClick("btnHomeGuide", () => cbs.onOpenGuide());
   onClick("btnHomeAuth", () => cbs.onHomeAuthClick());
   onClick("btnHomeTheme", () => {

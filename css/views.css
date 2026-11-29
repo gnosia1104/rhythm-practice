@@ -1153,6 +1153,125 @@ html[data-theme="night"] .gauth-title {
   color: #e2e8f0;
 }
 
+/* --- Dedicated Stats Hub Page (stats.html: Leaderboard · Analytics · Achievements) --- */
+.stats-page {
+  max-width: 980px;
+  gap: 14px;
+  padding-bottom: 36px;
+}
+.stats-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stats-top-left,
+.stats-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stats-back-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+.stats-back-link:hover {
+  border-color: #9ca3af;
+}
+.stats-brand {
+  font-size: 18px;
+}
+.stats-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+}
+.stats-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 10px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.stats-tab-btn:hover {
+  background: #f5f5f4;
+  color: var(--ink);
+}
+.stats-tab-btn.active {
+  background: #171717;
+  color: #ffffff;
+  border-color: #171717;
+}
+.stats-tab-btn.active .tools-badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-color: transparent;
+}
+.stats-panel {
+  margin: 0;
+}
+.stats-toast {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  text-align: center;
+}
+.stats-toast.tight { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.stats-toast.warn { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+.stats-toast.err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+@media (max-width: 640px) {
+  .stats-brand {
+    font-size: 15.5px;
+  }
+  .stats-tabs {
+    gap: 5px;
+    padding: 5px;
+  }
+  .stats-tab-btn {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+}
+html[data-theme="night"] .stats-back-link {
+  background: #141820;
+  border-color: #232a37;
+  color: #cbd5e1;
+}
+html[data-theme="night"] .stats-tabs {
+  background: #13171f;
+  border-color: #212734;
+}
+html[data-theme="night"] .stats-tab-btn:hover {
+  background: #1b202b;
+  color: #e2e8f0;
+}
+html[data-theme="night"] .stats-tab-btn.active {
+  background: #24324a;
+  border-color: #3b598a;
+  color: #f1f5f9;
+}
+
 .hidden { display: none !important; }
 
 @page { margin: 12mm; }

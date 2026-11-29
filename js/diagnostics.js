@@ -385,8 +385,9 @@ export function initDiagnostics(callbacks = {}) {
   cbs = { ...cbs, ...callbacks };
   loadStore();
 
+  const bar = document.getElementById("diagBar");
   const btnOpen = document.getElementById("btnDiagnostics");
-  if (btnOpen) {
+  if (bar && btnOpen) {
     btnOpen.addEventListener("click", (e) => {
       e.currentTarget.blur();
       toggleDiagnosticsBar();

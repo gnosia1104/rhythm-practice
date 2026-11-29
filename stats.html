@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/ https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://fdpnrxkohvfrcesoxpwo.supabase.co wss://fdpnrxkohvfrcesoxpwo.supabase.co https://cdn.jsdelivr.net/npm/ https://*.umami.is https://*.umami.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>리더보드 · 연주 분석 · 도전과제 — Rhythm Sight-Reader</title>
+<meta name="description" content="Rhythm Sight-Reader 글로벌 리더보드(데일리·엔드리스·1v1 랭크), 개인 박자 약점 애널리틱스, 24개 도전과제 및 칭호 현황을 한눈에 확인하세요." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/stats.html" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171717'/%3E%3Cellipse cx='26' cy='44' rx='10' ry='7.2' transform='rotate(-22 26 44)' fill='%23ffffff'/%3E%3Crect x='33' y='14' width='4.2' height='29' rx='2' fill='%23ffffff'/%3E%3Cpath d='M35 14 C44 16 49 21 47 30 C45 24 41 21 35 20 Z' fill='%2322c55e'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/base.css?v=20261129zd" />
+<link rel="stylesheet" href="css/modes.css?v=20261129zd" />
+<link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zd" />
+<link rel="stylesheet" href="css/theme-night.css?v=20261129zd" />
+<link rel="stylesheet" href="css/views.css?v=20261129zg" />
+<script src="js/theme-init.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io"></script>
+</head>
+<body>
+<div class="app stats-page">
+  <header class="stats-top">
+    <div class="stats-top-left">
+      <a id="lnkStatsBack" href="index.html" class="back-home-btn stats-back-link">← 홈으로</a>
+      <h1 class="sheet-title stats-brand">Rhythm Sight-Reader</h1>
+    </div>
+    <div class="stats-top-right">
+      <button id="btnStatsTheme" type="button" class="home-icon-btn" title="다크 모드 전환">🌙</button>
+      <select id="statsLangSelect" class="lang-select" aria-label="Language">
+        <option value="ko">🌐 한국어</option>
+        <option value="en">🌐 English</option>
+        <option value="ja">🌐 日本語</option>
+        <option value="es">🌐 Español</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- 3-Tab Dedicated Hub Switcher -->
+  <nav id="statsTabs" class="stats-tabs" role="tablist" aria-label="Stats sections">
+    <button type="button" class="stats-tab-btn active" data-stats-tab="leaderboard" role="tab" aria-selected="true">
+      <span id="btnLbText">🏆 리더보드</span>
+    </button>
+    <button type="button" class="stats-tab-btn" data-stats-tab="analytics" role="tab" aria-selected="false">
+      <span id="btnDiagText">📊 연주 분석</span>
+      <span class="pro-tag">PRO·BETA</span>
+    </button>
+    <button type="button" class="stats-tab-btn" data-stats-tab="achievements" role="tab" aria-selected="false">
+      <span id="btnAchText">🏅 도전과제</span>
+      <span id="achCountBadge" class="tools-badge">0/24</span>
+    </button>
+  </nav>
+
+  <div id="statsToast" class="stats-toast hidden" aria-live="polite"></div>
+
+  <!-- Tab 1: Global & Local Leaderboard -->
+  <section id="lbBar" class="lb-bar stats-panel">
+    <div class="lb-head">
+      <div class="group">
+        <strong id="lblLbTitle">🏆 글로벌 리더보드</strong>
+        <span id="lbModeBadge" class="room-mode-pill local">LOCAL</span>
+        <span id="lbMyRank" class="lb-my-rank hidden"></span>
+      </div>
+      <div class="group">
+        <button id="btnLbRefresh" type="button" title="랭킹 새로고침">↻ 새로고침</button>
+      </div>
+    </div>
+    <div class="lb-controls">
+      <div class="lb-tabs" role="tablist">
+        <button type="button" class="lb-tab-btn active" data-lb-tab="daily">🏆 데일리</button>
+        <button type="button" class="lb-tab-btn" data-lb-tab="dailyplus">🔥 데일리+</button>
+        <button type="button" class="lb-tab-btn" data-lb-tab="endless">♾️ 엔드리스</button>
+        <button type="button" class="lb-tab-btn" data-lb-tab="endless_sd3">💀 서든데스</button>
+        <button type="button" class="lb-tab-btn" data-lb-tab="ranked">⚔️ 랭크 매치</button>
+      </div>
+      <div class="lb-nick-pair" id="lbNickPair">
+        <input id="lbNickInput" class="room-input lb-nick-in" type="text" maxlength="16" placeholder="닉네임 (예: GrooveKing)" />
+        <button id="btnLbSaveNick" type="button">닉네임 저장</button>
+      </div>
+    </div>
+    <div id="lbDateRow" class="lb-date-row">
+      <div class="lb-date-nav">
+        <button id="btnLbPrevDay" type="button" class="lb-date-btn" title="이전 날짜">◀</button>
+        <input id="lbDateInput" class="lb-date-input" type="date" aria-label="Daily archive date" />
+        <button id="btnLbNextDay" type="button" class="lb-date-btn" title="다음 날짜" disabled>▶</button>
+        <button id="btnLbToday" type="button" class="lb-date-today hidden">오늘</button>
+      </div>
+      <div class="lb-date-right">
+        <span id="lbDateBadge" class="lb-date-badge">📅 오늘</span>
+        <button id="btnLbPlayDate" type="button" class="lb-play-date-btn">▶ 이 날짜 도전</button>
+      </div>
+    </div>
+    <div id="lbFilterRow" class="lb-filter-row" role="group" aria-label="Input mode filter">
+      <button type="button" class="lb-filter-btn active" data-lb-filter="ALL">🌐 전체</button>
+      <button type="button" class="lb-filter-btn" data-lb-filter="KEY">⌨️ 키</button>
+      <button type="button" class="lb-filter-btn" data-lb-filter="AUDIO">🎤 오디오</button>
+      <button type="button" class="lb-filter-btn" data-lb-filter="MIDI">🎹 MIDI</button>
+      <button type="button" class="lb-filter-btn" data-lb-filter="PAD">👆 패드</button>
+    </div>
+    <div id="lbLeagueRow" class="lb-league-row hidden" role="group" aria-label="Ranked league filter">
+      <button type="button" class="lb-league-btn active" data-lb-league="tap">⌨️ 탭 리그 (KEY/PAD)</button>
+      <button type="button" class="lb-league-btn" data-lb-league="inst">🎸 악기 리그 (AUDIO/MIDI)</button>
+    </div>
+    <div id="lbList" class="lb-list"></div>
+    <span id="lbMsg" class="lb-msg"></span>
+  </section>
+
+  <!-- Tab 2: Personal Performance Analytics & Local Diagnostics -->
+  <section id="diagBar" class="diag-bar stats-panel hidden">
+    <div class="diag-head">
+      <div class="group">
+        <strong id="lblDiagTitle">📊 개인 연주 애널리틱스</strong>
+        <span class="pro-tag">PRO</span>
+        <span class="pro-preview-pill">🧪 베타 · 무료 체험 중</span>
+        <span id="diagSummaryStats" class="diag-summary">누적 0회 · 0노트</span>
+      </div>
+      <div class="group">
+        <button id="btnDiagReset" type="button" title="로컬 분석 데이터 초기화">초기화</button>
+      </div>
+    </div>
+    <div id="diagWeaknessBox" class="diag-weakness">
+      <span id="diagWeaknessText">최소 5노트 이상 연주하면 취약 패턴 분석과 맞춤 드릴이 표시됩니다.</span>
+      <button id="btnDiagFocusDrill" type="button" class="primary hidden">🎯 약점 집중 드릴 생성</button>
+    </div>
+    <div class="diag-cards">
+      <div class="diag-card">
+        <div id="lblDiagSubHead" class="diag-card-title">박 위치별 정확도 · 러시/드래그</div>
+        <div id="diagSubGrid" class="diag-grid"></div>
+      </div>
+      <div class="diag-card">
+        <div id="lblDiagBpmHead" class="diag-card-title">BPM 구간별 정확도 · 쉼표 실패율</div>
+        <div id="diagBpmGrid" class="diag-grid"></div>
+      </div>
+      <div class="diag-card">
+        <div id="lblDiagTrendHead" class="diag-card-title">최근 20회 정확도 · 타이밍 SD 추이</div>
+        <div id="diagTrendBox" class="diag-trend-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Achievements & Titles -->
+  <section id="achBar" class="ach-bar stats-panel hidden">
+    <div class="ach-head">
+      <div class="group">
+        <strong id="lblAchTitle">🏅 도전과제 &amp; 칭호</strong>
+        <span id="achSummaryStats" class="ach-summary">해금 0/24 · 누적 0노트 · 스트릭 0일</span>
+      </div>
+      <div class="group">
+        <label class="group">
+          <span id="lblAchEquip" class="label">칭호</span>
+          <select id="achTitleSelect" title="공유 카드에 표시할 칭호 선택">
+            <option value="">칭호 없음</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="achGrid" class="ach-grid"></div>
+    <span id="achMsg" class="ach-msg"></span>
+  </section>
+</div>
+
+<script type="module" src="js/stats-page.js?v=20261129zg"></script>
+</body>
+</html>

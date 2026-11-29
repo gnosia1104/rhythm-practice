@@ -10,7 +10,7 @@
 // never exposes user_id/client_id in queries, and gracefully falls back to local personal bests.
 import { t } from "./i18n.js";
 import { getTodayDateStr } from "./rhythm.js";
-import { getEquippedTitleAndBadges, formatLocalizedTitle } from "./achievements.js?v=20261129z";
+import { getEquippedTitleAndBadges, formatLocalizedTitle } from "./achievements.js?v=20261129zg";
 import { trackEvent } from "./analytics.js";
 import {
   isSupabaseConfigured, getSupabaseClient, getExistingSupabaseUser, ensureSupabaseAuth,
@@ -617,8 +617,9 @@ export function initLeaderboard(callbacks = {}) {
   const nickIn = document.getElementById("lbNickInput");
   if (nickIn) nickIn.value = loadSavedNickname();
 
+  const bar = document.getElementById("lbBar");
   const btnOpen = document.getElementById("btnLeaderboard");
-  if (btnOpen) {
+  if (bar && btnOpen) {
     btnOpen.addEventListener("click", (e) => {
       e.currentTarget.blur();
       toggleLeaderboardBar();

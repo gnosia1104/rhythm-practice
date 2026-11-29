@@ -26,11 +26,11 @@ import { comparePitchClass } from "./pitch-detect.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
 } from "./midi-in.js";
-import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261129z";
+import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261129zg";
 import {
   makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
-} from "./editor.js?v=20261129z";
+} from "./editor.js?v=20261129zg";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
 } from "./tour.js?v=20261129ze";
@@ -42,7 +42,7 @@ import {
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped,
   notifyRoomChartChanged, notifyRoomLiveProgress, notifyRoomFinish,
   notifyRoomEndlessProgress, notifyRoomEndlessOut,
-} from "./room.js?v=20261129zf";
+} from "./room.js?v=20261129zg";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
@@ -53,10 +53,10 @@ import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
   evaluateStandardRunAchievements, evaluateEndlessAchievements, evaluateRoomWinAchievement,
   evaluateRankedGhostAchievements,
-} from "./achievements.js?v=20261129z";
+} from "./achievements.js?v=20261129zg";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261129zf";
+} from "./cloud-sync.js?v=20261129zg";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
@@ -65,20 +65,20 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261129zf";
+} from "./ranked.js?v=20261129zg";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261129zf";
+} from "./leaderboard.js?v=20261129zg";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,
 } from "./juice.js?v=20261128as";
 import {
   initDiagnostics, syncDiagnosticsLanguage, recordDiagnosticsRun, reloadDiagnosticsFromStorage,
-} from "./diagnostics.js?v=20261128ao";
+} from "./diagnostics.js?v=20261129zg";
 import { initFeedback, syncFeedbackLanguage } from "./feedback.js?v=20261129zf";
 import {
   initAudioWizard, onAudioBarShown, onAudioNoiseCalDone, syncAudioWizardLanguage,
@@ -98,7 +98,7 @@ import {
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
-} from "./results-ui.js?v=20261129z";
+} from "./results-ui.js?v=20261129zg";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen,
@@ -106,7 +106,7 @@ import {
 import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zg";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
-} from "./home-ui.js?v=20261129zc";
+} from "./home-ui.js?v=20261129zg";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -2457,15 +2457,18 @@ initResultsUi({
   onNextScore: handleMainNewAction,
   onRetryScore: handleMainStartAction,
   onOpenLeaderboard: () => {
+    const qs = new URLSearchParams({ tab: "leaderboard" });
     if (app.lastResult && app.lastResult.rankedLeague) {
-      toggleLeaderboardBar(true, "ranked", app.lastResult.rankedLeague);
+      qs.set("sub", "ranked");
+      qs.set("league", app.lastResult.rankedLeague);
     } else {
       const targetTab = app.endlessMode
         ? (app.suddenDeath ? "endless_sd3" : "endless")
         : (app.dailyDate ? (app.dailyPlus ? "dailyplus" : "daily") : "daily");
-      toggleLeaderboardBar(true, targetTab, null, app.dailyDate || null);
+      qs.set("sub", targetTab);
+      if (app.dailyDate) qs.set("date", app.dailyDate);
     }
-    document.getElementById("lbBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    location.href = `stats.html?${qs.toString()}`;
   },
 });
 initKeyboard({
@@ -2540,7 +2543,7 @@ if (location.protocol !== "file:" && location.href.endsWith("#") && !location.ha
 }
 trackCleanPageView();
 const bootParams = new URLSearchParams(location.search || "");
-const arrivedViaSharedLink = ["seed", "daily", "dailyplus", "custom", "room", "ghost"].some(k => bootParams.has(k));
+const arrivedViaSharedLink = ["seed", "daily", "dailyplus", "custom", "room", "ghost", "focus_lv"].some(k => bootParams.has(k));
 if (bootParams.has("ref")) {
   trackRefVisit(bootParams.get("ref"));
 }
@@ -2806,9 +2809,9 @@ initRanked({
     if (pill) celebrateRankReveal(pill, "S+");
   },
   onOpenRankedLeaderboard: (leagueId) => {
-    if (!isRankedLocked()) toggleRankedBar(false);
-    toggleLeaderboardBar(true, "ranked", leagueId);
-    document.getElementById("lbBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const qs = new URLSearchParams({ tab: "leaderboard", sub: "ranked" });
+    if (leagueId) qs.set("league", leagueId);
+    location.href = `stats.html?${qs.toString()}`;
   },
   onBeforeOpen: () => {
     toggleLeaderboardBar(false);
@@ -2826,6 +2829,18 @@ initRanked({
 const bootGhostParam = bootParams.get("ghost");
 if (bootGhostParam) {
   armFriendGhostFromParam(bootGhostParam);
+}
+const bootFocusLv = Number(bootParams.get("focus_lv"));
+if (bootFocusLv >= 1 && bootFocusLv <= 6) {
+  app.dailyDate = null;
+  app.dailyPlus = false;
+  app.customMode = false;
+  app.level = bootFocusLv;
+  const fTri = Number(bootParams.get("focus_tri"));
+  app.tripletMode = (fTri === 1 || fTri === 2) ? fTri : 0;
+  newPhrase();
+  const fLbl = bootParams.get("focus_lbl") || `Lv${bootFocusLv}`;
+  setHitBadge(t("diagDrillApplied", fLbl, app.level), "tight");
 }
 
 function closePracticeOverlaysForModeSwitch() {
