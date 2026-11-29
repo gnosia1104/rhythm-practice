@@ -131,7 +131,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "🎯 2. 서스테인 바 & 쉼표 뮤트 판정",
-        body: "오디오 입력 시 음표 아래 막대로 음 유지 길이를 채점합니다. 표기 길이의 62% 미만으로 빨리 끊으면 노랑(짧음), 뒤 쉼표까지 울리면 빨강(침범)이며, 쉼표 구간을 조용히 지키면 초록 ★ 통과 · 울리거나 치면 빨간 음영 × 에러가 됩니다.",
+        body: "키보드(누름 유지)·MIDI·오디오 입력 모두 음표 아래 막대로 음 유지 길이를 채점합니다. 표기 길이의 62% 미만으로 빨리 끊으면 노랑(짧음), 뒤 쉼표까지 끌면 빨강(침범)이며, 쉼표 구간을 조용히 지키면 초록 ★ 통과 · 울리거나 치면 빨간 음영 × 에러가 됩니다.",
         chips: [
           "<strong style=\"color:var(--green)\">▬ 서스테인 양호</strong>",
           "<strong style=\"color:var(--amber)\">▬ 짧음 (&lt;62%)</strong>",
@@ -179,7 +179,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "📖 3. 서스테인 바 · 스타카토 · 고스트 노트",
-        body: "오디오 입력 시 음표 아래 서스테인 막대로 음 길이를 채점합니다. 스타카토(•)는 표기 길이의 절반(약 50%)만 유지 후 깔끔히 끊어야 하며, 고스트(×)는 퍼커시브 뮤트(키보드는 F/D)로 입력합니다. 기호에 마우스를 올리면 정확한 ms 오차가 표시됩니다.",
+        body: "키보드(누름 유지)·MIDI·오디오 입력 모두 음표 아래 서스테인 막대로 음 길이를 채점합니다. 스타카토(•)는 표기 길이의 절반(약 50%)만 유지 후 깔끔히 끊어야 하며, 고스트(×)는 퍼커시브 뮤트(키보드는 F/D)로 입력합니다. 기호에 마우스를 올리면 정확한 ms 오차가 표시됩니다.",
         chips: [
           "<strong style=\"color:var(--green)\">▬ 양호</strong>",
           "<strong style=\"color:var(--amber)\">▬ 짧음 (&lt;62%)</strong>",
@@ -197,7 +197,7 @@ export const I18N = {
       {
         target: "#inputGroup",
         title: "📖 5. 실제 악기 · 오디오 인터페이스 연결 팁",
-        body: "🎤 오디오를 처음 켜면 3단계 실시간 셋업 위저드가 권한·장치·바닥 노이즈·게인을 순서대로 안내합니다. macOS에서는 상단 주황 마이크 아이콘을 '표준 모드'로 두어야 저음 악기가 잘리지 않으며, 지연이 느껴지면 ⋯ 도구 → ⏱ 16박 보정을 실행하세요.",
+        body: "🎤 오디오를 처음 켜면 3단계 실시간 셋업 위저드가 권한·장치·바닥 노이즈·게인을 순서대로 안내합니다. macOS에서는 상단 주황 마이크 아이콘을 '표준 모드'로 두어야 저음 악기가 잘리지 않으며, 지연이 느껴지면 ⚙️ 설정 → ⏱ 보정을 실행하세요.",
         chips: ["🧭 3단계 오디오 셋업", "🔇 노이즈 자동 보정", "macOS 표준 모드", "⏱ 16박 지연 보정"],
       },
       {
@@ -280,7 +280,7 @@ export const I18N = {
       {
         target: null,
         title: "🎼 Rhythm Sight-Reader에 오신 걸 환영합니다!",
-        body: "설치·로그인 없이 브라우저에서 바로 연습하는 무료 리듬 · 음정 초견 트레이너입니다. 30초 만에 핵심 기능을 한눈에 둘러볼까요? (언제든 ⋯ 도구 → 🧭 튜토리얼로 다시 볼 수 있어요.)",
+        body: "설치·로그인 없이 브라우저에서 바로 연습하는 무료 리듬 · 음정 초견 트레이너입니다. 30초 만에 핵심 기능을 한눈에 둘러볼까요? (언제든 📖 가이드 → 🧭 튜토리얼로 다시 볼 수 있어요.)",
       },
       {
         target: null,
@@ -291,7 +291,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "🎼 악보를 읽고 바로 연주해 보세요",
-        body: "▶ 시작(Enter/A 또는 Space)을 누르면 1마디 카운트인 후 연주가 시작됩니다. 음표에 맞춰 Space / J / K(고스트 F/D · 패드 · MIDI · 실제 악기)를 연주하고, 쉼표는 조용히 넘기세요. ♪ 정답 듣기(H) · 새 악보(N)도 바로 쓸 수 있습니다.",
+        body: "▶ 시작(Enter 또는 A)을 누르면 1마디 카운트인 후 연주가 시작됩니다. 음표에 맞춰 Space / J / K(누름 유지로 서스테인 채점 · 고스트 F/D · 패드 · MIDI · 실제 악기)를 연주하고, 쉼표는 조용히 넘기세요. ♪ 정답 듣기(H) · 새 악보(N)도 바로 쓸 수 있습니다.",
       },
       {
         target: ".status-strip",
@@ -310,8 +310,8 @@ export const I18N = {
       },
       {
         target: "#btnToolsMenu",
-        title: "🧰 도구 — 분석 · 리더보드 · 전 조표 음정초견 · 특수훈련",
-        body: "⋯ 도구 안에 📊 개인 연주 애널리틱스, 🏆 글로벌 리더보드(데일리·엔드리스·랭크 매치 TOP 50), 🏅 도전과제·칭호(24종), 🎼 음정 초견(전 조표 0♭~7♭·1♯~7♯), 🧪 특수훈련, ✏️ 커스텀 에디터, ⏱ 16박 싱크 보정이 모여 있습니다.",
+        title: "⚙️ 설정 서랍 & 전용 통계 허브",
+        body: "우측 상단 ⚙️ 설정에서 박자·마디·🎼 음정 초견(30조성)·✏️ 커스텀 에디터·🧪 특수훈련·⏱ 싱크 보정·모드를 한 번에 조절할 수 있습니다. 🏆 글로벌 리더보드 · 📊 개인 연주 분석(1~4박·4마디·지구력·맞춤 약점 드릴) · 🏅 도전과제(24종)는 홈 하단과 ⚙️ 설정에서 전용 통계 페이지로 바로 열 수 있어요!",
       },
       {
         target: "#btnRanked",
@@ -953,7 +953,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "🎯 2. Sustain Bars & Rest Mute Grading",
-        body: "In Audio mode, bars under notes grade sustain duration: cut under 62% turns amber (Short), ringing into a rest turns red (Bleed). Staying silent through a rest earns ★ Clean Rest; playing or ringing triggers red × Rest Violation.",
+        body: "Keyboard (hold key), MIDI, and Audio modes all grade note sustain length via bars under each note: releasing under 62% turns amber (Short), holding into a rest turns red (Bleed). Staying silent through a rest earns ★ Clean Rest; playing or ringing triggers red × Rest Violation.",
         chips: [
           "<strong style=\"color:var(--green)\">▬ Sustain OK</strong>",
           "<strong style=\"color:var(--amber)\">▬ Short (&lt;62%)</strong>",
@@ -1001,7 +1001,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "📖 3. Sustain Bars, Staccato & Ghost Notes",
-        body: "In Audio mode, bars under each note grade sustain length. Staccato (•) grades holding ~50% duration then cutting cleanly; Ghost Notes (×) grade percussive dead-notes (or F/D in Key mode). Hover any symbol for exact ms tooltips.",
+        body: "Keyboard (key hold), MIDI, and Audio inputs all grade sustain bars under each note. Staccato (•) grades holding ~50% duration then cutting cleanly; Ghost Notes (×) grade percussive dead-notes (or F/D in Key mode). Hover any symbol for exact ms tooltips.",
         chips: [
           "<strong style=\"color:var(--green)\">▬ OK</strong>",
           "<strong style=\"color:var(--amber)\">▬ Short (&lt;62%)</strong>",
@@ -1102,7 +1102,7 @@ export const I18N = {
       {
         target: null,
         title: "🎼 Welcome to Rhythm Sight-Reader!",
-        body: "A free browser-based rhythm & pitch sight-reading trainer with zero install or sign-up. Take a quick 30-second tour of the core features! (Replay anytime via ⋯ Tools → 🧭 Tour.)",
+        body: "A free browser-based rhythm & pitch sight-reading trainer with zero install or sign-up. Take a quick 30-second tour of the core features! (Replay anytime via 📖 Guide → 🧭 Tour.)",
       },
       {
         target: null,
@@ -1113,7 +1113,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "🎼 Read & Play Right Away",
-        body: "Press ▶ Start (Enter/A or Space) for a 1-bar count-in, then play Space / J / K (Ghost F/D, mobile pads, MIDI, or real instrument) on notes while staying silent on rests. Hit ♪ Demo (H) or New Score (N) anytime.",
+        body: "Press ▶ Start (Enter or A) for a 1-bar count-in, then play Space / J / K (hold for sustain · Ghost F/D, mobile pads, MIDI, or real instrument) on notes while staying silent on rests. Hit ♪ Demo (H) or New Score (N) anytime.",
       },
       {
         target: ".status-strip",
@@ -1132,8 +1132,8 @@ export const I18N = {
       },
       {
         target: "#btnToolsMenu",
-        title: "🧰 Tools — Analytics, Leaderboard, 30-Key Pitch & Drills",
-        body: "Open ⋯ Tools for 📊 Performance Analytics, 🏆 Global Leaderboard (Daily, Endless & Ranked Top 50), 🏅 24 Achievements & Titles, 🎼 Pitch Sight-Reading (all 0♭–7♭ & 1♯–7♯ keys), 🧪 Special Drills, ✏️ Custom Editor & ⏱ 16-beat Sync Cal.",
+        title: "⚙️ Settings Drawer & Dedicated Stats Hub",
+        body: "Open ⚙️ Settings for meters, bars, 🎼 Pitch Sight-Reading (all 30 keys), ✏️ Custom Editor, 🧪 Special Drills, ⏱ Sync Cal, and modes. Access 🏆 Global Leaderboards, 📊 Personal Analytics (beats 1–4, 4-bar focus, endurance & weighted weakness drills), and 🏅 24 Achievements on the dedicated Stats page from Home or ⚙️ Settings.",
       },
       {
         target: "#btnRanked",
@@ -1775,7 +1775,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "🎯 2. サステインバー＆休符ミュート判定",
-        body: "音声入力では音符下のバーで伸びを判定します。62%未満で切れると黄（短い）、休符へはみ出すと赤（はみ出し）。休符を静かに守れば緑 ★ クリア、音が残ると赤ハイライト × エラーになります。",
+        body: "キーボード（長押し）・MIDI・音声入力のすべてで音符下のバーで伸びを判定します。62%未満で切れると黄（短い）、休符へはみ出すと赤（はみ出し）。休符を静かに守れば緑 ★ クリア、音が残ると赤ハイライト × エラーになります。",
         chips: [
           "<strong style=\"color:var(--green)\">▬ サステイン良好</strong>",
           "<strong style=\"color:var(--amber)\">▬ 短い (&lt;62%)</strong>",
@@ -1823,7 +1823,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "📖 3. サステインバー · スタッカート · ゴースト",
-        body: "音声入力では音符下のバーで音の伸びを判定します。スタッカート(•)は約50%で綺麗に切り、ゴースト(×)はパーカッシブミュート（キーはF/D）で弾きます。記号にカーソルを合わせると正確なms誤差が表示されます。",
+        body: "キーボード（長押し）・MIDI・音声入力のすべてで音符下のバーで音の伸びを判定します。スタッカート(•)は約50%で綺麗に切り、ゴースト(×)はパーカッシブミュート（キーはF/D）で弾きます。記号にカーソルを合わせると正確なms誤差が表示されます。",
         chips: [
           "<strong style=\"color:var(--green)\">▬ 良好</strong>",
           "<strong style=\"color:var(--amber)\">▬ 短い (&lt;62%)</strong>",
@@ -1924,7 +1924,7 @@ export const I18N = {
       {
         target: null,
         title: "🎼 Rhythm Sight-Reader へようこそ！",
-        body: "インストール・登録不要で今すぐ練習できるリズム＆音程初見トレーナーです。30秒で主な機能をサクッとご案内します。（いつでも ⋯ ツール → 🧭 ツアーから見直せます）",
+        body: "インストール・登録不要で今すぐ練習できるリズム＆音程初見トレーナーです。30秒で主な機能をサクッとご案内します。（いつでも 📖 ガイド → 🧭 ツアーから見直せます）",
       },
       {
         target: null,
@@ -1935,7 +1935,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "🎼 譜面を読んでそのまま演奏",
-        body: "▶ 開始（Enter/A または Space）で1小節カウントイン後に演奏開始。音符に合わせて Space / J / K（ゴースト F/D・パッド・MIDI・楽器）を弾き、休符はしっかりミュート！♪ お手本（H）・新しい譜面（N）もすぐ使えます。",
+        body: "▶ 開始（Enter または A）で1小節カウントイン後に演奏開始。音符に合わせて Space / J / K（長押しサステイン対応・ゴースト F/D・パッド・MIDI・楽器）を弾き、休符はしっかりミュート！♪ お手本（H）・新しい譜面（N）もすぐ使えます。",
       },
       {
         target: ".status-strip",
@@ -1954,8 +1954,8 @@ export const I18N = {
       },
       {
         target: "#btnToolsMenu",
-        title: "🧰 ツール — 分析 · ランキング · 全調号音程初見 · 特訓",
-        body: "⋯ ツールの中に 📊 演奏分析、🏆 グローバルランキング（デイリー・エンドレス・ランクTOP 50）、🏅 実績・称号(24種)、🎼 音程初見（全調号 0♭〜7♭・1♯〜7♯）、🧪 特訓、✏️ 編集、⏱ 16拍補正 が揃っています。",
+        title: "⚙️ 設定ドロワー＆専用統計ハブ",
+        body: "右上の ⚙️ 設定に拍子・小節数・🎼 音程初見（全30調）・✏️ エディター・🧪 特訓・⏱ 16拍補正・各モードが集約されています。🏆 ランキング・📊 演奏分析（1〜4拍・4小節・長尺持久力・弱点特化ドリル）・🏅 実績(24種)はホーム下部や ⚙️ 設定から専用統計ページで開けます！",
       },
       {
         target: "#btnRanked",
@@ -2597,7 +2597,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "🎯 2. Barras de sustain y silencios",
-        body: "En modo Audio, la barra bajo cada nota evalúa cuánto sostienes el sonido: cortar antes del 62% marca ámbar (Corto) y invadir un silencio marca rojo (Desborde). Respetar un silencio suma ★ Silencio limpio; tocar o dejar sonar activa × Error.",
+        body: "Tanto en Teclado (manteniendo la tecla), MIDI y Audio, la barra bajo cada nota evalúa cuánto sostienes el sonido: cortar antes del 62% marca ámbar (Corto) e invadir un silencio marca rojo (Desborde). Respetar un silencio suma ★ Silencio limpio; tocar o dejar sonar activa × Error.",
         chips: [
           "<strong style=\"color:var(--green)\">▬ Sustain OK</strong>",
           "<strong style=\"color:var(--amber)\">▬ Corto (&lt;62%)</strong>",
@@ -2645,7 +2645,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "📖 3. Sustain, Staccato y Notas fantasma",
-        body: "Con instrumento real (Audio) se mide la duración real de cada nota. Staccato (•) pide cortar al 50% y las notas fantasma (×) un golpe muteado (o F/D en teclado). Pasa el ratón por las marcas para ver los ms.",
+        body: "En Teclado (manteniendo la tecla), MIDI y Audio se mide la duración real de cada nota. Staccato (•) pide cortar al 50% y las notas fantasma (×) un golpe muteado (o F/D en teclado). Pasa el ratón por las marcas para ver los ms.",
         chips: [
           "<strong style=\"color:var(--green)\">▬ OK</strong>",
           "<strong style=\"color:var(--amber)\">▬ Corto (&lt;62%)</strong>",
@@ -2757,7 +2757,7 @@ export const I18N = {
       {
         target: ".sheet-paper",
         title: "🎼 Lee y toca al instante",
-        body: "Pulsa ▶ Iniciar (Enter/A o Space) para 1 compás de cuenta regresiva y toca Space / J / K (Fantasma F/D, pads, MIDI o tu instrumento) en las notas respetando los silencios. Usa ♪ Guía (H) o Nueva (N) cuando quieras.",
+        body: "Pulsa ▶ Iniciar (Enter o A) para 1 compás de cuenta regresiva y toca Space / J / K (mantén para sustain · Fantasma F/D, pads, MIDI o tu instrumento) en las notas respetando los silencios. Usa ♪ Guía (H) o Nueva (N) cuando quieras.",
       },
       {
         target: ".status-strip",
@@ -2776,8 +2776,8 @@ export const I18N = {
       },
       {
         target: "#btnToolsMenu",
-        title: "🧰 Herramientas — Análisis, 30 tonalidades, editor y más",
-        body: "Abre ⋯ Herramientas para 📊 Análisis personal, 🏅 24 logros y títulos, 🎼 Lectura de notas (todas las armaduras 0♭–7♭ y 1♯–7♯), 🧪 Ejercicios, ✏️ Editor, ⏱ Sincro y 🌙 Modo oscuro.",
+        title: "⚙️ Panel de Ajustes y Centro de Estadísticas",
+        body: "Abre ⚙️ Ajustes para compases, 🎼 Lectura de notas (30 tonalidades), ✏️ Editor, 🧪 Ejercicios, ⏱ Sincro y modos. Consulta 🏆 Ranking global, 📊 Análisis personal (pulsos 1–4, frases de 4 compases, resistencia y ejercicios ponderados) y 🏅 24 logros en la página de Estadísticas desde Inicio o ⚙️ Ajustes.",
       },
       {
         target: "#btnRanked",
