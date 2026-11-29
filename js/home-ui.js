@@ -245,7 +245,6 @@ export function renderHomeUi() {
   const heroTitleEl = document.getElementById("homeHeroTitle");
   const heroSubEl = document.getElementById("homeHeroSub");
   const heroFillEl = document.getElementById("homeCurrFill");
-  const heroDotsEl = document.getElementById("homeCurrDots");
   const basicsLinkEl = document.getElementById("homeBasicsLink");
 
   if (heroTitleEl) {
@@ -263,17 +262,6 @@ export function renderHomeUi() {
   if (heroFillEl) {
     const pct = cur.allMastered ? 100 : Math.round((cur.curCount / cur.req) * 100);
     heroFillEl.style.width = `${pct}%`;
-  }
-  if (heroDotsEl) {
-    let html = "";
-    for (let lv = 1; lv <= 6; lv++) {
-      const cnt = cur.sCounts[lv] || 0;
-      const done = cnt >= cur.req;
-      const isCur = !cur.allMastered && lv === cur.activeLv;
-      const cls = done ? "done" : (isCur ? "current" : "");
-      html += `<span class="home-lv-dot ${cls}" title="Lv${lv}: ${Math.min(cnt, cur.req)}/${cur.req} S">Lv${lv}</span>`;
-    }
-    heroDotsEl.innerHTML = html;
   }
   if (basicsLinkEl) {
     basicsLinkEl.textContent = t("homeBasicsLink");

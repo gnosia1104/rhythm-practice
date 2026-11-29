@@ -106,7 +106,7 @@ import {
 import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zg";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
-} from "./home-ui.js?v=20261129zg";
+} from "./home-ui.js?v=20261129zi";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
