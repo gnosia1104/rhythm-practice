@@ -17,6 +17,7 @@ import {
 } from "./supabase-client.js";
 
 export const RANKED_STORAGE_KEY = "rhythm_ranked_v1";
+const PENDING_FORFEIT_KEY = "rhythm_ranked_pending_forfeit_v1";
 const RANKED_PREVIEW_SEC = 5;
 const SLIDING_POOL_DAYS = 8;
 const SLIDING_SLOTS_PER_DAY = 2;
@@ -390,19 +391,104 @@ function clearCountdownTimersOnly() {
   rankedState.countdownSec = 0;
 }
 
+function savePendingForfeit(payload) {
+  try {
+    if (payload) localStorage.setItem(PENDING_FORFEIT_KEY, JSON.stringify(payload));
+    else localStorage.removeItem(PENDING_FORFEIT_KEY);
+  } catch (_) {}
+}
+
+function consumePendingForfeit() {
+  try {
+    const raw = localStorage.getItem(PENDING_FORFEIT_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(PENDING_FORFEIT_KEY);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    // Ignore stale entries older than 24h
+    if (parsed.ts && (Date.now() - Number(parsed.ts)) > 86400000) return null;
+    return parsed;
+  } catch (_) {
+    try { localStorage.removeItem(PENDING_FORFEIT_KEY); } catch (_2) {}
+    return null;
+  }
+}
+
+function applyOfficialRankedForfeit(meta = null, isRecoveredDisconnect = false) {
+  if (!isOfficialRankedSignedIn()) return null;
+  savePendingForfeit(null);
+  const g = rankedState.activeGhost;
+  const leagueId = (meta && meta.leagueId) || rankedState.rankedLeagueId || getActiveLeagueId();
+  const prof = getLeagueProfile(leagueId);
+  const prevDiv = getDivisionForRp(prof.rp);
+  const oppRating = Number((meta && meta.oppRating) || (g && g.rating) || prevDiv.tier.minRp) || prevDiv.tier.minRp;
+  const oppSource = (meta && meta.oppSource) || (g && g.source) || "AI";
+  const oppNick = (meta && meta.oppNick) || (g && g.nickname) || "Rival";
+  const chartKey = (meta && meta.chartKey) || rankedState.rankedChartKey || "ranked:forfeit";
+  const ratingGap = oppRating - prof.rp;
+  const eloFactor = Math.max(-8, Math.min(12, Math.round(ratingGap / 45)));
+  const rpDelta = -Math.max(8, Math.min(18, 14 - Math.round(eloFactor / 2)));
+
+  prof.losses += 1;
+  prof.streak = 0;
+  prof.rp = Math.max(0, prof.rp + rpDelta);
+
+  rankedState.isRankedMatch = false;
+  rankedState.isTrialRankedMatch = false;
+  saveRankedState();
+
+  recordRankedMatchOnline({
+    leagueId,
+    outcome: "LOSE",
+    oppRating,
+    oppSource,
+    chartKey,
+  }).then((serverRow) => {
+    if (serverRow) renderRankedUi();
+  });
+
+  if (g && !isRecoveredDisconnect) {
+    renderGhostHud(0, g.score, "DONE", {
+      outcome: "LOSE",
+      outcomeLabel: t("ghostResultLose"),
+      rpDelta,
+      isTrial: false,
+    });
+  }
+  const msg = isRecoveredDisconnect
+    ? t("rankedDisconnectForfeitMsg", rpDelta, prof.rp)
+    : t("rankedForfeitMsg", oppNick, rpDelta, prof.rp);
+  setRankedMsg(msg, "var(--red)");
+  cbs.setHitBadge(t("rankedForfeitBadge", rpDelta), "err");
+  trackEvent("ranked_forfeit", {
+    league: leagueId,
+    reason: isRecoveredDisconnect ? "disconnect" : "quit",
+    rpDelta,
+  });
+  return { rpDelta, rp: prof.rp, leagueId };
+}
+
 export function cancelRankedCountdown(forfeitMatch = false) {
   const wasCounting = rankedState.countdownSec > 0;
   clearCountdownTimersOnly();
+  let forfeitedOfficial = false;
   if (forfeitMatch && rankedState.isRankedMatch) {
     const wasTrial = rankedState.isTrialRankedMatch || !isOfficialRankedSignedIn();
-    rankedState.isRankedMatch = false;
-    rankedState.isTrialRankedMatch = false;
-    setRankedMsg(wasTrial ? t("rankedTrialAbortedMsg") : t("rankedAbortedMsg"), "var(--amber)");
+    if (!wasTrial) {
+      applyOfficialRankedForfeit(null, false);
+      forfeitedOfficial = true;
+    } else {
+      rankedState.isRankedMatch = false;
+      rankedState.isTrialRankedMatch = false;
+      savePendingForfeit(null);
+      setRankedMsg(t("rankedTrialAbortedMsg"), "var(--amber)");
+    }
   }
   if (wasCounting || forfeitMatch) {
     renderRankedUi();
     cbs.onStateChange();
   }
+  return forfeitedOfficial;
 }
 
 function formatDateOffset(daysAgo = 0) {
@@ -989,7 +1075,10 @@ async function applyAuthAccount(account, { silent = false } = {}) {
     rankedState.editingNick = false;
     await syncServerRankedProfiles();
     cbs.onAccountChanged(nextId);
-    if (!silent && !rankedState.activeGhost) {
+    const pendingForfeit = consumePendingForfeit();
+    if (pendingForfeit) {
+      applyOfficialRankedForfeit(pendingForfeit, true);
+    } else if (!silent && !rankedState.activeGhost) {
       setRankedMsg(t("rankedSignedInWelcome", getRankedDisplayNickname()), "var(--green)");
     }
   } else if (!nextId && prevId) {
@@ -1206,6 +1295,18 @@ export async function startRankedMatch() {
 
   rankedState.activeGhost = ghost;
   rankedState.matching = false;
+  if (official) {
+    savePendingForfeit({
+      leagueId,
+      oppRating: ghost.rating || myElem.minRp,
+      oppSource: ghost.source || "AI",
+      oppNick: ghost.nickname || "Rival",
+      chartKey: chosenEntry.chartKey,
+      ts: Date.now(),
+    });
+  } else {
+    savePendingForfeit(null);
+  }
   renderGhostHud(0, 0, "READY");
   renderRankedUi();
   trackEvent("ranked_match_armed", { league: leagueId, tier: tier.id, source: ghost.source, trial: !official });
@@ -1492,10 +1593,12 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
     // Consume the one-shot official sight-reading attempt
     rankedState.isRankedMatch = false;
     rankedState.isTrialRankedMatch = false;
+    savePendingForfeit(null);
   } else if (wasRankedMatch) {
     // Consume trial match without touching RP or ranked W/L!
     rankedState.isRankedMatch = false;
     rankedState.isTrialRankedMatch = false;
+    savePendingForfeit(null);
   }
 
   saveRankedState();

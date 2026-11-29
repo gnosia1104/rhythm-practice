@@ -65,7 +65,7 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261129l";
+} from "./ranked.js?v=20261129o";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
@@ -98,7 +98,7 @@ import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } fr
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261129e";
-import { initKeyboard } from "./keyboard.js?v=20261128ar";
+import { initKeyboard, setKeyCheckActive, syncKeyCheckLanguage } from "./keyboard.js?v=20261129o";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -288,8 +288,9 @@ function stopRun(fromRoom = false) {
   const hadRushTimer = Boolean(app.rushTimerId);
   const hadRankedCountdown = isRankedCountdown();
   cancelRushTimer(true);
+  let rankedForfeited = false;
   if (hadRankedCountdown || rankedState.isRankedMatch) {
-    cancelRankedCountdown(true);
+    rankedForfeited = Boolean(cancelRankedCountdown(true));
   }
   app.runSeq += 1;
   clearFadeOutClasses();
@@ -300,7 +301,7 @@ function stopRun(fromRoom = false) {
   }
   if (app.state !== "COUNTIN" && app.state !== "PLAY" && app.state !== "DEMO" && !hadRushTimer) {
     if (hadRankedCountdown) {
-      setHitBadge(t("badgeStopped"), "");
+      if (!rankedForfeited) setHitBadge(t("badgeStopped"), "");
       syncTransportButtons();
     }
     return;
@@ -314,7 +315,7 @@ function stopRun(fromRoom = false) {
     resetTargets();
   }
   app.state = "READY";
-  setHitBadge(t("badgeStopped"), "");
+  if (!rankedForfeited) setHitBadge(t("badgeStopped"), "");
   syncTransportButtons();
 }
 
@@ -1369,6 +1370,7 @@ function applyLanguage(lang) {
     const opened = !footerDet.classList.contains("hidden");
     footerBtn.textContent = opened ? t("footerToggleClose") : t("footerToggleOpen");
   }
+  syncKeyCheckLanguage();
   document.getElementById("tapHint").innerHTML = t("tapHintHtml");
   document.getElementById("legendLine").innerHTML = t("legendHtml");
   document.getElementById("padGhostSub").textContent = t("padGhostSub");
@@ -1992,6 +1994,7 @@ if (btnFooterToggle && footerDetails) {
     footerDetails.classList.toggle("hidden", !willOpen);
     btnFooterToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
     btnFooterToggle.textContent = willOpen ? t("footerToggleClose") : t("footerToggleOpen");
+    if (!willOpen) setKeyCheckActive(false);
   });
 }
 
@@ -2309,6 +2312,7 @@ initKeyboard({
   handleHit,
   closeKeyStaccato,
   isRoomCountingDown,
+  isRankedCountdown,
   handleMainStartAction,
   handleMainStopAction,
   handleMainNewAction,

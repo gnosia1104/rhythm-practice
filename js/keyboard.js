@@ -5,7 +5,128 @@ import { TIME_SIG_OPTIONS, BAR_OPTIONS } from "./rhythm.js";
 import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
 import { t } from "./i18n.js";
 
+let keyCheckOn = false;
+const kcHeld = new Map(); // normalizedCode -> performance.now()
+let kcPressCount = 0;
+
+function normalizeKcCode(code) {
+  if (code === "NumpadEnter") return "Enter";
+  if (code === "NumpadAdd") return "Equal";
+  if (code === "NumpadSubtract") return "Minus";
+  return code;
+}
+
+function formatKcLabel(code) {
+  if (code === "Space") return "Space";
+  if (code === "Escape") return "Esc";
+  if (code === "Slash") return "/";
+  if (code.startsWith("Key")) return code.slice(3);
+  if (code.startsWith("Digit")) return code.slice(5);
+  return code;
+}
+
+function clearKeyCheckLights() {
+  kcHeld.clear();
+  document.querySelectorAll("#keyCheckPanel .kc-key.is-lit").forEach((el) => el.classList.remove("is-lit"));
+  const led = document.getElementById("kcLed");
+  if (led) led.classList.remove("is-on");
+}
+
+function updateKeyCheckButton() {
+  const btn = document.getElementById("btnKeyCheckToggle");
+  const panel = document.getElementById("keyCheckPanel");
+  if (btn) {
+    btn.classList.toggle("active", keyCheckOn);
+    btn.setAttribute("aria-pressed", keyCheckOn ? "true" : "false");
+    btn.textContent = keyCheckOn ? t("btnKeyCheckOn") : t("btnKeyCheckOff");
+  }
+  if (panel) panel.classList.toggle("hidden", !keyCheckOn);
+}
+
+export function isKeyCheckActive() {
+  return keyCheckOn;
+}
+
+export function setKeyCheckActive(nextOn) {
+  keyCheckOn = Boolean(nextOn);
+  if (!keyCheckOn) {
+    clearKeyCheckLights();
+  } else {
+    kcPressCount = 0;
+    const statusEl = document.getElementById("kcStatus");
+    if (statusEl) statusEl.textContent = t("keyCheckIdle");
+    const metaEl = document.getElementById("kcMeta");
+    if (metaEl) metaEl.textContent = t("keyCheckCount", 0);
+  }
+  updateKeyCheckButton();
+}
+
+export function syncKeyCheckLanguage() {
+  updateKeyCheckButton();
+  const setTxt = (id, key) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t(key);
+  };
+  setTxt("lblKcRhythm", "keyCheckGrpRhythm");
+  setTxt("lblKcCtrl", "keyCheckGrpCtrl");
+  setTxt("lblKcPitch", "keyCheckGrpPitch");
+  if (kcHeld.size === 0) {
+    const statusEl = document.getElementById("kcStatus");
+    if (statusEl) statusEl.textContent = t("keyCheckIdle");
+    const metaEl = document.getElementById("kcMeta");
+    if (metaEl) metaEl.textContent = t("keyCheckCount", kcPressCount);
+  }
+}
+
+function handleKeyCheckDown(code) {
+  const norm = normalizeKcCode(code);
+  kcHeld.set(norm, performance.now());
+  kcPressCount += 1;
+  const keyEl = document.querySelector(`#keyCheckPanel .kc-key[data-kc-code="${norm}"]`);
+  if (keyEl) keyEl.classList.add("is-lit");
+  const led = document.getElementById("kcLed");
+  if (led) led.classList.add("is-on");
+  const statusEl = document.getElementById("kcStatus");
+  if (statusEl) {
+    const heldLabels = Array.from(kcHeld.keys()).map(formatKcLabel).join(" + ");
+    statusEl.textContent = t("keyCheckDown", heldLabels, norm);
+  }
+  const metaEl = document.getElementById("kcMeta");
+  if (metaEl) metaEl.textContent = t("keyCheckCount", kcPressCount);
+}
+
+function handleKeyCheckUp(code) {
+  const norm = normalizeKcCode(code);
+  const t0 = kcHeld.get(norm);
+  kcHeld.delete(norm);
+  const keyEl = document.querySelector(`#keyCheckPanel .kc-key[data-kc-code="${norm}"]`);
+  if (keyEl) keyEl.classList.remove("is-lit");
+  const led = document.getElementById("kcLed");
+  if (led) led.classList.toggle("is-on", kcHeld.size > 0);
+  const statusEl = document.getElementById("kcStatus");
+  if (statusEl) {
+    if (kcHeld.size > 0) {
+      const heldLabels = Array.from(kcHeld.keys()).map(formatKcLabel).join(" + ");
+      statusEl.textContent = t("keyCheckDown", heldLabels, Array.from(kcHeld.keys()).slice(-1)[0]);
+    } else if (t0 != null) {
+      const holdMs = Math.max(0, Math.round(performance.now() - t0));
+      statusEl.textContent = t("keyCheckUp", formatKcLabel(norm), holdMs);
+    }
+  }
+}
+
 export function initKeyboard(cbs) {
+  const btnKc = document.getElementById("btnKeyCheckToggle");
+  if (btnKc) {
+    btnKc.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      setKeyCheckActive(!keyCheckOn);
+    });
+  }
+  window.addEventListener("blur", () => {
+    if (keyCheckOn) clearKeyCheckLights();
+  });
+
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
     if (tourState && tourState.open) {
@@ -26,6 +147,15 @@ export function initKeyboard(cbs) {
 
     // Physical key code (e.code) works regardless of KO/JA IME state
     const code = e.code;
+
+    if (keyCheckOn) {
+      handleKeyCheckDown(code);
+      // In READY (idle) state, safely absorb shortcuts so users can test every key without starting/shuffling
+      if (app.state === "READY" && !cbs.isRankedCountdown()) {
+        e.preventDefault();
+        return;
+      }
+    }
 
     // In Pitch Sight-Reading BETA, top 2 rows (1..0 & Q..P) are dedicated to playable piano input
     if (app.pitchMode) {
@@ -135,6 +265,7 @@ export function initKeyboard(cbs) {
   });
 
   window.addEventListener("keyup", (e) => {
+    if (keyCheckOn) handleKeyCheckUp(e.code);
     if (cbs.PITCH_KEY_MAP.has(e.code)) {
       const kEl = document.querySelector(`#pitchPiano [data-code="${e.code}"]`);
       if (kEl) kEl.classList.remove("pressed");
