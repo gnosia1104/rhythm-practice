@@ -125,16 +125,17 @@ export function handlePitchFreeStep(playedMidiFloat, sourceTag = "KEY") {
 
     if (app.pitchFreeIdx >= tgts.length) {
       const pitchRes = computePitchFreeScore(app.phrase, app.pitchFreeMistakes);
-      const msgEl = document.getElementById("pitchMsg");
-      msgEl.style.color = pitchRes.firstTryPct >= 85 ? "var(--green)" : (pitchRes.firstTryPct >= 65 ? "var(--amber)" : "var(--red)");
-      msgEl.textContent = t(
-        "pitchFreeDone",
-        pitchRes.score,
-        pitchRes.maxScore,
-        pitchRes.firstTryOk,
-        pitchRes.pitchCount,
-        pitchRes.firstTryPct,
-        pitchRes.mistakes
+      setPitchMsg(
+        t(
+          "pitchFreeDone",
+          pitchRes.score,
+          pitchRes.maxScore,
+          pitchRes.firstTryOk,
+          pitchRes.pitchCount,
+          pitchRes.firstTryPct,
+          pitchRes.mistakes
+        ),
+        pitchRes.firstTryPct >= 85 ? "var(--green)" : (pitchRes.firstTryPct >= 65 ? "var(--amber)" : "var(--red)")
       );
       cbs.setHitBadge(
         `[${sourceTag}] 🎼 ${pitchRes.score.toLocaleString()}/${pitchRes.maxScore.toLocaleString()} (${pitchRes.firstTryPct.toFixed(0)}%)`,
@@ -310,6 +311,15 @@ function buildPitchPianoUi() {
   }
 }
 
+export function setPitchMsg(text, color = "var(--muted)") {
+  const msgEl = document.getElementById("pitchMsg");
+  if (!msgEl) return;
+  const clean = String(text || "").trim();
+  msgEl.classList.toggle("hidden", !clean);
+  msgEl.style.color = color;
+  msgEl.textContent = clean;
+}
+
 export function syncPitchUi() {
   const bar = document.getElementById("pitchBar");
   if (!bar) return;
@@ -330,8 +340,15 @@ export function syncPitchUi() {
   const hintBtn = document.getElementById("btnPitchHints");
   hintBtn.textContent = app.pitchShowHints ? t("pitchHintsOn") : t("pitchHintsOff");
   hintBtn.classList.toggle("active", app.pitchShowHints);
+  const pianoBar = document.getElementById("pitchPianoBar");
+  if (pianoBar) pianoBar.classList.toggle("hidden", !app.pitchMode || app.showTouchDock);
   const pianoEl = document.getElementById("pitchPiano");
   if (pianoEl) pianoEl.classList.toggle("hidden", !app.pitchMode || app.showTouchDock);
+  const chipsEl = document.getElementById("pitchChips");
+  if (chipsEl) {
+    const items = t("pitchHighlightChips") || [];
+    chipsEl.innerHTML = items.map((line) => `<li>${line}</li>`).join("");
+  }
   const dockPadsEl = document.getElementById("dockPads");
   const dockPianoEl = document.getElementById("dockPitchPiano");
   if (dockPadsEl) dockPadsEl.classList.toggle("hidden", app.pitchMode);
@@ -366,9 +383,7 @@ export function initPitchUi(callbacks = {}) {
     app.pitchMode = !app.pitchMode;
     applyPitchToCurrentPhrase(true);
     cbs.resetTargets();
-    const msgEl = document.getElementById("pitchMsg");
-    msgEl.style.color = "var(--muted)";
-    msgEl.textContent = t("pitchIdleMsg");
+    setPitchMsg("");
     cbs.updateMeta();
     syncPitchUi();
   });
@@ -385,14 +400,11 @@ export function initPitchUi(callbacks = {}) {
     cbs.stopRun();
     app.state = "READY";
     cbs.resetTargets();
-    const msgEl = document.getElementById("pitchMsg");
     if (app.pitchFreeMode) {
-      msgEl.style.color = "var(--green)";
-      msgEl.textContent = t("pitchFreeReady");
+      setPitchMsg(t("pitchFreeReady"), "var(--green)");
       cbs.setHitBadge(t("badgePitchFree"), "tight");
     } else {
-      msgEl.style.color = "var(--muted)";
-      msgEl.textContent = t("pitchIdleMsg");
+      setPitchMsg("");
       cbs.setHitBadge(t("badgeWait"), "");
     }
     cbs.updateMeta();

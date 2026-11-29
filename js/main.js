@@ -92,8 +92,8 @@ import {
 import {
   PITCH_KEY_MAP, PITCH_TOP_ROW_SWALLOW,
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
-  handlePitchFreeStep, triggerPitchPianoKey, handleMidiNoteOn, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261129g";
+  handlePitchFreeStep, triggerPitchPianoKey, handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
+} from "./pitch-ui.js?v=20261129r";
 import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261129g";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
@@ -251,11 +251,7 @@ async function startRun(demo = false, keepRushRound = false) {
   // In Pitch Free-Tempo mode, Start resets to note #1 with NO metronome / count-in!
   if (!demo && isPitchFreeActive()) {
     setHitBadge(t("badgePitchFree"), "tight");
-    const pitchMsgEl = document.getElementById("pitchMsg");
-    if (pitchMsgEl) {
-      pitchMsgEl.style.color = "var(--green)";
-      pitchMsgEl.textContent = t("pitchFreeReady");
-    }
+    setPitchMsg(t("pitchFreeReady"), "var(--green)");
     syncTransportButtons();
     await ensureAudioCtxReady();
     return;
@@ -929,12 +925,10 @@ function finalizeRun() {
   // Pitch BETA post-run summary (Audio pitch-class accuracy)
   if (app.pitchMode) {
     const pitchedTgts = app.phrase.targets.filter(tg => tg.hit && tg.pitchOk !== null);
-    const pitchMsgEl = document.getElementById("pitchMsg");
     if (pitchedTgts.length) {
       const pOk = pitchedTgts.filter(tg => tg.pitchOk === true).length;
       const pPct = (pOk / pitchedTgts.length) * 100;
-      pitchMsgEl.style.color = pPct >= 85 ? "var(--green)" : (pPct >= 65 ? "var(--amber)" : "var(--red)");
-      pitchMsgEl.textContent = t("pitchResult", pOk, pitchedTgts.length, pPct);
+      setPitchMsg(t("pitchResult", pOk, pitchedTgts.length, pPct), pPct >= 85 ? "var(--green)" : (pPct >= 65 ? "var(--amber)" : "var(--red)"));
     }
   }
 
@@ -1334,8 +1328,7 @@ function applyLanguage(lang) {
   for (let i = 0; i < progSel.options.length && i < progOpts.length; i++) {
     progSel.options[i].textContent = progOpts[i];
   }
-  document.getElementById("pitchMsg").style.color = "var(--muted)";
-  document.getElementById("pitchMsg").textContent = t("pitchIdleMsg");
+  setPitchMsg("");
   if (typeof syncPitchUi === "function") syncPitchUi();
   document.getElementById("btnShareUrl").textContent = t("btnShareUrl");
   document.getElementById("btnShareResult").textContent = t("btnShareResult");
