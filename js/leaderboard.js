@@ -15,7 +15,7 @@ import { trackEvent } from "./analytics.js";
 import {
   isSupabaseConfigured, getSupabaseClient, getExistingSupabaseUser, ensureSupabaseAuth,
   getPersistentClientId, loadSavedNickname, saveNickname,
-} from "./supabase-client.js";
+} from "./supabase-client.js?v=20261129zf";
 
 const LOCAL_LB_KEY = "rhythm_leaderboard_local_v1";
 const MIN_ARCHIVE_DATE = "2025-01-01";

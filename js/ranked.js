@@ -14,7 +14,7 @@ import {
   getSignedInAccount, signInWithGoogleForRanked, signOutAccount,
   subscribeSupabaseAuth, hasStoredSupabaseAuthHint,
   loadSavedNickname, saveNickname, getPersistentClientId,
-} from "./supabase-client.js";
+} from "./supabase-client.js?v=20261129zf";
 
 export const RANKED_STORAGE_KEY = "rhythm_ranked_v1";
 const PENDING_FORFEIT_KEY = "rhythm_ranked_pending_forfeit_v1";
@@ -1147,10 +1147,25 @@ export async function handleGoogleSignInClick() {
   setRankedMsg(t("rankedSigningInMsg"), "var(--accent)");
   renderRankedUi();
   const res = await signInWithGoogleForRanked();
+  if (res.cancelled) {
+    rankedState.authBusy = false;
+    setRankedMsg("");
+    renderRankedUi();
+    return;
+  }
   if (!res.ok) {
     rankedState.authBusy = false;
     setRankedMsg(t("rankedSignInFailMsg", res.error || "OAuth"), "var(--red)");
     renderRankedUi();
+    return;
+  }
+  if (res.method === "gis") {
+    rankedState.authBusy = false;
+    if (res.account) {
+      await applyAuthAccount(res.account, { silent: false });
+    } else {
+      renderRankedUi();
+    }
   }
 }
 

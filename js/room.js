@@ -9,7 +9,7 @@ import { trackEvent } from "./analytics.js";
 import {
   SUPABASE_URL, SUPABASE_ANON_KEY, NICK_STORAGE_KEY,
   isSupabaseConfigured, getSupabaseClient,
-} from "./supabase-client.js";
+} from "./supabase-client.js?v=20261129zf";
 
 export { SUPABASE_URL, SUPABASE_ANON_KEY };
 

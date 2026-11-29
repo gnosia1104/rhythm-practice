@@ -1,7 +1,7 @@
 // In-App Quick Feedback Drawer (Write-Only Supabase RPC, Zero Login, Auto Environment Context)
 import { IS_MOBILE, app } from "./state.js";
 import { t, getCurLang } from "./i18n.js";
-import { isSupabaseConfigured, getSupabaseClient, getPersistentClientId } from "./supabase-client.js";
+import { isSupabaseConfigured, getSupabaseClient, getPersistentClientId } from "./supabase-client.js?v=20261129zf";
 import { trackEvent } from "./analytics.js";
 
 const VALID_CATS = ["bug", "idea", "audio"];

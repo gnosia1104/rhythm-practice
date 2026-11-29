@@ -42,7 +42,7 @@ import {
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped,
   notifyRoomChartChanged, notifyRoomLiveProgress, notifyRoomFinish,
   notifyRoomEndlessProgress, notifyRoomEndlessOut,
-} from "./room.js?v=20261129z";
+} from "./room.js?v=20261129zf";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
@@ -56,7 +56,7 @@ import {
 } from "./achievements.js?v=20261129z";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261129z";
+} from "./cloud-sync.js?v=20261129zf";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
@@ -65,13 +65,13 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261129ze";
+} from "./ranked.js?v=20261129zf";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261129z";
+} from "./leaderboard.js?v=20261129zf";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,
@@ -79,7 +79,7 @@ import {
 import {
   initDiagnostics, syncDiagnosticsLanguage, recordDiagnosticsRun, reloadDiagnosticsFromStorage,
 } from "./diagnostics.js?v=20261128ao";
-import { initFeedback, syncFeedbackLanguage } from "./feedback.js";
+import { initFeedback, syncFeedbackLanguage } from "./feedback.js?v=20261129zf";
 import {
   initAudioWizard, onAudioBarShown, onAudioNoiseCalDone, syncAudioWizardLanguage,
 } from "./audio-wizard.js";

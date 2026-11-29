@@ -12,7 +12,7 @@
 // 2. Shared-browser account isolation: tracks `rhythm_cloud_owner_uid` so signing into a DIFFERENT
 //    Google account on the same browser NEVER merges the previous user's local records into the new account!
 // 3. Strict schema sanitization on both upload & download (prototype-pollution & XSS safe).
-import { isSupabaseConfigured, getSupabaseClient } from "./supabase-client.js";
+import { isSupabaseConfigured, getSupabaseClient } from "./supabase-client.js?v=20261129zf";
 import { ACHIEVEMENTS } from "./achievements.js?v=20261129z";
 
 const OWNER_UID_KEY = "rhythm_cloud_owner_uid_v1";
