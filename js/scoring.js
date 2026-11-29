@@ -100,11 +100,12 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   else if (c.fadeBeats === 2) { modMult *= 1.15; modTags.push("Fade2b ×1.15"); }
 
   const hasPitch = Boolean(app.pitchMode && phrase && phrase.pitchMeta);
-  const attackUnitScale = 100 * meterMult * bpmMult * modMult;
-  const sustainPtsPerNote = hasSustainMode ? (50 * meterMult * modMult) : 0;
-  const pitchPtsPerNote = hasPitch ? (60 * meterMult * bpmMult * modMult) : 0;
+  const isPitchFree = Boolean(hasPitch && app.pitchFreeMode);
+  const attackUnitScale = isPitchFree ? 0 : (100 * meterMult * bpmMult * modMult);
+  const sustainPtsPerNote = (!isPitchFree && hasSustainMode) ? (50 * meterMult * modMult) : 0;
+  const pitchPtsPerNote = hasPitch ? (isPitchFree ? 60 : (60 * meterMult * bpmMult * modMult)) : 0;
   const sustainEligible = tgts.map(t => {
-    if (!hasSustainMode) return false;
+    if (isPitchFree || !hasSustainMode) return false;
     if (t.art === "staccato" || t.art === "ghost") return true;
     if (Number.isFinite(t.durSec) && t.durSec >= 0.30) return true;
     if (t.hasRestAfter && Number.isFinite(t.restEndSec) && (t.restEndSec - t.endSec) >= 0.18) return true;
@@ -113,16 +114,47 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   const pitchEligible = tgts.map(t => Boolean(hasPitch && t.pitch && t.art !== "ghost"));
   const sustainCount = sustainEligible.filter(Boolean).length;
   const pitchCount = pitchEligible.filter(Boolean).length;
-  const baseMax = Math.round(rawWeightSum * 100 * meterMult * bpmMult);
-  const noteMax = Math.round(rawWeightSum * attackUnitScale);
-  const sustainMax = hasSustainMode ? Math.round(sustainCount * sustainPtsPerNote) : 0;
+  const baseMax = isPitchFree ? Math.round(pitchCount * 60) : Math.round(rawWeightSum * 100 * meterMult * bpmMult);
+  const noteMax = isPitchFree ? 0 : Math.round(rawWeightSum * attackUnitScale);
+  const sustainMax = (!isPitchFree && hasSustainMode) ? Math.round(sustainCount * sustainPtsPerNote) : 0;
   const pitchMax = hasPitch ? Math.round(pitchCount * pitchPtsPerNote) : 0;
   const maxScore = noteMax + sustainMax + pitchMax;
   return {
-    weights, rawWeightSum, meterMult, bpmMult, modMult, modTags, isAudio, isMidi, hasSustainMode, hasPitch,
+    weights, rawWeightSum, meterMult, bpmMult, modMult, modTags, isAudio, isMidi, hasSustainMode, hasPitch, isPitchFree,
     attackUnitScale, sustainPtsPerNote, sustainEligible, sustainCount,
     pitchPtsPerNote, pitchEligible, pitchCount,
     baseMax, noteMax, sustainMax, pitchMax, maxScore
+  };
+}
+
+export function computePitchFreeScore(phrase, mistakes = 0) {
+  const tgts = (phrase && phrase.targets) ? phrase.targets : [];
+  const gradable = tgts.filter((tg) => tg.art !== "ghost" && tg.pitch);
+  const pitchCount = gradable.length;
+  const ptsPerNote = 60;
+  const maxScore = pitchCount * ptsPerNote;
+  const firstTryOk = gradable.filter((tg) => tg.pitchOk === true && !tg.hadWrongTry).length;
+  const retryOk = gradable.filter((tg) => tg.pitchOk === true && tg.hadWrongTry).length;
+  const cleanMistakes = Math.max(0, Math.round(Number(mistakes) || 0));
+  const extraMistakes = Math.max(0, cleanMistakes - retryOk);
+  const penalty = extraMistakes * 10;
+  const rawEarned = firstTryOk * ptsPerNote + retryOk * Math.round(ptsPerNote * 0.5);
+  const score = maxScore > 0 ? Math.max(0, Math.min(maxScore, rawEarned - penalty)) : 0;
+  const pct = maxScore > 0 ? (score / maxScore) * 100 : 100;
+  const firstTryPct = pitchCount > 0 ? (firstTryOk / pitchCount) * 100 : 100;
+  return {
+    score,
+    maxScore,
+    pitchEarned: score,
+    pitchMax: maxScore,
+    firstTryOk,
+    retryOk,
+    pitchCount,
+    mistakes: cleanMistakes,
+    penalty,
+    pct,
+    firstTryPct,
+    noteGrades: gradable.map((tg) => (tg.pitchOk === true ? (tg.hadWrongTry ? "ok" : "tight") : "miss")),
   };
 }
 

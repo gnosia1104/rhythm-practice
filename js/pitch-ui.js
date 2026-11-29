@@ -7,6 +7,7 @@ import {
   assignPitchesToPhrase, clearPitchesFromPhrase,
 } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js";
+import { computePitchFreeScore } from "./scoring.js";
 import { ensureAudioCtx, scheduleBassNote } from "./audio-out.js";
 
 // Shifted ergonomic DAW layout starting from E = C (e 4 r 5 t y 7 u 8 i 9 o p),
@@ -61,6 +62,7 @@ let cbs = {
   handleHit: () => {},
   recordCalibrationTap: () => {},
   onPitchFreeEnabled: () => {},
+  onPitchFreeComplete: () => {},
   onUiChange: () => {},
 };
 
@@ -122,13 +124,23 @@ export function handlePitchFreeStep(playedMidiFloat, sourceTag = "KEY") {
     app.dirtyScore = true;
 
     if (app.pitchFreeIdx >= tgts.length) {
-      const gradable = tgts.filter((tg) => tg.art !== "ghost" && tg.pitch);
-      const firstTryOk = gradable.filter((tg) => tg.pitchOk === true && !tg.hadWrongTry).length;
-      const pct = gradable.length ? (firstTryOk / gradable.length) * 100 : 100;
+      const pitchRes = computePitchFreeScore(app.phrase, app.pitchFreeMistakes);
       const msgEl = document.getElementById("pitchMsg");
-      msgEl.style.color = pct >= 85 ? "var(--green)" : (pct >= 65 ? "var(--amber)" : "var(--red)");
-      msgEl.textContent = t("pitchFreeDone", firstTryOk, gradable.length, pct, app.pitchFreeMistakes);
-      cbs.setHitBadge(`[${sourceTag}] 🎯 ${firstTryOk}/${gradable.length} (${pct.toFixed(0)}%)`, "tight");
+      msgEl.style.color = pitchRes.firstTryPct >= 85 ? "var(--green)" : (pitchRes.firstTryPct >= 65 ? "var(--amber)" : "var(--red)");
+      msgEl.textContent = t(
+        "pitchFreeDone",
+        pitchRes.score,
+        pitchRes.maxScore,
+        pitchRes.firstTryOk,
+        pitchRes.pitchCount,
+        pitchRes.firstTryPct,
+        pitchRes.mistakes
+      );
+      cbs.setHitBadge(
+        `[${sourceTag}] 🎼 ${pitchRes.score.toLocaleString()}/${pitchRes.maxScore.toLocaleString()} (${pitchRes.firstTryPct.toFixed(0)}%)`,
+        pitchRes.firstTryPct >= 85 ? "tight" : (pitchRes.firstTryPct >= 65 ? "warn" : "err")
+      );
+      cbs.onPitchFreeComplete(pitchRes);
     } else {
       cbs.setHitBadge(`[${sourceTag}] ✓ ${tgtLbl}`, "tight");
     }

@@ -126,6 +126,7 @@ export function sanitizeHistoryArray(raw) {
       dailyPlus: Boolean(item.dailyPlus),
       custom: Boolean(item.custom),
       endless: Boolean(item.endless),
+      pitchFree: Boolean(item.pitchFree),
       soundOn: item.soundOn !== false,
       showBeatNums: Boolean(item.showBeatNums),
       showCursor: Boolean(item.showCursor),

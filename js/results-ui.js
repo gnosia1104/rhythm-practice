@@ -6,7 +6,7 @@ import { formatPlayModsCompact, getTimingThresholds, computeScoreRank } from "./
 import {
   buildShareUrl, copyToClipboard, flashBtnText,
   buildResultCardText, renderScoreCardPngBlob,
-} from "./share-card.js?v=20261128au";
+} from "./share-card.js?v=20261129g";
 import { trackShare } from "./analytics.js";
 
 let showLogDetails = false;
@@ -145,7 +145,7 @@ export function renderLog() {
     const tTag = h.tripletMode === 2 ? "T2" : (h.tripletMode === 1 ? "T1" : (h.triplets ? "T" : ""));
     const lvFlags = `${tTag}${h.staccato ? "S" : ""}${h.ghost ? "G" : ""}`;
     const barsTag = h.bars ? `${h.bars}B` : "";
-    const modePrefix = h.endless ? "♾️" : (h.custom ? "✏️" : (h.dailyPlus ? "🔥" : (h.daily ? "🏆" : "")));
+    const modePrefix = h.pitchFree ? "🎼" : (h.endless ? "♾️" : (h.custom ? "✏️" : (h.dailyPlus ? "🔥" : (h.daily ? "🏆" : ""))));
     const lvCore = h.custom ? "Custom" : `Lv${h.lv}${lvFlags}`;
     const lvLabel = `${modePrefix}${modePrefix ? " " : ""}${lvCore} · ${h.ts || "4/4"}${barsTag ? ` · ${barsTag}` : ""}`;
     const canReplay = Boolean(h.daily || h.dailyPlus || (h.fullSeed && (h.fullSeed.startsWith("C1_") || decodeFullSeedCode(h.fullSeed))));
@@ -169,7 +169,7 @@ export function renderLog() {
       <td><span class="log-rank ${safeRankCls}">${escapeHtml(rk.grade)}</span></td>
       ${scoreCell}
       <td class="log-lv${canReplay ? " replayable" : ""}"${canReplay ? ` data-replay-idx="${idx}"` : ""} title="${escapeHtml(lvTip)}">${escapeHtml(lvLabel)}</td>
-      <td>${Number(h.bpm) || 0}</td>
+      <td>${h.pitchFree ? "Free" : (Number(h.bpm) || 0)}</td>
       <td><strong>${Number(h.hits) || 0}/${Number(h.total) || 0}</strong> (${(Number(h.acc) || 0).toFixed(0)}%)</td>
       <td class="log-col-extra" title="${escapeHtml(modTip)}">${escapeHtml(modStr)}</td>
       <td class="log-col-extra">${Number(h.tight) || 0}</td>

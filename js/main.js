@@ -93,8 +93,8 @@ import {
   PITCH_KEY_MAP, PITCH_TOP_ROW_SWALLOW,
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, handleMidiNoteOn, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261128af";
-import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261128au";
+} from "./pitch-ui.js?v=20261129g";
+import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261129g";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261129e";
@@ -1122,6 +1122,8 @@ function updateMeta() {
   const maxEl = document.getElementById("metaMaxScore");
   if (app.endlessMode) {
     maxEl.textContent = isSdEndless() ? "💀 3-Miss Survival" : "♾️ Survival";
+  } else if (chartMax.isPitchFree) {
+    maxEl.textContent = `🎼 Pitch Max ${chartMax.pitchMax.toLocaleString()}`;
   } else if (chartMax.sustainMax > 0 || chartMax.pitchMax > 0) {
     const parts = [`Max ${chartMax.noteMax.toLocaleString()}`];
     if (chartMax.sustainMax > 0) parts.push(`Sus ${chartMax.sustainMax.toLocaleString()}`);
@@ -1130,10 +1132,14 @@ function updateMeta() {
   } else {
     maxEl.textContent = `Max ${chartMax.maxScore.toLocaleString()}`;
   }
-  const modDesc = chartMax.modTags.length ? ` · ${chartMax.modTags.join(", ")}` : "";
-  const susDesc = chartMax.sustainMax > 0 ? ` · Note ${chartMax.noteMax.toLocaleString()} + Sus ${chartMax.sustainMax.toLocaleString()} (${chartMax.sustainCount} notes)` : "";
-  const pitchDesc = chartMax.pitchMax > 0 ? ` · Pitch ${chartMax.pitchMax.toLocaleString()} (${chartMax.pitchCount} notes)` : "";
-  maxEl.title = `Chart Max: ${chartMax.maxScore.toLocaleString()} pts (Meter ×${chartMax.meterMult.toFixed(2)} · Log BPM ×${chartMax.bpmMult.toFixed(2)}${modDesc}${susDesc}${pitchDesc})`;
+  if (chartMax.isPitchFree) {
+    maxEl.title = `Pitch-Only Free Tempo Max: ${chartMax.pitchMax.toLocaleString()} pts (${chartMax.pitchCount} notes × 60 pts · no rhythm timing score)`;
+  } else {
+    const modDesc = chartMax.modTags.length ? ` · ${chartMax.modTags.join(", ")}` : "";
+    const susDesc = chartMax.sustainMax > 0 ? ` · Note ${chartMax.noteMax.toLocaleString()} + Sus ${chartMax.sustainMax.toLocaleString()} (${chartMax.sustainCount} notes)` : "";
+    const pitchDesc = chartMax.pitchMax > 0 ? ` · Pitch ${chartMax.pitchMax.toLocaleString()} (${chartMax.pitchCount} notes)` : "";
+    maxEl.title = `Chart Max: ${chartMax.maxScore.toLocaleString()} pts (Meter ×${chartMax.meterMult.toFixed(2)} · Log BPM ×${chartMax.bpmMult.toFixed(2)}${modDesc}${susDesc}${pitchDesc})`;
+  }
   const twMeta = getTimingThresholds(app.bpm);
   document.getElementById("legendLine").innerHTML = t("legendHtml")
     .replace(/35ms/g, `${twMeta.tight}ms`)
@@ -2134,6 +2140,113 @@ initPitchUi({
   recordCalibrationTap,
   onPitchFreeEnabled: () => {
     if (app.endlessMode) setEndlessMode(false);
+  },
+  onPitchFreeComplete: (pitchRes) => {
+    if (!pitchRes || !pitchRes.pitchCount) return;
+    const allowTri = tripletsAllowed(app.level, getTimeSig());
+    const effTri = allowTri ? app.tripletMode : 0;
+    const lvFlagsSnap = `${effTri === 2 ? "T2" : (effTri === 1 ? "T1" : "")}${app.staccatoOn ? "S" : ""}${app.ghostOn ? "G" : ""}`;
+    app.lastResult = {
+      hits: pitchRes.firstTryOk,
+      total: pitchRes.pitchCount,
+      tight: pitchRes.firstTryOk,
+      mean: 0,
+      sd: 0,
+      extra: pitchRes.mistakes,
+      keyExtra: 0,
+      audioExtra: 0,
+      inputMode: app.inputMode,
+      errs: [],
+      sustainStats: { total: 0, ok: 0, short: 0, long: 0, restErrs: 0 },
+      pitchStats: {
+        hits: pitchRes.firstTryOk,
+        total: pitchRes.pitchCount,
+        earned: pitchRes.score,
+        max: pitchRes.maxScore,
+      },
+      pitchFreeOnly: true,
+      score: pitchRes.score,
+      maxScore: pitchRes.maxScore,
+      noteGrades: pitchRes.noteGrades,
+      snap: {
+        timeSig: app.timeSig,
+        numBars: app.numBars,
+        bpm: app.bpm,
+        level: app.level,
+        lvFlags: lvFlagsSnap,
+        mods: `${app.inputMode === "AUDIO" ? "AUD" : app.inputMode} · Pitch Free`,
+        dailyDate: null,
+        dailyPlus: false,
+        customMode: app.customMode,
+        seedCode: currentFullSeedCode(),
+        shareUrl: buildShareUrl(),
+        streak: 0,
+        rankedTier: getRankedSummaryForCard(),
+      },
+    };
+    const rank = computeScoreRank(app.lastResult);
+    app.history.unshift({
+      take: app.takeId++,
+      lv: app.level,
+      ts: app.timeSig,
+      bars: app.numBars,
+      triplets: effTri > 0,
+      tripletMode: effTri,
+      staccato: app.staccatoOn,
+      ghost: app.ghostOn,
+      bpm: app.bpm,
+      mode: app.inputMode,
+      soundOn: false,
+      showBeatNums: app.showBeatNums,
+      showCursor: false,
+      blindGrade: false,
+      gapClick: "OFF",
+      fadeBeats: 0,
+      rushOn: false,
+      daily: false,
+      dailyPlus: false,
+      dailyDate: null,
+      custom: app.customMode,
+      pitchFree: true,
+      fullSeed: app.customMode ? (app.phrase.customCode || "") : currentFullSeedCode(),
+      rank: rank.grade,
+      rankCls: rank.cls,
+      score: pitchRes.score,
+      maxScore: pitchRes.maxScore,
+      ptsPerBar: Math.round(pitchRes.score / Math.max(1, app.numBars)),
+      hits: pitchRes.firstTryOk,
+      total: pitchRes.pitchCount,
+      acc: pitchRes.firstTryPct,
+      tight: pitchRes.firstTryOk,
+      mean: 0,
+      sd: 0,
+      extra: pitchRes.mistakes,
+      restErrs: 0,
+      susTotal: 0,
+      susOk: 0,
+    });
+    if (app.history.length > 12) app.history.pop();
+    try { localStorage.setItem("rhythm_practice_history_v1", JSON.stringify(app.history)); } catch (_) {}
+
+    resetJuiceCombo();
+    drawDistribution([], pitchRes.firstTryOk, pitchRes.pitchCount, 0, 0, pitchRes.firstTryOk, null, pitchRes.mistakes);
+    const rankEl = document.getElementById("rankBadge");
+    rankEl.textContent = rank.grade;
+    rankEl.className = `rank-pill ${rank.cls}`;
+    celebrateRankReveal(rankEl, rank.grade);
+    const scoreEl = document.getElementById("scoreBadge");
+    animateScoreRollup(scoreEl, pitchRes.score, (val) => `🎼 ${val.toLocaleString()} / ${pitchRes.maxScore.toLocaleString()}`);
+    scoreEl.title = `Pitch-Only Free Tempo (${pitchRes.pct.toFixed(1)}%) · First-try ${pitchRes.firstTryOk}/${pitchRes.pitchCount} · Mistakes ${pitchRes.mistakes}`;
+    scoreEl.classList.remove("hidden");
+    const openLbBtn = document.getElementById("btnOpenLbFromResult");
+    if (openLbBtn) openLbBtn.classList.add("hidden");
+    const ghostBtn = document.getElementById("btnShareGhost");
+    if (ghostBtn) ghostBtn.classList.add("hidden");
+    document.getElementById("btnShareResult").classList.remove("hidden");
+    document.getElementById("btnBragCard").classList.remove("hidden");
+    renderLog();
+    syncResultsCardSummary(true);
+    scheduleCloudSavePush(1400);
   },
   onUiChange: () => syncToolsMenuBadge(),
 });

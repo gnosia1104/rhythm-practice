@@ -98,7 +98,9 @@ export function buildResultCardText() {
     ? ` · 🎼 Pitch ${r.pitchStats.hits}/${r.pitchStats.total} (+${r.pitchStats.earned.toLocaleString()})`
     : "";
   const scoreTxt = (r.maxScore > 0) ? ` · 🎯 ${r.score.toLocaleString()}/${r.maxScore.toLocaleString()}` : "";
-  const stat = `🏅 Rank ${rank.grade}${scoreTxt} · ${r.hits}/${r.total} (${pct}%) · TIGHT ${r.tight}${r.hits ? ` · Mean ${sign}${r.mean.toFixed(1)}ms` : ""}${susTxt}${pitchTxt}`;
+  const stat = r.pitchFreeOnly
+    ? `🏅 Rank ${rank.grade} · 🎼 Pitch ${r.score.toLocaleString()}/${r.maxScore.toLocaleString()} · First-try ${r.hits}/${r.total} (${pct}%) · Mistakes ${r.extra}`
+    : `🏅 Rank ${rank.grade}${scoreTxt} · ${r.hits}/${r.total} (${pct}%) · TIGHT ${r.tight}${r.hits ? ` · Mean ${sign}${r.mean.toFixed(1)}ms` : ""}${susTxt}${pitchTxt}`;
   const grades = r.noteGrades || [];
   const emojis = grades.map(g => g === "tight" ? "🟩" : (g === "ok" ? "🟨" : "🟥"));
   const rows = [];
@@ -230,12 +232,19 @@ export function renderScoreCardPngBlob() {
     ? `${r.pitchStats.hits}/${r.pitchStats.total} (+${r.pitchStats.earned.toLocaleString()} pts)`
     : `Extra hits: ${r.extra}`;
   const twCard = getTimingThresholds(bpm);
-  const tiles = [
-    { lbl: "ACCURACY", val: `${acc}%`, sub: `${r.hits} / ${r.total} notes`, col: "#22c55e" },
-    { lbl: `TIGHT (≤${twCard.tight}ms)`, val: `${r.tight}`, sub: `${r.total ? Math.round((r.tight / r.total) * 100) : 0}% in pocket`, col: "#38bdf8" },
-    { lbl: "TIMING MEAN", val: r.hits ? `${sign}${r.mean.toFixed(1)}ms` : "—", sub: r.hits ? `SD ${r.sd.toFixed(1)}ms` : "—", col: "#f8fafc" },
-    { lbl: susLbl, val: susStr, sub: fourthSub, col: hasPitchBonus ? "#a78bfa" : "#fbbf24" },
-  ];
+  const tiles = r.pitchFreeOnly
+    ? [
+      { lbl: "FIRST-TRY PITCH", val: `${acc}%`, sub: `${r.hits} / ${r.total} notes`, col: "#22c55e" },
+      { lbl: "PITCH SCORE", val: `${r.score.toLocaleString()}`, sub: `Max ${r.maxScore.toLocaleString()} pts`, col: "#a78bfa" },
+      { lbl: "TEMPO MODE", val: "FREE", sub: "Pitch-only grading", col: "#38bdf8" },
+      { lbl: "MISTAKES", val: `${r.extra}`, sub: r.extra === 0 ? "Clean read!" : "Wrong note tries", col: "#fbbf24" },
+    ]
+    : [
+      { lbl: "ACCURACY", val: `${acc}%`, sub: `${r.hits} / ${r.total} notes`, col: "#22c55e" },
+      { lbl: `TIGHT (≤${twCard.tight}ms)`, val: `${r.tight}`, sub: `${r.total ? Math.round((r.tight / r.total) * 100) : 0}% in pocket`, col: "#38bdf8" },
+      { lbl: "TIMING MEAN", val: r.hits ? `${sign}${r.mean.toFixed(1)}ms` : "—", sub: r.hits ? `SD ${r.sd.toFixed(1)}ms` : "—", col: "#f8fafc" },
+      { lbl: susLbl, val: susStr, sub: fourthSub, col: hasPitchBonus ? "#a78bfa" : "#fbbf24" },
+    ];
   tiles.forEach((tl, idx) => {
     const col = idx % 2, row = Math.floor(idx / 2);
     const tx = 310 + col * 424;
