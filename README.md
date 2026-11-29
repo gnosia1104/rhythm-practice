@@ -1,14 +1,19 @@
-# Rhythm Sight-Reader — Free Online Rhythm & Pitch Sight-Reading Trainer
+# Rhythm Sight-Reader — Free Browser Rhythm Game & Sight-Reading Trainer
 
-A zero-install, browser-based rhythm and pitch sight-reading trainer for musicians.
+A zero-install, browser-based **competitive rhythm game** and **real-instrument sight-reading trainer** built for both rhythm gamers and musicians.
 
 - **Live App (GitHub Pages)**: https://gnosia1104.github.io/rhythm-practice/
+- **Localized Entry Pages**: [English](https://gnosia1104.github.io/rhythm-practice/) · [한국어](https://gnosia1104.github.io/rhythm-practice/ko/) · [日本語](https://gnosia1104.github.io/rhythm-practice/ja/) · [Español](https://gnosia1104.github.io/rhythm-practice/es/)
+- **Interactive Basics Guide**: https://gnosia1104.github.io/rhythm-practice/learn.html
 
-## Features
-- **Print-Quality Vector SVG Sheet Music Generator**: 6 progressive levels (Quarter Basics → Straight 8ths → 8th Off-beats → Syncopation → 16th Basics → 16th Notes Advanced), 5 time signatures (`4/4`, `3/4`, `2/4`, `5/4`, `6/8`), 2–32 bars, F-clef & G-clef flat-key jazz pitch sight-reading, PDF print-ready
-- **Articulation & Rhythm Toggles**: Independent Triplets (8th & 2-beat), Staccato (`•` 50% reverse-sustain grading), and Ghost Notes (`×` percussive dead-note grading)
-- **Multi-Input Support**: Keyboard (`Space`/`J`/`K`, `F`/`D` ghost, `e4r5ty7u8i9op` pitch), USB MIDI, Mobile Touch Pads, and real **Audio Interface / Mic** input (multi-channel support, onset & YIN pitch detection, auto noise-floor calibration, 16-beat tap latency calibration)
-- **Precision Millisecond Grading**: `±35ms` tight pocket, timing distribution scatter plot, rest violation detection, audio sustain & mute tracking, Live / Reveal-at-End (Blind) grading, and `S+`–`C` rank tiers
-- **Daily Challenges, Custom Editor & Score Brag Cards**: Worldwide `Daily` (4/4) & `Daily+` (odd meters) challenges with streaks, serverless Custom Rhythm Score Editor (`?custom=...`), self-contained all-in-one seed URLs (`?seed=54-L4T2SG-8B-85-A1B2`), and downloadable 1200×630 PNG Score Brag Cards
-- **Special Training Drills (Beta)**: Gap Click metronome (`1+1`, `2+2`, `1+3`), Look-ahead Fade-out (`1b`/`2b`), and BPM Rush sudden death (up to 180 BPM)
-- **Multilingual UI & Interactive Onboarding**: Korean (`한국어`), English, Japanese (`日本語`) with first-visit interactive spotlight tour and IME-independent shortcuts
+## Competitive & Rhythm Game Modes
+- **1v1 Ranked Match (12 Element Tiers)**: Climb 45 steps from Copper (`Cu`) to Osmium (`Os`) and `Pocket Master` with a 5-second sight-read countdown, real-player ghost matching, and fair **Dual Leagues** (Tap League `KEY/PAD` vs Instrument League `AUDIO/MIDI`)
+- **Global Daily & Daily+ Challenges**: Shared worldwide seed leaderboards (`4/4` & odd meters) with a read-only Past-Date Archive browser
+- **Endless Survival, BPM Rush & Live Challenge Rooms**: 3-heart Endless mode, Sudden-Death BPM Rush (up to 180 BPM), and link-based Live Multiplayer Rooms
+- **Millisecond (`ms`) Precision Diagnostics & Progression**: Timing scatter plots, `S+`–`C` ranks, 24 unlockable achievements & equipped titles, and downloadable 1200×630 PNG Score Brag Cards
+
+## Musician & Sight-Reading Features
+- **Print-Quality Vector SVG Sheet Music Generator**: 6 progressive levels (Quarter Basics → 16th Syncopation), 5 time signatures (`4/4`, `3/4`, `2/4`, `5/4`, `6/8`), 2–32 bars, independent Triplets, Staccato (`•`), and Ghost Note (`×`) grading
+- **30-Key Pitch Sight-Reading**: Bass & Treble clefs across all major/minor flat & sharp keys, Free-Tempo pitch-only scoring, and Movable Do support
+- **Multi-Input Engine**: Keyboard (`Space`/`J`/`K`, `F`/`D` ghost, `e4r5ty7u8i9op` pitch), Mobile Touch Pads, USB MIDI, and real **Audio Interface / Mic** input with onset, sustain, rest-mute, and YIN pitch detection
+- **Studio Comfort & Utilities**: Studio Night Mode (dark UI + warm low-glare sheet paper), Gap Click metronome, Look-ahead Fade-out, Serverless Custom Score Editor (`?custom=...`), PDF Print export, and 4 languages (`EN` / `KO` / `JA` / `ES`)
