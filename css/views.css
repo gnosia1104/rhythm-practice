@@ -677,15 +677,143 @@ body.has-dock .practice-actions #btnDemo {
   padding: 7px 14px;
   font-size: 12.5px;
 }
+.home-auth-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
 .home-auth-btn.signed-in {
   background: #ecfdf5;
   border-color: #a7f3d0;
   color: #065f46;
 }
+.home-auth-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 215px;
+  max-width: calc(100vw - 32px);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.home-auth-menu-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+.home-auth-menu-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-auth-menu-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+.home-auth-menu-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.home-auth-menu-item:hover {
+  background: #f5f5f4;
+}
+.home-auth-menu-item.danger {
+  color: #dc2626;
+}
+.home-auth-menu-item.danger:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.settings-auth-row {
+  margin-bottom: 8px;
+}
+.settings-auth-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+}
+.settings-auth-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #065f46;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.settings-body .settings-signout-btn {
+  width: auto;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #dc2626;
+  background: #ffffff;
+  border-color: #fecaca;
+}
+.settings-body .settings-signout-btn:hover {
+  background: #fef2f2;
+}
 html[data-theme="night"] .home-auth-btn.signed-in {
   background: rgba(16, 185, 129, 0.16);
   border-color: rgba(52, 211, 153, 0.35);
   color: #6ee7b7;
+}
+html[data-theme="night"] .home-auth-menu {
+  background: #141821;
+  border-color: #252d3c;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="night"] .home-auth-menu-head {
+  border-bottom-color: #232a37;
+}
+html[data-theme="night"] .home-auth-menu-item:hover {
+  background: #1d2330;
+}
+html[data-theme="night"] .home-auth-menu-item.danger {
+  color: #f87171;
+}
+html[data-theme="night"] .home-auth-menu-item.danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+html[data-theme="night"] .settings-auth-user {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+html[data-theme="night"] .settings-auth-name {
+  color: #6ee7b7;
+}
+html[data-theme="night"] .settings-body .settings-signout-btn {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.32);
+  color: #fca5a5;
 }
 @media (max-width: 640px) {
   .home-view {

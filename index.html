@@ -82,7 +82,7 @@
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zd" />
 <link rel="stylesheet" href="css/theme-night.css?v=20261129zd" />
-<link rel="stylesheet" href="css/views.css?v=20261129zi" />
+<link rel="stylesheet" href="css/views.css?v=20261129zj" />
 <script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
@@ -96,7 +96,17 @@
         <p id="homeSub" class="home-sub">악보에 집중하는 리듬 · 음정 초견 트레이너</p>
       </div>
       <div class="home-top-right">
-        <button id="btnHomeAuth" type="button" class="top-guide-btn home-auth-btn" title="선택 사항 · 클라우드 저장 &amp; 공식 랭크">🔐 로그인</button>
+        <div id="homeAuthWrap" class="home-auth-wrap">
+          <button id="btnHomeAuth" type="button" class="top-guide-btn home-auth-btn" aria-haspopup="menu" aria-expanded="false" title="선택 사항 · 클라우드 저장 &amp; 공식 랭크">🔐 로그인</button>
+          <div id="homeAuthMenu" class="home-auth-menu hidden" role="menu">
+            <div class="home-auth-menu-head">
+              <strong id="homeAuthMenuName" class="home-auth-menu-name">Player</strong>
+              <span id="homeAuthMenuSub" class="home-auth-menu-sub">Google 계정 연결됨</span>
+            </div>
+            <button id="btnHomeAuthProfile" type="button" class="home-auth-menu-item" role="menuitem">🏆 랭크 프로필 · 닉네임</button>
+            <button id="btnHomeAuthSignOut" type="button" class="home-auth-menu-item danger" role="menuitem">🚪 로그아웃</button>
+          </div>
+        </div>
         <button id="btnHomeGuide" type="button" class="top-guide-btn" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
         <button id="btnHomeTheme" type="button" class="home-icon-btn" title="다크 모드 전환">🌙</button>
         <select id="homeLangSelect" class="lang-select" aria-label="Language">
@@ -985,6 +995,13 @@
         <button id="btnSettingsOpenLog" type="button" class="settings-span-2">📋 최근 연습 기록</button>
       </div>
       <div class="settings-sep"></div>
+      <div id="settingsAuthRow" class="settings-auth-row">
+        <button id="btnSettingsSignIn" type="button" class="settings-signin-btn">🔐 로그인</button>
+        <div id="settingsAuthUser" class="settings-auth-user hidden">
+          <span id="settingsAuthName" class="settings-auth-name">👤 Player</span>
+          <button id="btnSettingsSignOut" type="button" class="settings-signout-btn">🚪 로그아웃</button>
+        </div>
+      </div>
       <div class="settings-grid-2">
         <button id="btnDarkMode" type="button" title="스튜디오 나이트 모드">🌙 다크 모드</button>
         <button id="btnPrint" type="button" title="PDF 저장 / 인쇄">🖨 PDF</button>
@@ -1046,7 +1063,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129zi"></script>
+<script type="module" src="js/main.js?v=20261129zj"></script>
 </body>
 </html>
 

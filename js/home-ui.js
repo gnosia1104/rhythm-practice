@@ -32,6 +32,9 @@ let cbs = {
   onOpenAchievements: () => {},
   onOpenGuide: () => {},
   onHomeAuthClick: () => {},
+  onHomeSignIn: () => {},
+  onHomeSignOut: () => {},
+  onHomeOpenProfile: () => {},
   onToggleTheme: () => {},
   onChangeLang: () => {},
   getAuthStatus: () => ({ signedIn: false, nickname: "" }),
@@ -195,6 +198,15 @@ export function setAppView(mode) {
   return true;
 }
 
+function setHomeAuthMenuOpen(open) {
+  const menu = document.getElementById("homeAuthMenu");
+  const btn = document.getElementById("btnHomeAuth");
+  if (!menu) return;
+  const next = Boolean(open);
+  menu.classList.toggle("hidden", !next);
+  if (btn) btn.setAttribute("aria-expanded", next ? "true" : "false");
+}
+
 export function renderHomeUi() {
   const cur = getCurriculumStatus();
   const lvMap = t("lvBtns") || {};
@@ -301,17 +313,47 @@ export function renderHomeUi() {
   const guideBtn = document.getElementById("btnHomeGuide");
   if (guideBtn) guideBtn.textContent = t("btnTopGuide");
 
+  const auth = cbs.getAuthStatus ? cbs.getAuthStatus() : { signedIn: false, nickname: "" };
+  const isSignedIn = Boolean(auth && auth.signedIn);
+  const displayNick = (auth && auth.nickname) || "Profile";
+  const signOutLabel = t("homeAuthSignOutBtn") || `🚪 ${t("rankedSignOutBtn") || "로그아웃"}`;
+  const signInLabel = t("homeLoginBtn") || "🔐 로그인";
+
   const authBtn = document.getElementById("btnHomeAuth");
   if (authBtn) {
-    const auth = cbs.getAuthStatus ? cbs.getAuthStatus() : { signedIn: false, nickname: "" };
-    if (auth && auth.signedIn) {
-      authBtn.textContent = `👤 ${auth.nickname || "Profile"}`;
+    if (isSignedIn) {
+      authBtn.textContent = `👤 ${displayNick} ▾`;
       authBtn.classList.add("signed-in");
     } else {
-      authBtn.textContent = t("homeLoginBtn");
+      authBtn.textContent = signInLabel;
       authBtn.classList.remove("signed-in");
+      setHomeAuthMenuOpen(false);
     }
     authBtn.title = t("homeLoginTip");
+  }
+
+  setTxt("homeAuthMenuName", displayNick);
+  setTxt("homeAuthMenuSub", t("homeAuthSignedInSub") || "Google");
+  setTxt("btnHomeAuthProfile", t("homeAuthProfileBtn") || "🏆 랭크 프로필 · 닉네임");
+  setTxt("btnHomeAuthSignOut", signOutLabel);
+
+  // Sync Settings Drawer account row (Practice view)
+  const settingsSignInBtn = document.getElementById("btnSettingsSignIn");
+  const settingsAuthUser = document.getElementById("settingsAuthUser");
+  const settingsAuthName = document.getElementById("settingsAuthName");
+  const settingsSignOutBtn = document.getElementById("btnSettingsSignOut");
+  if (settingsSignInBtn) {
+    settingsSignInBtn.textContent = signInLabel;
+    settingsSignInBtn.classList.toggle("hidden", isSignedIn);
+  }
+  if (settingsAuthUser) {
+    settingsAuthUser.classList.toggle("hidden", !isSignedIn);
+  }
+  if (settingsAuthName) {
+    settingsAuthName.textContent = `👤 ${displayNick}`;
+  }
+  if (settingsSignOutBtn) {
+    settingsSignOutBtn.textContent = signOutLabel;
   }
 
   const homeLangSel = document.getElementById("homeLangSelect");
@@ -388,7 +430,45 @@ export function initHomeUi(callbacks = {}) {
   });
 
   onClick("btnHomeGuide", () => cbs.onOpenGuide());
-  onClick("btnHomeAuth", () => cbs.onHomeAuthClick());
+  onClick("btnHomeAuth", () => {
+    const auth = cbs.getAuthStatus ? cbs.getAuthStatus() : { signedIn: false };
+    if (auth && auth.signedIn) {
+      const menu = document.getElementById("homeAuthMenu");
+      const isOpen = menu && !menu.classList.contains("hidden");
+      setHomeAuthMenuOpen(!isOpen);
+    } else {
+      setHomeAuthMenuOpen(false);
+      if (cbs.onHomeSignIn) cbs.onHomeSignIn();
+      else cbs.onHomeAuthClick();
+    }
+  });
+  onClick("btnHomeAuthProfile", () => {
+    setHomeAuthMenuOpen(false);
+    cbs.onHomeOpenProfile();
+  });
+  onClick("btnHomeAuthSignOut", async () => {
+    setHomeAuthMenuOpen(false);
+    await cbs.onHomeSignOut();
+    renderHomeUi();
+  });
+  onClick("btnSettingsSignIn", () => {
+    cbs.onHomeSignIn();
+  });
+  onClick("btnSettingsSignOut", async () => {
+    await cbs.onHomeSignOut();
+    renderHomeUi();
+  });
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("homeAuthWrap");
+    if (wrap && !wrap.contains(e.target)) {
+      setHomeAuthMenuOpen(false);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setHomeAuthMenuOpen(false);
+  });
+
   onClick("btnHomeTheme", () => {
     cbs.onToggleTheme();
     renderHomeUi();

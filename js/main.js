@@ -65,6 +65,7 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
+  handleGoogleSignInClick, handleGoogleSignOutClick,
 } from "./ranked.js?v=20261129zg";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
@@ -106,7 +107,7 @@ import {
 import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zg";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
-} from "./home-ui.js?v=20261129zi";
+} from "./home-ui.js?v=20261129zj";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -2955,14 +2956,20 @@ initHomeUi({
   },
   onOpenGuide: () => openTour(0, "guide"),
   onHomeAuthClick: () => {
-    if (isOfficialRankedSignedIn()) {
-      setAppView("practice");
-      closePracticeOverlaysForModeSwitch();
-      toggleRankedBar(true);
-      syncToolsMenuBadge();
-    } else {
-      document.getElementById("btnRankedGoogleSignIn")?.click();
-    }
+    handleGoogleSignInClick();
+  },
+  onHomeSignIn: () => {
+    setSettingsDrawerOpen(false);
+    handleGoogleSignInClick();
+  },
+  onHomeSignOut: async () => {
+    await handleGoogleSignOutClick();
+  },
+  onHomeOpenProfile: () => {
+    setAppView("practice");
+    closePracticeOverlaysForModeSwitch();
+    toggleRankedBar(true);
+    syncToolsMenuBadge();
   },
   getAuthStatus: () => ({
     signedIn: isOfficialRankedSignedIn(),
