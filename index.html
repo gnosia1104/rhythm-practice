@@ -326,8 +326,7 @@
     <div class="ed-row ed-head-row">
       <div class="group">
         <strong id="lblEdTitle">✏️ 커스텀 악보 에디터</strong>
-        <span class="pro-tag">PRO</span>
-        <span class="pro-preview-pill">🎁 무료 체험 중</span>
+        <span class="beta-tag">BETA</span>
       </div>
       <div class="ed-head-actions">
         <button id="btnEdDemo" type="button" title="작성한 악보 미리듣기">🔊 듣기</button>
@@ -373,10 +372,10 @@
     <span id="edMsg" class="ed-msg">마디의 박자를 클릭한 뒤 리듬 패턴을 찍어 나만의 악보를 만들고 링크로 공유하세요 (서버 없이 URL에 저장됨).</span>
   </div>
 
-  <!-- Special Training PRO Drawer (hidden unless user clicks 🧪 특수훈련) -->
+  <!-- Special Training BETA Drawer (hidden unless user clicks 🧪 특수훈련) -->
   <div id="drillBar" class="drill-bar hidden">
     <div class="drill-row">
-      <strong><span id="lblDrillTitle">🧪 특수 훈련</span> <span class="pro-tag">PRO</span> <span class="pro-preview-pill">🎁 무료 체험 중</span></strong>
+      <strong><span id="lblDrillTitle">🧪 특수 훈련</span> <span class="beta-tag">BETA</span></strong>
       <label class="group">
         <span id="lblGapClick" class="label">🔇 갭 클릭</span>
         <select id="gapClickSelect" title="일부 마디 메트로놈 음소거 (내적 박자 훈련)">
@@ -415,7 +414,7 @@
       <div class="group">
         <strong id="lblPitchTitle">🎼 음정 초견</strong>
         <span class="pro-tag">PRO</span>
-        <span class="pro-preview-pill">🎁 무료 체험 중</span>
+        <span class="pro-preview-pill">🧪 베타 · 무료 체험 중</span>
         <button id="btnPitchToggle" type="button">🎼 음정 OFF</button>
         <button id="btnPitchFreeMode" type="button" title="박자 없이 한 음씩 천천히 누르며 음정 초견 연습 (자유 템포 ↔ 박자 연동)">⏱ 박자 연동</button>
       </div>
@@ -574,8 +573,7 @@
     <div class="endless-head">
       <div class="group">
         <strong id="lblEndlessTitle">♾️ 엔드리스 서바이벌</strong>
-        <span class="pro-tag">PRO</span>
-        <span class="pro-preview-pill">🎁 무료 체험 중</span>
+        <span class="beta-tag">BETA</span>
       </div>
       <button id="btnEndlessClose" type="button" class="cal-close" title="엔드리스 종료">✕</button>
     </div>
@@ -676,7 +674,7 @@
       <div class="group">
         <strong id="lblDiagTitle">📊 개인 연주 애널리틱스</strong>
         <span class="pro-tag">PRO</span>
-        <span class="pro-preview-pill">🎁 무료 체험 중</span>
+        <span class="pro-preview-pill">🧪 베타 · 무료 체험 중</span>
         <span id="diagSummaryStats" class="diag-summary">누적 0회 · 0노트</span>
       </div>
       <div class="group">
@@ -999,7 +997,7 @@
   </div>
 
   <div class="settings-body">
-    <div id="proDrawerNote" class="pro-drawer-note">✨ PRO 기능은 현재 모두 무료로 미리 체험할 수 있습니다.</div>
+    <div id="proDrawerNote" class="pro-drawer-note">✨ PRO 기능(음정 초견 · 연주 분석)을 포함한 모든 베타 기능을 현재 무료로 체험할 수 있습니다.</div>
     <!-- Section 1: Score -->
     <section id="settingsSecScore" class="settings-section">
       <h3 id="lblSettingsSecScore" class="settings-sec-title">🎼 악보</h3>
@@ -1027,8 +1025,8 @@
         <button id="btnStaccato" type="button" title="스타카토(.) 역서스테인 훈련 ON/OFF (단축키 C)">• 스타카토 OFF</button>
       </div>
       <div class="settings-grid-2">
-        <button id="btnPitchBeta" type="button" title="전 조표(♭/♯) 5선보 음정 초견 (PRO · 무료 체험 중)"><span id="btnPitchText">🎼 음정 초견</span><span class="pro-tag">PRO</span></button>
-        <button id="btnEditor" type="button" title="커스텀 악보 에디터 (PRO · 무료 체험 중)"><span id="btnEditorText">✏️ 에디터</span><span class="pro-tag">PRO</span></button>
+        <button id="btnPitchBeta" type="button" title="전 조표(♭/♯) 5선보 음정 초견 (PRO · 베타 무료 체험 중)"><span id="btnPitchText">🎼 음정 초견</span><span class="pro-tag">PRO</span><span class="beta-tag">BETA</span></button>
+        <button id="btnEditor" type="button" title="커스텀 악보 에디터 (무료 · 베타)"><span id="btnEditorText">✏️ 에디터</span><span class="beta-tag">BETA</span></button>
       </div>
     </section>
 
@@ -1061,9 +1059,9 @@
         <button id="btnBeatNums" type="button" title="마디 위 박자 번호 표기 (단축키 B)">박자표기 OFF</button>
         <button id="btnCursor" type="button" title="입문용 악보 진행 커서 표시 ON/OFF (단축키 V)">커서 OFF</button>
         <button id="btnBlindGrade" type="button" title="채점 시점 전환: 즉시 / 완료후 (단축키 G)">채점: 즉시</button>
-        <button id="btnDrill" type="button" title="특수 훈련 (갭 클릭 · 시야 방해 · BPM 러쉬 · PRO 무료 체험 중)"><span id="btnDrillText">🧪 특수훈련</span><span class="pro-tag">PRO</span></button>
-        <button id="btnEndless" type="button" class="endless-btn settings-span-2" title="2줄 교차 무한 초견 서바이벌 모드 (PRO · 무료 체험 중)"><span id="btnEndlessText">♾️ 엔드리스 OFF</span><span class="pro-tag">PRO</span></button>
-        <button id="btnSuddenDeath" type="button" class="settings-span-2" title="3미스 시 즉시 탈락 서든데스 모드 (PRO · 무료 체험 중)"><span id="btnSuddenDeathText">💀 서든데스 (3미스) OFF</span><span class="pro-tag">PRO</span></button>
+        <button id="btnDrill" type="button" title="특수 훈련 (갭 클릭 · 시야 방해 · BPM 러쉬 · 무료 베타)"><span id="btnDrillText">🧪 특수훈련</span><span class="beta-tag">BETA</span></button>
+        <button id="btnEndless" type="button" class="endless-btn settings-span-2" title="2줄 교차 무한 초견 서바이벌 모드 (무료 베타)"><span id="btnEndlessText">♾️ 엔드리스 OFF</span><span class="beta-tag">BETA</span></button>
+        <button id="btnSuddenDeath" type="button" class="settings-span-2" title="3미스 시 즉시 탈락 서든데스 모드 (무료 베타)"><span id="btnSuddenDeathText">💀 서든데스 (3미스) OFF</span><span class="beta-tag">BETA</span></button>
       </div>
     </section>
 
@@ -1076,7 +1074,7 @@
         <button id="btnDailyPlus" type="button" class="daily-plus-btn" title="오늘의 변박·고급 데일리+ 챌린지">🔥 데일리+</button>
         <button id="btnRoom" type="button" class="room-btn" title="실시간 멀티플레이어 방 대결">⚔️ 방 대결</button>
         <button id="btnLeaderboard" type="button" title="데일리 · 엔드리스 · 랭크 매치 글로벌 랭킹"><span id="btnLbText">🏆 리더보드</span></button>
-        <button id="btnDiagnostics" type="button" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 분석 (PRO · 무료 체험 중)"><span id="btnDiagText">📊 연주 분석</span><span class="pro-tag">PRO</span></button>
+        <button id="btnDiagnostics" type="button" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 분석 (PRO · 베타 무료 체험 중)"><span id="btnDiagText">📊 연주 분석</span><span class="pro-tag">PRO</span><span class="beta-tag">BETA</span></button>
         <button id="btnAchievements" type="button" title="달성 과제 · 칭호"><span id="btnAchText">🏅 도전과제</span> <span id="achCountBadge" class="tools-badge">0/24</span></button>
         <button id="btnSettingsOpenLog" type="button" class="settings-span-2">📋 최근 연습 기록</button>
       </div>
