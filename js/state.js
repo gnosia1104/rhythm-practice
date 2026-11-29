@@ -53,6 +53,8 @@ export const app = {
   startAudioT: 0,
   activeSustainTgt: null,
   activeKeyStac: null,
+  activeKeySustain: null,
+  heldKeyCodes: new Set(),
   activeMidiSustain: null,
   extraHits: 0,
   keyExtraHits: 0,

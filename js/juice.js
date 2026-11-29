@@ -64,7 +64,8 @@ export function onJuiceHit({ tier = "tight", isGhost = false, pitchBad = false, 
     juiceState.combo += 1;
     if (juiceState.combo > juiceState.maxCombo) juiceState.maxCombo = juiceState.combo;
     renderComboBadge(true);
-    if (shouldPlayHitSfx(source)) playKeyHitSfx(isGhost ? "ghost" : tier);
+    // Normal KEY hits use sustained hold synth tone (startKeyHoldTone); keep crisp percussive SFX for ghost/PAD/MIDI
+    if (shouldPlayHitSfx(source) && (isGhost || source !== "KEY")) playKeyHitSfx(isGhost ? "ghost" : tier);
   } else {
     juiceState.combo = 0;
     renderComboBadge(false);

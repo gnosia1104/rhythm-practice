@@ -92,6 +92,7 @@ export async function ensureAudioCtxReady() {
 }
 
 export function stopScheduledAudio() {
+  stopAllKeyHoldTones();
   for (const node of scheduledNodes) {
     try { node.stop(); } catch (_) {}
     try { node.disconnect(); } catch (_) {}
@@ -100,6 +101,71 @@ export function stopScheduledAudio() {
 }
 
 let clickMasterGain = null;
+let activeKeyVoice = null; // { code, osc, sub, gain, filter }
+
+export function startKeyHoldTone(code, freq = 146.83) {
+  const ctx = ensureAudioCtx();
+  if (!ctx || ctx.state !== "running") return;
+  if (app && (!app.hitSfxOn || app.audioOn || app.pitchMode)) return;
+
+  // Monophonic clean cut of any previous held key voice (snappy for alternating J/K patterns)
+  stopAllKeyHoldTones();
+
+  const now = ctx.currentTime + 0.001;
+  const volScale = Math.max(0.25, Math.min(1.5, ((app && app.clickVol) || 100) / 100));
+
+  const osc = ctx.createOscillator();
+  const sub = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  // Warm plucked electric-bass / Rhodes timbre: crisp attack + smooth comfortable sustain
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq, now);
+  sub.type = "sine";
+  sub.frequency.setValueAtTime(freq * 0.5, now);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1150, now);
+  filter.frequency.exponentialRampToValueAtTime(460, now + 0.14);
+  filter.Q.setValueAtTime(0.8, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.22 * volScale, now + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.13 * volScale, now + 0.11);
+
+  osc.connect(filter);
+  sub.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  sub.start(now);
+
+  activeKeyVoice = { code, osc, sub, gain, filter };
+}
+
+export function stopKeyHoldTone(code = null) {
+  if (!activeKeyVoice) return;
+  if (code !== null && activeKeyVoice.code !== code) return;
+  const v = activeKeyVoice;
+  activeKeyVoice = null;
+  const ctx = audioCtx;
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    v.gain.gain.cancelScheduledValues(now);
+    const cur = Math.max(0.0001, v.gain.gain.value || 0.001);
+    v.gain.gain.setValueAtTime(cur, now);
+    v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+    v.osc.stop(now + 0.028);
+    v.sub.stop(now + 0.028);
+  } catch (_) {}
+}
+
+export function stopAllKeyHoldTones() {
+  stopKeyHoldTone(null);
+}
 
 export function getClickMasterGain(ctx) {
   if (!clickMasterGain || clickMasterGain.context !== ctx) {

@@ -84,9 +84,10 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   // Logarithmic BPM curve: musical groove focus (no reward for sloppy 180 BPM farming, no penalty for slow 40-60 BPM)
   const bpmMult = 1 + 0.28 * Math.log(Math.max(60, c.bpm || 60) / 60);
 
+  const isKey = (c.inputMode === "KEY");
   const isAudio = (c.inputMode === "AUDIO" || c.inputMode === "BOTH");
   const isMidi = (c.inputMode === "MIDI" || Boolean(app.midiOn));
-  const hasSustainMode = isAudio || isMidi;
+  const hasSustainMode = isKey || isAudio || isMidi;
   let modMult = 1.0;
   const modTags = [];
   if (c.showBeatNums) { modMult *= 0.94; modTags.push("+B ×0.94"); }

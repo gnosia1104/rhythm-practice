@@ -98,7 +98,7 @@ import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } fr
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261129e";
-import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129s";
+import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129u";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -152,6 +152,8 @@ function resetTargets() {
   }
   app.activeSustainTgt = null;
   app.activeKeyStac = null;
+  app.activeKeySustain = null;
+  app.heldKeyCodes.clear();
   app.activeMidiSustain = null;
   app.extraHits = 0;
   app.keyExtraHits = 0;
@@ -324,6 +326,8 @@ function stopRun(fromRoom = false) {
   }
   abortActiveRunTracking("stop");
   stopScheduledAudio();
+  app.activeKeySustain = null;
+  app.heldKeyCodes.clear();
   if (app.endlessMode) {
     if (endlessState.survivedBars > 0) saveEndlessBest(endlessState.survivedBars);
     buildEndlessPreviewPhrase();
@@ -463,6 +467,53 @@ function updateMidiSustainAndRests(elapsed) {
   }
 }
 
+function closeKeySustain(releaseElapsed, stillHeld = false) {
+  if (!app.activeKeySustain) return;
+  const { tgt } = app.activeKeySustain;
+  app.activeKeySustain = null;
+  if (!tgt || tgt.sustainDone) return;
+  if (tgt.hasRestAfter && releaseElapsed > tgt.endSec) {
+    tgt.bleedMs = Math.max(tgt.bleedMs || 0, (releaseElapsed - tgt.endSec) * 1000);
+  }
+  closeSustainTarget(tgt, releaseElapsed, stillHeld);
+}
+
+function updateKeySustainAndRests(elapsed) {
+  if (app.state !== "PLAY" || !app.keyOn) return;
+  if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone) {
+    const { tgt, code } = app.activeKeySustain;
+    const isHeld = app.heldKeyCodes.has(code);
+    const restDurSec = Math.max(0, tgt.restEndSec - tgt.endSec);
+    const monitorEndSec = tgt.art === "ghost"
+      ? Math.min(tgt.endSec + 0.06, tgt.hitTimeSec + 0.24)
+      : (tgt.hasRestAfter
+        ? Math.min(tgt.restEndSec - 0.02, tgt.endSec + Math.min(0.32, Math.max(0.18, restDurSec * 0.8)))
+        : tgt.endSec + 0.04);
+    if (!isHeld) {
+      closeKeySustain(elapsed, false);
+    } else if (elapsed >= monitorEndSec) {
+      closeKeySustain(elapsed, true);
+    }
+  }
+  if (app.heldKeyCodes.size > 0) {
+    for (const rst of (app.phrase.rests || [])) {
+      if (rst.error) continue;
+      const restDur = rst.endSec - rst.timeSec;
+      if (restDur < 0.14) continue;
+      const graceStart = rst.timeSec + Math.min(0.10, restDur * 0.30);
+      if (elapsed >= graceStart && elapsed <= rst.endSec) {
+        rst.error = true;
+        rst.passed = false;
+        rst.errorKind = "RING";
+        if (!app.blindGrade) {
+          setHitBadge("[KEY] REST ERR !", "err");
+          app.dirtyScore = true;
+        }
+      }
+    }
+  }
+}
+
 function closeKeyStaccato(releaseElapsed) {
   if (!app.activeKeyStac) return;
   const { tgt } = app.activeKeyStac;
@@ -550,6 +601,9 @@ function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null, played
     if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) {
       closeMidiSustain(elapsed, false);
     }
+    if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone) {
+      closeKeySustain(elapsed, false);
+    }
     if (app.activeKeyStac) {
       closeKeyStaccato(elapsed);
     }
@@ -609,13 +663,20 @@ function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null, played
         best.sustainDone = true;
         artBadgeOverride = { text: `[KEY] NOT GHOST !`, cls: "err" };
       } else if (best.art === "staccato") {
-        if (keyCode) {
+        if (keyCode && app.heldKeyCodes.has(keyCode)) {
+          app.activeKeySustain = { tgt: best, code: keyCode };
+        } else if (keyCode) {
           app.activeKeyStac = { tgt: best, code: keyCode };
         } else {
           // Touch pad tap is inherently short staccato
           best.sustainStatus = "OK";
           best.sustainRatio = 0.32;
           best.sustainDone = true;
+        }
+      } else if (source === "KEY" && keyCode && app.heldKeyCodes.has(keyCode)) {
+        // Full KEY hold sustain & rest-release grading (matches MIDI/Audio rules!)
+        if (best.durSec >= 0.30 || (best.hasRestAfter && (best.restEndSec - best.endSec) >= 0.18)) {
+          app.activeKeySustain = { tgt: best, code: keyCode };
         }
       }
       // Pitch BETA: QWERTY piano / MIDI keyboard input grades pitch class immediately (octave-agnostic!)
@@ -707,9 +768,14 @@ function finalizeRun() {
     const endElapsed = getAudioCtx().currentTime - app.startAudioT;
     closeMidiSustain(endElapsed, midiIn.heldNotes.has(app.activeMidiSustain.note));
   }
+  if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone && getAudioCtx()) {
+    const endElapsed = (getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT;
+    closeKeySustain(endElapsed, app.heldKeyCodes.has(app.activeKeySustain.code));
+  }
   if (app.activeKeyStac && getAudioCtx()) {
     closeKeyStaccato((getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT);
   }
+  app.heldKeyCodes.clear();
   for (const rst of (app.phrase.rests || [])) {
     if (!rst.error) rst.passed = true;
   }
@@ -1621,6 +1687,9 @@ function frame() {
       if (app.state === "PLAY" && app.midiOn) {
         updateMidiSustainAndRests(elapsed);
       }
+      if (app.state === "PLAY" && app.keyOn) {
+        updateKeySustainAndRests(elapsed);
+      }
       if (app.state === "PLAY" && rankedState.activeGhost) {
         updateLiveGhostHud(elapsed);
       }
@@ -2356,6 +2425,7 @@ initKeyboard({
   prevTourStep,
   recordCalibrationTap,
   handleHit,
+  closeKeySustain,
   closeKeyStaccato,
   isRoomCountingDown,
   isRankedCountdown,

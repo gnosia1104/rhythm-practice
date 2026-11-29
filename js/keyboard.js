@@ -2,7 +2,7 @@
 // Zero overlap with Pitch Sight-Reading QWERTY piano keys (Q..P / 1..0).
 import { app, audioIn, tourState, tripletsAllowed } from "./state.js";
 import { TIME_SIG_OPTIONS, BAR_OPTIONS } from "./rhythm.js";
-import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
+import { getAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone, stopAllKeyHoldTones } from "./audio-out.js";
 import { t } from "./i18n.js";
 
 const KEY_LIGHT_STORAGE_KEY = "rhythm_practice_key_light_v1";
@@ -101,6 +101,11 @@ export function initKeyboard(cbs) {
   }
   window.addEventListener("blur", () => {
     clearKeyCheckLights();
+    app.heldKeyCodes.clear();
+    stopAllKeyHoldTones();
+    if (app.activeKeySustain && getAudioCtx()) {
+      cbs.closeKeySustain((getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT, false);
+    }
   });
 
   window.addEventListener("keydown", (e) => {
@@ -132,6 +137,7 @@ export function initKeyboard(cbs) {
     if (app.pitchMode) {
       if (cbs.PITCH_KEY_MAP.has(code)) {
         e.preventDefault();
+        if (app.state === "COUNTIN" || app.state === "PLAY") app.heldKeyCodes.add(code);
         cbs.triggerPitchPianoKey(cbs.PITCH_KEY_MAP.get(code));
         return;
       }
@@ -148,6 +154,10 @@ export function initKeyboard(cbs) {
         cbs.recordCalibrationTap(getAudioCtx().currentTime, "KEY");
       } else if (app.state === "COUNTIN" || app.state === "PLAY") {
         if (app.keyOn && getAudioCtx()) {
+          if (hitKind === "NORMAL") {
+            app.heldKeyCodes.add(code);
+            startKeyHoldTone(code);
+          }
           cbs.handleHit(getAudioCtx().currentTime - app.keyLatencyMs / 1000, "KEY", hitKind, code);
         }
       } else if (app.state === "READY") {
@@ -237,9 +247,14 @@ export function initKeyboard(cbs) {
 
   window.addEventListener("keyup", (e) => {
     if (keyCheckOn) setShortcutKbdLit(e.code, false);
+    app.heldKeyCodes.delete(e.code);
+    stopKeyHoldTone(e.code);
     if (cbs.PITCH_KEY_MAP.has(e.code)) {
       const kEl = document.querySelector(`#pitchPiano [data-code="${e.code}"]`);
       if (kEl) kEl.classList.remove("pressed");
+    }
+    if (app.activeKeySustain && app.activeKeySustain.code === e.code && getAudioCtx()) {
+      cbs.closeKeySustain((getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT, false);
     }
     if (app.activeKeyStac && app.activeKeyStac.code === e.code && getAudioCtx()) {
       cbs.closeKeyStaccato((getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT);
