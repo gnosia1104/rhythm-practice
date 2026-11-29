@@ -66,7 +66,7 @@
   "description": "Free zero-install browser rhythm game and music sight-reading trainer for both rhythm gamers and musicians. Compete in 1v1 Ranked matches across 12 tiers, Daily Challenges, Endless Survival, and Live Rooms, or plug in a MIDI controller or real instrument for millisecond attack, sustain, and rest-mute grading in EN/KO/JA/ES."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261129r" />
+<link rel="stylesheet" href="css/styles.css?v=20261129s" />
 <script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
@@ -880,53 +880,8 @@
             <span class="sc-chip"><kbd>/</kbd> 입력모드</span>
           </div>
           <div class="footer-details-btns">
-            <button id="btnKeyCheckToggle" type="button" class="footer-toggle-btn footer-keycheck-btn" aria-pressed="false">💡 키 입력 확인</button>
+            <button id="btnKeyCheckToggle" type="button" class="footer-toggle-btn footer-keycheck-btn active" aria-pressed="true">💡 키 점등 ON</button>
             <button id="btnFooterShortcutTour" type="button" class="footer-toggle-btn footer-sc-btn">⌨️ 단축키 투어</button>
-          </div>
-        </div>
-        <div id="keyCheckPanel" class="keycheck-panel hidden" aria-live="polite">
-          <div class="kc-head">
-            <span id="kcLed" class="kc-led" aria-hidden="true"></span>
-            <span id="kcStatus" class="kc-status">키를 누르면 불이 켜지고 떼면 꺼집니다 (테스트 중 단축키 자동 잠금)</span>
-            <span id="kcMeta" class="kc-meta">0</span>
-          </div>
-          <div class="kc-rows">
-            <div class="kc-group">
-              <span id="lblKcRhythm" class="kc-grp-lbl">리듬</span>
-              <span class="kc-key kc-rhythm" data-kc-code="Space">Space</span>
-              <span class="kc-key kc-rhythm" data-kc-code="KeyJ">J</span>
-              <span class="kc-key kc-rhythm" data-kc-code="KeyK">K</span>
-              <span class="kc-key kc-ghost" data-kc-code="KeyF">F</span>
-              <span class="kc-key kc-ghost" data-kc-code="KeyD">D</span>
-            </div>
-            <div class="kc-group">
-              <span id="lblKcCtrl" class="kc-grp-lbl">조작</span>
-              <span class="kc-key kc-ctrl" data-kc-code="Enter">Enter</span>
-              <span class="kc-key kc-ctrl" data-kc-code="KeyA">A</span>
-              <span class="kc-key kc-ctrl" data-kc-code="Escape">Esc</span>
-              <span class="kc-key kc-ctrl" data-kc-code="KeyN">N</span>
-              <span class="kc-key kc-ctrl" data-kc-code="KeyH">H</span>
-              <span class="kc-key kc-ctrl" data-kc-code="Slash">/</span>
-            </div>
-            <div class="kc-group">
-              <span id="lblKcPitch" class="kc-grp-lbl">음정</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyQ">Q</span>
-              <span class="kc-key kc-pitch kc-sharp" data-kc-code="Digit2">2</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyW">W</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyE">E</span>
-              <span class="kc-key kc-pitch kc-sharp" data-kc-code="Digit4">4</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyR">R</span>
-              <span class="kc-key kc-pitch kc-sharp" data-kc-code="Digit5">5</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyT">T</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyY">Y</span>
-              <span class="kc-key kc-pitch kc-sharp" data-kc-code="Digit7">7</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyU">U</span>
-              <span class="kc-key kc-pitch kc-sharp" data-kc-code="Digit8">8</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyI">I</span>
-              <span class="kc-key kc-pitch kc-sharp" data-kc-code="Digit9">9</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyO">O</span>
-              <span class="kc-key kc-pitch" data-kc-code="KeyP">P</span>
-            </div>
           </div>
         </div>
         <div id="legendLine">
@@ -1062,7 +1017,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129r"></script>
+<script type="module" src="js/main.js?v=20261129s"></script>
 </body>
 </html>
 

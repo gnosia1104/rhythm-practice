@@ -2413,153 +2413,31 @@ button.active .beta-tag {
   font-weight: 700;
 }
 
-.keycheck-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 9px 11px;
-  border-radius: 9px;
-  background: rgba(24, 24, 27, 0.035);
-  border: 1px solid var(--border);
-}
-
-.kc-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-}
-
-.kc-led {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: #d4d4d8;
-  border: 1px solid #a1a1aa;
-  flex-shrink: 0;
-  transition: background-color 0.04s, box-shadow 0.04s, border-color 0.04s;
-}
-
-.kc-led.is-on {
-  background: #22c55e;
-  border-color: #16a34a;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28), 0 0 10px rgba(34, 197, 94, 0.75);
-}
-
-.kc-status {
-  flex: 1 1 auto;
-  font-weight: 600;
-  color: var(--ink);
-  min-width: 0;
-}
-
-.kc-meta {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.kc-rows {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-}
-
-.kc-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
-.kc-grp-lbl {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--muted);
-  margin-right: 2px;
-}
-
-.kc-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: #ffffff;
-  border: 1px solid #d4d4d8;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: #3f3f46;
-  user-select: none;
+.tap-hint kbd {
   transition: background-color 0.04s, border-color 0.04s, color 0.04s, box-shadow 0.04s, transform 0.04s;
 }
 
-.kc-key::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: #d4d4d8;
-  flex-shrink: 0;
-  transition: background-color 0.04s, box-shadow 0.04s;
-}
-
-.kc-key.kc-sharp {
-  background: #f4f4f5;
-}
-
-.kc-key.is-lit {
+.tap-hint kbd.kbd-lit {
   transform: translateY(1px);
-  color: #ffffff;
+  color: #ffffff !important;
 }
 
-.kc-key.kc-rhythm.is-lit {
-  background: #16a34a;
-  border-color: #15803d;
-  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35), 0 0 10px rgba(34, 197, 94, 0.45);
-}
-.kc-key.kc-rhythm.is-lit::before {
-  background: #bbf7d0;
-  box-shadow: 0 0 6px #ffffff;
+.tap-hint kbd.kbd-lit-rhythm {
+  background: #16a34a !important;
+  border-color: #15803d !important;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35), 0 0 10px rgba(34, 197, 94, 0.55) !important;
 }
 
-.kc-key.kc-ghost.is-lit {
-  background: #d97706;
-  border-color: #b45309;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 0 10px rgba(245, 158, 11, 0.45);
-}
-.kc-key.kc-ghost.is-lit::before {
-  background: #fef3c7;
-  box-shadow: 0 0 6px #ffffff;
+.tap-hint kbd.kbd-lit-ghost {
+  background: #d97706 !important;
+  border-color: #b45309 !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 0 10px rgba(245, 158, 11, 0.55) !important;
 }
 
-.kc-key.kc-ctrl.is-lit {
-  background: #2563eb;
-  border-color: #1d4ed8;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35), 0 0 10px rgba(59, 130, 246, 0.45);
-}
-.kc-key.kc-ctrl.is-lit::before {
-  background: #bfdbfe;
-  box-shadow: 0 0 6px #ffffff;
-}
-
-.kc-key.kc-pitch.is-lit {
-  background: #0d9488;
-  border-color: #0f766e;
-  box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.35), 0 0 10px rgba(20, 184, 166, 0.45);
-}
-.kc-key.kc-pitch.is-lit::before {
-  background: #ccfbf1;
-  box-shadow: 0 0 6px #ffffff;
+.tap-hint kbd.kbd-lit-ctrl {
+  background: #2563eb !important;
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35), 0 0 10px rgba(59, 130, 246, 0.55) !important;
 }
 
 @media (max-width: 640px) {
@@ -5298,23 +5176,6 @@ html[data-theme="night"] .sheet-paper .footer-keycheck-btn {
   background-color: #e3ddd0;
   border-color: #c7bfb0;
   color: #3f3a34;
-}
-
-html[data-theme="night"] .sheet-paper .keycheck-panel {
-  background: rgba(23, 23, 23, 0.05);
-  border-color: #d2cbbd;
-}
-
-html[data-theme="night"] .sheet-paper .kc-key {
-  background: #f3eee4;
-  border-color: #cbc4b6;
-  color: #292524;
-}
-html[data-theme="night"] .sheet-paper .kc-key.kc-sharp {
-  background: #e7e1d4;
-}
-html[data-theme="night"] .sheet-paper .kc-key.is-lit {
-  color: #ffffff;
 }
 
 html[data-theme="night"] .sheet-paper .tap-hint kbd {

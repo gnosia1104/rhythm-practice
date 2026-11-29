@@ -98,7 +98,7 @@ import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } fr
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261129e";
-import { initKeyboard, setKeyCheckActive, syncKeyCheckLanguage } from "./keyboard.js?v=20261129p";
+import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129s";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -2041,7 +2041,6 @@ if (btnFooterToggle && footerDetails) {
     footerDetails.classList.toggle("hidden", !willOpen);
     btnFooterToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
     btnFooterToggle.textContent = willOpen ? t("footerToggleClose") : t("footerToggleOpen");
-    if (!willOpen) setKeyCheckActive(false);
   });
 }
 
