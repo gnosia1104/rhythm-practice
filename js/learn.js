@@ -2,7 +2,7 @@
 import { ensureAudioCtx, scheduleBassNote, scheduleGhostNote, scheduleClick, stopScheduledAudio } from "./audio-out.js";
 import { el, drawBassClef, drawTrebleClef, drawNotehead, drawRest, drawFlag } from "./engraver.js?v=20261128af";
 import { JAZZ_KEYS, BASS_FLAT_SIG_POS, TREBLE_FLAT_SIG_POS, FLAT_PC_NAMES, getKeySignatureAcc, spellBassMidi, midiToFreq } from "./pitch-gen.js";
-import { comparePitchClass } from "./pitch-detect.js";
+import { comparePitchClass } from "./pitch-detect.js?v=20261129zp";
 import { registerMidiCallbacks, startMidiInput, stopMidiInput, midiIn } from "./midi-in.js";
 
 // Solfege names for KO/JA/ES readability alongside English note names

@@ -76,7 +76,7 @@
 }
 </script>
 <link rel="stylesheet" href="css/base.css?v=20261129zd" />
-<link rel="stylesheet" href="css/editor-audio.css?v=20261129zd" />
+<link rel="stylesheet" href="css/editor-audio.css?v=20261129zp" />
 <link rel="stylesheet" href="css/sheet-dock.css?v=20261129ze" />
 <link rel="stylesheet" href="css/drills-pitch.css?v=20261129zd" />
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
@@ -286,6 +286,7 @@
       <div id="meterThr" class="meter-thr"></div>
     </div>
     <span id="audioLevelText" class="audio-level">무음</span>
+    <span id="audioPitchReadout" class="audio-pitch-pill" title="실시간 감지 음정 (저음 E1/B0 포함)">🎵 —</span>
     <label class="group">
       <span id="lblGain" class="label">게인</span>
       <input id="gainSlider" type="range" min="1" max="20" step="1" value="2" style="width:68px" />
@@ -1072,7 +1073,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129zo"></script>
+<script type="module" src="js/main.js?v=20261129zp"></script>
 </body>
 </html>
 

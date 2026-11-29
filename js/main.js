@@ -20,9 +20,9 @@ import {
 import {
   registerAudioInCallbacks, populateAudioDevices, populateChannelSelect, startAudioInput, stopAudioInput,
   closeSustainTarget, schedulePitchCheck,
-} from "./audio-in.js?v=20261129w";
+} from "./audio-in.js?v=20261129zp";
 import { JAZZ_KEYS, getRelativeDegreeName } from "./pitch-gen.js";
-import { comparePitchClass } from "./pitch-detect.js";
+import { comparePitchClass } from "./pitch-detect.js?v=20261129zp";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
 } from "./midi-in.js";
