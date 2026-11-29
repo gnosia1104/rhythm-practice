@@ -14,6 +14,7 @@
 <link rel="alternate" hreflang="en" href="https://gnosia1104.github.io/rhythm-practice/" />
 <link rel="alternate" hreflang="ko" href="https://gnosia1104.github.io/rhythm-practice/ko/" />
 <link rel="alternate" hreflang="ja" href="https://gnosia1104.github.io/rhythm-practice/ja/" />
+<link rel="alternate" hreflang="es" href="https://gnosia1104.github.io/rhythm-practice/es/" />
 <link rel="alternate" hreflang="x-default" href="https://gnosia1104.github.io/rhythm-practice/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Rhythm Sight-Reader" />
@@ -26,6 +27,7 @@
 <meta property="og:locale" content="en_US" />
 <meta property="og:locale:alternate" content="ko_KR" />
 <meta property="og:locale:alternate" content="ja_JP" />
+<meta property="og:locale:alternate" content="es_ES" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Rhythm Sight-Reader — Free Online Rhythm &amp; Pitch Sight-Reading Trainer" />
 <meta name="twitter:description" content="Free browser-based rhythm &amp; pitch sight-reading trainer with 6 levels, 5 meters, staccato/ghost grading, gap click, custom score editor, daily challenges &amp; audio interface input." />
@@ -62,7 +64,8 @@
   "description": "Free browser-based rhythm & pitch sight-reading trainer for musicians featuring 6 progressive levels, 5 time signatures, triplets, staccato, ghost notes, gap click metronome, custom score editor, daily challenges, and audio interface onset/sustain/rest grading."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261129i" />
+<link rel="stylesheet" href="css/styles.css?v=20261129j" />
+<script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
 <body>
@@ -75,10 +78,11 @@
     </div>
     <div class="top-bar-right">
       <button id="btnTopGuide" type="button" class="top-guide-btn" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
-      <select id="langSelect" class="lang-select" title="Language / 언어 / 言語">
+      <select id="langSelect" class="lang-select" title="Language / 언어 / 言語 / Idioma">
         <option value="ko">🌐 한국어</option>
         <option value="en">🌐 English</option>
         <option value="ja">🌐 日本語</option>
+        <option value="es">🌐 Español</option>
       </select>
     </div>
   </div>
@@ -207,6 +211,7 @@
             <div id="lblToolsSecUtil" class="tools-sec-lbl">보정 · 출력</div>
             <button id="btnSyncCal" type="button" role="menuitem" title="타이밍 지연 보정 (블루투스 이어폰 / 오디오 인터페이스)">⏱ 보정</button>
             <button id="btnPrint" type="button" role="menuitem" title="PDF 저장 / 인쇄">🖨 PDF</button>
+            <button id="btnDarkMode" type="button" role="menuitem" title="스튜디오 나이트 모드 (어두운 배경 + 저눈부심 악보)">🌙 다크 모드</button>
             <div class="tools-sep"></div>
             <div id="lblToolsSecHelp" class="tools-sec-lbl">안내</div>
             <a id="btnLearnPage" href="learn.html" class="tools-link" role="menuitem" title="오선보·낮은음자리표·음표 박자 기초 인터랙티브 학습 페이지 열기">📖 오선보·음표 기초</a>
@@ -968,6 +973,7 @@
         <button type="button" class="tour-lang-btn" data-tour-lang="ko">KO</button>
         <button type="button" class="tour-lang-btn" data-tour-lang="en">EN</button>
         <button type="button" class="tour-lang-btn" data-tour-lang="ja">JA</button>
+        <button type="button" class="tour-lang-btn" data-tour-lang="es">ES</button>
         <button id="btnTourClose" type="button" class="tour-close-btn" aria-label="Close">✕</button>
       </div>
     </div>
@@ -998,7 +1004,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129g"></script>
+<script type="module" src="js/main.js?v=20261129j"></script>
 </body>
 </html>
 

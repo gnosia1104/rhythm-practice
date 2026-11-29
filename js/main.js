@@ -65,7 +65,7 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261128ao";
+} from "./ranked.js?v=20261129j";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
@@ -1247,6 +1247,7 @@ function applyLanguage(lang) {
   document.getElementById("lblClickVol").textContent = t("lblClickVol");
   document.getElementById("btnPrint").textContent = t("btnPrint");
   document.getElementById("btnSyncCal").textContent = t("btnSyncCal");
+  syncThemeButton();
   document.getElementById("btnDaily").textContent = t("btnDaily");
   document.getElementById("btnDailyPlus").textContent = t("btnDailyPlus");
   document.getElementById("btnEditor").textContent = t("btnEditor");
@@ -1951,6 +1952,36 @@ document.getElementById("btnInMidi").addEventListener("click", async (e) => {
   await selectInputMode("MIDI");
 });
 document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+const THEME_STORAGE_KEY = "rhythm_practice_theme_v1";
+function isNightTheme() {
+  return document.documentElement.dataset.theme === "night";
+}
+function syncThemeButton() {
+  const btn = document.getElementById("btnDarkMode");
+  if (!btn) return;
+  const night = isNightTheme();
+  btn.textContent = night ? t("btnLightMode") : t("btnDarkMode");
+  btn.classList.toggle("active", night);
+}
+function applyTheme(night, persist = true) {
+  if (night) {
+    document.documentElement.dataset.theme = "night";
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+  if (persist) {
+    try { localStorage.setItem(THEME_STORAGE_KEY, night ? "night" : "light"); } catch (_) {}
+  }
+  syncThemeButton();
+}
+const btnDarkMode = document.getElementById("btnDarkMode");
+if (btnDarkMode) {
+  btnDarkMode.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    applyTheme(!isNightTheme(), true);
+  });
+}
 
 const btnFooterToggle = document.getElementById("btnFooterToggle");
 const footerDetails = document.getElementById("footerDetails");

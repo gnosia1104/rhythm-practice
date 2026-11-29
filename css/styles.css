@@ -4763,13 +4763,387 @@ button.primary.ranked-start-mode:hover:not(:disabled) {
   .ghost-hud-center { order: -1; }
 }
 
+/* =========================================================================
+   Studio Night Mode (Dark Desk/Toolbar/Panels + Warm Low-Glare Sheet Paper)
+   ========================================================================= */
+html[data-theme="night"] {
+  --desk-bg: #121418;
+  --paper-bg: #ebe6dc;
+  --panel-bg: #1b1f26;
+  --ink: #e5e7eb;
+  --muted: #9ca3af;
+  --border: #2e3440;
+  --accent: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+
+html[data-theme="night"] button,
+html[data-theme="night"] select {
+  background-color: #232832;
+  border-color: #343b48;
+  color: var(--ink);
+}
+
+html[data-theme="night"] select {
+  background-image: linear-gradient(45deg, transparent 50%, #9ca3af 50%), linear-gradient(135deg, #9ca3af 50%, transparent 50%);
+}
+
+html[data-theme="night"] button:hover:not(:disabled),
+html[data-theme="night"] select:hover:not(:disabled) {
+  background-color: #2c3340;
+  border-color: #475266;
+}
+
+html[data-theme="night"] button.primary {
+  background-color: #f8fafc;
+  color: #111827;
+  border-color: #f8fafc;
+}
+
+html[data-theme="night"] button.primary:hover:not(:disabled) {
+  background-color: #e2e8f0;
+  border-color: #e2e8f0;
+}
+
+html[data-theme="night"] button.active {
+  background-color: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+  border-color: #3b82f6;
+}
+
+html[data-theme="night"] button:disabled:hover {
+  background-color: #232832;
+  border-color: #343b48;
+}
+
+html[data-theme="night"] .top-guide-btn,
+html[data-theme="night"] .lang-select {
+  background-color: #1e232c;
+  border-color: #323946;
+  color: var(--ink);
+}
+
+html[data-theme="night"] .toolbar-row.secondary {
+  border-top-color: #272d38;
+}
+
+html[data-theme="night"] .bpm-stepper,
+html[data-theme="night"] .toolbar-row.secondary button.input-menu-btn {
+  background-color: #1e232c;
+  border-color: #343b48;
+}
+
+html[data-theme="night"] .bpm-lbl,
+html[data-theme="night"] .input-menu-prefix {
+  background-color: #262c37;
+  border-right-color: #343b48;
+  color: #9ca3af;
+}
+
+html[data-theme="night"] .bpm-step-btn {
+  background-color: #20252f;
+  color: #f1f5f9;
+}
+
+html[data-theme="night"] #btnBpmDown { border-right-color: #303744; }
+html[data-theme="night"] #btnBpmUp { border-left-color: #303744; }
+
+html[data-theme="night"] .bpm-step-btn:hover:not(:disabled) {
+  background-color: #2c3340;
+}
+
+html[data-theme="night"] .bpm-val {
+  background-color: #161a21;
+  color: #f8fafc;
+}
+
+html[data-theme="night"] .bpm-val:focus {
+  background-color: #1d2638;
+  color: #93c5fd;
+}
+
+html[data-theme="night"] .ranked-btn {
+  background-color: #232832;
+  border-color: #3b4252;
+  color: #f8fafc;
+}
+
+html[data-theme="night"] .ranked-mini-badge {
+  background: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+html[data-theme="night"] .status-strip {
+  background: rgba(27, 31, 38, 0.94);
+  border-color: #2e3440;
+}
+
+html[data-theme="night"] .led-ring {
+  background: #252b36;
+  border-color: #3b4352;
+}
+
+html[data-theme="night"] .led-core {
+  background: #4b5563;
+}
+
+html[data-theme="night"] .hit-badge {
+  background: #252b36;
+  color: #cbd5e1;
+}
+
+html[data-theme="night"] .hit-badge.tight { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+html[data-theme="night"] .hit-badge.warn  { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+html[data-theme="night"] .hit-badge.err   { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+html[data-theme="night"] .tools-dropdown {
+  background: #1e232c;
+  border-color: #343b48;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="night"] .tools-dropdown button,
+html[data-theme="night"] .tools-dropdown a.tools-link {
+  background: transparent;
+  border-color: transparent;
+  color: #e5e7eb;
+}
+
+html[data-theme="night"] .tools-dropdown button:hover:not(:disabled),
+html[data-theme="night"] .tools-dropdown a.tools-link:hover {
+  background: #2a313e;
+}
+
+html[data-theme="night"] .tools-dropdown button.active {
+  background: #f8fafc;
+  color: #111827;
+}
+
+html[data-theme="night"] .tools-dropdown .daily-btn.active,
+html[data-theme="night"] .tools-dropdown .daily-plus-btn.active,
+html[data-theme="night"] .tools-dropdown .room-btn.active {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+html[data-theme="night"] .tools-sep {
+  background: #2c3340;
+}
+
+html[data-theme="night"] .diff-dropdown .diff-grid-3 button,
+html[data-theme="night"] .diff-dropdown .diff-grid-2 button {
+  background: #252b36;
+  border-color: #343b48;
+  color: #e5e7eb;
+}
+
+html[data-theme="night"] .diff-dropdown .diff-grid-3 button.active,
+html[data-theme="night"] .diff-dropdown .diff-grid-2 button.active {
+  background: #f8fafc;
+  color: #111827;
+  border-color: #f8fafc;
+}
+
+html[data-theme="night"] .diff-vol-row {
+  background: #252b36;
+  border-color: #343b48;
+}
+
+/* Warm Low-Glare Sheet Paper: keep music notation crisp dark ink on warm ivory */
+html[data-theme="night"] .sheet-paper {
+  --ink: #171717;
+  --muted: #57534e;
+  --border: #d6d0c4;
+  --accent: #1d4ed8;
+  --green: #15803d;
+  --amber: #b45309;
+  --red: #b91c1c;
+  background: #ebe6dc;
+  border-color: #3f4654;
+  color: #171717;
+}
+
+html[data-theme="night"] .sheet-paper .sheet-header,
+html[data-theme="night"] .sheet-paper .sheet-footer,
+html[data-theme="night"] .sheet-paper .footer-details,
+html[data-theme="night"] .sheet-paper #legendLine {
+  border-color: #dcd6c9;
+}
+
+html[data-theme="night"] .sheet-paper .sheet-meta {
+  color: #44403c;
+}
+
+html[data-theme="night"] .sheet-paper .meta-share-btn,
+html[data-theme="night"] .sheet-paper .footer-toggle-btn {
+  background-color: #f4f0e8;
+  border-color: #d6d0c4;
+  color: #44403c;
+}
+
+html[data-theme="night"] .sheet-paper .meta-share-btn:hover,
+html[data-theme="night"] .sheet-paper .footer-toggle-btn:hover {
+  background-color: #faf8f3;
+  color: #171717;
+}
+
+html[data-theme="night"] .sheet-paper .footer-sc-btn {
+  background-color: #e0ecff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+html[data-theme="night"] .sheet-paper .tap-hint kbd {
+  background: #f5f2eb;
+  border-color: #cbc4b6;
+  color: #171717;
+}
+
+html[data-theme="night"] .sheet-paper .meta-max-pill {
+  background: #e0ecff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+/* Results Accordion, Practice Log & All Drawers */
+html[data-theme="night"] .card,
+html[data-theme="night"] .audio-bar,
+html[data-theme="night"] .cal-bar,
+html[data-theme="night"] .editor-bar,
+html[data-theme="night"] .drill-bar,
+html[data-theme="night"] .pitch-bar,
+html[data-theme="night"] .room-bar,
+html[data-theme="night"] .endless-bar,
+html[data-theme="night"] .ach-bar,
+html[data-theme="night"] .lb-bar,
+html[data-theme="night"] .diag-bar,
+html[data-theme="night"] .fb-bar,
+html[data-theme="night"] .ranked-bar,
+html[data-theme="night"] .tour-card,
+html[data-theme="night"] .touch-dock {
+  background: #1b1f26;
+  border-color: #2e3440;
+  color: var(--ink);
+}
+
+html[data-theme="night"] .results-subcard,
+html[data-theme="night"] .diag-card,
+html[data-theme="night"] .ach-card,
+html[data-theme="night"] .lb-row,
+html[data-theme="night"] .ranked-guide-box,
+html[data-theme="night"] .room-chat,
+html[data-theme="night"] .room-leaderboard {
+  background: #212630;
+  border-color: #303744;
+  color: var(--ink);
+}
+
+html[data-theme="night"] .results-card[open] .results-summary,
+html[data-theme="night"] .log-card-summary,
+html[data-theme="night"] .log-subcard[open] .log-card-summary,
+html[data-theme="night"] .guide-summary:hover,
+html[data-theme="night"] .log-card-summary:hover {
+  background: #232833;
+  border-bottom-color: #303744;
+}
+
+html[data-theme="night"] .results-summary-pill,
+html[data-theme="night"] .score-pill,
+html[data-theme="night"] .log-details-btn,
+html[data-theme="night"] .tour-chip,
+html[data-theme="night"] .lb-date-badge {
+  background: #272d38;
+  border-color: #384050;
+  color: #e5e7eb;
+}
+
+html[data-theme="night"] .log-table th {
+  background: #212630;
+  border-bottom-color: #303744;
+  color: #9ca3af;
+}
+
+html[data-theme="night"] .log-table td {
+  border-bottom-color: #2a303c;
+}
+
+html[data-theme="night"] .log-table tbody tr:hover {
+  background: #282e3b;
+}
+
+html[data-theme="night"] .lb-date-row,
+html[data-theme="night"] .diag-weakness,
+html[data-theme="night"] .ranked-progress-track,
+html[data-theme="night"] .endless-hp-track {
+  background: #222732;
+  border-color: #323946;
+}
+
+html[data-theme="night"] input[type="text"],
+html[data-theme="night"] input[type="date"],
+html[data-theme="night"] textarea {
+  background: #161a21;
+  border-color: #343b48;
+  color: #f1f5f9;
+}
+
+html[data-theme="night"] .lb-filter-btn,
+html[data-theme="night"] .lb-league-btn,
+html[data-theme="night"] .lb-tab-btn,
+html[data-theme="night"] .tour-mode-tab,
+html[data-theme="night"] .tour-lang-btn {
+  background: #232832;
+  border-color: #343b48;
+  color: #cbd5e1;
+}
+
+html[data-theme="night"] .lb-filter-btn.active,
+html[data-theme="night"] .lb-league-btn.active,
+html[data-theme="night"] .lb-tab-btn.active,
+html[data-theme="night"] .tour-mode-tab.active,
+html[data-theme="night"] .tour-lang-btn.active {
+  background: #f8fafc;
+  color: #111827;
+  border-color: #f8fafc;
+}
+
+html[data-theme="night"] .tap-pad {
+  background: #232832;
+  border-color: #3b4352;
+  color: #f8fafc;
+}
+
+html[data-theme="night"] .learn-hero,
+html[data-theme="night"] .learn-card,
+html[data-theme="night"] .mnemonic-box {
+  background: #1b1f26;
+  border-color: #2e3440;
+  color: #e5e7eb;
+}
+
+html[data-theme="night"] .mnemonic-box strong {
+  color: #f8fafc;
+}
+
+html[data-theme="night"] .staff-explorer-wrap {
+  background: #ebe6dc;
+  border-color: #3f4654;
+}
+
 .hidden { display: none !important; }
 
 @page { margin: 12mm; }
 
 @media print {
-  body { background: #fff; padding: 0; }
+  html[data-theme="night"],
+  body { background: #fff !important; color: #171717 !important; padding: 0; }
   .app { max-width: none; }
-  .lang-select, .toolbar, .status-strip, .audio-bar, .cal-bar, .editor-bar, .drill-bar, .pitch-bar, .room-bar, .endless-bar, .ach-bar, .lb-bar, .diag-bar, .fb-bar, .ranked-bar, .ghost-hud, .ach-toast-stack, .meta-share-btn, .results-grid, .guide-card, .sheet-footer, .touch-dock, .tour-overlay { display: none !important; }
-  .sheet-paper { border: none; box-shadow: none; padding: 0; }
+  .lang-select, .top-guide-btn, .toolbar, .status-strip, .audio-bar, .cal-bar, .editor-bar, .drill-bar, .pitch-bar, .room-bar, .endless-bar, .ach-bar, .lb-bar, .diag-bar, .fb-bar, .ranked-bar, .ghost-hud, .ach-toast-stack, .meta-share-btn, .results-grid, .guide-card, .sheet-footer, .touch-dock, .tour-overlay { display: none !important; }
+  .sheet-paper { background: #fff !important; border: none; box-shadow: none; padding: 0; }
 }

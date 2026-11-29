@@ -5,9 +5,16 @@ import { JAZZ_KEYS, BASS_FLAT_SIG_POS, TREBLE_FLAT_SIG_POS, FLAT_PC_NAMES, getKe
 import { comparePitchClass } from "./pitch-detect.js";
 import { registerMidiCallbacks, startMidiInput, stopMidiInput, midiIn } from "./midi-in.js";
 
-// Solfege names for KO/JA readability alongside English note names
+// Solfege names for KO/JA/ES readability alongside English note names
 const SOLFEGE_KO = ["도", "레♭", "레", "미♭", "미", "파", "솔♭", "솔", "라♭", "라", "시♭", "시"];
 const SOLFEGE_JA = ["ド", "レ♭", "レ", "ミ♭", "ミ", "ファ", "ソ♭", "ソ", "ラ♭", "ラ", "シ♭", "シ"];
+const SOLFEGE_ES = ["Do", "Re♭", "Re", "Mi♭", "Mi", "Fa", "Sol♭", "Sol", "La♭", "La", "Si♭", "Si"];
+
+function getSolfege(pc) {
+  if (lang === "ja") return SOLFEGE_JA[pc];
+  if (lang === "es") return SOLFEGE_ES[pc];
+  return SOLFEGE_KO[pc];
+}
 
 // Standard 4-string electric bass open strings (top-to-bottom on fretboard diagram: G2=43, D2=38, A1=33, E1=28)
 const BASS_STRINGS = [
@@ -230,6 +237,74 @@ const LEARN_I18N = {
       { id: "ghost", dur: 6, rest: false, art: "ghost", title: "ゴーストノート (×)", desc: "音程なしのパーカッシブ・ミュート", beats: [[0, 0.5], [0.5, 0.2, true], [1, 0.5], [1.5, 0.2, true], [2, 0.5], [2.5, 0.2, true], [3, 0.5]] },
     ],
   },
+  es: {
+    brandSub: "📖 Guía Básica (Pentagrama y Ritmo)",
+    backHome: "← Volver al entrenador",
+    heroTitle: "Guía Interactiva de Pentagrama y Figuras Rítmicas",
+    heroDesc: "¿Empiezas a leer partituras? Haz clic en cualquier nota del pentagrama (clave de Fa o de Sol) para escucharla y ver su posición en el diapasón o piano, y practica el cuestionario de 10 preguntas sin tiempo con teclado (e4r5ty7u8i9op) o MIDI.",
+    sec1Title: "1. Explorador Interactivo de Pentagrama (Clave de Fa y Sol)",
+    lblKey: "Tonalidad (♭)",
+    playScale: "▶ Escuchar escala",
+    mnem1Title: "📍 Referencia: 4.ª línea = Fa (F)",
+    mnem1Desc: "Los dos puntos de la clave de Fa (𝄢) enmarcan la <strong>4.ª línea desde abajo = Fa (F)</strong>. Cuenta paso a paso hacia arriba o abajo para leer cualquier nota.",
+    mnem2Title: "📏 Líneas (Abajo→Arriba): Sol · Si · Re · Fa · La",
+    mnem2Desc: "En cifrado americano: <strong>G · B · D · F · A</strong>. Memorizar estas 5 notas de línea duplica tu velocidad de lectura en clave de Fa.",
+    mnem3Title: "⬜ Espacios (Abajo→Arriba): La · Do · Mi · Sol",
+    mnem3Desc: "En cifrado americano: <strong>A · C · E · G</strong>. Los 4 espacios limpios entre las líneas del pentagrama.",
+    tMnem1Title: "📍 Referencia: 2.ª línea = Sol (G)",
+    tMnem1Desc: "La espiral de la clave de Sol (𝄞) envuelve la <strong>2.ª línea desde abajo = Sol4 (G4)</strong>. Una línea adicional abajo está el <strong>Do central (C4)</strong>.",
+    tMnem2Title: "📏 Líneas (Abajo→Arriba): Mi · Sol · Si · Re · Fa",
+    tMnem2Desc: "En cifrado americano: <strong>E · G · B · D · F</strong>. Las 5 notas sobre línea en clave de Sol.",
+    tMnem3Title: "⬜ Espacios (Abajo→Arriba): Fa · La · Do · Mi",
+    tMnem3Desc: "En cifrado americano forma <em>FACE</em> (<strong>F · A · C · E</strong>) de abajo hacia arriba.",
+    clefOpts: ["𝄢 Clave de Fa", "𝄞 Clave de Sol"],
+    treblePianoSub: (sp, solf) => `Tecla de piano: ${sp.name}${sp.soundingOct} (${solf}) · Haz clic en cualquier tecla para escucharla`,
+    readoutInit: "¡Haz clic en una nota arriba o pulsa e4r5ty7u8i9op en tu teclado!",
+    readoutSubInit: "Reproduce la altura y resalta las posiciones en el diapasón / piano",
+    readoutFmt: (sp, solf) => `${sp.name}${sp.soundingOct} (${solf}) · ${Math.round(sp.freq)}Hz`,
+    readoutFrets: (list) => list.length ? `Trastes (4 cuerdas): ${list.join("  /  ")}` : "Fuera del rango de trastes 0–12",
+    sec2Title: "2. Figuras y Silencios Interactivos (Con Metrónomo)",
+    sec2Sub: "Haz clic en cada tarjeta para escuchar cómo encaja la figura o silencio en <strong>4 pulsos de metrónomo</strong>.",
+    sec3Title: "3. Cuestionario de 10 Preguntas sin Tiempo (Notas y Ritmo)",
+    sec3Desc: "Sin presión de tempo — responde Notas con botones / <strong>e4r5ty7u8i9op</strong> / MIDI, y Ritmo con botones o teclas <strong>1–4</strong>.",
+    quizModeOpts: ["🎼 Solo Notas", "🥁 Solo Ritmo (Figuras/Silencios)", "🎲 Mixto (Notas + Ritmo)"],
+    quizHear: "🔊 Escuchar pista",
+    quizMidi: "🎹 Conectar MIDI",
+    quizMidiOn: "🎹 MIDI activo",
+    quizRestart: "↻ 10 nuevas preguntas",
+    quizPrompt: "¿Qué nota aparece en el pentagrama?",
+    quizRhythmPrompt: "¿Qué figura o silencio es este?",
+    quizProg: (cur, tot, ok) => `Pregunta ${cur} / ${tot} · A la primera ${ok}`,
+    quizOk: (name, solf) => `✓ ¡Correcto! ${name}${solf ? ` (${solf})` : ""}`,
+    quizWrong: (played) => `✗ ${played} — ¡inténtalo de nuevo!`,
+    quizDone: (ok, tot) => `🎉 ¡Completado! Precisión a la primera ${ok}/${tot} (${Math.round(ok / tot * 100)}%)`,
+    rhythmQuizBank: [
+      { id: "whole", dur: 48, rest: false, label: "Redonda (4 tiempos)", beats: [[0, 4]] },
+      { id: "dothalf", dur: 36, rest: false, label: "Blanca con puntillo (3 tiempos)", beats: [[0, 3]] },
+      { id: "half", dur: 24, rest: false, label: "Blanca (2 tiempos)", beats: [[0, 2], [2, 2]] },
+      { id: "quarter", dur: 12, rest: false, label: "Negra (1 tiempo)", beats: [[0, 1], [1, 1], [2, 1], [3, 1]] },
+      { id: "eighth", dur: 6, rest: false, label: "Corchea (½ tiempo)", beats: [[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 0.5], [2.5, 0.5], [3, 0.5], [3.5, 0.5]] },
+      { id: "sixteenth", dur: 3, rest: false, label: "Semicorchea (¼ tiempo)", beats: [[0, 0.25], [0.25, 0.25], [0.5, 0.25], [0.75, 0.25], [1, 1], [2, 0.25], [2.25, 0.25], [2.5, 0.25], [2.75, 0.25], [3, 1]] },
+      { id: "triplet", dur: 4, rest: false, label: "Tresillo de corchea (⅓ tiempo)", beats: [[0, 1/3], [1/3, 1/3], [2/3, 1/3], [1, 1], [2, 1/3], [2+1/3, 1/3], [2+2/3, 1/3], [3, 1]] },
+      { id: "hrest", dur: 24, rest: true, label: "Silencio de blanca (2 tiempos)", beats: [[0, 1.8]] },
+      { id: "qrest", dur: 12, rest: true, label: "Silencio de negra (1 tiempo)", beats: [[0, 0.9], [2, 0.9]] },
+      { id: "erest", dur: 6, rest: true, label: "Silencio de corchea (½ tiempo)", beats: [[0.5, 0.45], [1.5, 0.45], [2.5, 0.45], [3.5, 0.45]] },
+    ],
+    ctaTitle: "¿Listo para la lectura real a primera vista?",
+    ctaDesc: "Abre <strong>⋯ Herramientas → 🎼 Lectura de notas → 🎯 Tempo libre</strong> en el entrenador principal para practicar progresiones reales.",
+    ctaLink: "🎼 Abrir entrenador principal →",
+    rhythmTiles: [
+      { id: "whole", dur: 48, rest: false, title: "Redonda (4 tiempos)", desc: "Sostén el sonido limpiamente durante los 4 pulsos", beats: [[0, 4]] },
+      { id: "half", dur: 24, rest: false, title: "Blanca (2 tiempos)", desc: "Toca en los pulsos 1 y 3, sosteniendo 2 tiempos", beats: [[0, 2], [2, 2]] },
+      { id: "quarter", dur: 12, rest: false, title: "Negra (1 tiempo)", desc: "Una nota en cada clic del metrónomo (1-2-3-4)", beats: [[0, 1], [1, 1], [2, 1], [3, 1]] },
+      { id: "eighth", dur: 6, rest: false, title: "Corcheas (½ tiempo)", desc: "Divide cada pulso en dos (1 y 2 y 3 y 4 y)", beats: [[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 0.5], [2.5, 0.5], [3, 0.5], [3.5, 0.5]] },
+      { id: "sixteenth", dur: 3, rest: false, title: "Semicorcheas (¼ tiempo)", desc: "Cuatro subdivisiones por pulso (1 e y a)", beats: [[0, 0.25], [0.25, 0.25], [0.5, 0.25], [0.75, 0.25], [1, 1], [2, 0.25], [2.25, 0.25], [2.5, 0.25], [2.75, 0.25], [3, 1]] },
+      { id: "triplet", dur: 4, rest: false, title: "Tresillos (⅓ tiempo)", desc: "Tres notas iguales dentro de un pulso", beats: [[0, 1/3], [1/3, 1/3], [2/3, 1/3], [1, 1], [2, 1/3], [2+1/3, 1/3], [2+2/3, 1/3], [3, 1]] },
+      { id: "qrest", dur: 12, rest: true, title: "Silencio de negra (1 tiempo)", desc: "¡Mutea limpiamente en los pulsos 2 y 4!", beats: [[0, 0.9], [2, 0.9]] },
+      { id: "stac", dur: 12, rest: false, art: "staccato", title: "Staccato (•)", desc: "Sostén la mitad del valor (50%) y corta limpio", beats: [[0, 0.45], [1, 0.45], [2, 0.45], [3, 0.45]] },
+      { id: "ghost", dur: 6, rest: false, art: "ghost", title: "Nota fantasma (×)", desc: "Golpe percusivo muteado sin altura definida", beats: [[0, 0.5], [0.5, 0.2, true], [1, 0.5], [1.5, 0.2, true], [2, 0.5], [2.5, 0.2, true], [3, 0.5]] },
+    ],
+  },
 };
 
 let lang = "ko";
@@ -238,6 +313,13 @@ try {
   const saved = localStorage.getItem("rhythm_practice_lang");
   if (qsLang && LEARN_I18N[qsLang]) lang = qsLang;
   else if (saved && LEARN_I18N[saved]) lang = saved;
+  else if (typeof navigator !== "undefined") {
+    const nav = (navigator.language || "").toLowerCase();
+    if (nav.startsWith("ko")) lang = "ko";
+    else if (nav.startsWith("ja")) lang = "ja";
+    else if (nav.startsWith("es")) lang = "es";
+    else lang = "en";
+  }
 } catch (_) {}
 
 let activeClef = "bass"; // "bass" | "treble"
@@ -372,7 +454,7 @@ function renderExplorer() {
       "font-family": "ui-sans-serif, system-ui, sans-serif"
     }, sp.name));
     if (lang !== "en") {
-      const solf = (lang === "ja" ? SOLFEGE_JA : SOLFEGE_KO)[sp.pc];
+      const solf = getSolfege(sp.pc);
       g.appendChild(el("text", {
         x: nx, y: staffTop + 89,
         fill: "#64748b", "font-size": 10.5, "font-weight": 600, "text-anchor": "middle",
@@ -517,7 +599,7 @@ function selectExplorerNote(midi, playSound = true) {
     const ctx = ensureAudioCtx();
     scheduleBassNote(ctx, ctx.currentTime, 0.65, sp.freq);
   }
-  const solf = (lang === "ja" ? SOLFEGE_JA : SOLFEGE_KO)[sp.pc];
+  const solf = getSolfege(sp.pc);
   document.getElementById("noteReadoutMain").textContent = lt("readoutFmt")(sp, solf);
   if (activeClef === "treble") {
     document.getElementById("noteReadoutSub").textContent = lt("treblePianoSub")(sp, solf);
@@ -776,7 +858,7 @@ function buildQuizButtons() {
   for (const sp of uniqueNotes) {
     const btn = document.createElement("button");
     btn.type = "button";
-    const solf = (lang === "ja" ? SOLFEGE_JA : SOLFEGE_KO)[sp.pc];
+    const solf = getSolfege(sp.pc);
     btn.textContent = lang === "en" ? sp.name : `${sp.name} (${solf})`;
     btn.dataset.pc = String(sp.pc);
     btn.addEventListener("click", () => checkQuizAnswer(sp.midi, btn));
@@ -843,7 +925,7 @@ function checkQuizAnswer(midi, btnEl = null) {
   const cmp = comparePitchClass(midi, sp.midi, 45);
   const statusEl = document.getElementById("quizStatus");
   if (cmp.ok) {
-    const solf = (lang === "ja" ? SOLFEGE_JA : SOLFEGE_KO)[sp.pc];
+    const solf = getSolfege(sp.pc);
     advanceQuizAfterCorrect(lt("quizOk")(sp.name, lang === "en" ? "" : solf), btnEl);
   } else {
     quiz.hadWrong = true;
