@@ -92,13 +92,14 @@ import {
 import {
   PITCH_KEY_MAP, PITCH_TOP_ROW_SWALLOW,
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
-  handlePitchFreeStep, triggerPitchPianoKey, handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261129t";
+  handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, releaseMidiPolyNote, clearAllPitchPianoVoices,
+  handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
+} from "./pitch-ui.js?v=20261129v";
 import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261129g";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261129e";
-import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129u";
+import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129v";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -423,6 +424,7 @@ function closeMidiSustain(releaseElapsed, stillHeld = false) {
 }
 
 function handleMidiNoteOff(midiNote) {
+  releaseMidiPolyNote(midiNote);
   const ctx = getAudioCtx();
   if (!ctx || (app.state !== "COUNTIN" && app.state !== "PLAY")) return;
   const elapsed = ctx.currentTime - app.startAudioT;
@@ -2420,6 +2422,8 @@ initKeyboard({
   PITCH_KEY_MAP,
   PITCH_TOP_ROW_SWALLOW,
   triggerPitchPianoKey,
+  releasePitchPianoKey,
+  clearAllPitchPianoVoices,
   closeTour,
   nextTourStep,
   prevTourStep,

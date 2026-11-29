@@ -8,7 +8,7 @@ import {
 } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js";
 import { computePitchFreeScore } from "./scoring.js";
-import { ensureAudioCtx, scheduleBassNote } from "./audio-out.js";
+import { ensureAudioCtx, scheduleBassNote, startPolyNote, stopPolyNote, stopAllPolyNotes } from "./audio-out.js";
 
 // Shifted ergonomic DAW layout starting from E = C (e 4 r 5 t y 7 u 8 i 9 o p),
 // plus low A-Bb-B (q 2 w) on the left for natural leading tones.
@@ -166,24 +166,48 @@ export function flashPianoKeyByMidi(midi) {
   }
 }
 
+const heldPianoLabels = new Map(); // voiceId -> note label
+
+export function releasePitchPianoKey(code, fromPointer = false) {
+  const voiceId = `${fromPointer ? "ptr" : "key"}:${code}`;
+  stopPolyNote(voiceId);
+  heldPianoLabels.delete(voiceId);
+  const kEl = document.querySelector(`#pitchPiano [data-code="${code}"]`);
+  if (kEl) kEl.classList.remove("pressed");
+}
+
+export function releaseMidiPolyNote(midiNote) {
+  const voiceId = `midi:${midiNote}`;
+  stopPolyNote(voiceId);
+  heldPianoLabels.delete(voiceId);
+}
+
+export function clearAllPitchPianoVoices() {
+  stopAllPolyNotes();
+  heldPianoLabels.clear();
+  document.querySelectorAll("#pitchPiano .pressed, #dockPitchPiano .pressed").forEach((el) => el.classList.remove("pressed"));
+}
+
 export function triggerPitchPianoKey(keySpec, fromPointer = false) {
   if (!keySpec) return;
   const ctx = ensureAudioCtx();
   const kEl = document.querySelector(`#pitchPiano [data-code="${keySpec.code}"]`);
   if (kEl) {
     kEl.classList.add("pressed");
-    if (fromPointer) {
-      window.setTimeout(() => kEl.classList.remove("pressed"), 140);
-    }
   }
   const rootShift = app.pitchRelative ? getActiveKeyRootPc() : 0;
   const effectiveMidi = keySpec.midi + rootShift;
+  const voiceId = `${fromPointer ? "ptr" : "key"}:${keySpec.code}`;
   if (ctx) {
     let soundMidi = app.pitchClef === "treble" ? (effectiveMidi + 24) : effectiveMidi;
     if (app.pitchClef === "bass" && soundMidi > 55) soundMidi -= 12;
     if (app.pitchClef === "treble" && soundMidi > 84) soundMidi -= 12;
-    scheduleBassNote(ctx, ctx.currentTime, 0.26, midiToFreq(soundMidi));
+    startPolyNote(voiceId, midiToFreq(soundMidi));
   }
+  const keyId = getActivePitchKeyId();
+  const lbl = app.pitchRelative ? DEGREE_NAMES[((keySpec.midi % 12) + 12) % 12] : getPcNameForKey(keySpec.midi % 12, keyId);
+  heldPianoLabels.set(voiceId, lbl);
+
   if (app.state === "CAL" && ctx) {
     cbs.recordCalibrationTap(ctx.currentTime, "KEY");
   } else if ((app.state === "COUNTIN" || app.state === "PLAY") && ctx) {
@@ -193,10 +217,14 @@ export function triggerPitchPianoKey(keySpec, fromPointer = false) {
   } else if (app.pitchFreeMode) {
     handlePitchFreeStep(effectiveMidi, fromPointer ? "PAD" : "KEY");
   } else {
-    const keyId = getActivePitchKeyId();
-    const lbl = app.pitchRelative ? DEGREE_NAMES[((keySpec.midi % 12) + 12) % 12] : getPcNameForKey(keySpec.midi % 12, keyId);
     const srcTag = fromPointer ? "PAD" : "KEY";
-    cbs.setHitBadge(keySpec.kbd ? `[${srcTag}] ${lbl} (${keySpec.kbd})` : `[${srcTag}] ${lbl}`, "tight");
+    const chordTxt = Array.from(heldPianoLabels.values()).join(" + ");
+    cbs.setHitBadge(
+      heldPianoLabels.size > 1
+        ? `[${srcTag}] 🎵 ${chordTxt}`
+        : (keySpec.kbd ? `[${srcTag}] ${lbl} (${keySpec.kbd})` : `[${srcTag}] ${lbl}`),
+      "tight"
+    );
   }
 }
 
@@ -214,7 +242,8 @@ export function handleMidiNoteOn(midiNote) {
       const playMidi = app.pitchClef === "treble"
         ? (effectiveMidi < 48 ? effectiveMidi + 24 : (effectiveMidi > 84 ? effectiveMidi - 12 : effectiveMidi))
         : (effectiveMidi < 28 ? effectiveMidi + 12 : (effectiveMidi > 60 ? effectiveMidi - 12 : effectiveMidi));
-      scheduleBassNote(ctx, ctx.currentTime, 0.26, midiToFreq(playMidi));
+      startPolyNote(`midi:${midiNote}`, midiToFreq(playMidi));
+      heldPianoLabels.set(`midi:${midiNote}`, noteName);
     }
   }
   if (app.state === "CAL" && ctx) {
@@ -224,7 +253,8 @@ export function handleMidiNoteOn(midiNote) {
   } else if (app.pitchMode && app.pitchFreeMode) {
     handlePitchFreeStep(effectiveMidi, "MIDI");
   } else {
-    cbs.setHitBadge(`[MIDI] ${noteName}`, "tight");
+    const chordTxt = heldPianoLabels.size > 1 ? `🎵 ${Array.from(heldPianoLabels.values()).join(" + ")}` : noteName;
+    cbs.setHitBadge(`[MIDI] ${chordTxt}`, "tight");
   }
 }
 
@@ -259,6 +289,10 @@ function buildPitchPianoUi() {
         e.preventDefault();
         triggerPitchPianoKey(k, true);
       });
+      const releasePtr = () => releasePitchPianoKey(k.code, true);
+      btn.addEventListener("pointerup", releasePtr);
+      btn.addEventListener("pointerleave", releasePtr);
+      btn.addEventListener("pointercancel", releasePtr);
       wrap.appendChild(btn);
     }
     for (const k of PITCH_BLACK_KEYS) {
@@ -273,6 +307,10 @@ function buildPitchPianoUi() {
         e.stopPropagation();
         triggerPitchPianoKey(k, true);
       });
+      const releasePtr = () => releasePitchPianoKey(k.code, true);
+      btn.addEventListener("pointerup", releasePtr);
+      btn.addEventListener("pointerleave", releasePtr);
+      btn.addEventListener("pointercancel", releasePtr);
       wrap.appendChild(btn);
     }
   }
@@ -287,9 +325,15 @@ function buildPitchPianoUi() {
       btn.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         btn.classList.add("pressed");
-        window.setTimeout(() => btn.classList.remove("pressed"), 140);
         triggerPitchPianoKey(k, true);
       });
+      const releaseDockPtr = () => {
+        btn.classList.remove("pressed");
+        releasePitchPianoKey(k.code, true);
+      };
+      btn.addEventListener("pointerup", releaseDockPtr);
+      btn.addEventListener("pointerleave", releaseDockPtr);
+      btn.addEventListener("pointercancel", releaseDockPtr);
       dockWrap.appendChild(btn);
     }
     for (const k of DOCK_BLACK_KEYS) {
@@ -303,9 +347,15 @@ function buildPitchPianoUi() {
         e.preventDefault();
         e.stopPropagation();
         btn.classList.add("pressed");
-        window.setTimeout(() => btn.classList.remove("pressed"), 140);
         triggerPitchPianoKey(k, true);
       });
+      const releaseDockPtr = () => {
+        btn.classList.remove("pressed");
+        releasePitchPianoKey(k.code, true);
+      };
+      btn.addEventListener("pointerup", releaseDockPtr);
+      btn.addEventListener("pointerleave", releaseDockPtr);
+      btn.addEventListener("pointercancel", releaseDockPtr);
       dockWrap.appendChild(btn);
     }
   }

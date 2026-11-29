@@ -93,6 +93,7 @@ export async function ensureAudioCtxReady() {
 
 export function stopScheduledAudio() {
   stopAllKeyHoldTones();
+  stopAllPolyNotes();
   for (const node of scheduledNodes) {
     try { node.stop(); } catch (_) {}
     try { node.disconnect(); } catch (_) {}
@@ -165,6 +166,88 @@ export function stopKeyHoldTone(code = null) {
 
 export function stopAllKeyHoldTones() {
   stopKeyHoldTone(null);
+}
+
+// Polyphonic held synth voices for QWERTY Pitch Piano & USB MIDI (up to 8 simultaneous chord notes)
+const polyVoices = new Map(); // voiceId -> { osc1, osc2, filter, gain }
+
+export function startPolyNote(voiceId, freq) {
+  const ctx = ensureAudioCtx();
+  if (!ctx || ctx.state !== "running" || !Number.isFinite(freq) || freq <= 0) return;
+
+  // Replace only the same key/note voice so other held keys keep ringing as a chord!
+  if (polyVoices.has(voiceId)) {
+    stopPolyNote(voiceId);
+  }
+  // Cap at 8 simultaneous voices (evict oldest if exceeded)
+  if (polyVoices.size >= 8) {
+    const oldestKey = polyVoices.keys().next().value;
+    if (oldestKey !== undefined) stopPolyNote(oldestKey);
+  }
+
+  const now = ctx.currentTime + 0.001;
+  const volScale = Math.max(0.25, Math.min(1.5, ((app && app.clickVol) || 100) / 100));
+  // Gentle headroom scaling as chord density increases so 3-5 note chords stay warm & clip-free
+  const voiceCount = polyVoices.size + 1;
+  const polyGainScale = 1 / Math.sqrt(Math.max(1, voiceCount * 0.85));
+
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  osc1.type = "triangle";
+  osc1.frequency.setValueAtTime(freq, now);
+  osc2.type = "sine";
+  osc2.frequency.setValueAtTime(freq * 2, now);
+
+  const osc2Mix = ctx.createGain();
+  osc2Mix.gain.setValueAtTime(0.18, now);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(Math.min(2800, freq * 6.5), now);
+  filter.frequency.exponentialRampToValueAtTime(Math.min(1400, Math.max(380, freq * 3.0)), now + 0.25);
+  filter.Q.setValueAtTime(0.7, now);
+
+  const peakAmp = 0.20 * volScale * polyGainScale;
+  const susAmp = 0.12 * volScale * polyGainScale;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(peakAmp, now + 0.006);
+  gain.gain.exponentialRampToValueAtTime(susAmp, now + 0.16);
+
+  osc1.connect(filter);
+  osc2.connect(osc2Mix);
+  osc2Mix.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc1.start(now);
+  osc2.start(now);
+
+  polyVoices.set(voiceId, { osc1, osc2, filter, gain });
+}
+
+export function stopPolyNote(voiceId) {
+  const v = polyVoices.get(voiceId);
+  if (!v) return;
+  polyVoices.delete(voiceId);
+  const ctx = audioCtx;
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    v.gain.gain.cancelScheduledValues(now);
+    const cur = Math.max(0.0001, v.gain.gain.value || 0.001);
+    v.gain.gain.setValueAtTime(cur, now);
+    v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    v.osc1.stop(now + 0.062);
+    v.osc2.stop(now + 0.062);
+  } catch (_) {}
+}
+
+export function stopAllPolyNotes() {
+  for (const id of Array.from(polyVoices.keys())) {
+    stopPolyNote(id);
+  }
 }
 
 export function getClickMasterGain(ctx) {

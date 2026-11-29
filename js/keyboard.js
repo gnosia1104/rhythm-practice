@@ -103,6 +103,7 @@ export function initKeyboard(cbs) {
     clearKeyCheckLights();
     app.heldKeyCodes.clear();
     stopAllKeyHoldTones();
+    if (cbs.clearAllPitchPianoVoices) cbs.clearAllPitchPianoVoices();
     if (app.activeKeySustain && getAudioCtx()) {
       cbs.closeKeySustain((getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT, false);
     }
@@ -250,8 +251,11 @@ export function initKeyboard(cbs) {
     app.heldKeyCodes.delete(e.code);
     stopKeyHoldTone(e.code);
     if (cbs.PITCH_KEY_MAP.has(e.code)) {
-      const kEl = document.querySelector(`#pitchPiano [data-code="${e.code}"]`);
-      if (kEl) kEl.classList.remove("pressed");
+      if (cbs.releasePitchPianoKey) cbs.releasePitchPianoKey(e.code, false);
+      else {
+        const kEl = document.querySelector(`#pitchPiano [data-code="${e.code}"]`);
+        if (kEl) kEl.classList.remove("pressed");
+      }
     }
     if (app.activeKeySustain && app.activeKeySustain.code === e.code && getAudioCtx()) {
       cbs.closeKeySustain((getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT, false);
