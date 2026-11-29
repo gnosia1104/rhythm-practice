@@ -1,6 +1,6 @@
 // Global IME-Independent Keyboard Shortcut & Input Router
 // Zero overlap with Pitch Sight-Reading QWERTY piano keys (Q..P / 1..0).
-import { app, audioIn, tourState, tripletsAllowed } from "./state.js";
+import { app, audioIn, edState, tourState, tripletsAllowed } from "./state.js";
 import { TIME_SIG_OPTIONS, BAR_OPTIONS } from "./rhythm.js";
 import { getAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone, stopAllKeyHoldTones } from "./audio-out.js";
 import { t } from "./i18n.js";
@@ -229,9 +229,6 @@ export function initKeyboard(cbs) {
     if (code === "Enter" || code === "NumpadEnter" || code === "KeyA") {
       e.preventDefault();
       cbs.handleMainStartAction();
-    } else if (code === "KeyN") {
-      e.preventDefault();
-      cbs.handleMainNewAction();
     } else if (code === "KeyH") {
       e.preventDefault();
       cbs.handleMainDemoAction();
@@ -241,6 +238,13 @@ export function initKeyboard(cbs) {
     } else if (code === "Minus" || code === "NumpadSubtract" || e.key === "-" || e.key === "_") {
       e.preventDefault();
       cbs.setBpm(app.bpm - 5);
+    } else if (edState.open && (code === "ArrowUp" || code === "ArrowDown" || code === "ArrowLeft" || code === "ArrowRight" || code === "KeyN" || code === "KeyZ" || code === "KeyC" || code === "KeyX" || code === "KeyS" || code === "KeyL")) {
+      // While Custom Editor is open, protect custom score from destructive practice shortcuts
+      // (Arrow keys are handled by editor.js for pitch step & note/beat navigation)
+      return;
+    } else if (code === "KeyN") {
+      e.preventDefault();
+      cbs.handleMainNewAction();
     } else if (code === "ArrowUp") {
       e.preventDefault();
       if (app.level < 6) cbs.setLevel(app.level + 1);

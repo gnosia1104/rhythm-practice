@@ -385,6 +385,51 @@ function previewEditorMidi(midi) {
   scheduleBassNote(ctx, ctx.currentTime, 0.22, midiToFreq(midi));
 }
 
+function stepEditorSelectedNotePitch(semitones) {
+  if (!edState.open || !app.pitchMode || !edState.bars.length) return false;
+  const curBar = edState.bars[edState.selBar];
+  if (!curBar) return false;
+  const curEvs = curBar[edState.selBeat] || [];
+  const playable = curEvs.filter((ev) => !ev.rest && !ev.tiedIn);
+  if (!playable.length) return false;
+  const { min, max, center } = getEditorPitchRange();
+  const idx = Math.max(0, Math.min(playable.length - 1, edState.selNoteIdx || 0));
+  const ev = playable[idx];
+  const curMidi = Number.isFinite(ev.midi) ? ev.midi : center;
+  const nextMidi = Math.max(min, Math.min(max, curMidi + semitones));
+  if (nextMidi === curMidi) return false;
+  pushEdUndo();
+  ev.midi = nextMidi;
+  previewEditorMidi(nextMidi);
+  applyCustomToApp();
+  renderEditorUi();
+  return true;
+}
+
+function stepEditorNoteCursor(delta) {
+  if (!edState.open || !edState.bars.length) return;
+  const curBar = edState.bars[edState.selBar];
+  const curEvs = (curBar && curBar[edState.selBeat]) || [];
+  const playable = curEvs.filter((ev) => !ev.rest && !ev.tiedIn);
+  if (app.pitchMode && playable.length > 1) {
+    const nextIdx = (edState.selNoteIdx || 0) + delta;
+    if (nextIdx >= 0 && nextIdx < playable.length) {
+      edState.selNoteIdx = nextIdx;
+      const { center } = getEditorPitchRange();
+      const m = Number.isFinite(playable[nextIdx].midi) ? playable[nextIdx].midi : center;
+      previewEditorMidi(m);
+      renderEditorUi();
+      return;
+    }
+  }
+  stepEditorBeat(delta);
+  const newBar = edState.bars[edState.selBar];
+  const newEvs = (newBar && newBar[edState.selBeat]) || [];
+  const newPlayable = newEvs.filter((ev) => !ev.rest && !ev.tiedIn);
+  edState.selNoteIdx = delta < 0 ? Math.max(0, newPlayable.length - 1) : 0;
+  renderEditorUi();
+}
+
 export function assignPitchToEditorNote(midi) {
   if (!edState.open || !edState.bars.length || !Number.isFinite(midi)) return false;
   const { min, max } = getEditorPitchRange();
@@ -1078,10 +1123,22 @@ export function initEditor(cbs) {
 
   window.addEventListener("keydown", (e) => {
     if (!edState.open) return;
+    if (app.state === "COUNTIN" || app.state === "PLAY") return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
     if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.code === "KeyZ") {
       e.preventDefault();
       undoEditor();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+      e.preventDefault();
+      if (app.pitchMode) {
+        stepEditorSelectedNotePitch((e.code === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 12 : 1));
+      }
+    } else if (e.code === "ArrowLeft" || e.code === "ArrowRight") {
+      e.preventDefault();
+      stepEditorNoteCursor(e.code === "ArrowRight" ? 1 : -1);
     }
   });
   

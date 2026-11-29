@@ -30,7 +30,7 @@ import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261129zg"
 import {
   makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
-} from "./editor.js?v=20261129zg";
+} from "./editor.js?v=20261129zn";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
 } from "./tour.js?v=20261129ze";
@@ -104,7 +104,7 @@ import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen,
 } from "./toolbar-menus.js?v=20261129y";
-import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zg";
+import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zn";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
 } from "./home-ui.js?v=20261129zl";
