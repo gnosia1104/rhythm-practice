@@ -344,11 +344,6 @@ export function syncPitchUi() {
   if (pianoBar) pianoBar.classList.toggle("hidden", !app.pitchMode || app.showTouchDock);
   const pianoEl = document.getElementById("pitchPiano");
   if (pianoEl) pianoEl.classList.toggle("hidden", !app.pitchMode || app.showTouchDock);
-  const chipsEl = document.getElementById("pitchChips");
-  if (chipsEl) {
-    const items = t("pitchHighlightChips") || [];
-    chipsEl.innerHTML = items.map((line) => `<li>${line}</li>`).join("");
-  }
   const dockPadsEl = document.getElementById("dockPads");
   const dockPianoEl = document.getElementById("dockPitchPiano");
   if (dockPadsEl) dockPadsEl.classList.toggle("hidden", app.pitchMode);
