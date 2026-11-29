@@ -6,10 +6,8 @@ import { detectBassPitch, comparePitchClass } from "./pitch-detect.js?v=20261129
 
 let lastLivePitchMs = 0;
 let lastLivePitchValidMs = 0;
-let lastFreeStepAtMs = 0;
-let lastFreeMidi = null;
-let freeLegatoCandMidi = null;
-let freeLegatoStableCount = 0;
+let lastFreePc = null;
+let freeMutedSinceStep = true;
 
 function updateLivePitchReadout(det) {
   const el = document.getElementById("audioPitchReadout");
@@ -420,16 +418,24 @@ export function pollAudioInput() {
 
   const now = getAudioCtx().currentTime;
   const thr = audioIn.threshold;
+  const isFreeTempoNow = Boolean(app.pitchMode && app.pitchFreeMode && (app.state === "READY" || app.state === "DONE"));
   const freshAttack = !audioIn.wasAbove;
+  if (freshAttack) freeMutedSinceStep = true;
   // While already sustaining a bass note, require a genuine macro envelope jump or true pluck transient
-  // (prevents 41-110Hz harmonic wave beating during long half/dotted-half notes from firing fake extra hits)
-  const legatoJump = (level >= minRecent * 1.60) && (level >= audioIn.prevLevel * 1.15) && (tailLevel >= headLevel * 1.30);
-  const pluckTransient = (audioIn.fluxBase > 0) && (fluxScaled >= audioIn.fluxBase * 2.75) && (level >= thr * 1.15) && (level >= minRecent * 1.25);
+  // (prevents 41-110Hz harmonic wave beating during long sustain from firing fake extra hits;
+  //  in Free-Tempo mode, guard even more strictly so holding a note while reading never false-triggers!)
+  const legatoJump = isFreeTempoNow
+    ? ((level >= minRecent * 2.05) && (level >= audioIn.prevLevel * 1.25) && (tailLevel >= headLevel * 1.45))
+    : ((level >= minRecent * 1.60) && (level >= audioIn.prevLevel * 1.15) && (tailLevel >= headLevel * 1.30));
+  const pluckTransient = isFreeTempoNow
+    ? ((audioIn.fluxBase > 0) && (fluxScaled >= audioIn.fluxBase * 3.60) && (level >= thr * 1.35) && (level >= minRecent * 1.45))
+    : ((audioIn.fluxBase > 0) && (fluxScaled >= audioIn.fluxBase * 2.75) && (level >= thr * 1.15) && (level >= minRecent * 1.25));
   const sinceLast = now - audioIn.lastOnset;
-  const settleGuardOk = freshAttack || sinceLast >= 0.14 || level >= (audioIn.lastOnsetLevel || 0) * 1.25;
+  const minCooldown = isFreeTempoNow ? Math.max(audioIn.cooldownSec, 0.22) : audioIn.cooldownSec;
+  const settleGuardOk = freshAttack || sinceLast >= (isFreeTempoNow ? 0.26 : 0.14) || level >= (audioIn.lastOnsetLevel || 0) * (isFreeTempoNow ? 1.45 : 1.25);
   const rising = (level >= thr) && (freshAttack || (settleGuardOk && (legatoJump || pluckTransient)));
 
-  if (rising && (sinceLast >= audioIn.cooldownSec)) {
+  if (rising && (sinceLast >= minCooldown)) {
     audioIn.lastOnset = now;
     audioIn.lastOnsetLevel = level;
     audioIn.lastTriggerMs = performance.now();
@@ -441,7 +447,17 @@ export function pollAudioInput() {
       } else if (app.state === "READY" || app.state === "DONE") {
         if (audioIn.pitchAnalysers[bestCh] && audioIn.pitchBuf) {
           // Wait +85ms (full post-attack steady bass wave) + 1 automatic retry if transient/low note needs settling
-          audioIn.pendingPitchChecks.push({ tgt: null, ch: bestCh, checkAt: now + 0.085, isReadyPreview: true, retriesLeft: 1 });
+          if (isFreeTempoNow) {
+            audioIn.pendingPitchChecks = audioIn.pendingPitchChecks.filter((it) => !it.isReadyPreview);
+          }
+          audioIn.pendingPitchChecks.push({
+            tgt: null,
+            ch: bestCh,
+            checkAt: now + 0.085,
+            isReadyPreview: true,
+            fromSustain: !freshAttack && !freeMutedSinceStep,
+            retriesLeft: 1,
+          });
         } else {
           audioInCbs.setHitBadge(t("badgeDetected", bestCh + 1), "tight");
         }
@@ -454,7 +470,7 @@ export function pollAudioInput() {
     processPendingPitchChecks(ctx, now);
   }
 
-  // Live Pitch Monitor in READY/DONE (and legato fallback for Free-Tempo pitch sight-reading)
+  // Read-only Live Pitch Tuner Monitor in READY/DONE (never auto-steps Free-Tempo on sustain!)
   if ((app.state === "READY" || app.state === "DONE") && audioIn.pitchAnalysers[bestCh] && audioIn.pitchBuf) {
     const perfNow = performance.now();
     if (perfNow - lastLivePitchMs >= 95) {
@@ -463,26 +479,8 @@ export function pollAudioInput() {
         audioIn.pitchAnalysers[bestCh].getFloatTimeDomainData(audioIn.pitchBuf);
         const liveDet = detectBassPitch(audioIn.pitchBuf, ctx.sampleRate);
         updateLivePitchReadout(liveDet);
-        // Free-Tempo legato/soft-pluck rescue: if pitch shifts cleanly by >=1 semitone and holds for 2 reads, advance!
-        if (app.pitchMode && app.pitchFreeMode && (app.inputMode === "AUDIO" || app.inputMode === "BOTH") && liveDet && level >= thr * 0.65) {
-          if (freeLegatoCandMidi !== null && Math.abs(liveDet.midi - freeLegatoCandMidi) <= 0) {
-            freeLegatoStableCount += 1;
-          } else {
-            freeLegatoCandMidi = liveDet.midi;
-            freeLegatoStableCount = 1;
-          }
-          const isNewPitch = lastFreeMidi === null || liveDet.midi !== lastFreeMidi;
-          if (freeLegatoStableCount >= 2 && isNewPitch && (perfNow - lastFreeStepAtMs) >= 240 && !audioIn.pendingPitchChecks.length) {
-            lastFreeStepAtMs = perfNow;
-            lastFreeMidi = liveDet.midi;
-            audioInCbs.handlePitchFreeStep(liveDet.midiFloat, "AUD");
-          }
-        }
       } else {
         updateLivePitchReadout(null);
-        freeLegatoCandMidi = null;
-        freeLegatoStableCount = 0;
-        lastFreeMidi = null;
       }
     }
   }
@@ -541,8 +539,16 @@ function processPendingPitchChecks(ctx, now) {
       if (det) {
         updateLivePitchReadout(det);
         if (app.pitchMode && app.pitchFreeMode) {
-          lastFreeStepAtMs = performance.now();
-          lastFreeMidi = det.midi;
+          // If this fired while the previous note was still sustaining continuously AND the pitch class is unchanged,
+          // only pass it through if the current target note actually expects that same pitch class (prevents sustain false-wrongs!)
+          const curTgts = (app.phrase && app.phrase.targets) || [];
+          const curTgt = curTgts[app.pitchFreeIdx || 0];
+          const targetPc = (curTgt && curTgt.pitch) ? (((curTgt.pitch.midi % 12) + 12) % 12) : null;
+          if (item.fromSustain && lastFreePc !== null && det.pc === lastFreePc && targetPc !== det.pc) {
+            continue;
+          }
+          lastFreePc = det.pc;
+          freeMutedSinceStep = false;
           audioInCbs.handlePitchFreeStep(det.midiFloat, "AUD");
         } else {
           audioInCbs.setHitBadge(`[AUD] Ch${item.ch + 1} · ${det.fullName || det.noteName} (${Math.round(det.freq)}Hz)`, "tight");
