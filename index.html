@@ -82,7 +82,7 @@
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zk" />
 <link rel="stylesheet" href="css/theme-night.css?v=20261129zk" />
-<link rel="stylesheet" href="css/views.css?v=20261129zo" />
+<link rel="stylesheet" href="css/views.css?v=20261129zs" />
 <script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
@@ -1070,10 +1070,33 @@
   </div>
 </div>
 
+<!-- Home Account Profile & Nickname Modal (No jump to Practice screen) -->
+<div id="profileModalOverlay" class="gauth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+  <div class="gauth-card profile-card">
+    <div class="gauth-head">
+      <strong id="profileModalTitle" class="gauth-title">👤 내 프로필 · 닉네임</strong>
+      <button id="btnProfileClose" type="button" class="gauth-close" aria-label="Close">✕</button>
+    </div>
+    <div class="profile-nick-sec">
+      <label id="lblProfileNick" class="profile-lbl" for="profileNickInput">공개 닉네임 (실명 비공개)</label>
+      <div class="profile-nick-row">
+        <input id="profileNickInput" class="profile-nick-in" type="text" maxlength="16" placeholder="GrooveKing" autocomplete="off" />
+        <button id="btnProfileNickSave" type="button" class="primary">저장</button>
+      </div>
+      <div id="profileNickMsg" class="profile-msg hidden" aria-live="polite"></div>
+    </div>
+    <div id="profileLeaguesGrid" class="profile-leagues"></div>
+    <div class="profile-actions">
+      <a id="lnkProfileStats" href="stats.html?tab=leaderboard&amp;sub=ranked" class="profile-stats-link">🏆 랭킹 · 통계 허브 ↗</a>
+      <button id="btnProfileSignOut" type="button" class="profile-signout-btn">🚪 로그아웃</button>
+    </div>
+  </div>
+</div>
+
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129zr"></script>
+<script type="module" src="js/main.js?v=20261129zs"></script>
 </body>
 </html>
 

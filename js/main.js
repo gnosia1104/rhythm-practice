@@ -107,7 +107,7 @@ import {
 import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zn";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
-} from "./home-ui.js?v=20261129zl";
+} from "./home-ui.js?v=20261129zs";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -3021,6 +3021,27 @@ initHomeUi({
     toggleRankedBar(true);
     syncToolsMenuBadge();
   },
+  getProfileSnapshot: () => {
+    const buildLg = (lgId) => {
+      const p = getLeagueProfile(lgId);
+      const d = getDivisionForRp(p.rp);
+      return {
+        icon: d.icon,
+        label: getDivisionLabel(p.rp),
+        color: d.color,
+        rp: p.rp,
+        wins: p.wins,
+        losses: p.losses,
+        draws: p.draws,
+      };
+    };
+    return {
+      nickname: getRankedDisplayNickname(),
+      tap: buildLg("tap"),
+      inst: buildLg("inst"),
+    };
+  },
+  onSaveNickname: async (nick) => saveRankedNickname(nick),
   getAuthStatus: () => ({
     signedIn: isOfficialRankedSignedIn(),
     nickname: isOfficialRankedSignedIn() ? getRankedDisplayNickname() : "",

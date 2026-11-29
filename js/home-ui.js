@@ -35,6 +35,8 @@ let cbs = {
   onHomeSignIn: () => {},
   onHomeSignOut: () => {},
   onHomeOpenProfile: () => {},
+  getProfileSnapshot: () => null,
+  onSaveNickname: async () => false,
   onToggleTheme: () => {},
   onChangeLang: () => {},
   getAuthStatus: () => ({ signedIn: false, nickname: "" }),
@@ -205,6 +207,66 @@ function setHomeAuthMenuOpen(open) {
   const next = Boolean(open);
   menu.classList.toggle("hidden", !next);
   if (btn) btn.setAttribute("aria-expanded", next ? "true" : "false");
+}
+
+function escapeHtmlSafe(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function setProfileModalMsg(txt, cls = "") {
+  const el = document.getElementById("profileNickMsg");
+  if (!el) return;
+  el.textContent = txt || "";
+  el.className = `profile-msg${cls ? " " + cls : ""}${txt ? "" : " hidden"}`;
+}
+
+function renderProfileModalContent() {
+  const snap = cbs.getProfileSnapshot ? cbs.getProfileSnapshot() : null;
+  const titleEl = document.getElementById("profileModalTitle");
+  const lblEl = document.getElementById("lblProfileNick");
+  const saveBtn = document.getElementById("btnProfileNickSave");
+  const statsLnk = document.getElementById("lnkProfileStats");
+  const outBtn = document.getElementById("btnProfileSignOut");
+  if (titleEl) titleEl.textContent = t("profileModalTitle") || "👤 내 프로필 · 닉네임";
+  if (lblEl) lblEl.textContent = t("profileNickLabel") || "공개 닉네임 (실명 비공개)";
+  if (saveBtn) saveBtn.textContent = t("profileNickSave") || "저장";
+  if (statsLnk) statsLnk.textContent = t("profileStatsLink") || "🏆 랭킹 · 통계 허브 ↗";
+  if (outBtn) outBtn.textContent = t("homeAuthSignOutBtn") || "🚪 로그아웃";
+
+  const inp = document.getElementById("profileNickInput");
+  if (inp && snap) inp.value = snap.nickname || "";
+
+  const grid = document.getElementById("profileLeaguesGrid");
+  if (grid && snap) {
+    const leagues = [
+      { title: t("rankedLeagueTap") || "⌨️ 탭 리그 (KEY/PAD)", data: snap.tap },
+      { title: t("rankedLeagueInst") || "🎸 악기 리그 (AUDIO/MIDI)", data: snap.inst },
+    ];
+    grid.innerHTML = leagues.map(({ title, data }) => {
+      if (!data) return "";
+      const rec = `${data.wins || 0}W · ${data.losses || 0}L${data.draws ? ` · ${data.draws}D` : ""}`;
+      return `<div class="profile-league-box">
+        <div class="profile-lg-name">${escapeHtmlSafe(title)}</div>
+        <div class="profile-lg-tier" style="color:${escapeHtmlSafe(data.color || "var(--ink)")}">${escapeHtmlSafe(data.icon || "")} ${escapeHtmlSafe(data.label || "")}</div>
+        <div class="profile-lg-meta">${Math.round(Number(data.rp) || 0)} RP · ${rec}</div>
+      </div>`;
+    }).join("");
+  }
+}
+
+function setProfileModalOpen(open) {
+  const ov = document.getElementById("profileModalOverlay");
+  if (!ov) return;
+  const next = Boolean(open);
+  ov.classList.toggle("hidden", !next);
+  if (next) {
+    setProfileModalMsg("");
+    renderProfileModalContent();
+  }
 }
 
 export function renderHomeUi() {
@@ -444,7 +506,44 @@ export function initHomeUi(callbacks = {}) {
   });
   onClick("btnHomeAuthProfile", () => {
     setHomeAuthMenuOpen(false);
-    cbs.onHomeOpenProfile();
+    setProfileModalOpen(true);
+  });
+  onClick("btnProfileClose", () => setProfileModalOpen(false));
+  const profileOv = document.getElementById("profileModalOverlay");
+  if (profileOv) {
+    profileOv.addEventListener("click", (e) => {
+      if (e.target === profileOv) setProfileModalOpen(false);
+    });
+  }
+  const handleProfileSave = async () => {
+    const inp = document.getElementById("profileNickInput");
+    const btn = document.getElementById("btnProfileNickSave");
+    if (!inp) return;
+    if (btn) btn.disabled = true;
+    const ok = await cbs.onSaveNickname(inp.value);
+    if (btn) btn.disabled = false;
+    if (ok) {
+      setProfileModalMsg(t("profileNickSaved") || "✅ 닉네임이 저장되었습니다.", "ok");
+      renderHomeUi();
+      renderProfileModalContent();
+    } else {
+      setProfileModalMsg(t("profileNickFailed") || "⚠️ 사용할 수 없는 닉네임입니다 (1~16자).", "err");
+    }
+  };
+  onClick("btnProfileNickSave", handleProfileSave);
+  const profileNickIn = document.getElementById("profileNickInput");
+  if (profileNickIn) {
+    profileNickIn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleProfileSave();
+      }
+    });
+  }
+  onClick("btnProfileSignOut", async () => {
+    setProfileModalOpen(false);
+    await cbs.onHomeSignOut();
+    renderHomeUi();
   });
   onClick("btnHomeAuthSignOut", async () => {
     setHomeAuthMenuOpen(false);
@@ -466,7 +565,10 @@ export function initHomeUi(callbacks = {}) {
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setHomeAuthMenuOpen(false);
+    if (e.key === "Escape") {
+      setHomeAuthMenuOpen(false);
+      setProfileModalOpen(false);
+    }
   });
 
   onClick("btnHomeTheme", () => {
