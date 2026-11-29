@@ -411,6 +411,30 @@
   color: #9a3412;
   font-weight: 600;
 }
+.diag-weak-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.diag-weak-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.diag-recipe-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #ffedd5;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  white-space: nowrap;
+}
 .diag-weakness button {
   padding: 5px 11px;
   font-size: 12px;
@@ -421,8 +445,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
+.diag-cards.diag-cards-6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 @media (max-width: 860px) {
-  .diag-cards {
+  .diag-cards,
+  .diag-cards.diag-cards-6 {
     grid-template-columns: 1fr;
   }
 }
@@ -448,10 +476,32 @@
 }
 .diag-row {
   display: grid;
-  grid-template-columns: 62px 1fr 34px 48px;
+  grid-template-columns: 82px 1fr 34px 48px;
   align-items: center;
   gap: 6px;
   font-size: 11px;
+}
+.diag-insight {
+  margin-top: 2px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--muted);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  word-break: keep-all;
+}
+.diag-insight.warn {
+  color: #9a3412;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+.diag-insight.good {
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
 }
 .diag-lbl {
   font-weight: 700;

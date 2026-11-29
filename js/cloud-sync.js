@@ -29,6 +29,9 @@ const VALID_RANKS = new Set(["S+", "S", "A", "B", "C"]);
 const VALID_RANK_CLS = new Set(["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c"]);
 const VALID_MODES = new Set(["KEY", "AUDIO", "MIDI", "PAD", "BOTH"]);
 const SUB_KEYS = ["beat", "e", "and", "a", "tri"];
+const BEAT_KEYS = ["b1", "b2", "b3", "b4", "b5"];
+const BAR4_KEYS = ["m1", "m2", "m3", "m4"];
+const SECTION_KEYS = ["intro", "verse", "bridge", "outro"];
 const BAND_KEYS = ["slow", "mid", "fast", "max"];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DAILY_STORAGE_RE = /^rhythm_practice_(daily|dailyplus)_(\d{4}-\d{2}-\d{2})$/;
@@ -186,6 +189,12 @@ function sanitizeDiagBucket(b) {
 export function sanitizeDiagData(raw) {
   const subs = {};
   for (const k of SUB_KEYS) subs[k] = sanitizeDiagBucket(raw && raw.subs && raw.subs[k]);
+  const beats = {};
+  for (const k of BEAT_KEYS) beats[k] = sanitizeDiagBucket(raw && raw.beats && raw.beats[k]);
+  const bar4 = {};
+  for (const k of BAR4_KEYS) bar4[k] = sanitizeDiagBucket(raw && raw.bar4 && raw.bar4[k]);
+  const sections = {};
+  for (const k of SECTION_KEYS) sections[k] = sanitizeDiagBucket(raw && raw.sections && raw.sections[k]);
   const bands = {};
   for (const k of BAND_KEYS) bands[k] = sanitizeDiagBucket(raw && raw.bands && raw.bands[k]);
   const trend = [];
@@ -205,6 +214,9 @@ export function sanitizeDiagData(raw) {
     runs: Math.floor(clampNum(raw && raw.runs, 0, 1000000, 0)),
     totalNotes: Math.floor(clampNum(raw && raw.totalNotes, 0, 10000000, 0)),
     subs,
+    beats,
+    bar4,
+    sections,
     bands,
     trend,
   };

@@ -80,9 +80,9 @@
 <link rel="stylesheet" href="css/sheet-dock.css?v=20261129ze" />
 <link rel="stylesheet" href="css/drills-pitch.css?v=20261129zd" />
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
-<link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zd" />
-<link rel="stylesheet" href="css/theme-night.css?v=20261129zd" />
-<link rel="stylesheet" href="css/views.css?v=20261129zj" />
+<link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zk" />
+<link rel="stylesheet" href="css/theme-night.css?v=20261129zk" />
+<link rel="stylesheet" href="css/views.css?v=20261129zk" />
 <script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
@@ -719,6 +719,10 @@
         <div class="ghost-bar-track"><div id="ghostHudOppBar" class="ghost-bar-fill opp" style="width:0%"></div></div>
       </div>
     </div>
+    <div id="focusDrillBanner" class="focus-drill-banner hidden" role="status">
+      <span id="focusDrillText" class="focus-drill-text">🎯 약점 집중 드릴 활성</span>
+      <button id="btnFocusDrillClear" type="button" class="focus-drill-clear">해제 ✕</button>
+    </div>
     <!-- Slim Metronome LED & Live Status embedded right inside the Sheet Header -->
     <div class="sheet-status-bar">
       <div class="sheet-status-left">
@@ -1063,7 +1067,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129zj"></script>
+<script type="module" src="js/main.js?v=20261129zk"></script>
 </body>
 </html>
 

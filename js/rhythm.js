@@ -542,7 +542,80 @@ export function getDailyChallengeSpec(dateStr = null, isPlus = false) {
   };
 }
 
-export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/4", forcedSeed = null, staccatoOn = false, ghostOn = false, motific = false) {
+function focusCellMultiplier(cells, bt, barIdx, focusSpec, isCompound) {
+  if (!focusSpec) return 1;
+  const flat = cells.flat();
+  const target = focusSpec.target || null;
+  let mul = 1;
+
+  if (target && !isCompound) {
+    const hasE = flat.some((ev) => !ev[2] && ev[0] === 3);
+    const hasA = flat.some((ev) => !ev[2] && ev[0] === 9);
+    const hasAnd = flat.some((ev) => !ev[2] && ev[0] === 6);
+    const hasOffAnd = cells.some((c) => {
+      const hasHitAnd = c.some((ev) => !ev[2] && ev[0] === 6);
+      const startsRestOrEmpty = c.length === 0 || (c[0][0] === 0 && c[0][2]) || c[0][0] > 0;
+      return hasHitAnd && startsRestOrEmpty;
+    });
+    const hasTri = flat.some((ev) => Boolean(ev[3]));
+    const hasRest = flat.some((ev) => ev[2]);
+    const hasNote = flat.some((ev) => !ev[2]);
+    const hasMixedRest = hasRest && hasNote;
+    const hasBeatOnly = hasNote && flat.every((ev) => ev[2] || ev[0] === 0);
+
+    if (target === "e") mul *= hasE ? 5.2 : 0.30;
+    else if (target === "a") mul *= hasA ? 5.2 : 0.30;
+    else if (target === "and") mul *= hasOffAnd ? 6.0 : (hasAnd ? 3.8 : 0.30);
+    else if (target === "tri") mul *= hasTri ? 5.8 : 0.28;
+    else if (target === "rest") mul *= hasMixedRest ? 5.5 : (hasRest ? 3.4 : 0.32);
+    else if (target === "beat") mul *= hasBeatOnly ? 3.2 : 0.45;
+  } else if (target === "rest") {
+    const hasRest = flat.some((ev) => ev[2]);
+    mul *= hasRest ? 4.2 : 0.35;
+  }
+
+  // Reinforce a specific beat inside the bar (0..3)
+  if (Number.isInteger(focusSpec.beat) && focusSpec.beat >= 0) {
+    const fBt = focusSpec.beat;
+    if (bt === fBt) {
+      const hasActive = flat.some((ev) => !ev[2]);
+      const isBusy = flat.length >= 2;
+      mul *= (hasActive ? (isBusy ? 3.4 : 2.0) : 0.35);
+    } else if (bt < fBt && bt + cells.length > fBt) {
+      // Avoid multi-beat holds that completely skip attacking the weak beat
+      const covered = cells[fBt - bt];
+      if (!covered || covered.length === 0) mul *= 0.15;
+    }
+  }
+
+  // Reinforce a specific bar position in every 4-bar phrase (0=Entry, 3=Turnaround)
+  if (Number.isInteger(focusSpec.bar4) && focusSpec.bar4 >= 0) {
+    const isTargetBar = (((barIdx % 4) + 4) % 4) === focusSpec.bar4;
+    if (isTargetBar) {
+      const isActivePattern = flat.length >= 2 || flat.some((ev) => ev[2]);
+      mul *= isActivePattern ? 2.2 : 0.55;
+    }
+  }
+
+  return mul;
+}
+
+function countFocusHits(built, focusSpec) {
+  if (!focusSpec || !focusSpec.target) return 999;
+  const tgt = focusSpec.target;
+  if (tgt === "rest") return (built.rests || []).length;
+  let n = 0;
+  for (const t of (built.targets || [])) {
+    if (tgt === "tri" && t.tuplet) n++;
+    else if (tgt === "e" && !t.tuplet && t.slotInBeat === 3) n++;
+    else if (tgt === "a" && !t.tuplet && t.slotInBeat === 9) n++;
+    else if (tgt === "and" && !t.tuplet && t.slotInBeat === 6) n++;
+    else if (tgt === "beat" && !t.tuplet && t.slotInBeat === 0) n++;
+  }
+  return n;
+}
+
+export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/4", forcedSeed = null, staccatoOn = false, ghostOn = false, motific = false, focusSpec = null) {
   const ts = TIME_SIGS[timeSigKey] || TIME_SIGS["4/4"];
   const tMode = (typeof tripletMode === "boolean") ? (tripletMode ? 2 : 0) : (Number(tripletMode) || 0);
   const activeTriMode = (!ts.compound && level >= 2) ? tMode : 0;
@@ -568,11 +641,12 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
   let bestTargets = [];
   let bestRests = [];
   let bestMotifMap = null;
+  let bestFocusScore = -1;
 
   const cloneBar = (bar) => bar.map(beat => beat.map(ev => ({ ...ev })));
 
-  // Build one random rhythm bar (optionally preferring cadential longer-note endings)
-  const buildRandomBar = (preferCadence, flagsRef) => {
+  // Build one random rhythm bar (optionally preferring cadential longer-note endings or weakness focus)
+  const buildRandomBar = (preferCadence, flagsRef, barIdx = 0) => {
     const beats = [];
     let prevRest = false;
     while (beats.length < ts.beatsPerBar) {
@@ -590,6 +664,9 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           const maxDur = Math.max(...cells.flat().map(ev => ev[1]));
           if (maxDur >= 12) ww *= 2.4;
           else if (maxDur <= 3) ww *= 0.35;
+        }
+        if (focusSpec) {
+          ww *= focusCellMultiplier(cells, bt, barIdx, focusSpec, ts.compound);
         }
         return ww;
       });
@@ -610,6 +687,7 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
       prevRest = patternIsAllRest(chosen);
     }
     for (let bt = 1; bt < ts.beatsPerBar; bt++) {
+      if (focusSpec && Number.isInteger(focusSpec.beat) && bt === focusSpec.beat) continue;
       if (!beats[bt - 1].length || !beats[bt].length) continue;
       const prevEv = beats[bt - 1][beats[bt - 1].length - 1];
       const currEv = beats[bt][0];
@@ -677,13 +755,13 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
     const flagsRef = { hasTriplet: false, hasQuarterTriplet: false };
     let hasStaccato = false;
     let hasGhost = false;
-    const useMotific = Boolean(motific && numBars >= 4);
+    const useMotific = Boolean(motific && numBars >= 4 && !focusSpec);
 
     for (let b = 0; b < numBars; b++) {
       let beats;
       let mInfo = null;
       if (!useMotific) {
-        beats = buildRandomBar(false, flagsRef);
+        beats = buildRandomBar(false, flagsRef, b);
       } else {
         // 8-bar section rhythmic motif architecture:
         // [0: M1] [1: M2] [2: M1' tail-var] [3: Half-Cadence]
@@ -691,13 +769,13 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
         const secStart = Math.floor(b / 8) * 8;
         const off = b - secStart;
         if (off === 0 || off === 1) {
-          beats = buildRandomBar(false, flagsRef);
+          beats = buildRandomBar(false, flagsRef, b);
           mInfo = { role: off === 0 ? "M1" : "M2", srcBar: b, exact: true };
         } else if (off === 2) {
           beats = varyBarTail(bars[secStart], flagsRef);
           mInfo = { role: "M1_VAR", srcBar: secStart, exact: false };
         } else if (off === 3) {
-          beats = buildRandomBar(true, flagsRef);
+          beats = buildRandomBar(true, flagsRef, b);
           mInfo = { role: "CADENCE", srcBar: null, exact: false };
         } else if (off === 4) {
           beats = cloneBar(bars[secStart]);
@@ -710,7 +788,7 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           beats = varyBarTail(bars[secStart], flagsRef);
           mInfo = { role: "M1_VAR2", srcBar: secStart, exact: false };
         } else {
-          beats = buildRandomBar(true, flagsRef);
+          beats = buildRandomBar(true, flagsRef, b);
           mInfo = { role: "CADENCE_END", srcBar: null, exact: false };
         }
       }
@@ -760,17 +838,26 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
     const targets = built.targets;
     const rests = built.rests;
 
-    bestBars = bars;
-    bestTargets = targets;
-    bestRests = rests;
-    bestMotifMap = useMotific ? motifMap : null;
     const minTargets = Math.max(2, level === 1 ? numBars : numBars * Math.min(2, ts.beatsPerBar));
     const triOk = activeTriMode === 0
       ? true
       : (activeTriMode === 2 ? flagsRef.hasQuarterTriplet : flagsRef.hasTriplet);
+    const focusHits = focusSpec ? countFocusHits(built, focusSpec) : 999;
+    const minFocusHits = focusSpec && focusSpec.target ? Math.max(3, Math.ceil(numBars * 1.15)) : 0;
+    const focusOk = !focusSpec || focusHits >= minFocusHits;
+
+    if (!focusSpec || focusHits > bestFocusScore || bestBars.length === 0) {
+      bestBars = bars;
+      bestTargets = targets;
+      bestRests = rests;
+      bestMotifMap = useMotific ? motifMap : null;
+      bestFocusScore = focusHits;
+    }
+
     if (
       targets.length >= minTargets &&
       triOk &&
+      focusOk &&
       (!staccatoOn || hasStaccato) &&
       (!ghostOn || hasGhost)
     ) break;

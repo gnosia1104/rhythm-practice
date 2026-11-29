@@ -1,7 +1,7 @@
 // Dedicated Stats Hub Controller (stats.html: Leaderboard · Personal Analytics · Achievements)
 import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
 import { initAchievements, syncAchievementsLanguage, renderAchievementsUi } from "./achievements.js?v=20261129zg";
-import { initDiagnostics, syncDiagnosticsLanguage, renderDiagnosticsUi } from "./diagnostics.js?v=20261129zg";
+import { initDiagnostics, syncDiagnosticsLanguage, renderDiagnosticsUi } from "./diagnostics.js?v=20261129zk";
 import { initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar } from "./leaderboard.js?v=20261129zg";
 import {
   loadRankedState, getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
@@ -113,10 +113,17 @@ initAchievements({
 initDiagnostics({
   onUiChange: () => {},
   onApplyWeaknessDrill: (weak) => {
-    const lv = Math.max(1, Math.min(6, (weak && weak.drill && weak.drill.level) || 1));
-    const tri = (weak && weak.drill && weak.drill.tripletMode) || 0;
+    const d = (weak && weak.drill) || {};
+    const lv = Math.max(1, Math.min(6, Number(d.level) || 1));
+    const tri = Number(d.tripletMode) || 0;
     const lbl = (weak && weak.label) || "";
     const qs = new URLSearchParams({ focus_lv: String(lv), focus_tri: String(tri) });
+    if (d.focusTarget) qs.set("focus_target", String(d.focusTarget));
+    if (Number.isInteger(d.focusBeat)) qs.set("focus_beat", String(d.focusBeat));
+    if (Number.isInteger(d.focusBar4)) qs.set("focus_bar4", String(d.focusBar4));
+    if (d.focusBars) qs.set("focus_bars", String(d.focusBars));
+    if (d.focusBpm) qs.set("focus_bpm", String(d.focusBpm));
+    if (Array.isArray(d.tags) && d.tags.length) qs.set("focus_tags", d.tags.join(" · "));
     if (lbl) qs.set("focus_lbl", lbl);
     location.href = `index.html?${qs.toString()}`;
   },

@@ -1,7 +1,7 @@
 // Main Application Entry Point — Playback, Grading, Controls & Boot
 import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
 import {
-  TIME_SIGS, LEVEL_TITLES, PRE_DELAY_SEC,
+  TIME_SIGS, BAR_OPTIONS, LEVEL_TITLES, PRE_DELAY_SEC,
   decodeFullSeedCode, getDailyChallengeSpec, getDailyStreak, saveDailyBest, generatePhrase,
 } from "./rhythm.js";
 import {
@@ -56,7 +56,7 @@ import {
 } from "./achievements.js?v=20261129zg";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261129zg";
+} from "./cloud-sync.js?v=20261129zk";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
@@ -79,7 +79,7 @@ import {
 } from "./juice.js?v=20261128as";
 import {
   initDiagnostics, syncDiagnosticsLanguage, recordDiagnosticsRun, reloadDiagnosticsFromStorage,
-} from "./diagnostics.js?v=20261129zg";
+} from "./diagnostics.js?v=20261129zk";
 import { initFeedback, syncFeedbackLanguage } from "./feedback.js?v=20261129zf";
 import {
   initAudioWizard, onAudioBarShown, onAudioNoiseCalDone, syncAudioWizardLanguage,
@@ -187,6 +187,27 @@ function abortActiveRunTracking(reason = "stop") {
   trackPracticeStop(app, elapsed, reason, phase);
 }
 
+function renderFocusDrillBanner() {
+  const bar = document.getElementById("focusDrillBanner");
+  const txt = document.getElementById("focusDrillText");
+  const clr = document.getElementById("btnFocusDrillClear");
+  if (!bar) return;
+  const active = Boolean(app.focusDrill && !app.dailyDate && !app.customMode && !app.endlessMode);
+  bar.classList.toggle("hidden", !active);
+  if (active && txt) {
+    txt.textContent = t("focusBannerTitle", app.focusDrill.label || "") || `🎯 약점 집중 드릴: ${app.focusDrill.label || ""}`;
+  }
+  if (clr) {
+    clr.textContent = t("focusBannerClear") || "해제 ✕";
+  }
+}
+
+function clearFocusDrill() {
+  if (!app.focusDrill) return;
+  app.focusDrill = null;
+  renderFocusDrillBanner();
+}
+
 function newPhrase(forcedSeed = null, keepDaily = false, keepRanked = false) {
   hideResultCard();
   abortActiveRunTracking("new");
@@ -213,7 +234,9 @@ function newPhrase(forcedSeed = null, keepDaily = false, keepRanked = false) {
     updateMeta();
     return;
   }
-  app.phrase = generatePhrase(app.numBars, app.level, app.tripletMode, app.timeSig, forcedSeed, app.staccatoOn, app.ghostOn, app.pitchMode && !keepDaily);
+  const activeFocus = (!keepDaily && !keepRanked && !forcedSeed) ? app.focusDrill : null;
+  app.phrase = generatePhrase(app.numBars, app.level, app.tripletMode, app.timeSig, forcedSeed, app.staccatoOn, app.ghostOn, app.pitchMode && !keepDaily, activeFocus);
+  renderFocusDrillBanner();
   applyPitchToCurrentPhrase(false);
   resetTargets();
   app.state = "READY";
@@ -223,6 +246,7 @@ function newPhrase(forcedSeed = null, keepDaily = false, keepRanked = false) {
 
 function loadDailyChallenge(dateStr = null, isPlus = false) {
   cancelRushTimer(true);
+  clearFocusDrill();
   if (app.rushOn) { app.rushOn = false; syncDrillUi(); }
   const spec = getDailyChallengeSpec(dateStr, isPlus);
   app.dailyDate = spec.dateStr;
@@ -1530,6 +1554,7 @@ function applyLanguage(lang) {
   syncAudioWizardLanguage();
   syncRankedLanguage();
   renderHomeUi();
+  renderFocusDrillBanner();
   updateMeta();
   app.dirtyScore = true;
 }
@@ -2831,6 +2856,7 @@ const bootGhostParam = bootParams.get("ghost");
 if (bootGhostParam) {
   armFriendGhostFromParam(bootGhostParam);
 }
+const VALID_FOCUS_TARGETS = new Set(["beat", "e", "and", "a", "tri", "rest"]);
 const bootFocusLv = Number(bootParams.get("focus_lv"));
 if (bootFocusLv >= 1 && bootFocusLv <= 6) {
   app.dailyDate = null;
@@ -2839,14 +2865,37 @@ if (bootFocusLv >= 1 && bootFocusLv <= 6) {
   app.level = bootFocusLv;
   const fTri = Number(bootParams.get("focus_tri"));
   app.tripletMode = (fTri === 1 || fTri === 2) ? fTri : 0;
-  newPhrase();
+  const fBars = Number(bootParams.get("focus_bars"));
+  if (BAR_OPTIONS.includes(fBars)) app.numBars = fBars;
+  const fBpm = Number(bootParams.get("focus_bpm"));
+  if (Number.isFinite(fBpm) && fBpm >= 40 && fBpm <= 180) app.bpm = Math.round(fBpm);
+  const fTargetRaw = bootParams.get("focus_target") || "";
+  const fTarget = VALID_FOCUS_TARGETS.has(fTargetRaw) ? fTargetRaw : null;
+  const fBeatRaw = bootParams.get("focus_beat");
+  const fBeat = (fBeatRaw !== null && fBeatRaw !== "" && Number.isInteger(Number(fBeatRaw)) && Number(fBeatRaw) >= 0 && Number(fBeatRaw) <= 3)
+    ? Number(fBeatRaw)
+    : null;
+  const fBar4Raw = bootParams.get("focus_bar4");
+  const fBar4 = (fBar4Raw !== null && fBar4Raw !== "" && Number.isInteger(Number(fBar4Raw)) && Number(fBar4Raw) >= 0 && Number(fBar4Raw) <= 3)
+    ? Number(fBar4Raw)
+    : null;
   const fLbl = bootParams.get("focus_lbl") || `Lv${bootFocusLv}`;
+  const fTags = bootParams.get("focus_tags") || fLbl;
+  app.focusDrill = { target: fTarget, beat: fBeat, bar4: fBar4, label: fTags };
+  renderFocusDrillBanner();
+  newPhrase();
   setHitBadge(t("diagDrillApplied", fLbl, app.level), "tight");
 }
+document.getElementById("btnFocusDrillClear")?.addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  clearFocusDrill();
+  newPhrase();
+});
 
 function closePracticeOverlaysForModeSwitch() {
   setSettingsDrawerOpen(false);
   hideResultCard();
+  clearFocusDrill();
   if (!isRankedLocked() && rankedState.open) toggleRankedBar(false);
   toggleLeaderboardBar(false);
   toggleEditorBar(false);

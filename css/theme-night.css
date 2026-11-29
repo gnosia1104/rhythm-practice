@@ -453,6 +453,31 @@ html[data-theme="night"] .endless-hp-track {
   background: #181c24;
   border-color: #252b37;
 }
+html[data-theme="night"] .diag-weakness.has-weak {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.32);
+  color: #fde68a;
+}
+html[data-theme="night"] .diag-recipe-chip {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+}
+html[data-theme="night"] .diag-insight {
+  background: #151922;
+  border-color: #232a37;
+  color: #9ba4b3;
+}
+html[data-theme="night"] .diag-insight.warn {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fcd34d;
+}
+html[data-theme="night"] .diag-insight.good {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: #6ee7b7;
+}
 
 html[data-theme="night"] input[type="text"],
 html[data-theme="night"] input[type="date"],

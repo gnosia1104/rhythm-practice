@@ -12,9 +12,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171717'/%3E%3Cellipse cx='26' cy='44' rx='10' ry='7.2' transform='rotate(-22 26 44)' fill='%23ffffff'/%3E%3Crect x='33' y='14' width='4.2' height='29' rx='2' fill='%23ffffff'/%3E%3Cpath d='M35 14 C44 16 49 21 47 30 C45 24 41 21 35 20 Z' fill='%2322c55e'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="css/base.css?v=20261129zd" />
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
-<link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zd" />
-<link rel="stylesheet" href="css/theme-night.css?v=20261129zd" />
-<link rel="stylesheet" href="css/views.css?v=20261129zg" />
+<link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zk" />
+<link rel="stylesheet" href="css/theme-night.css?v=20261129zk" />
+<link rel="stylesheet" href="css/views.css?v=20261129zj" />
 <script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io"></script>
 </head>
@@ -119,13 +119,31 @@
       </div>
     </div>
     <div id="diagWeaknessBox" class="diag-weakness">
-      <span id="diagWeaknessText">최소 5노트 이상 연주하면 취약 패턴 분석과 맞춤 드릴이 표시됩니다.</span>
+      <div class="diag-weak-main">
+        <span id="diagWeaknessText">최소 5노트 이상 연주하면 취약 패턴 분석과 맞춤 드릴이 표시됩니다.</span>
+        <div id="diagWeakTags" class="diag-weak-tags hidden"></div>
+      </div>
       <button id="btnDiagFocusDrill" type="button" class="primary hidden">🎯 약점 집중 드릴 생성</button>
     </div>
-    <div class="diag-cards">
+    <div class="diag-cards diag-cards-6">
       <div class="diag-card">
-        <div id="lblDiagSubHead" class="diag-card-title">박 위치별 정확도 · 러시/드래그</div>
+        <div id="lblDiagSubHead" class="diag-card-title">세분박 위치별 정확도 (1·e·&amp;·a·3연음)</div>
         <div id="diagSubGrid" class="diag-grid"></div>
+      </div>
+      <div class="diag-card">
+        <div id="lblDiagBeatHead" class="diag-card-title">마디 내 박 위치별 정확도 (1·2·3·4박)</div>
+        <div id="diagBeatGrid" class="diag-grid"></div>
+        <div id="diagBeatInsight" class="diag-insight"></div>
+      </div>
+      <div class="diag-card">
+        <div id="lblDiagBar4Head" class="diag-card-title">4마디 프레이즈 구간별 집중력</div>
+        <div id="diagBar4Grid" class="diag-grid"></div>
+        <div id="diagBar4Insight" class="diag-insight"></div>
+      </div>
+      <div class="diag-card">
+        <div id="lblDiagSectionHead" class="diag-card-title">긴 악보 구간별 지구력 (도입→벌스→후반)</div>
+        <div id="diagSectionGrid" class="diag-grid"></div>
+        <div id="diagSectionInsight" class="diag-insight"></div>
       </div>
       <div class="diag-card">
         <div id="lblDiagBpmHead" class="diag-card-title">BPM 구간별 정확도 · 쉼표 실패율</div>
@@ -159,6 +177,6 @@
   </section>
 </div>
 
-<script type="module" src="js/stats-page.js?v=20261129zg"></script>
+<script type="module" src="js/stats-page.js?v=20261129zk"></script>
 </body>
 </html>
