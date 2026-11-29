@@ -263,7 +263,7 @@ export const ELEMENT_RANKS = [
     ai: { name: "OsmiumCore", sdMs: 11, biasMs: -1, hitRate: 0.99, restErrProb: 0.015 },
   },
   {
-    id: "master", sym: "★", icon: "👑", color: "#9333ea", minRp: 2200, poolTierId: "master", apex: true,
+    id: "master", sym: "PM", icon: "👑", color: "#9333ea", minRp: 2200, poolTierId: "master", apex: true,
     name: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター", es: "Pocket Master" },
     spec: { timeSig: "4/4", level: 6, numBars: 8, bpm: 125, tripletMode: 1, staccatoOn: true, ghostOn: true },
     ai: { name: "PocketMaster", sdMs: 9, biasMs: 0, hitRate: 0.995, restErrProb: 0.01 },

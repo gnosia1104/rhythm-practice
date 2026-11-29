@@ -130,6 +130,8 @@ export function syncTourButtonsLanguage() {
   };
   setTxt("btnFooterShortcutTour", "btnFooterShortcutTour");
   setTxt("btnTopGuide", "btnTopGuide");
+  const lnkTourLearn = document.getElementById("lnkTourLearn");
+  if (lnkTourLearn) lnkTourLearn.textContent = `${t("lnkPitchLearn")} ↗`;
   const modeLabels = {
     tour: "tourModeTour",
     guide: "tourModeGuide",
@@ -251,10 +253,13 @@ export function prevTourStep() {
 
 export function initTour(cbs) {
   Object.assign(tourCbs, cbs);
-  document.getElementById("btnTour").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    openTour(0, "tour");
-  });
+  const btnTour = document.getElementById("btnTour");
+  if (btnTour) {
+    btnTour.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      openTour(0, "tour");
+    });
+  }
   const btnGuide = document.getElementById("btnGuide");
   if (btnGuide) {
     btnGuide.addEventListener("click", (e) => {

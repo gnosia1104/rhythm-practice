@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="google-site-verification" content="xEk6qUh5Gqa-MZwSuYThDKT_GtdN7JEgimP4F_JKVB4" />
 <title>Rhythm Sight-Reader — Free Browser Rhythm Game &amp; Sight-Reading Trainer</title>
-<meta name="description" content="Free browser rhythm game &amp; music sight-reading trainer (no install). Play 1v1 Ranked duels (12 tiers), Daily Challenges, Endless Survival &amp; ms timing tests with keyboard, touch pads, MIDI, or real instruments (EN/KO/JA/ES)." />
+<meta name="description" content="Free browser rhythm game &amp; music sight-reading trainer (no install). Play 1v1 Ranked duels (12 element tiers · 45 steps), Daily Challenges, Endless Survival &amp; ms timing tests with keyboard, touch pads, MIDI, or real instruments (EN/KO/JA/ES)." />
 <meta name="keywords" content="rhythm game online, free browser rhythm game, rhythm timing test, ms accuracy test, keyboard rhythm game, 1v1 ranked rhythm game, daily rhythm challenge, endless rhythm survival, human metronome test, rhythm sight reading, rhythm sight reading trainer, pitch sight reading, free rhythm practice online, music sight reading, jazz sight reading, sheet music sight reading, midi rhythm trainer, syncopation practice, 16th note rhythm exercises, triplet rhythm trainer, staccato ghost note practice, gap click metronome, custom rhythm sheet music editor, audio interface music practice, 웹 리듬게임, 무료 리듬게임, 박자감 테스트, 리듬 타이밍 게임, 랭크전 리듬게임, 리듬 초견, 음정 초견, 악보 초견, 박자 연습 사이트, ブラウザ音ゲー, 無料リズムゲーム, リズム感テスト, リズム初見, 音程初見, juego de ritmo online gratis, lectura ritmica, lectura a primera vista" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/" />
@@ -56,19 +56,19 @@
   },
   "keywords": "rhythm game online, browser rhythm game, rhythm timing test, 1v1 ranked rhythm game, rhythm sight reading, pitch sight reading, syncopation practice, 16th note rhythm, triplet trainer, staccato, ghost notes, gap click metronome, daily rhythm challenge, endless survival, custom rhythm editor, 웹 리듬게임, 박자감 테스트, 리듬 초견, ブラウザ音ゲー, リズム初見, juego de ritmo online, lectura ritmica",
   "featureList": [
-    "1v1 Ranked Match with 12 Element Tiers (Copper to Osmium + Pocket Master), 5-second sight-read countdown, and fair Dual Leagues (Tap KEY/PAD vs Instrument AUDIO/MIDI)",
+    "1v1 Ranked Match with 12 Element Tiers (45 steps from Copper to Osmium + Pocket Master), 5-second sight-read countdown, and fair Dual Leagues (Tap KEY/PAD vs Instrument AUDIO/MIDI)",
     "Global Daily & Daily+ Challenges with past-date archive browser, Endless 3-Heart Survival, BPM Rush sudden death, and Live Multiplayer Challenge Rooms",
     "Millisecond (ms) timing accuracy grading, scatter plot diagnostics, S+ to C ranks, 24 unlockable achievements & titles, and shareable 1200x630 PNG Score Brag Cards",
     "6 progressive rhythm levels (quarter notes to 16th-note syncopation), 5 time signatures (4/4, 3/4, 2/4, 5/4, 6/8), Triplets, Staccato, and Ghost Notes",
     "30-key Pitch Sight-Reading (Bass & Treble clefs, Free-Tempo pitch-only scoring, Movable Do) plus interactive learn.html beginner guide",
     "Keyboard, USB MIDI, mobile touch pads, and real instrument audio interface input with onset, sustain & rest-mute grading, plus Studio Night Mode and PDF print"
   ],
-  "description": "Free zero-install browser rhythm game and music sight-reading trainer for both rhythm gamers and musicians. Compete in 1v1 Ranked matches across 12 tiers, Daily Challenges, Endless Survival, and Live Rooms, or plug in a MIDI controller or real instrument for millisecond attack, sustain, and rest-mute grading in EN/KO/JA/ES."
+  "description": "Free zero-install browser rhythm game and music sight-reading trainer for both rhythm gamers and musicians. Compete in 1v1 Ranked matches across 12 element tiers (45 steps), Daily Challenges, Endless Survival, and Live Rooms, or plug in a MIDI controller or real instrument for millisecond attack, sustain, and rest-mute grading in EN/KO/JA/ES."
 }
 </script>
 <link rel="stylesheet" href="css/base.css?v=20261129zd" />
 <link rel="stylesheet" href="css/editor-audio.css?v=20261129zd" />
-<link rel="stylesheet" href="css/sheet-dock.css?v=20261129zd" />
+<link rel="stylesheet" href="css/sheet-dock.css?v=20261129ze" />
 <link rel="stylesheet" href="css/drills-pitch.css?v=20261129zd" />
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zd" />
@@ -1099,8 +1099,6 @@
         </select>
         <a id="btnLearnPage" href="learn.html" class="tools-link settings-span-2">📖 오선보·음표 기초</a>
         <button id="btnTopGuide" type="button" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
-        <button id="btnTour" type="button" title="처음 사용자를 위한 단계별 튜토리얼">🧭 튜토리얼</button>
-        <button id="btnGuide" type="button" title="사용 방법 및 판정 기준 설명 열기">❓ 설명</button>
         <button id="btnFeedback" type="button" title="버그 제보 · 기능 제안 · 악기/오디오 피드백 보내기">💬 피드백</button>
       </div>
     </section>
@@ -1127,6 +1125,7 @@
       <button type="button" class="tour-mode-tab" data-tour-mode="guide">📖 사용설명서</button>
       <button type="button" class="tour-mode-tab" data-tour-mode="grading">🎯 판정 기준</button>
       <button type="button" class="tour-mode-tab" data-tour-mode="shortcuts">⌨️ 단축키</button>
+      <a id="lnkTourLearn" href="learn.html" class="tour-mode-tab tour-learn-tab">🎼 오선보 기초 ↗</a>
     </div>
     <h2 id="tourTitle" class="tour-title"></h2>
     <p id="tourBody" class="tour-body"></p>
@@ -1149,7 +1148,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129zc"></script>
+<script type="module" src="js/main.js?v=20261129ze"></script>
 </body>
 </html>
 

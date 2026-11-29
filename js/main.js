@@ -33,7 +33,7 @@ import {
 } from "./editor.js?v=20261129z";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
-} from "./tour.js?v=20261129y";
+} from "./tour.js?v=20261129ze";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";
@@ -65,7 +65,7 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261129z";
+} from "./ranked.js?v=20261129ze";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
@@ -1453,8 +1453,10 @@ function applyLanguage(lang) {
   if (typeof renderEditorUi === "function" && !document.getElementById("editorBar").classList.contains("hidden")) {
     renderEditorUi();
   }
-  document.getElementById("btnTour").textContent = t("btnTour");
-  document.getElementById("btnGuide").textContent = t("btnGuide");
+  const btnTourEl = document.getElementById("btnTour");
+  if (btnTourEl) btnTourEl.textContent = t("btnTour");
+  const btnGuideEl = document.getElementById("btnGuide");
+  if (btnGuideEl) btnGuideEl.textContent = t("btnGuide");
   if (typeof tourState !== "undefined" && tourState.open) renderTourStep(false);
   document.getElementById("lblCalTitle").textContent = t("calTitle");
   document.getElementById("btnCalRun").textContent = app.state === "CAL" ? t("calStopBtn") : t("calStartBtn");

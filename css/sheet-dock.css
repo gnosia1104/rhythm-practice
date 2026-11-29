@@ -980,6 +980,23 @@ body.has-dock {
   color: #ffffff;
   border-color: #18181b;
 }
+.tour-learn-tab {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f766e;
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+.tour-learn-tab:hover {
+  background: #ccfbf1;
+}
+html[data-theme="night"] .tour-learn-tab {
+  background: #132729;
+  border-color: #224b4f;
+  color: #5eead4;
+}
 .sheet-footer-actions {
   display: inline-flex;
   align-items: center;
