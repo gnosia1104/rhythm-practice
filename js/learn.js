@@ -87,7 +87,7 @@ const LEARN_I18N = {
       { id: "erest", dur: 6, rest: true, label: "8분쉼표 (½박 쉼)", beats: [[0.5, 0.45], [1.5, 0.45], [2.5, 0.45], [3.5, 0.45]] },
     ],
     ctaTitle: "이제 실전 초견으로 넘어가 볼까요?",
-    ctaDesc: "실전 트레이너에서 <strong>⋯ 도구 → 🎼 음정 초견 BETA → 🎯 자유 템포</strong>를 켜면 재즈 코드 진행 악보로 바로 이어서 연습할 수 있습니다.",
+    ctaDesc: "실전 트레이너에서 <strong>⚙️ 설정 → 🎼 음정 초견 PRO → 🎯 자유 템포</strong>를 켜면 재즈 코드 진행 악보로 바로 이어서 연습할 수 있습니다.",
     ctaLink: "🎼 실전 초견 트레이너 시작 →",
     rhythmTiles: [
       { id: "whole", dur: 48, rest: false, title: "온음표 (4박)", desc: "1박에 치고 4박 끝까지 길게 유지", beats: [[0, 4]] },
@@ -155,7 +155,7 @@ const LEARN_I18N = {
       { id: "erest", dur: 6, rest: true, label: "8th Rest (½ beat)", beats: [[0.5, 0.45], [1.5, 0.45], [2.5, 0.45], [3.5, 0.45]] },
     ],
     ctaTitle: "Ready for real sight-reading?",
-    ctaDesc: "Open <strong>⋯ Tools → 🎼 Pitch Sight-Read BETA → 🎯 Free Tempo</strong> in the main trainer to practice real jazz progressions.",
+    ctaDesc: "Open <strong>⚙️ Settings → 🎼 Pitch Sight-Read PRO → 🎯 Free Tempo</strong> in the main trainer to practice real jazz progressions.",
     ctaLink: "🎼 Open Main Trainer →",
     rhythmTiles: [
       { id: "whole", dur: 48, rest: false, title: "Whole Note (4 beats)", desc: "Ring cleanly across all 4 clicks", beats: [[0, 4]] },
@@ -223,7 +223,7 @@ const LEARN_I18N = {
       { id: "erest", dur: 6, rest: true, label: "8分休符 (½拍)", beats: [[0.5, 0.45], [1.5, 0.45], [2.5, 0.45], [3.5, 0.45]] },
     ],
     ctaTitle: "実戦初見トレーニングへ進みましょう！",
-    ctaDesc: "メイントレーナーの <strong>⋯ ツール → 🎼 音程初見 BETA → 🎯 フリーテンポ</strong> でジャズコード進行譜面を練習できます。",
+    ctaDesc: "メイントレーナーの <strong>⚙️ 設定 → 🎼 音程初見 PRO → 🎯 フリーテンポ</strong> でジャズコード進行譜面を練習できます。",
     ctaLink: "🎼 メイントレーナーを開く →",
     rhythmTiles: [
       { id: "whole", dur: 48, rest: false, title: "全音符 (4拍)", desc: "1拍目で弾き4拍目までしっかり伸ばす", beats: [[0, 4]] },
@@ -291,7 +291,7 @@ const LEARN_I18N = {
       { id: "erest", dur: 6, rest: true, label: "Silencio de corchea (½ tiempo)", beats: [[0.5, 0.45], [1.5, 0.45], [2.5, 0.45], [3.5, 0.45]] },
     ],
     ctaTitle: "¿Listo para la lectura real a primera vista?",
-    ctaDesc: "Abre <strong>⋯ Herramientas → 🎼 Lectura de notas → 🎯 Tempo libre</strong> en el entrenador principal para practicar progresiones reales.",
+    ctaDesc: "Abre <strong>⚙️ Ajustes → 🎼 Lectura de notas PRO → 🎯 Tempo libre</strong> en el entrenador principal para practicar progresiones reales.",
     ctaLink: "🎼 Abrir entrenador principal →",
     rhythmTiles: [
       { id: "whole", dur: 48, rest: false, title: "Redonda (4 tiempos)", desc: "Sostén el sonido limpiamente durante los 4 pulsos", beats: [[0, 4]] },

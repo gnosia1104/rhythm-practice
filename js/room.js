@@ -4,7 +4,7 @@
 import { t } from "./i18n.js";
 import { app, currentFullSeedCode, hitWindowSec, tripletsAllowed, getTimeSig } from "./state.js";
 import { computeDetailedScore, computeScoreRank, getTimingThresholds } from "./scoring.js";
-import { copyToClipboard, flashBtnText } from "./share-card.js?v=20261129g";
+import { copyToClipboard, flashBtnText } from "./share-card.js?v=20261129z";
 import { trackEvent } from "./analytics.js";
 import {
   SUPABASE_URL, SUPABASE_ANON_KEY, NICK_STORAGE_KEY,

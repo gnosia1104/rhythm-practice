@@ -2,7 +2,7 @@
 import { getDailyStreak } from "./rhythm.js";
 import { app, getTimeSig, tripletsAllowed, currentFullSeedCode } from "./state.js";
 import { formatPlayMods, computeScoreRank, getTimingThresholds } from "./scoring.js";
-import { getEquippedTitleAndBadges } from "./achievements.js";
+import { getEquippedTitleAndBadges } from "./achievements.js?v=20261129z";
 
 export function clearShareQueryUrl() {
   try {

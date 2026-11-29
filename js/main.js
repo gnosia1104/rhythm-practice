@@ -26,11 +26,11 @@ import { comparePitchClass } from "./pitch-detect.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
 } from "./midi-in.js";
-import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261129g";
+import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261129z";
 import {
   makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
-} from "./editor.js?v=20261129x";
+} from "./editor.js?v=20261129z";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
 } from "./tour.js?v=20261129y";
@@ -42,7 +42,7 @@ import {
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped,
   notifyRoomChartChanged, notifyRoomLiveProgress, notifyRoomFinish,
   notifyRoomEndlessProgress, notifyRoomEndlessOut,
-} from "./room.js?v=20261128al";
+} from "./room.js?v=20261129z";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
@@ -53,10 +53,10 @@ import {
   initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
   evaluateStandardRunAchievements, evaluateEndlessAchievements, evaluateRoomWinAchievement,
   evaluateRankedGhostAchievements,
-} from "./achievements.js";
+} from "./achievements.js?v=20261129z";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261128ao";
+} from "./cloud-sync.js?v=20261129z";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
@@ -65,13 +65,13 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261129p";
+} from "./ranked.js?v=20261129z";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261129l";
+} from "./leaderboard.js?v=20261129z";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,
@@ -98,7 +98,7 @@ import {
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
-} from "./results-ui.js?v=20261129y";
+} from "./results-ui.js?v=20261129z";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen,
@@ -1359,7 +1359,14 @@ function applyLanguage(lang) {
   syncThemeButton();
   document.getElementById("btnDaily").textContent = t("btnDaily");
   document.getElementById("btnDailyPlus").textContent = t("btnDailyPlus");
-  document.getElementById("btnEditor").textContent = t("btnEditor");
+  const edTextEl = document.getElementById("btnEditorText");
+  if (edTextEl) edTextEl.textContent = t("btnEditor");
+  else document.getElementById("btnEditor").textContent = t("btnEditor");
+  const proNoteEl = document.getElementById("proDrawerNote");
+  if (proNoteEl) proNoteEl.textContent = t("proDrawerNote");
+  document.querySelectorAll(".pro-preview-pill").forEach((el) => {
+    el.textContent = t("proFreePreviewPill");
+  });
   const setTxtSafe = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.textContent = val;

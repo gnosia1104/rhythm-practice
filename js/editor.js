@@ -6,7 +6,7 @@ import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engr
 import { ensureAudioCtx, scheduleBassNote, stopScheduledAudio } from "./audio-out.js";
 import { spellBassMidi, midiToFreq } from "./pitch-gen.js";
 import { stopCalibration } from "./calibration.js";
-import { buildShareUrl, copyToClipboard, flashBtnText } from "./share-card.js?v=20261129g";
+import { buildShareUrl, copyToClipboard, flashBtnText } from "./share-card.js?v=20261129z";
 
 const edCbs = {
   stopRun: () => {},
