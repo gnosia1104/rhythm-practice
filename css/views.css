@@ -688,6 +688,49 @@ html[data-theme="night"] .settings-body a.tools-link:hover {
   background: #eceae4;
   margin: 4px 0;
 }
+.settings-fold {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fafaf9;
+  overflow: hidden;
+}
+.settings-fold-sum {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.settings-fold-sum::-webkit-details-marker {
+  display: none;
+}
+.settings-fold-sum::after {
+  content: "▾";
+  font-size: 12px;
+  transition: transform 0.16s ease;
+}
+.settings-fold[open] .settings-fold-sum {
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+}
+.settings-fold[open] .settings-fold-sum::after {
+  transform: rotate(180deg);
+}
+.settings-fold-body {
+  padding: 8px;
+}
+html[data-theme="night"] .settings-fold {
+  background: #141820;
+  border-color: #232a37;
+}
+html[data-theme="night"] .settings-fold[open] .settings-fold-sum {
+  border-bottom-color: #232a37;
+}
 
 /* --- Responsive Mobile Polish --- */
 body.view-home.has-dock {

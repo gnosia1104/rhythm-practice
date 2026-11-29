@@ -82,7 +82,7 @@
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zk" />
 <link rel="stylesheet" href="css/theme-night.css?v=20261129zk" />
-<link rel="stylesheet" href="css/views.css?v=20261129zm" />
+<link rel="stylesheet" href="css/views.css?v=20261129zo" />
 <script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
@@ -985,20 +985,9 @@
       </div>
     </section>
 
-    <!-- Section 4: Modes, Analytics & App -->
+    <!-- Section 4: Display, Account & Collapsible Mode/Stats Shortcuts -->
     <section id="settingsSecModes" class="settings-section">
-      <h3 id="lblSettingsSecModes" class="settings-sec-title">🧰 모드 · 도구 · 화면</h3>
-      <div class="settings-grid-2">
-        <button id="btnRanked" type="button" class="ranked-btn settings-span-2" title="랭크 매치 &amp; 1:1 고스트 대결"><span id="btnRankedText">🏆 랭크 매치</span> <span id="rankedMenuBadge" class="ranked-mini-badge">🧪 체험</span></button>
-        <button id="btnDaily" type="button" class="daily-btn" title="오늘의 4/4 데일리 챌린지 (고정 8마디)">🏆 데일리</button>
-        <button id="btnDailyPlus" type="button" class="daily-plus-btn" title="오늘의 변박·고급 데일리+ 챌린지">🔥 데일리+</button>
-        <button id="btnRoom" type="button" class="room-btn" title="실시간 멀티플레이어 방 대결">⚔️ 방 대결</button>
-        <a id="btnLeaderboard" href="stats.html?tab=leaderboard" class="tools-link" title="데일리 · 엔드리스 · 랭크 매치 글로벌 랭킹"><span id="btnLbText">🏆 리더보드</span></a>
-        <a id="btnDiagnostics" href="stats.html?tab=analytics" class="tools-link" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 분석 (PRO · 베타 무료 체험 중)"><span id="btnDiagText">📊 연주 분석</span><span class="pro-tag">PRO·BETA</span></a>
-        <a id="btnAchievements" href="stats.html?tab=achievements" class="tools-link" title="달성 과제 · 칭호"><span id="btnAchText">🏅 도전과제</span> <span id="achCountBadge" class="tools-badge">0/24</span></a>
-        <button id="btnSettingsOpenLog" type="button" class="settings-span-2">📋 최근 연습 기록</button>
-      </div>
-      <div class="settings-sep"></div>
+      <h3 id="lblSettingsSecModes" class="settings-sec-title">⚙️ 화면 · 계정</h3>
       <div id="settingsAuthRow" class="settings-auth-row">
         <button id="btnSettingsSignIn" type="button" class="settings-signin-btn">🔐 로그인</button>
         <div id="settingsAuthUser" class="settings-auth-user hidden">
@@ -1009,17 +998,33 @@
       <div class="settings-grid-2">
         <button id="btnDarkMode" type="button" title="스튜디오 나이트 모드">🌙 다크 모드</button>
         <button id="btnPrint" type="button" title="PDF 저장 / 인쇄">🖨 PDF</button>
-        <button id="btnHomeOnBootToggle" type="button" class="settings-span-2" title="재방문 시 홈 화면을 먼저 열지 바로 연습 화면으로 열지 선택">🏠 접속 시: 바로 연습</button>
+        <button id="btnSettingsOpenLog" type="button">📋 최근 연습 기록</button>
+        <button id="btnTopGuide" type="button" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
+        <button id="btnHomeOnBootToggle" type="button" title="재방문 시 홈 화면을 먼저 열지 바로 연습 화면으로 열지 선택">🏠 접속 시: 홈 화면</button>
+        <button id="btnFeedback" type="button" title="버그 제보 · 기능 제안 · 악기/오디오 피드백 보내기">💬 피드백</button>
         <select id="langSelect" class="lang-select settings-span-2" title="Language / 언어 / 言語 / Idioma">
           <option value="ko">🌐 한국어</option>
           <option value="en">🌐 English</option>
           <option value="ja">🌐 日本語</option>
           <option value="es">🌐 Español</option>
         </select>
-        <a id="btnLearnPage" href="learn.html" class="tools-link settings-span-2">📖 오선보·음표 기초</a>
-        <button id="btnTopGuide" type="button" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
-        <button id="btnFeedback" type="button" title="버그 제보 · 기능 제안 · 악기/오디오 피드백 보내기">💬 피드백</button>
       </div>
+      <div class="settings-sep"></div>
+      <details id="settingsShortcutsFold" class="settings-fold">
+        <summary id="lblSettingsFoldModes" class="settings-fold-sum">🧭 다른 모드 · 통계 바로가기</summary>
+        <div class="settings-fold-body">
+          <div class="settings-grid-2">
+            <button id="btnRanked" type="button" class="ranked-btn settings-span-2" title="랭크 매치 &amp; 1:1 고스트 대결"><span id="btnRankedText">🏆 랭크 매치</span> <span id="rankedMenuBadge" class="ranked-mini-badge">🧪 체험</span></button>
+            <button id="btnDaily" type="button" class="daily-btn" title="오늘의 4/4 데일리 챌린지 (고정 8마디)">🏆 데일리</button>
+            <button id="btnDailyPlus" type="button" class="daily-plus-btn" title="오늘의 변박·고급 데일리+ 챌린지">🔥 데일리+</button>
+            <button id="btnRoom" type="button" class="room-btn" title="실시간 멀티플레이어 방 대결">⚔️ 방 대결</button>
+            <a id="btnLeaderboard" href="stats.html?tab=leaderboard" class="tools-link" title="데일리 · 엔드리스 · 랭크 매치 글로벌 랭킹"><span id="btnLbText">🏆 리더보드</span></a>
+            <a id="btnDiagnostics" href="stats.html?tab=analytics" class="tools-link" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 분석 (PRO · 베타 무료 체험 중)"><span id="btnDiagText">📊 연주 분석</span><span class="pro-tag">PRO·BETA</span></a>
+            <a id="btnAchievements" href="stats.html?tab=achievements" class="tools-link" title="달성 과제 · 칭호"><span id="btnAchText">🏅 도전과제</span> <span id="achCountBadge" class="tools-badge">0/24</span></a>
+            <a id="btnLearnPage" href="learn.html" class="tools-link settings-span-2">📖 오선보·음표 기초</a>
+          </div>
+        </div>
+      </details>
     </section>
   </div>
 </aside>
@@ -1067,7 +1072,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129zn"></script>
+<script type="module" src="js/main.js?v=20261129zo"></script>
 </body>
 </html>
 

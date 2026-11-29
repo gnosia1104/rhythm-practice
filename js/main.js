@@ -1403,6 +1403,7 @@ function applyLanguage(lang) {
   setTxtSafe("lblSettingsSecInput", t("settingsSecInput"));
   setTxtSafe("lblSettingsSecPractice", t("settingsSecPractice"));
   setTxtSafe("lblSettingsSecModes", t("settingsSecModes"));
+  setTxtSafe("lblSettingsFoldModes", t("settingsFoldModes") || "🧭 다른 모드 · 통계 바로가기");
   setTxtSafe("btnSettingsOpenLog", t("btnSettingsLog"));
   setTxtSafe("btnTechText", t("btnTechMenu"));
   setTxtSafe("btnOptsText", t("btnOptsMenu"));
