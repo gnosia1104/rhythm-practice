@@ -8,6 +8,8 @@ let lastLivePitchMs = 0;
 let lastLivePitchValidMs = 0;
 let lastFreePc = null;
 let freeMutedSinceStep = true;
+let freeQuietFrames = 10;
+let freeSustainPeak = 0;
 
 function updateLivePitchReadout(det) {
   const el = document.getElementById("audioPitchReadout");
@@ -420,25 +422,51 @@ export function pollAudioInput() {
   const thr = audioIn.threshold;
   const isFreeTempoNow = Boolean(app.pitchMode && app.pitchFreeMode && (app.state === "READY" || app.state === "DONE"));
   const freshAttack = !audioIn.wasAbove;
-  if (freshAttack) freeMutedSinceStep = true;
-  // While already sustaining a bass note, require a genuine macro envelope jump or true pluck transient
-  // (prevents 41-110Hz harmonic wave beating during long sustain from firing fake extra hits;
-  //  in Free-Tempo mode, guard even more strictly so holding a note while reading never false-triggers!)
-  const legatoJump = isFreeTempoNow
-    ? ((level >= minRecent * 2.05) && (level >= audioIn.prevLevel * 1.25) && (tailLevel >= headLevel * 1.45))
-    : ((level >= minRecent * 1.60) && (level >= audioIn.prevLevel * 1.15) && (tailLevel >= headLevel * 1.30));
-  const pluckTransient = isFreeTempoNow
-    ? ((audioIn.fluxBase > 0) && (fluxScaled >= audioIn.fluxBase * 3.60) && (level >= thr * 1.35) && (level >= minRecent * 1.45))
-    : ((audioIn.fluxBase > 0) && (fluxScaled >= audioIn.fluxBase * 2.75) && (level >= thr * 1.15) && (level >= minRecent * 1.25));
+
+  // In Free-Tempo mode, a decaying bass note oscillates across thr*0.72 due to harmonic beating.
+  // Require genuine silence (< thr*0.45 for ~45ms = 7 frames) before re-arming soft freshAttack;
+  // while still ringing, require an unmistakable new pluck (>= 2.4x envelope jump) so sustain NEVER false-triggers!
+  let rising = false;
+  let freeFromSustain = false;
   const sinceLast = now - audioIn.lastOnset;
-  const minCooldown = isFreeTempoNow ? Math.max(audioIn.cooldownSec, 0.22) : audioIn.cooldownSec;
-  const settleGuardOk = freshAttack || sinceLast >= (isFreeTempoNow ? 0.26 : 0.14) || level >= (audioIn.lastOnsetLevel || 0) * (isFreeTempoNow ? 1.45 : 1.25);
-  const rising = (level >= thr) && (freshAttack || (settleGuardOk && (legatoJump || pluckTransient)));
+  const minCooldown = isFreeTempoNow ? Math.max(audioIn.cooldownSec, 0.25) : audioIn.cooldownSec;
+
+  if (isFreeTempoNow) {
+    if (level < Math.max(0.025, thr * 0.45)) {
+      freeQuietFrames = Math.min(20, freeQuietFrames + 1);
+      if (freeQuietFrames >= 7) {
+        freeMutedSinceStep = true;
+        freeSustainPeak = 0;
+      }
+    } else {
+      freeQuietFrames = 0;
+      if (level > freeSustainPeak) freeSustainPeak = level;
+    }
+    const cleanFresh = freeMutedSinceStep && (level >= thr);
+    const strongNewPluck = !freeMutedSinceStep
+      && (sinceLast >= 0.28)
+      && (level >= thr * 1.35)
+      && (level >= minRecent * 2.35)
+      && (tailLevel >= headLevel * 1.45);
+    rising = cleanFresh || strongNewPluck;
+    freeFromSustain = !cleanFresh;
+  } else {
+    // While already sustaining a bass note in timed mode, require a genuine macro envelope jump or true pluck transient
+    const legatoJump = (level >= minRecent * 1.60) && (level >= audioIn.prevLevel * 1.15) && (tailLevel >= headLevel * 1.30);
+    const pluckTransient = (audioIn.fluxBase > 0) && (fluxScaled >= audioIn.fluxBase * 2.75) && (level >= thr * 1.15) && (level >= minRecent * 1.25);
+    const settleGuardOk = freshAttack || sinceLast >= 0.14 || level >= (audioIn.lastOnsetLevel || 0) * 1.25;
+    rising = (level >= thr) && (freshAttack || (settleGuardOk && (legatoJump || pluckTransient)));
+  }
 
   if (rising && (sinceLast >= minCooldown)) {
     audioIn.lastOnset = now;
     audioIn.lastOnsetLevel = level;
     audioIn.lastTriggerMs = performance.now();
+    if (isFreeTempoNow) {
+      freeMutedSinceStep = false;
+      freeQuietFrames = 0;
+      freeSustainPeak = level;
+    }
     if (app.state === "CAL") {
       audioInCbs.recordCalibrationTap(now, "AUDIO");
     } else if (app.inputMode === "AUDIO" || app.inputMode === "BOTH") {
@@ -455,7 +483,7 @@ export function pollAudioInput() {
             ch: bestCh,
             checkAt: now + 0.085,
             isReadyPreview: true,
-            fromSustain: !freshAttack && !freeMutedSinceStep,
+            fromSustain: freeFromSustain,
             retriesLeft: 1,
           });
         } else {
