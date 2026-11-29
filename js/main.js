@@ -65,7 +65,7 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261129o";
+} from "./ranked.js?v=20261129p";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
@@ -98,7 +98,7 @@ import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } fr
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261129e";
-import { initKeyboard, setKeyCheckActive, syncKeyCheckLanguage } from "./keyboard.js?v=20261129o";
+import { initKeyboard, setKeyCheckActive, syncKeyCheckLanguage } from "./keyboard.js?v=20261129p";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -235,6 +235,9 @@ function isPitchFreeActive() {
 }
 
 async function startRun(demo = false, keepRushRound = false) {
+  if (document.activeElement && typeof document.activeElement.blur === "function") {
+    document.activeElement.blur();
+  }
   abortActiveRunTracking("retry");
   cancelRushTimer(!keepRushRound);
   const seq = ++app.runSeq;
@@ -1804,7 +1807,10 @@ function handleMainDemoAction() {
   }
   startRun(true);
 }
-document.getElementById("btnStart").addEventListener("click", handleMainStartAction);
+document.getElementById("btnStart").addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  handleMainStartAction();
+});
 document.getElementById("btnDockStart").addEventListener("click", handleMainStartAction);
 document.getElementById("btnStop").addEventListener("click", handleMainStopAction);
 document.getElementById("btnDockStop").addEventListener("click", handleMainStopAction);

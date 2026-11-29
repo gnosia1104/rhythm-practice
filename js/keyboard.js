@@ -180,7 +180,7 @@ export function initKeyboard(cbs) {
           cbs.handleHit(getAudioCtx().currentTime - app.keyLatencyMs / 1000, "KEY", hitKind, code);
         }
       } else if (app.state === "READY") {
-        if (!cbs.isRoomCountingDown()) cbs.handleMainStartAction();
+        if (!cbs.isRoomCountingDown() && !cbs.isRankedCountdown()) cbs.handleMainStartAction();
       }
     } else if (code === "Enter" || code === "NumpadEnter" || code === "KeyA") {
       e.preventDefault();

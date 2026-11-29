@@ -1200,6 +1200,9 @@ function beginRankedPreviewCountdown() {
 // - Flashes the unseen chart + starts a 5-second sight-read scan countdown -> auto-starts!
 export async function startRankedMatch() {
   if (rankedState.matching || isRankedCountdown()) return;
+  if (document.activeElement && typeof document.activeElement.blur === "function") {
+    document.activeElement.blur();
+  }
   cbs.unlockAudio(); // Synchronously unlock audio inside tap gesture for mobile auto-start
   rankedState.matching = true;
   cancelRankedCountdown(false);
@@ -1387,6 +1390,7 @@ export function clearActiveGhost(silent = false) {
   rankedState.lastMatchWasRanked = false;
   rankedState.rankedChartKey = "";
   renderGhostHud(0, 0, "HIDDEN");
+  setRankedMsg("");
   if (!silent) {
     renderRankedUi();
     cbs.onStateChange();
