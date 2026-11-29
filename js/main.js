@@ -103,7 +103,7 @@ import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen,
 } from "./toolbar-menus.js?v=20261129y";
-import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129y";
+import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zg";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
 } from "./home-ui.js?v=20261129zc";

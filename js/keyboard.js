@@ -197,8 +197,11 @@ export function initKeyboard(cbs) {
           }
           cbs.handleHit(hitAudioT - app.keyLatencyMs / 1000, "KEY", hitKind, code);
         }
-      } else if (app.state === "READY") {
-        if (!cbs.isRoomCountingDown() && !cbs.isRankedCountdown()) cbs.handleMainStartAction();
+      } else if (app.state === "READY" || app.state === "DONE") {
+        // Preview key feel/sound without accidentally starting the run (only Enter / A starts!)
+        if (app.keyOn && hitKind === "NORMAL") {
+          startKeyHoldTone(code);
+        }
       }
       if (keyCheckOn) setShortcutKbdLit(code, true);
       return;
