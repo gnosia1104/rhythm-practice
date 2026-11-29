@@ -148,6 +148,7 @@ let cbs = {
   onRankedAchievements: () => {},
   onRankedPromoted: () => {},
   onOpenRankedLeaderboard: () => {},
+  onBeforeOpen: () => {},
   onAccountChanged: () => {},
   onStateChange: () => {},
 };
@@ -1563,8 +1564,10 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
 function setRankedMsg(text, color = "var(--muted)") {
   const el = document.getElementById("rankedMsg");
   if (!el) return;
+  const trimmed = String(text || "").trim();
+  el.classList.toggle("hidden", !trimmed);
   el.style.color = color;
-  el.textContent = text;
+  el.textContent = trimmed;
 }
 
 export function getRankedSummaryForCard() {
@@ -1613,12 +1616,12 @@ export function renderRankedUi() {
   const btnSignIn = document.getElementById("btnRankedGoogleSignIn");
   const btnSignOut = document.getElementById("btnRankedSignOut");
   if (authBadge) {
+    authBadge.classList.toggle("hidden", !official);
     if (official) {
       authBadge.textContent = t("rankedAccountSignedIn", getRankedDisplayNickname());
       authBadge.className = "ranked-auth-badge signed-in";
     } else {
-      authBadge.textContent = t("rankedAccountGuest");
-      authBadge.className = "ranked-auth-badge guest";
+      authBadge.textContent = "";
     }
   }
   if (btnEditNick) {
@@ -1675,6 +1678,8 @@ export function renderRankedUi() {
       : `🧪 ${t("ghostTrialTagShort")}`;
   }
 
+  const progRow = document.getElementById("rankedProgressRow");
+  if (progRow) progRow.classList.toggle("hidden", !official);
   const fill = document.getElementById("rankedProgressFill");
   if (fill) {
     fill.style.width = `${pct.toFixed(1)}%`;
@@ -1697,14 +1702,14 @@ export function renderRankedUi() {
   if (statsEl) {
     statsEl.textContent = official
       ? t("rankedRecordStats", prof.wins, prof.losses, prof.draws, prof.bestStreak, rankedState.ghostWins)
-      : t("rankedTrialStatsHint");
+      : t("rankedTrialNextHint");
   }
   const specEl = document.getElementById("rankedSpecText");
   if (specEl) {
     const elObj = ELEM_MAP.get(divInfo.elemId);
     const sp = elObj ? elObj.spec : tier.spec;
     const modTag = `${sp.tripletMode ? "T1" : ""}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
-    specEl.textContent = t("rankedTierSpec", `${divInfo.icon} ${getDivisionLabel(shownRp)}`, `Lv${sp.level}${modTag}`, sp.bpm, sp.numBars);
+    specEl.textContent = `Lv${sp.level}${modTag} · ${sp.bpm} BPM · ${sp.numBars}B`;
   }
   const matchBtn = document.getElementById("btnRankedMatch");
   if (matchBtn) {
@@ -1774,6 +1779,7 @@ export function toggleRankedBar(forceOpen = null) {
   const bar = document.getElementById("rankedBar");
   if (!bar) return;
   const willOpen = forceOpen !== null ? forceOpen : bar.classList.contains("hidden");
+  if (willOpen) cbs.onBeforeOpen();
   rankedState.open = willOpen;
   bar.classList.toggle("hidden", !willOpen);
   const btn = document.getElementById("btnRanked");
@@ -1799,7 +1805,7 @@ export function syncRankedLanguage() {
   setTxt("btnGhostClear", "ghostClearBtn");
   setTxt("btnShareGhost", "ghostShareBtn");
   if (!rankedState.activeGhost) {
-    setRankedMsg(isOfficialRankedSignedIn() ? t("rankedIdleMsg") : t("rankedTrialIdleMsg"), "var(--muted)");
+    setRankedMsg("");
   }
   renderRankedUi();
   if (rankedState.activeGhost) renderGhostHud(0, rankedState.activeGhost.score, "READY");
@@ -1926,7 +1932,7 @@ export function initRanked(callbacks = {}) {
     btnClear.addEventListener("click", (e) => {
       e.currentTarget.blur();
       clearActiveGhost();
-      setRankedMsg(t("rankedIdleMsg"), "var(--muted)");
+      setRankedMsg("");
     });
   }
   const btnHudDismiss = document.getElementById("btnGhostHudClose");

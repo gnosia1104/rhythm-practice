@@ -65,13 +65,13 @@ import {
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261129j";
+} from "./ranked.js?v=20261129l";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261129f";
+} from "./leaderboard.js?v=20261129l";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,
@@ -2556,6 +2556,9 @@ initLeaderboard({
     loadDailyChallenge(dateStr, Boolean(isPlus));
     document.querySelector(".sheet-paper")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   },
+  onBeforeOpen: () => {
+    if (!isRankedLocked() && rankedState.open) toggleRankedBar(false);
+  },
 });
 initJuice({
   updateMeta,
@@ -2621,8 +2624,12 @@ initRanked({
     if (pill) celebrateRankReveal(pill, "S+");
   },
   onOpenRankedLeaderboard: (leagueId) => {
+    if (!isRankedLocked()) toggleRankedBar(false);
     toggleLeaderboardBar(true, "ranked", leagueId);
     document.getElementById("lbBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  },
+  onBeforeOpen: () => {
+    toggleLeaderboardBar(false);
   },
   onAccountChanged: (accountId) => {
     if (accountId) {

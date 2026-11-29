@@ -66,7 +66,7 @@
   "description": "Free zero-install browser rhythm game and music sight-reading trainer for both rhythm gamers and musicians. Compete in 1v1 Ranked matches across 12 tiers, Daily Challenges, Endless Survival, and Live Rooms, or plug in a MIDI controller or real instrument for millisecond attack, sustain, and rest-mute grading in EN/KO/JA/ES."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261129k" />
+<link rel="stylesheet" href="css/styles.css?v=20261129l" />
 <script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
@@ -661,7 +661,7 @@
         <button type="button" class="lb-tab-btn" data-lb-tab="endless_sd3">💀 서든데스</button>
         <button type="button" class="lb-tab-btn" data-lb-tab="ranked">⚔️ 랭크 매치</button>
       </div>
-      <div class="lb-nick-pair">
+      <div class="lb-nick-pair" id="lbNickPair">
         <input id="lbNickInput" class="room-input lb-nick-in" type="text" maxlength="16" placeholder="닉네임 (예: GrooveKing)" />
         <button id="btnLbSaveNick" type="button">닉네임 저장</button>
       </div>
@@ -772,31 +772,28 @@
         <button id="btnRankedClose" type="button" class="cal-close" title="닫기">✕</button>
       </div>
     </div>
-    <div class="ranked-progress-row">
+    <div id="rankedProgressRow" class="ranked-progress-row">
       <div class="ranked-progress-track">
         <div id="rankedProgressFill" class="ranked-progress-fill" style="width:50%"></div>
       </div>
       <span id="rankedNextLbl" class="ranked-next-lbl">실버까지 500 RP</span>
     </div>
     <div class="ranked-meta-strip">
-      <span id="rankedStatsText" class="ranked-stats">체험 모드 · 로그인 시 공식 RP·전적 서버 저장</span>
+      <span id="rankedStatsText" class="ranked-stats">Google 로그인 시 Ni 3 (500 RP)부터 공식 승급</span>
       <span id="rankedOtherLeague" class="ranked-other-league hidden">🎸 악기 🎸Ni3 (500)</span>
-      <span id="rankedSpecText" class="ranked-spec">현재 티어 시험: 🥉 브론즈 · Lv2 · 80 BPM · 4마디</span>
+      <span id="rankedSpecText" class="ranked-spec">Lv2 · 80 BPM · 4마디</span>
     </div>
     <div class="ranked-actions">
       <div class="group ranked-actions-main">
         <button id="btnRankedMatch" type="button" class="primary">⚔️ 랭크 매치 시작</button>
         <button id="btnRankedOpenLb" type="button">📊 순위표</button>
         <button id="btnRankedTierGuide" type="button">ℹ️ 등급표</button>
-        <button id="btnRankedExitPractice" type="button" title="로그인을 유지한 채 랭크 창을 닫고 일반 연습으로 전환">🎵 일반 연습</button>
       </div>
       <div class="group ranked-actions-ghost">
-        <button id="btnRankedDailyGhost" type="button" class="subtle-btn">👻 데일리 고스트</button>
-        <button id="btnRankedDailyPlusGhost" type="button" class="subtle-btn">🔥 데일리+ 고스트</button>
         <button id="btnGhostClear" type="button" class="subtle-btn hidden">✕ 고스트 해제</button>
       </div>
     </div>
-    <span id="rankedMsg" class="ranked-msg">실제 유저 타이밍 리플레이(없으면 티어 AI 고스트)와 실시간 1:1 대결! 연주 후 '👻 고스트 도전장' 링크로 친구·선생님과 대결할 수도 있습니다.</span>
+    <span id="rankedMsg" class="ranked-msg hidden"></span>
     <div id="rankedGuideBox" class="ranked-guide-box hidden">
       <div class="ranked-guide-head">
         <strong id="lblRankedGuideTitle">🏅 랭크 매치 원소 등급표 &amp; 규칙</strong>
@@ -1006,7 +1003,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129j"></script>
+<script type="module" src="js/main.js?v=20261129l"></script>
 </body>
 </html>
 

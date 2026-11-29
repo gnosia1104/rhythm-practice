@@ -44,6 +44,7 @@ let cbs = {
   getMyRankedSnapshot: () => null,
   onSyncRankedNickname: async () => false,
   onPlayDailyDate: () => {},
+  onBeforeOpen: () => {},
 };
 
 function escapeHtml(str) {
@@ -408,8 +409,10 @@ export function renderLeaderboardUi() {
   }
   const filterRow = document.getElementById("lbFilterRow");
   const leagueRow = document.getElementById("lbLeagueRow");
+  const nickPair = document.getElementById("lbNickPair");
   if (filterRow) filterRow.classList.toggle("hidden", isRankedTab);
   if (leagueRow) leagueRow.classList.toggle("hidden", !isRankedTab);
+  if (nickPair) nickPair.classList.toggle("hidden", isRankedTab);
 
   document.querySelectorAll(".lb-filter-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.lbFilter === lbState.inputFilter);
@@ -594,6 +597,7 @@ export function toggleLeaderboardBar(forceOpen = null, targetTab = null, targetL
     lbState.rankedLeague = cbs.getActiveRankedLeague();
   }
   const open = forceOpen !== null ? forceOpen : bar.classList.contains("hidden");
+  if (open) cbs.onBeforeOpen();
   lbState.open = open;
   bar.classList.toggle("hidden", !open);
   cbs.onUiChange();
