@@ -66,7 +66,7 @@
   "description": "Free zero-install browser rhythm game and music sight-reading trainer for both rhythm gamers and musicians. Compete in 1v1 Ranked matches across 12 tiers, Daily Challenges, Endless Survival, and Live Rooms, or plug in a MIDI controller or real instrument for millisecond attack, sustain, and rest-mute grading in EN/KO/JA/ES."
 }
 </script>
-<link rel="stylesheet" href="css/styles.css?v=20261129za" />
+<link rel="stylesheet" href="css/styles.css?v=20261129zb" />
 <script src="js/theme-init.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false"></script>
 </head>
@@ -80,6 +80,7 @@
         <p id="homeSub" class="home-sub">악보에 집중하는 리듬 · 음정 초견 트레이너</p>
       </div>
       <div class="home-top-right">
+        <button id="btnHomeAuth" type="button" class="top-guide-btn home-auth-btn" title="선택 사항 · 클라우드 저장 &amp; 공식 랭크">🔐 로그인</button>
         <button id="btnHomeGuide" type="button" class="top-guide-btn" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
         <button id="btnHomeTheme" type="button" class="home-icon-btn" title="다크 모드 전환">🌙</button>
         <select id="homeLangSelect" class="lang-select" aria-label="Language">
@@ -1025,7 +1026,7 @@
         <button id="btnStaccato" type="button" title="스타카토(.) 역서스테인 훈련 ON/OFF (단축키 C)">• 스타카토 OFF</button>
       </div>
       <div class="settings-grid-2">
-        <button id="btnPitchBeta" type="button" title="전 조표(♭/♯) 5선보 음정 초견 (PRO · 베타 무료 체험 중)"><span id="btnPitchText">🎼 음정 초견</span><span class="pro-tag">PRO</span><span class="beta-tag">BETA</span></button>
+        <button id="btnPitchBeta" type="button" title="전 조표(♭/♯) 5선보 음정 초견 (PRO · 베타 무료 체험 중)"><span id="btnPitchText">🎼 음정 초견</span><span class="pro-tag">PRO·BETA</span></button>
         <button id="btnEditor" type="button" title="커스텀 악보 에디터 (무료 · 베타)"><span id="btnEditorText">✏️ 에디터</span><span class="beta-tag">BETA</span></button>
       </div>
     </section>
@@ -1074,7 +1075,7 @@
         <button id="btnDailyPlus" type="button" class="daily-plus-btn" title="오늘의 변박·고급 데일리+ 챌린지">🔥 데일리+</button>
         <button id="btnRoom" type="button" class="room-btn" title="실시간 멀티플레이어 방 대결">⚔️ 방 대결</button>
         <button id="btnLeaderboard" type="button" title="데일리 · 엔드리스 · 랭크 매치 글로벌 랭킹"><span id="btnLbText">🏆 리더보드</span></button>
-        <button id="btnDiagnostics" type="button" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 분석 (PRO · 베타 무료 체험 중)"><span id="btnDiagText">📊 연주 분석</span><span class="pro-tag">PRO</span><span class="beta-tag">BETA</span></button>
+        <button id="btnDiagnostics" type="button" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 분석 (PRO · 베타 무료 체험 중)"><span id="btnDiagText">📊 연주 분석</span><span class="pro-tag">PRO·BETA</span></button>
         <button id="btnAchievements" type="button" title="달성 과제 · 칭호"><span id="btnAchText">🏅 도전과제</span> <span id="achCountBadge" class="tools-badge">0/24</span></button>
         <button id="btnSettingsOpenLog" type="button" class="settings-span-2">📋 최근 연습 기록</button>
       </div>
@@ -1141,7 +1142,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261129z"></script>
+<script type="module" src="js/main.js?v=20261129zb"></script>
 </body>
 </html>
 

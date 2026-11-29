@@ -13,7 +13,7 @@ let currState = {
   totalRuns: 0,
 };
 
-let homeOnBoot = false;
+let homeOnBoot = true;
 
 let cbs = {
   onBeforeLeavePractice: () => true,
@@ -31,8 +31,10 @@ let cbs = {
   onOpenDiagnostics: () => {},
   onOpenAchievements: () => {},
   onOpenGuide: () => {},
+  onHomeAuthClick: () => {},
   onToggleTheme: () => {},
   onChangeLang: () => {},
+  getAuthStatus: () => ({ signedIn: false, nickname: "" }),
   getRankedCardSummary: () => "",
   getAchCountSummary: () => "0/24",
   isNightTheme: () => false,
@@ -72,7 +74,9 @@ function loadCurriculum() {
   }
 
   try {
-    homeOnBoot = localStorage.getItem(HOME_ON_BOOT_KEY) === "1";
+    const savedBoot = localStorage.getItem(HOME_ON_BOOT_KEY);
+    // Default ON: always start on Home Screen unless user explicitly switched to skip Home
+    homeOnBoot = savedBoot !== "0";
   } catch (_) {}
 }
 
@@ -165,10 +169,7 @@ export function markHomeSeen() {
 
 export function shouldStartOnHome(arrivedViaSharedLink) {
   if (arrivedViaSharedLink) return false;
-  if (homeOnBoot) return true;
-  // First-time visitor sees Home; returning visitors skip directly to Practice!
-  if (!hasSeenHome() && app.history.length === 0) return true;
-  return false;
+  return Boolean(homeOnBoot);
 }
 
 export function setAppView(mode) {
@@ -278,6 +279,19 @@ export function renderHomeUi() {
   const guideBtn = document.getElementById("btnHomeGuide");
   if (guideBtn) guideBtn.textContent = t("btnTopGuide");
 
+  const authBtn = document.getElementById("btnHomeAuth");
+  if (authBtn) {
+    const auth = cbs.getAuthStatus ? cbs.getAuthStatus() : { signedIn: false, nickname: "" };
+    if (auth && auth.signedIn) {
+      authBtn.textContent = `👤 ${auth.nickname || "Profile"}`;
+      authBtn.classList.add("signed-in");
+    } else {
+      authBtn.textContent = t("homeLoginBtn");
+      authBtn.classList.remove("signed-in");
+    }
+    authBtn.title = t("homeLoginTip");
+  }
+
   const homeLangSel = document.getElementById("homeLangSelect");
   if (homeLangSel) homeLangSel.value = cbs.getCurLang();
 
@@ -367,6 +381,7 @@ export function initHomeUi(callbacks = {}) {
   });
 
   onClick("btnHomeGuide", () => cbs.onOpenGuide());
+  onClick("btnHomeAuth", () => cbs.onHomeAuthClick());
   onClick("btnHomeTheme", () => {
     cbs.onToggleTheme();
     renderHomeUi();

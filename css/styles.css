@@ -6017,8 +6017,8 @@ html[data-theme="night"] .staff-explorer-wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 13px 16px;
+  gap: 10px;
+  padding: calc(13px + env(safe-area-inset-top, 0px)) 16px 13px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -6027,6 +6027,18 @@ html[data-theme="night"] .staff-explorer-wrap {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+}
+.settings-head #btnSettingsClose {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
 }
 .settings-body {
   flex: 1;
@@ -6087,9 +6099,9 @@ html[data-theme="night"] .staff-explorer-wrap {
 .settings-span-2 {
   grid-column: span 2;
 }
-.settings-drawer button,
-.settings-drawer select,
-.settings-drawer .tools-link {
+.settings-body button,
+.settings-body select,
+.settings-body .tools-link {
   width: 100%;
   justify-content: center;
   font-size: 12.5px;
@@ -6113,6 +6125,31 @@ html[data-theme="night"] .staff-explorer-wrap {
 /* --- Responsive Mobile Polish --- */
 body.view-home.has-dock {
   padding-bottom: 28px;
+}
+/* When bottom Touch Dock is active, hide duplicate Start/Stop/New buttons above it (keep only ♪ 정답 듣기) */
+body.has-dock .practice-actions #btnStart,
+body.has-dock .practice-actions #btnStop,
+body.has-dock .practice-actions #btnNew {
+  display: none !important;
+}
+body.has-dock .practice-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+body.has-dock .practice-actions #btnDemo {
+  width: auto;
+  padding: 7px 14px;
+  font-size: 12.5px;
+}
+.home-auth-btn.signed-in {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+html[data-theme="night"] .home-auth-btn.signed-in {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
 }
 @media (max-width: 640px) {
   .home-view {

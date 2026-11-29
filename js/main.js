@@ -106,7 +106,7 @@ import {
 import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129y";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
-} from "./home-ui.js?v=20261129y";
+} from "./home-ui.js?v=20261129zb";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -2817,6 +2817,7 @@ initRanked({
     } else {
       setCloudSyncSignedOut();
     }
+    renderHomeUi();
   },
   onStateChange: () => syncTransportButtons(),
 });
@@ -2936,6 +2937,20 @@ initHomeUi({
     syncToolsMenuBadge();
   },
   onOpenGuide: () => openTour(0, "guide"),
+  onHomeAuthClick: () => {
+    if (isOfficialRankedSignedIn()) {
+      setAppView("practice");
+      closePracticeOverlaysForModeSwitch();
+      toggleRankedBar(true);
+      syncToolsMenuBadge();
+    } else {
+      document.getElementById("btnRankedGoogleSignIn")?.click();
+    }
+  },
+  getAuthStatus: () => ({
+    signedIn: isOfficialRankedSignedIn(),
+    nickname: isOfficialRankedSignedIn() ? getRankedDisplayNickname() : "",
+  }),
   onToggleTheme: () => applyTheme(!isNightTheme(), true),
   onChangeLang: (lang) => applyLanguage(lang),
   getRankedCardSummary: () => {
