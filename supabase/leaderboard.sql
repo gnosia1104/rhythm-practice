@@ -251,8 +251,8 @@ begin
   if p_board_key ~ '^(daily|dailyplus):\d{4}-\d{2}-\d{2}$' then
     v_survival := false;
     v_board_date := split_part(p_board_key, ':', 2)::date;
-    -- Allow ±2 days window around UTC date to cover all global timezones safely
-    if v_board_date < (current_date - 2) or v_board_date > (current_date + 1) then
+    -- Allow ±1 day window around UTC date (covers UTC-12 to UTC+14 local "today" cleanly)
+    if v_board_date < (current_date - 1) or v_board_date > (current_date + 1) then
       raise exception 'invalid_board_date';
     end if;
   elsif p_board_key in ('endless:all', 'endless_sd3:all') then

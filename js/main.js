@@ -71,7 +71,7 @@ import {
 } from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261129e";
+} from "./leaderboard.js?v=20261129f";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,

@@ -305,6 +305,10 @@ export async function recordLeaderboardRun({
   if (!survival && maxScore > 0 && score > maxScore) return;
 
   const targetDate = dateStr ? clampArchiveDate(dateStr) : getTodayDateStr();
+  // Past Daily / Daily+ boards (yesterday and earlier) are immutable Hall-of-Fame archives: never mutate or submit
+  if (!survival && targetDate !== getTodayDateStr()) {
+    return;
+  }
   const boardKey = survival
     ? boardKeyForTab(tab)
     : `${tab}:${targetDate}`;
@@ -338,12 +342,6 @@ export async function recordLeaderboardRun({
   }
   lbState.localBestByBoard[boardKey] = entry;
   persistLocalBests();
-
-  // Archive daily charts (>1 day old) are read-only Hall of Fame on server; keep personal best locally only
-  if (!survival && daysAgoFromToday(targetDate) > 1) {
-    if (lbState.open) renderLeaderboardUi();
-    return;
-  }
 
   const res = await submitEntryToSupabase(entry);
   if (res.ok && res.nicknameSanitized) {
@@ -403,8 +401,8 @@ export function renderLeaderboardUi() {
       if (todayBtn) todayBtn.classList.toggle("hidden", activeDate === today);
       const badgeEl = document.getElementById("lbDateBadge");
       if (badgeEl) {
-        badgeEl.textContent = ago === 0 ? t("lbDateToday") : (ago === 1 ? t("lbDateYesterday") : t("lbDateArchive"));
-        badgeEl.classList.toggle("archive", ago >= 2);
+        badgeEl.textContent = ago === 0 ? t("lbDateToday") : t("lbDateArchive");
+        badgeEl.classList.toggle("archive", ago >= 1);
       }
     }
   }
@@ -493,7 +491,7 @@ export function renderLeaderboardUi() {
     }
   }
   if (!rows.length) {
-    const emptyMsg = (dailyTab && daysAgoFromToday(lbState.dailyDate) >= 2)
+    const emptyMsg = (dailyTab && daysAgoFromToday(lbState.dailyDate) >= 1)
       ? t("lbArchiveEmpty", lbState.dailyDate)
       : t("lbEmpty");
     listEl.innerHTML = `<div class="lb-empty">${escapeHtml(emptyMsg)}</div>`;
@@ -648,7 +646,8 @@ export function initLeaderboard(callbacks = {}) {
     }
     const boardKey = boardKeyForTab(lbState.tab);
     const mine = lbState.localBestByBoard[boardKey];
-    if (mine) {
+    const canSyncCurrentBoard = !isDailyTab(lbState.tab) || daysAgoFromToday(lbState.dailyDate) === 0;
+    if (mine && canSyncCurrentBoard) {
       const { titleId } = getEquippedTitleAndBadges();
       mine.nickname = saved;
       mine.title = titleId ? String(titleId).slice(0, 24) : "";
