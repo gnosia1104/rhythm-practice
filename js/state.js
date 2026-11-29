@@ -48,7 +48,7 @@ export const app = {
   inputMode: "KEY", // derived: KEY | AUDIO | MIDI | PAD
   keyLatencyMs: 0,  // optional offset for KEY/Touch (e.g. Bluetooth headphones)
   state: "READY",   // READY | COUNTIN | PLAY | DEMO | CAL | DONE
-  viewMode: "practice", // "home" | "practice"
+  viewMode: "home", // "home" | "practice"
   takeId: 1,
   phrase: null,
   scoreLayout: null,

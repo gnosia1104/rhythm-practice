@@ -4,7 +4,7 @@ import { t } from "./i18n.js";
 import { getDailyStreak, getTodayDateStr } from "./rhythm.js";
 
 const HOME_SEEN_KEY = "rhythm_practice_home_seen_v1";
-const HOME_ON_BOOT_KEY = "rhythm_practice_home_on_boot_v1";
+const HOME_ON_BOOT_KEY = "rhythm_practice_home_on_boot_v2";
 const CURR_STORAGE_KEY = "rhythm_practice_curriculum_v1";
 export const CURR_REQ_PER_LEVEL = 3;
 
@@ -193,7 +193,7 @@ export function setAppView(mode) {
   document.body.classList.toggle("view-home", next === "home");
   if (next === "home") {
     renderHomeUi();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    try { window.scrollTo(0, 0); } catch (_) {}
   }
   return true;
 }
