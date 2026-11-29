@@ -1,10 +1,10 @@
 // Pitch Sight-Reading BETA UI, QWERTY/Dock Piano, Free-Tempo & MIDI Input Module
-import { app } from "./state.js";
+import { app, edState } from "./state.js";
 import { t } from "./i18n.js";
 import { generatePhrase } from "./rhythm.js";
 import {
   JAZZ_KEYS, DEGREE_NAMES, getRelativeDegreeName, getPcNameForKey, isSharpKey, midiToFreq,
-  assignPitchesToPhrase, clearPitchesFromPhrase,
+  assignPitchesToPhrase, applyCustomPitchesToPhrase, clearPitchesFromPhrase,
 } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js";
 import { computePitchFreeScore } from "./scoring.js";
@@ -63,6 +63,7 @@ let cbs = {
   recordCalibrationTap: () => {},
   onPitchFreeEnabled: () => {},
   onPitchFreeComplete: () => {},
+  onEditorPitchKey: null,
   onUiChange: () => {},
 };
 
@@ -72,7 +73,12 @@ export function applyPitchToCurrentPhrase(rebuildRhythm = false) {
     app.phrase = generatePhrase(app.numBars, app.level, app.tripletMode, app.timeSig, app.phrase.seed, app.staccatoOn, app.ghostOn, app.pitchMode);
   }
   if (app.pitchMode) {
-    assignPitchesToPhrase(app.phrase, app.pitchKey, app.pitchProg, app.pitchClef);
+    const hasCustomMidi = Boolean(app.customMode && app.phrase.targets && app.phrase.targets.some((tg) => Number.isFinite(tg.customMidi)));
+    if (hasCustomMidi) {
+      applyCustomPitchesToPhrase(app.phrase, app.pitchKey, app.pitchClef);
+    } else {
+      assignPitchesToPhrase(app.phrase, app.pitchKey, app.pitchProg, app.pitchClef);
+    }
   } else {
     clearPitchesFromPhrase(app.phrase);
   }
@@ -198,10 +204,10 @@ export function triggerPitchPianoKey(keySpec, fromPointer = false) {
   const rootShift = app.pitchRelative ? getActiveKeyRootPc() : 0;
   const effectiveMidi = keySpec.midi + rootShift;
   const voiceId = `${fromPointer ? "ptr" : "key"}:${keySpec.code}`;
+  let soundMidi = app.pitchClef === "treble" ? (effectiveMidi + 24) : effectiveMidi;
+  if (app.pitchClef === "bass" && soundMidi > 55) soundMidi -= 12;
+  if (app.pitchClef === "treble" && soundMidi > 84) soundMidi -= 12;
   if (ctx) {
-    let soundMidi = app.pitchClef === "treble" ? (effectiveMidi + 24) : effectiveMidi;
-    if (app.pitchClef === "bass" && soundMidi > 55) soundMidi -= 12;
-    if (app.pitchClef === "treble" && soundMidi > 84) soundMidi -= 12;
     startPolyNote(voiceId, midiToFreq(soundMidi));
   }
   const keyId = getActivePitchKeyId();
@@ -214,6 +220,8 @@ export function triggerPitchPianoKey(keySpec, fromPointer = false) {
     if (app.keyOn || fromPointer) {
       cbs.handleHit(ctx.currentTime - app.keyLatencyMs / 1000, fromPointer ? "PAD" : "KEY", "NORMAL", keySpec.code, effectiveMidi);
     }
+  } else if (edState && edState.open && app.pitchMode && app.state === "READY" && typeof cbs.onEditorPitchKey === "function") {
+    cbs.onEditorPitchKey(soundMidi);
   } else if (app.pitchFreeMode) {
     handlePitchFreeStep(effectiveMidi, fromPointer ? "PAD" : "KEY");
   } else {

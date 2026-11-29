@@ -294,6 +294,7 @@ export function buildPhraseFromBars(bars, timeSigKey, seed = 0, isCustom = false
             art: ev.art || null,
             tuplet: ev.tuplet || null,
             tied: Boolean(ev.tiedOut),
+            customMidi: Number.isFinite(ev.midi) ? ev.midi : null,
             timeSec: 0,
             hit: false,
             missed: false,
@@ -312,8 +313,9 @@ export const CH_TO_DUR = { "3": 3, "4": 4, "6": 6, "8": 8, "9": 9, "c": 12, "i":
 export const TS_TO_CODE = { "4/4": "44", "3/4": "34", "2/4": "24", "5/4": "54", "6/8": "68" };
 export const CODE_TO_TS = { "44": "4/4", "34": "3/4", "24": "2/4", "54": "5/4", "68": "6/8" };
 
-export function encodeCustomScore(timeSigKey, bars) {
+export function encodeCustomScore(timeSigKey, bars, pitchCfg = null) {
   const tsCode = TS_TO_CODE[timeSigKey] || "44";
+  let hasAnyPitch = false;
   const barStrs = bars.map(beats =>
     beats.map(events =>
       events.map(ev => {
@@ -327,11 +329,20 @@ export function encodeCustomScore(timeSigKey, bars) {
         else if (ev.tuplet === "4t") fl += "q";
         if (ev.tiedIn) fl += "i";
         if (ev.tiedOut) fl += "o";
+        if (!ev.rest && Number.isFinite(ev.midi) && ev.midi >= 24 && ev.midi <= 96) {
+          fl += "p" + Math.round(ev.midi).toString(36);
+          hasAnyPitch = true;
+        }
         return sCh + dCh + fl;
       }).join(".")
     ).join(",")
   );
-  const raw = `1:${tsCode}:${barStrs.join("|")}`;
+  let raw = `1:${tsCode}:${barStrs.join("|")}`;
+  if (hasAnyPitch || (pitchCfg && pitchCfg.enabled)) {
+    const clefCh = (pitchCfg && pitchCfg.clef === "treble") ? "t" : "b";
+    const keySafe = String((pitchCfg && pitchCfg.key) || "C").replace(/[^A-Za-z0-9_]/g, "").slice(0, 8) || "C";
+    raw += `:p:${clefCh}:${keySafe}`;
+  }
   const b64 = btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return "C1_" + b64;
 }
@@ -355,13 +366,15 @@ export function decodeCustomScore(input) {
     while (b64.length % 4) b64 += "=";
     const raw = atob(b64);
     const parts = raw.split(":");
-    if (parts.length !== 3 || parts[0] !== "1") return null;
+    const hasPitchMeta = parts.length === 6 && parts[3] === "p";
+    if ((parts.length !== 3 && !hasPitchMeta) || parts[0] !== "1") return null;
     const timeSig = CODE_TO_TS[parts[1]];
     if (!timeSig) return null;
     const ts = TIME_SIGS[timeSig];
     const barStrs = parts[2].split("|");
     if (barStrs.length < 1 || barStrs.length > 16) return null;
 
+    let anyNoteMidi = false;
     const bars = [];
     for (const bs of barStrs) {
       const beatStrs = bs.split(",");
@@ -381,13 +394,20 @@ export function decodeCustomScore(input) {
           const dur = CH_TO_DUR[tok[1]];
           if (!Number.isFinite(slot) || slot < 0 || slot >= ts.beatTicks || !dur) return null;
           if (slot < prevEnd) return null;
-          const fl = tok.slice(2);
+          const rawFl = tok.slice(2);
+          const pIdx = rawFl.indexOf("p");
+          const fl = pIdx >= 0 ? rawFl.slice(0, pIdx) : rawFl;
+          const parsedMidi = pIdx >= 0 ? parseInt(rawFl.slice(pIdx + 1), 36) : NaN;
           const rest = fl.includes("r");
+          const midi = (!rest && Number.isFinite(parsedMidi) && parsedMidi >= 24 && parsedMidi <= 96) ? parsedMidi : null;
+          if (midi !== null) anyNoteMidi = true;
           const art = rest ? null : (fl.includes("s") ? "staccato" : (fl.includes("g") ? "ghost" : null));
           const tuplet = fl.includes("t") ? "8t" : (fl.includes("q") ? "4t" : null);
           const tiedIn = !rest && fl.includes("i");
           const tiedOut = !rest && fl.includes("o");
-          evs.push({ slot, dur, rest, tuplet, tiedIn, tiedOut, art });
+          const evObj = { slot, dur, rest, tuplet, tiedIn, tiedOut, art };
+          if (midi !== null) evObj.midi = midi;
+          evs.push(evObj);
           barDur += dur;
           prevEnd = slot + dur;
         }
@@ -396,7 +416,15 @@ export function decodeCustomScore(input) {
       if (barDur !== ts.barTicks) return null;
       bars.push(beats);
     }
-    return { timeSig, bars, bpm: parsedBpm, code };
+    return {
+      timeSig,
+      bars,
+      bpm: parsedBpm,
+      code,
+      pitchMode: hasPitchMeta || anyNoteMidi,
+      pitchClef: (hasPitchMeta && parts[4] === "t") ? "treble" : "bass",
+      pitchKey: (hasPitchMeta && parts[5]) ? parts[5] : "C",
+    };
   } catch (_) {
     return null;
   }

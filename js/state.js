@@ -118,6 +118,7 @@ export const edState = {
   open: false,
   selBar: 0,
   selBeat: 0,
+  selNoteIdx: 0,
   timeSig: "4/4",
   bars: [],
   undoStack: [],

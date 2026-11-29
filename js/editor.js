@@ -3,7 +3,8 @@ import { TIME_SIGS, BAR_OPTIONS, encodeCustomScore, decodeCustomScore, decodeFul
 import { app, edState, getTimeSig, currentFullSeedCode } from "./state.js";
 import { t } from "./i18n.js";
 import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engraver.js?v=20261128af";
-import { stopScheduledAudio } from "./audio-out.js";
+import { ensureAudioCtx, scheduleBassNote, stopScheduledAudio } from "./audio-out.js";
+import { spellBassMidi, midiToFreq } from "./pitch-gen.js";
 import { stopCalibration } from "./calibration.js";
 import { buildShareUrl, copyToClipboard, flashBtnText } from "./share-card.js?v=20261129g";
 
@@ -325,11 +326,14 @@ export function applyStampAt(bIdx, btIdx, cells) {
   }
   clearEnd = Math.min(ts.beatsPerBar, clearEnd);
 
-  // 3. Write new cells
+  // 3. Write new cells (inherit default pitch when Pitch Mode is ON)
+  const defMidi = app.pitchMode ? getEditorPitchRange().center : null;
   for (let i = 0; i < cells.length; i++) {
-    bar[btIdx + i] = cells[i].map(([slot, dur, rest, tuplet]) => ({
-      slot, dur, rest, tuplet: tuplet || null, tiedIn: false, tiedOut: false, art: null
-    }));
+    bar[btIdx + i] = cells[i].map(([slot, dur, rest, tuplet]) => {
+      const ev = { slot, dur, rest, tuplet: tuplet || null, tiedIn: false, tiedOut: false, art: null };
+      if (!rest && defMidi !== null) ev.midi = defMidi;
+      return ev;
+    });
   }
   // 4. Fill any leftover beats from a previously longer span
   for (let k = btIdx + cells.length; k < clearEnd; k++) {
@@ -349,6 +353,80 @@ export function applyStampAt(bIdx, btIdx, cells) {
   renderEditorUi();
 }
 
+function getEditorPitchRange() {
+  return app.pitchClef === "treble" ? { min: 55, max: 84, center: 71 } : { min: 28, max: 55, center: 38 };
+}
+
+function getResolvedEditorKey() {
+  const k = String(app.pitchKey || "C");
+  return k.startsWith("RND") ? "C" : k;
+}
+
+function ensureEditorPitches() {
+  const { center } = getEditorPitchRange();
+  let lastMidi = center;
+  for (let b = 0; b < edState.bars.length; b++) {
+    for (let bt = 0; bt < edState.bars[b].length; bt++) {
+      for (const ev of edState.bars[b][bt]) {
+        if (ev.rest) continue;
+        if (Number.isFinite(ev.midi)) {
+          lastMidi = ev.midi;
+        } else {
+          ev.midi = lastMidi;
+        }
+      }
+    }
+  }
+}
+
+function previewEditorMidi(midi) {
+  const ctx = ensureAudioCtx();
+  if (!ctx || !Number.isFinite(midi)) return;
+  scheduleBassNote(ctx, ctx.currentTime, 0.22, midiToFreq(midi));
+}
+
+export function assignPitchToEditorNote(midi) {
+  if (!edState.open || !edState.bars.length || !Number.isFinite(midi)) return false;
+  const { min, max } = getEditorPitchRange();
+  const clamped = Math.max(min, Math.min(max, Math.round(midi)));
+  const ts = TIME_SIGS[edState.timeSig] || TIME_SIGS["4/4"];
+  const curBar = edState.bars[edState.selBar];
+  if (!curBar) return false;
+  const curEvs = curBar[edState.selBeat] || [];
+  const playable = curEvs.filter((ev) => !ev.rest && !ev.tiedIn);
+  if (!playable.length) return false;
+
+  const idx = Math.max(0, Math.min(playable.length - 1, edState.selNoteIdx || 0));
+  pushEdUndo();
+  playable[idx].midi = clamped;
+  applyCustomToApp();
+
+  // Auto-advance to the next playable note (within beat, or next beat/bar) for smooth melody entry!
+  if (idx + 1 < playable.length) {
+    edState.selNoteIdx = idx + 1;
+  } else {
+    edState.selNoteIdx = 0;
+    let b = edState.selBar;
+    let bt = edState.selBeat + 1;
+    let found = false;
+    while (b < edState.bars.length && !found) {
+      while (bt < ts.beatsPerBar) {
+        const evs = edState.bars[b][bt] || [];
+        if (evs.some((ev) => !ev.rest && !ev.tiedIn)) {
+          edState.selBar = b;
+          edState.selBeat = bt;
+          found = true;
+          break;
+        }
+        bt++;
+      }
+      if (!found) { b++; bt = 0; }
+    }
+  }
+  renderEditorUi();
+  return true;
+}
+
 export function applyCustomToApp() {
   app.runSeq += 1;
   if (app.state === "CAL") stopCalibration(false);
@@ -357,7 +435,8 @@ export function applyCustomToApp() {
   app.customMode = true;
   app.timeSig = edState.timeSig;
   app.numBars = edState.bars.length;
-  const code = encodeCustomScore(edState.timeSig, edState.bars);
+  const pitchCfg = app.pitchMode ? { enabled: true, clef: app.pitchClef, key: getResolvedEditorKey() } : null;
+  const code = encodeCustomScore(edState.timeSig, edState.bars, pitchCfg);
   app.phrase = buildPhraseFromBars(cloneBars(edState.bars), edState.timeSig, 0, true, code);
   edCbs.applyPitchIfNeeded();
   edCbs.resetTargets();
@@ -389,6 +468,11 @@ export function renderEditorUi() {
   if (dupBtn) dupBtn.disabled = (edState.selBar >= 7 && edState.bars.length >= 8);
   const posBadge = document.getElementById("edCurPosBadge");
   if (posBadge) posBadge.textContent = t("edBeatPos", edState.selBar + 1, edState.selBeat + 1);
+  const pitchBtn = document.getElementById("btnEdPitchToggle");
+  if (pitchBtn) {
+    pitchBtn.classList.toggle("active", Boolean(app.pitchMode));
+    pitchBtn.textContent = app.pitchMode ? t("btnEdPitchOn") : t("btnEdPitchOff");
+  }
   const prevBtn = document.getElementById("btnEdPrevBeat");
   if (prevBtn) prevBtn.disabled = (edState.selBar === 0 && edState.selBeat === 0);
   const nextBtn = document.getElementById("btnEdNextBeat");
@@ -508,6 +592,12 @@ export function renderEditorUi() {
       tools.appendChild(hint);
 
       let noteNum = 0;
+      let playableIdx = 0;
+      const playableCount = curEvs.filter((e) => !e.rest && !e.tiedIn).length;
+      if (edState.selNoteIdx >= playableCount) edState.selNoteIdx = 0;
+      const { min: pMin, max: pMax, center: pCenter } = getEditorPitchRange();
+      const keyId = getResolvedEditorKey();
+
       curEvs.forEach((ev) => {
         if (ev.rest) return;
         noteNum++;
@@ -526,6 +616,60 @@ export function renderEditorUi() {
           renderEditorUi();
         });
         tools.appendChild(chip);
+
+        if (app.pitchMode && !ev.tiedIn) {
+          const myIdx = playableIdx++;
+          const curMidi = Number.isFinite(ev.midi) ? ev.midi : pCenter;
+          const sp = spellBassMidi(curMidi, keyId, app.pitchClef);
+          const pill = document.createElement("span");
+          pill.className = "ed-pitch-pill" + (myIdx === edState.selNoteIdx ? " is-sel" : "");
+
+          const dnBtn = document.createElement("button");
+          dnBtn.type = "button";
+          dnBtn.className = "ed-pitch-step";
+          dnBtn.textContent = "▼";
+          dnBtn.disabled = curMidi <= pMin;
+          dnBtn.addEventListener("click", (e) => {
+            e.currentTarget.blur();
+            pushEdUndo();
+            edState.selNoteIdx = myIdx;
+            ev.midi = Math.max(pMin, curMidi - 1);
+            previewEditorMidi(ev.midi);
+            applyCustomToApp();
+            renderEditorUi();
+          });
+
+          const lblBtn = document.createElement("button");
+          lblBtn.type = "button";
+          lblBtn.className = "ed-pitch-val";
+          lblBtn.textContent = `${sp.name}${sp.soundingOct}`;
+          lblBtn.addEventListener("click", (e) => {
+            e.currentTarget.blur();
+            edState.selNoteIdx = myIdx;
+            previewEditorMidi(curMidi);
+            renderEditorUi();
+          });
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "ed-pitch-step";
+          upBtn.textContent = "▲";
+          upBtn.disabled = curMidi >= pMax;
+          upBtn.addEventListener("click", (e) => {
+            e.currentTarget.blur();
+            pushEdUndo();
+            edState.selNoteIdx = myIdx;
+            ev.midi = Math.min(pMax, curMidi + 1);
+            previewEditorMidi(ev.midi);
+            applyCustomToApp();
+            renderEditorUi();
+          });
+
+          pill.appendChild(dnBtn);
+          pill.appendChild(lblBtn);
+          pill.appendChild(upBtn);
+          tools.appendChild(pill);
+        }
       });
     }
 
@@ -558,7 +702,8 @@ export function renderEditorUi() {
 
   const inp = document.getElementById("edCodeInput");
   if (inp && document.activeElement !== inp) {
-    inp.value = encodeCustomScore(edState.timeSig, edState.bars);
+    const pitchCfg = app.pitchMode ? { enabled: true, clef: app.pitchClef, key: getResolvedEditorKey() } : null;
+    inp.value = encodeCustomScore(edState.timeSig, edState.bars, pitchCfg);
   }
 }
 
@@ -566,8 +711,19 @@ export function importCurrentScoreIntoEditor() {
   edState.timeSig = app.phrase ? (app.phrase.timeSig || app.timeSig) : app.timeSig;
   const srcBars = app.phrase && app.phrase.bars ? app.phrase.bars.slice(0, 8) : [makeDefaultBar(edState.timeSig)];
   edState.bars = cloneBars(srcBars);
+  // Preserve existing pitched note MIDIs when importing from a pitched score
+  for (const bar of edState.bars) {
+    for (const beat of bar) {
+      for (const ev of beat) {
+        if (!ev.rest && !Number.isFinite(ev.midi) && ev.pitch && Number.isFinite(ev.pitch.midi)) {
+          ev.midi = ev.pitch.midi;
+        }
+      }
+    }
+  }
   edState.selBar = 0;
   edState.selBeat = 0;
+  edState.selNoteIdx = 0;
   applyCustomToApp();
   renderEditorUi();
 }
@@ -709,8 +865,17 @@ export function loadCustomFromInput(rawInput) {
     edState.bars = cloneBars(decoded.bars);
     edState.selBar = 0;
     edState.selBeat = 0;
+    edState.selNoteIdx = 0;
     if (decoded.bpm !== null) app.bpm = decoded.bpm;
+    if (decoded.pitchMode) {
+      app.pitchMode = true;
+      app.pitchClef = decoded.pitchClef || "bass";
+      if (decoded.pitchKey) app.pitchKey = decoded.pitchKey;
+    } else {
+      app.pitchMode = false;
+    }
     applyCustomToApp();
+    edCbs.syncPitchUi();
     if (edState.open) renderEditorUi();
     if (msgEl) {
       msgEl.style.color = "var(--green)";
@@ -791,6 +956,18 @@ export function initEditor(cbs) {
     toggleEditorBar();
   });
   document.getElementById("btnEdClose").addEventListener("click", () => toggleEditorBar(false));
+
+  const btnEdPitch = document.getElementById("btnEdPitchToggle");
+  if (btnEdPitch) {
+    btnEdPitch.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      app.pitchMode = !app.pitchMode;
+      if (app.pitchMode) ensureEditorPitches();
+      applyCustomToApp();
+      edCbs.syncPitchUi();
+      renderEditorUi();
+    });
+  }
 
   const btnEdDemo = document.getElementById("btnEdDemo");
   if (btnEdDemo) {

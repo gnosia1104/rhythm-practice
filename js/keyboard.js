@@ -186,6 +186,18 @@ export function initKeyboard(cbs) {
       return;
     }
 
+    if (code === "Escape") {
+      e.preventDefault();
+      if (keyCheckOn) setShortcutKbdLit(code, true);
+      cbs.handleMainStopAction();
+      return;
+    }
+
+    // Lock all non-play shortcuts while actively playing or counting in (prevents accidental H/N/M/S/C/B/V hits!)
+    if (app.state === "COUNTIN" || app.state === "PLAY") {
+      return;
+    }
+
     if (keyCheckOn) {
       setShortcutKbdLit(code, true);
     }
@@ -193,9 +205,6 @@ export function initKeyboard(cbs) {
     if (code === "Enter" || code === "NumpadEnter" || code === "KeyA") {
       e.preventDefault();
       cbs.handleMainStartAction();
-    } else if (code === "Escape") {
-      e.preventDefault();
-      cbs.handleMainStopAction();
     } else if (code === "KeyN") {
       e.preventDefault();
       cbs.handleMainNewAction();

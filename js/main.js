@@ -29,8 +29,8 @@ import {
 import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261129g";
 import {
   makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
-  loadCustomFromInput, initEditor, pushEdUndo,
-} from "./editor.js?v=20261128p";
+  loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
+} from "./editor.js?v=20261129x";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
 } from "./tour.js?v=20261129e";
@@ -94,12 +94,12 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, releaseMidiPolyNote, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261129v";
+} from "./pitch-ui.js?v=20261129x";
 import { drawDistribution, renderLog, syncResultsCardSummary, initResultsUi } from "./results-ui.js?v=20261129g";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
 } from "./toolbar-menus.js?v=20261129e";
-import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129w";
+import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129x";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -2289,6 +2289,7 @@ initPitchUi({
   setHitBadge,
   handleHit,
   recordCalibrationTap,
+  onEditorPitchKey: assignPitchToEditorNote,
   onPitchFreeEnabled: () => {
     if (app.endlessMode) setEndlessMode(false);
   },

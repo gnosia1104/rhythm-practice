@@ -944,6 +944,49 @@ export function assignPitchesToPhrase(phrase, keySetting = "Bb", progType = "aut
   return phrase;
 }
 
+export function applyCustomPitchesToPhrase(phrase, keySetting = "C", clef = "bass") {
+  if (!phrase || !phrase.bars || !phrase.targets) return phrase;
+  const keyId = (JAZZ_KEYS[keySetting] && !String(keySetting).startsWith("RND")) ? keySetting : "C";
+  const centerMidi = clef === "treble" ? 71 : 38;
+  phrase.pitchMeta = { key: keyId, clef, prog: "custom", chords: [] };
+
+  const tgtMap = new Map();
+  let lastMidi = centerMidi;
+  for (const tgt of phrase.targets) {
+    const chosen = Number.isFinite(tgt.customMidi) ? tgt.customMidi : lastMidi;
+    tgt.pitch = spellBassMidi(chosen, keyId, clef);
+    tgt.pitchOk = null;
+    tgt.detectedPitch = null;
+    tgt.pitchCents = null;
+    tgtMap.set(`${tgt.bar}:${tgt.beat}:${tgt.slotInBeat}`, tgt.pitch);
+    if (Number.isFinite(tgt.customMidi)) lastMidi = tgt.customMidi;
+  }
+
+  let lastBarEvPitch = null;
+  for (let b = 0; b < phrase.bars.length; b++) {
+    const beats = phrase.bars[b];
+    for (let bt = 0; bt < beats.length; bt++) {
+      for (const ev of beats[bt]) {
+        if (ev.rest) {
+          ev.pitch = null;
+          continue;
+        }
+        if (ev.tiedIn && lastBarEvPitch) {
+          ev.pitch = lastBarEvPitch;
+        } else {
+          const p = tgtMap.get(`${b}:${bt}:${ev.slot}`)
+            || (Number.isFinite(ev.midi) ? spellBassMidi(ev.midi, keyId, clef) : null)
+            || lastBarEvPitch
+            || spellBassMidi(centerMidi, keyId, clef);
+          ev.pitch = p;
+          lastBarEvPitch = p;
+        }
+      }
+    }
+  }
+  return phrase;
+}
+
 export function clearPitchesFromPhrase(phrase) {
   if (!phrase) return;
   delete phrase.pitchMeta;
