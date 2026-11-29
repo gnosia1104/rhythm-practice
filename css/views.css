@@ -643,6 +643,37 @@ html[data-theme="night"] .home-stat-chip.done {
   font-size: 12.5px;
   padding: 7px 9px;
 }
+.settings-body a.tools-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fafafa;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+  line-height: 1.2;
+  white-space: nowrap;
+  min-width: 0;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.settings-body a.tools-link:hover {
+  background: #f0f0ef;
+  border-color: #cbd5e1;
+}
+html[data-theme="night"] .settings-body a.tools-link {
+  background: #1a1e27;
+  border-color: #262c38;
+  color: #9ba4b3;
+}
+html[data-theme="night"] .settings-body a.tools-link:hover {
+  background: #222834;
+  border-color: #353e4f;
+  color: #dce2ec;
+}
 .settings-vol-row {
   display: flex;
   align-items: center;
