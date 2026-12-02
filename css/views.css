@@ -888,24 +888,22 @@ html[data-theme="night"] .settings-ctx-box {
   border-color: #252d3c;
 }
 
-/* --- Responsive Mobile Polish --- */
+/* --- Unified Pure Touch-Pad Dock (Desktop & Mobile) --- */
 body.view-home.has-dock {
   padding-bottom: 28px;
 }
-/* When bottom Touch Dock is active, hide duplicate Start/Stop/New buttons above it (keep only ♪ 정답 듣기) */
-body.has-dock .practice-actions #btnStart,
-body.has-dock .practice-actions #btnStop,
-body.has-dock .practice-actions #btnNew {
+/* Keep bottom #touchDock 100% pure touch pads everywhere (unified transport always lives in .practice-actions) */
+.touch-dock .dock-controls {
   display: none !important;
 }
-body.has-dock .practice-actions {
-  display: flex;
-  justify-content: flex-end;
+body.has-dock {
+  padding-bottom: 112px;
 }
-body.has-dock .practice-actions #btnDemo {
-  width: auto;
-  padding: 7px 14px;
-  font-size: 12.5px;
+.touch-dock .dock-pads,
+.touch-dock .dock-pitch-piano {
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
 }
 .home-auth-wrap {
   position: relative;
@@ -1067,25 +1065,6 @@ html[data-theme="night"] .settings-body .settings-signout-btn {
   #practiceView > .sheet-paper { order: 4; }
   #practiceView > .pitch-piano-bar { order: 5; }
   #practiceView > .result-sheet { order: 6; }
-
-  /* Keep bottom #touchDock 100% pure touch pads (remove adjacent Start/Stop/New mis-tap trap) */
-  .touch-dock .dock-controls {
-    display: none !important;
-  }
-  body.has-dock {
-    padding-bottom: 112px;
-  }
-
-  /* Restore unified transport bar above metronome even when Touch Dock is visible */
-  body.has-dock .practice-actions {
-    display: flex !important;
-    justify-content: flex-start;
-  }
-  body.has-dock .practice-actions #btnStart:not(.hidden),
-  body.has-dock .practice-actions #btnStop:not(.hidden),
-  body.has-dock .practice-actions #btnNew {
-    display: inline-flex !important;
-  }
 
   /* Touch-friendly (>=44px) transport bar with destructive 'New Score' isolated on the far right */
   .practice-actions {
