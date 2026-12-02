@@ -30,10 +30,17 @@ export function setAudioSessionType(mode) {
 }
 
 export function ensureAudioCtx() {
+  if (audioCtx && audioCtx.state === "running" && audioUnlocked) {
+    return audioCtx;
+  }
   setAudioSessionType(audioIn && audioIn.active ? "play-and-record" : "playback");
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AC();
+    try {
+      audioCtx = new AC({ latencyHint: "interactive" });
+    } catch (_) {
+      audioCtx = new AC();
+    }
     audioCtx.onstatechange = () => {
       if (audioCtx && audioCtx.state === "running") audioUnlocked = true;
       notifyAudioStateChange();
@@ -214,22 +221,24 @@ export function startPolyNote(voiceId, freq) {
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
 
+  const isBass = freq < 220;
   osc1.type = "triangle";
   osc1.frequency.setValueAtTime(freq, now);
-  osc2.type = "sine";
+  osc2.type = "triangle";
   osc2.frequency.setValueAtTime(freq * 2, now);
-  osc2Mix.gain.setValueAtTime(0.20, now);
+  osc2Mix.gain.setValueAtTime(isBass ? 0.38 : 0.24, now);
+  osc2Mix.gain.exponentialRampToValueAtTime(0.18, now + 0.08);
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(Math.min(3200, freq * 7.5), now);
-  filter.frequency.exponentialRampToValueAtTime(Math.min(1500, Math.max(420, freq * 3.0)), now + 0.22);
+  filter.frequency.setValueAtTime(Math.min(4200, Math.max(1800, freq * 12)), now);
+  filter.frequency.exponentialRampToValueAtTime(Math.min(1600, Math.max(460, freq * 3.2)), now + 0.16);
   filter.Q.setValueAtTime(0.7, now);
 
-  const peakAmp = 0.20 * volScale * polyGainScale;
+  const peakAmp = 0.22 * volScale * polyGainScale;
   const susAmp = 0.12 * volScale * polyGainScale;
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(peakAmp, now + 0.0025);
-  gain.gain.exponentialRampToValueAtTime(susAmp, now + 0.14);
+  gain.gain.linearRampToValueAtTime(peakAmp, now + 0.0012);
+  gain.gain.exponentialRampToValueAtTime(susAmp, now + 0.12);
 
   osc1.connect(filter);
   osc2.connect(osc2Mix);
@@ -239,6 +248,21 @@ export function startPolyNote(voiceId, freq) {
 
   osc1.start(now);
   osc2.start(now);
+
+  // Instant 1.2ms pitched harmonic pluck transient (eliminates sluggish low-bass onset perception)
+  const attackOsc = ctx.createOscillator();
+  const attackGain = ctx.createGain();
+  attackOsc.type = "triangle";
+  attackOsc.frequency.setValueAtTime(isBass ? Math.min(1600, freq * 4) : Math.min(2600, freq * 2), now);
+  attackGain.gain.setValueAtTime(0.0001, now);
+  attackGain.gain.linearRampToValueAtTime((isBass ? 0.13 : 0.08) * volScale * polyGainScale, now + 0.0012);
+  attackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+  attackOsc.connect(attackGain).connect(ctx.destination);
+  attackOsc.start(now);
+  attackOsc.stop(now + 0.028);
+  attackOsc.onended = () => {
+    try { attackOsc.disconnect(); attackGain.disconnect(); } catch (_) {}
+  };
 
   polyVoices.set(voiceId, { osc1, osc2, osc2Mix, filter, gain });
 }
@@ -254,9 +278,9 @@ export function stopPolyNote(voiceId) {
     v.gain.gain.cancelScheduledValues(now);
     const cur = Math.max(0.0001, v.gain.gain.value || 0.001);
     v.gain.gain.setValueAtTime(cur, now);
-    v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-    v.osc1.stop(now + 0.052);
-    v.osc2.stop(now + 0.052);
+    v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+    v.osc1.stop(now + 0.034);
+    v.osc2.stop(now + 0.034);
     v.osc1.onended = () => {
       try { v.osc1.disconnect(); v.osc2.disconnect(); v.osc2Mix.disconnect(); v.filter.disconnect(); v.gain.disconnect(); } catch (_) {}
     };

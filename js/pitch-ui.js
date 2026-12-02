@@ -8,7 +8,7 @@ import {
 } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261129zp";
 import { computePitchFreeScore } from "./scoring.js";
-import { ensureAudioCtx, scheduleBassNote, startPolyNote, stopPolyNote, stopAllPolyNotes } from "./audio-out.js";
+import { getAudioCtx, ensureAudioCtx, startPolyNote, stopPolyNote, stopAllPolyNotes } from "./audio-out.js";
 
 // Shifted ergonomic DAW layout starting from E = C (e 4 r 5 t y 7 u 8 i 9 o p),
 // plus low A-Bb-B (q 2 w) on the left for natural leading tones.
@@ -60,6 +60,7 @@ let cbs = {
   updateMeta: () => {},
   setHitBadge: () => {},
   handleHit: () => {},
+  closeKeyStaccato: () => {},
   recordCalibrationTap: () => {},
   onPitchFreeEnabled: () => {},
   onPitchFreeComplete: () => {},
@@ -161,11 +162,42 @@ export function handlePitchFreeStep(playedMidiFloat, sourceTag = "KEY") {
   }
 }
 
+const pianoKeyEls = new Map(); // code -> button element (cached for zero-query hot path)
+const dockKeyEls = new Map();
+const keyPressTimeMs = new WeakMap();
+const keyReleaseTimer = new WeakMap();
+const MIN_VISUAL_PRESS_MS = 65;
+
+function setKeyPressedVisual(el, pressed) {
+  if (!el) return;
+  const pending = keyReleaseTimer.get(el);
+  if (pending) {
+    window.clearTimeout(pending);
+    keyReleaseTimer.delete(el);
+  }
+  if (pressed) {
+    keyPressTimeMs.set(el, performance.now());
+    el.classList.add("pressed");
+    return;
+  }
+  const downAt = keyPressTimeMs.get(el) || 0;
+  const remain = MIN_VISUAL_PRESS_MS - (performance.now() - downAt);
+  if (remain > 8) {
+    const tid = window.setTimeout(() => {
+      keyReleaseTimer.delete(el);
+      el.classList.remove("pressed");
+    }, remain);
+    keyReleaseTimer.set(el, tid);
+  } else {
+    el.classList.remove("pressed");
+  }
+}
+
 export function flashPianoKeyByMidi(midi) {
   const pc = ((midi % 12) + 12) % 12;
   const match = [...PITCH_WHITE_KEYS, ...PITCH_BLACK_KEYS].find((k) => (k.midi % 12) === pc);
   if (!match) return;
-  const kEl = document.querySelector(`#pitchPiano [data-code="${match.code}"]`);
+  const kEl = pianoKeyEls.get(match.code) || document.querySelector(`#pitchPiano [data-code="${match.code}"]`);
   if (kEl) {
     kEl.classList.add("pressed");
     window.setTimeout(() => kEl.classList.remove("pressed"), 150);
@@ -178,8 +210,11 @@ export function releasePitchPianoKey(code, fromPointer = false) {
   const voiceId = `${fromPointer ? "ptr" : "key"}:${code}`;
   stopPolyNote(voiceId);
   heldPianoLabels.delete(voiceId);
-  const kEl = document.querySelector(`#pitchPiano [data-code="${code}"]`);
-  if (kEl) kEl.classList.remove("pressed");
+  setKeyPressedVisual(pianoKeyEls.get(code) || dockKeyEls.get(code), false);
+  if (fromPointer && app.activeKeyStac && app.activeKeyStac.code === code) {
+    const ctx = getAudioCtx();
+    if (ctx) cbs.closeKeyStaccato((ctx.currentTime - app.keyLatencyMs / 1000) - app.startAudioT);
+  }
 }
 
 export function releaseMidiPolyNote(midiNote) {
@@ -191,16 +226,24 @@ export function releaseMidiPolyNote(midiNote) {
 export function clearAllPitchPianoVoices() {
   stopAllPolyNotes();
   heldPianoLabels.clear();
-  document.querySelectorAll("#pitchPiano .pressed, #dockPitchPiano .pressed").forEach((el) => el.classList.remove("pressed"));
+  for (const el of pianoKeyEls.values()) {
+    const tid = keyReleaseTimer.get(el);
+    if (tid) { window.clearTimeout(tid); keyReleaseTimer.delete(el); }
+    el.classList.remove("pressed");
+  }
+  for (const el of dockKeyEls.values()) {
+    const tid = keyReleaseTimer.get(el);
+    if (tid) { window.clearTimeout(tid); keyReleaseTimer.delete(el); }
+    el.classList.remove("pressed");
+  }
 }
 
-export function triggerPitchPianoKey(keySpec, fromPointer = false) {
+export function triggerPitchPianoKey(keySpec, fromPointer = false, hitAudioT = null) {
   if (!keySpec) return;
+  // Capture hardware audio clock IMMEDIATELY before any synth or DOM work (zero timestamp jitter!)
   const ctx = ensureAudioCtx();
-  const kEl = document.querySelector(`#pitchPiano [data-code="${keySpec.code}"]`);
-  if (kEl) {
-    kEl.classList.add("pressed");
-  }
+  const hitT = Number.isFinite(hitAudioT) ? hitAudioT : (ctx ? ctx.currentTime : null);
+
   const rootShift = app.pitchRelative ? getActiveKeyRootPc() : 0;
   const effectiveMidi = keySpec.midi + rootShift;
   const voiceId = `${fromPointer ? "ptr" : "key"}:${keySpec.code}`;
@@ -210,15 +253,17 @@ export function triggerPitchPianoKey(keySpec, fromPointer = false) {
   if (ctx) {
     startPolyNote(voiceId, midiToFreq(soundMidi));
   }
+  setKeyPressedVisual(pianoKeyEls.get(keySpec.code) || dockKeyEls.get(keySpec.code), true);
+
   const keyId = getActivePitchKeyId();
   const lbl = app.pitchRelative ? DEGREE_NAMES[((keySpec.midi % 12) + 12) % 12] : getPcNameForKey(keySpec.midi % 12, keyId);
   heldPianoLabels.set(voiceId, lbl);
 
-  if (app.state === "CAL" && ctx) {
-    cbs.recordCalibrationTap(ctx.currentTime, "KEY");
-  } else if ((app.state === "COUNTIN" || app.state === "PLAY") && ctx) {
+  if (app.state === "CAL" && hitT !== null) {
+    cbs.recordCalibrationTap(hitT, "KEY");
+  } else if ((app.state === "COUNTIN" || app.state === "PLAY") && hitT !== null) {
     if (app.keyOn || fromPointer) {
-      cbs.handleHit(ctx.currentTime - app.keyLatencyMs / 1000, fromPointer ? "PAD" : "KEY", "NORMAL", keySpec.code, effectiveMidi);
+      cbs.handleHit(hitT - app.keyLatencyMs / 1000, fromPointer ? "PAD" : "KEY", "NORMAL", keySpec.code, effectiveMidi);
     }
   } else if (edState && edState.open && app.pitchMode && app.state === "READY" && typeof cbs.onEditorPitchKey === "function") {
     cbs.onEditorPitchKey(soundMidi);
@@ -238,6 +283,7 @@ export function triggerPitchPianoKey(keySpec, fromPointer = false) {
 
 export function handleMidiNoteOn(midiNote) {
   const ctx = ensureAudioCtx();
+  const hitT = ctx ? ctx.currentTime : null;
   const rootShift = (app.pitchMode && app.pitchRelative) ? getActiveKeyRootPc() : 0;
   const effectiveMidi = midiNote + rootShift;
   const pc = ((effectiveMidi % 12) + 12) % 12;
@@ -254,10 +300,10 @@ export function handleMidiNoteOn(midiNote) {
       heldPianoLabels.set(`midi:${midiNote}`, noteName);
     }
   }
-  if (app.state === "CAL" && ctx) {
-    cbs.recordCalibrationTap(ctx.currentTime, "MIDI");
-  } else if ((app.state === "COUNTIN" || app.state === "PLAY") && ctx) {
-    cbs.handleHit(ctx.currentTime, "MIDI", "NORMAL", midiNote, app.pitchMode ? effectiveMidi : null);
+  if (app.state === "CAL" && hitT !== null) {
+    cbs.recordCalibrationTap(hitT, "MIDI");
+  } else if ((app.state === "COUNTIN" || app.state === "PLAY") && hitT !== null) {
+    cbs.handleHit(hitT, "MIDI", "NORMAL", midiNote, app.pitchMode ? effectiveMidi : null);
   } else if (app.pitchMode && app.pitchFreeMode) {
     handlePitchFreeStep(effectiveMidi, "MIDI");
   } else {
@@ -284,6 +330,28 @@ export function syncPitchPianoLabels() {
   }
 }
 
+function bindPianoKeyButton(btn, keySpec, isBlack = false) {
+  const activePointers = new Set();
+  btn.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    if (isBlack) e.stopPropagation();
+    activePointers.add(e.pointerId);
+    const ctxNow = getAudioCtx();
+    const hitT = ctxNow ? ctxNow.currentTime : null;
+    triggerPitchPianoKey(keySpec, true, hitT);
+  }, { passive: false });
+  const releasePtr = (e) => {
+    if (!activePointers.delete(e.pointerId)) return;
+    if (activePointers.size === 0) {
+      releasePitchPianoKey(keySpec.code, true);
+    }
+  };
+  btn.addEventListener("pointerup", releasePtr);
+  btn.addEventListener("pointerleave", releasePtr);
+  btn.addEventListener("pointercancel", releasePtr);
+}
+
 function buildPitchPianoUi() {
   const wrap = document.getElementById("pitchPiano");
   if (wrap && wrap.childElementCount === 0) {
@@ -293,14 +361,8 @@ function buildPitchPianoUi() {
       btn.className = k.cAnchor ? "pk-white c-anchor" : "pk-white";
       btn.dataset.code = k.code;
       btn.innerHTML = `<span class="pk-note">${k.note}</span><span class="pk-kbd">${k.kbd}</span>`;
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        triggerPitchPianoKey(k, true);
-      });
-      const releasePtr = () => releasePitchPianoKey(k.code, true);
-      btn.addEventListener("pointerup", releasePtr);
-      btn.addEventListener("pointerleave", releasePtr);
-      btn.addEventListener("pointercancel", releasePtr);
+      pianoKeyEls.set(k.code, btn);
+      bindPianoKeyButton(btn, k, false);
       wrap.appendChild(btn);
     }
     for (const k of PITCH_BLACK_KEYS) {
@@ -310,15 +372,8 @@ function buildPitchPianoUi() {
       btn.style.left = `${k.leftPct}%`;
       btn.dataset.code = k.code;
       btn.innerHTML = `<span class="pk-note">${k.note}</span><span class="pk-kbd">${k.kbd}</span>`;
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        triggerPitchPianoKey(k, true);
-      });
-      const releasePtr = () => releasePitchPianoKey(k.code, true);
-      btn.addEventListener("pointerup", releasePtr);
-      btn.addEventListener("pointerleave", releasePtr);
-      btn.addEventListener("pointercancel", releasePtr);
+      pianoKeyEls.set(k.code, btn);
+      bindPianoKeyButton(btn, k, true);
       wrap.appendChild(btn);
     }
   }
@@ -330,18 +385,8 @@ function buildPitchPianoUi() {
       btn.className = k.cAnchor ? "pk-white c-anchor" : "pk-white";
       btn.dataset.code = k.code;
       btn.innerHTML = `<span class="pk-note">${k.note}</span>`;
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        btn.classList.add("pressed");
-        triggerPitchPianoKey(k, true);
-      });
-      const releaseDockPtr = () => {
-        btn.classList.remove("pressed");
-        releasePitchPianoKey(k.code, true);
-      };
-      btn.addEventListener("pointerup", releaseDockPtr);
-      btn.addEventListener("pointerleave", releaseDockPtr);
-      btn.addEventListener("pointercancel", releaseDockPtr);
+      dockKeyEls.set(k.code, btn);
+      bindPianoKeyButton(btn, k, false);
       dockWrap.appendChild(btn);
     }
     for (const k of DOCK_BLACK_KEYS) {
@@ -351,19 +396,8 @@ function buildPitchPianoUi() {
       btn.style.left = `${k.leftPct}%`;
       btn.dataset.code = k.code;
       btn.innerHTML = `<span class="pk-note">${k.note}</span>`;
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        btn.classList.add("pressed");
-        triggerPitchPianoKey(k, true);
-      });
-      const releaseDockPtr = () => {
-        btn.classList.remove("pressed");
-        releasePitchPianoKey(k.code, true);
-      };
-      btn.addEventListener("pointerup", releaseDockPtr);
-      btn.addEventListener("pointerleave", releaseDockPtr);
-      btn.addEventListener("pointercancel", releaseDockPtr);
+      dockKeyEls.set(k.code, btn);
+      bindPianoKeyButton(btn, k, true);
       dockWrap.appendChild(btn);
     }
   }

@@ -107,7 +107,8 @@ button.active .beta-tag {
   width: 100%;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  touch-action: none;
 }
 
 .pk-white {
@@ -127,7 +128,11 @@ button.active .beta-tag {
   cursor: pointer;
   z-index: 1;
   box-shadow: 0 2px 0 #e2e8f0;
-  transition: background 0.06s ease, transform 0.05s ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background 0.04s ease, transform 0.04s ease;
 }
 
 .pk-white:hover {
@@ -143,6 +148,7 @@ button.active .beta-tag {
   border-color: #14b8a6;
   transform: translateY(1px);
   box-shadow: none;
+  transition: none;
 }
 
 .pk-black {
@@ -163,7 +169,11 @@ button.active .beta-tag {
   cursor: pointer;
   z-index: 3;
   box-shadow: 0 2px 3px rgba(15, 23, 42, 0.25);
-  transition: background 0.06s ease, transform 0.05s ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background 0.04s ease, transform 0.04s ease;
 }
 
 .pk-black:hover {
@@ -174,6 +184,7 @@ button.active .beta-tag {
   background: #0d9488;
   border-color: #14b8a6;
   transform: translateY(1px);
+  transition: none;
 }
 
 .pk-note {
@@ -209,7 +220,8 @@ button.active .beta-tag {
   height: 92px;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  touch-action: none;
 }
 
 .dock-pitch-piano .pk-white {

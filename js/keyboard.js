@@ -188,7 +188,7 @@ export function initKeyboard(cbs) {
         e.preventDefault();
         if (keyCheckOn) setShortcutKbdLit(code, true);
         if (app.state === "COUNTIN" || app.state === "PLAY") app.heldKeyCodes.add(code);
-        cbs.triggerPitchPianoKey(cbs.PITCH_KEY_MAP.get(code));
+        cbs.triggerPitchPianoKey(cbs.PITCH_KEY_MAP.get(code), false, hitAudioT);
         return;
       }
       if (cbs.PITCH_TOP_ROW_SWALLOW.has(code)) {

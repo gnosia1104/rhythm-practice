@@ -88,7 +88,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261129x";
+} from "./pitch-ui.js?v=20261202r";
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
@@ -97,7 +97,7 @@ import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
 } from "./toolbar-menus.js?v=20261202h";
-import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261202n";
+import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261202r";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
 } from "./home-ui.js?v=20261202o";
@@ -1107,6 +1107,7 @@ initPitchUi({
   updateMeta,
   setHitBadge,
   handleHit,
+  closeKeyStaccato,
   recordCalibrationTap,
   onEditorPitchKey: assignPitchToEditorNote,
   onPitchFreeEnabled: () => {
