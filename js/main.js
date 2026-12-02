@@ -1451,6 +1451,9 @@ const unlockAudioOnFirstGesture = () => {
   }
 };
 window.addEventListener("pointerdown", unlockAudioOnFirstGesture, { capture: true, passive: true });
+window.addEventListener("touchstart", unlockAudioOnFirstGesture, { capture: true, passive: true });
+window.addEventListener("touchend", unlockAudioOnFirstGesture, { capture: true, passive: true });
+window.addEventListener("click", unlockAudioOnFirstGesture, { capture: true, passive: true });
 window.addEventListener("keydown", unlockAudioOnFirstGesture, { capture: true, passive: true });
 onAudioStateChange(() => refreshRoomAudioBanner());
 initEndless({

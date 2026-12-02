@@ -42,7 +42,11 @@ export function ensureAudioCtx() {
       audioCtx = new AC();
     }
     audioCtx.onstatechange = () => {
-      if (audioCtx && audioCtx.state === "running") audioUnlocked = true;
+      if (audioCtx && audioCtx.state === "running") {
+        audioUnlocked = true;
+      } else {
+        audioUnlocked = false;
+      }
       notifyAudioStateChange();
     };
   }
@@ -195,11 +199,9 @@ export function stopAllKeyHoldTones() {
 
 // Polyphonic held synth voices for QWERTY Pitch Piano & USB MIDI (up to 8 simultaneous chord notes)
 const polyVoices = new Map(); // voiceId -> { osc1, osc2, osc2Mix, filter, gain }
+const pendingPolyTriggers = new Map(); // voiceId -> { token, released }
 
-export function startPolyNote(voiceId, freq) {
-  const ctx = getFastRunningAudioCtx();
-  if (!ctx || ctx.state !== "running" || !Number.isFinite(freq) || freq <= 0) return;
-
+function startPolyVoiceNow(ctx, voiceId, freq, autoStopSec = 0) {
   // Replace only the same key/note voice so other held keys keep ringing as a chord!
   if (polyVoices.has(voiceId)) {
     stopPolyNote(voiceId);
@@ -212,6 +214,7 @@ export function startPolyNote(voiceId, freq) {
 
   const now = ctx.currentTime;
   const volScale = Math.max(0.25, Math.min(1.5, ((app && app.clickVol) || 100) / 100));
+  const mobileBoost = IS_MOBILE ? ((audioIn && audioIn.active) ? 1.9 : 1.35) : 1.0;
   const voiceCount = polyVoices.size + 1;
   const polyGainScale = 1 / Math.sqrt(Math.max(1, voiceCount * 0.85));
 
@@ -226,16 +229,16 @@ export function startPolyNote(voiceId, freq) {
   osc1.frequency.setValueAtTime(freq, now);
   osc2.type = "triangle";
   osc2.frequency.setValueAtTime(freq * 2, now);
-  osc2Mix.gain.setValueAtTime(isBass ? 0.38 : 0.24, now);
-  osc2Mix.gain.exponentialRampToValueAtTime(0.18, now + 0.08);
+  osc2Mix.gain.setValueAtTime(isBass ? 0.42 : 0.24, now);
+  osc2Mix.gain.exponentialRampToValueAtTime(isBass ? 0.22 : 0.18, now + 0.08);
 
   filter.type = "lowpass";
   filter.frequency.setValueAtTime(Math.min(4200, Math.max(1800, freq * 12)), now);
-  filter.frequency.exponentialRampToValueAtTime(Math.min(1600, Math.max(460, freq * 3.2)), now + 0.16);
+  filter.frequency.exponentialRampToValueAtTime(Math.min(1600, Math.max(480, freq * 3.4)), now + 0.16);
   filter.Q.setValueAtTime(0.7, now);
 
-  const peakAmp = 0.22 * volScale * polyGainScale;
-  const susAmp = 0.12 * volScale * polyGainScale;
+  const peakAmp = Math.min(0.65, 0.22 * volScale * polyGainScale * mobileBoost);
+  const susAmp = Math.min(0.42, 0.12 * volScale * polyGainScale * mobileBoost);
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.linearRampToValueAtTime(peakAmp, now + 0.0012);
   gain.gain.exponentialRampToValueAtTime(susAmp, now + 0.12);
@@ -255,7 +258,7 @@ export function startPolyNote(voiceId, freq) {
   attackOsc.type = "triangle";
   attackOsc.frequency.setValueAtTime(isBass ? Math.min(1600, freq * 4) : Math.min(2600, freq * 2), now);
   attackGain.gain.setValueAtTime(0.0001, now);
-  attackGain.gain.linearRampToValueAtTime((isBass ? 0.13 : 0.08) * volScale * polyGainScale, now + 0.0012);
+  attackGain.gain.linearRampToValueAtTime(Math.min(0.45, (isBass ? 0.14 : 0.08) * volScale * polyGainScale * mobileBoost), now + 0.0012);
   attackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
   attackOsc.connect(attackGain).connect(ctx.destination);
   attackOsc.start(now);
@@ -265,9 +268,45 @@ export function startPolyNote(voiceId, freq) {
   };
 
   polyVoices.set(voiceId, { osc1, osc2, osc2Mix, filter, gain });
+  if (autoStopSec > 0) {
+    window.setTimeout(() => {
+      const cur = polyVoices.get(voiceId);
+      if (cur && cur.osc1 === osc1) stopPolyNote(voiceId);
+    }, Math.round(autoStopSec * 1000));
+  }
+}
+
+export function startPolyNote(voiceId, freq) {
+  const ctx = getFastRunningAudioCtx();
+  if (!ctx || !Number.isFinite(freq) || freq <= 0) return;
+
+  if (ctx.state !== "running") {
+    const token = Symbol("polyPending");
+    pendingPolyTriggers.set(voiceId, { token, released: false });
+    try {
+      const p = ctx.resume();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          const entry = pendingPolyTriggers.get(voiceId);
+          if (!entry || entry.token !== token) return;
+          pendingPolyTriggers.delete(voiceId);
+          if (ctx.state === "running") {
+            audioUnlocked = true;
+            startPolyVoiceNow(ctx, voiceId, freq, entry.released ? 0.16 : 0);
+          }
+        }).catch(() => {});
+      }
+    } catch (_) {}
+    return;
+  }
+
+  pendingPolyTriggers.delete(voiceId);
+  startPolyVoiceNow(ctx, voiceId, freq, 0);
 }
 
 export function stopPolyNote(voiceId) {
+  const pending = pendingPolyTriggers.get(voiceId);
+  if (pending) pending.released = true;
   const v = polyVoices.get(voiceId);
   if (!v) return;
   polyVoices.delete(voiceId);
@@ -288,6 +327,7 @@ export function stopPolyNote(voiceId) {
 }
 
 export function stopAllPolyNotes() {
+  pendingPolyTriggers.clear();
   for (const id of Array.from(polyVoices.keys())) {
     stopPolyNote(id);
   }
