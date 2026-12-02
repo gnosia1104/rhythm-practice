@@ -37,6 +37,7 @@ const tourCbs = {
   applyLanguage: () => {},
   isBusy: () => false,
   getTimingThresholds: null,
+  onHelpPopoverChange: () => {},
 };
 
 let tourRepositionTimers = [];
@@ -172,6 +173,7 @@ export function syncTourButtonsLanguage() {
   };
   setTxt("btnFooterShortcutTour", "btnFooterShortcutTour");
   setTxt("btnTopGuide", "btnTopGuide");
+  setTxt("btnSheetGuide", "btnTopGuide");
   const lnkTourLearn = document.getElementById("lnkTourLearn");
   if (lnkTourLearn) lnkTourLearn.textContent = `${t("lnkPitchLearn")} ↗`;
   const modeLabels = {
@@ -389,6 +391,7 @@ function renderHelpPopoverBody(key) {
     html = `<ul class="help-pop-list">${items.map((line) => `<li>${line}</li>`).join("")}</ul>`;
   }
   bodyEl.innerHTML = html;
+  tourCbs.onHelpPopoverChange();
 
   if (footEl) {
     if (data.tourMode && data.cta) {
@@ -411,6 +414,7 @@ export function closeHelpPopover() {
   }
   activePopoverKey = null;
   activePopoverAnchor = null;
+  tourCbs.onHelpPopoverChange();
 }
 
 export function refreshHelpPopover() {
@@ -487,6 +491,7 @@ export function initTour(cbs) {
     ["btnTour", "tour"],
     ["btnGuide", "guide"],
     ["btnTopGuide", "guide"],
+    ["btnSheetGuide", "guide"],
     ["btnFooterShortcutTour", "shortcuts"],
   ]) {
     document.getElementById(id)?.addEventListener("click", (e) => {

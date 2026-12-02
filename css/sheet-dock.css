@@ -1005,6 +1005,7 @@ html[data-theme="night"] .tour-learn-tab {
 }
 .sheet-footer-actions {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;

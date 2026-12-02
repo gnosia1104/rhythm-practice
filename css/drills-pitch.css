@@ -369,28 +369,33 @@ button.active .beta-tag {
   font-weight: 700;
 }
 
-.tap-hint kbd {
+.tap-hint kbd,
+#helpPopover kbd {
   transition: background-color 0.04s, border-color 0.04s, color 0.04s, box-shadow 0.04s, transform 0.04s;
 }
 
-.tap-hint kbd.kbd-lit {
+.tap-hint kbd.kbd-lit,
+#helpPopover kbd.kbd-lit {
   transform: translateY(1px);
   color: #ffffff !important;
 }
 
-.tap-hint kbd.kbd-lit-rhythm {
+.tap-hint kbd.kbd-lit-rhythm,
+#helpPopover kbd.kbd-lit-rhythm {
   background: #16a34a !important;
   border-color: #15803d !important;
   box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35), 0 0 10px rgba(34, 197, 94, 0.55) !important;
 }
 
-.tap-hint kbd.kbd-lit-ghost {
+.tap-hint kbd.kbd-lit-ghost,
+#helpPopover kbd.kbd-lit-ghost {
   background: #d97706 !important;
   border-color: #b45309 !important;
   box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 0 10px rgba(245, 158, 11, 0.55) !important;
 }
 
-.tap-hint kbd.kbd-lit-ctrl {
+.tap-hint kbd.kbd-lit-ctrl,
+#helpPopover kbd.kbd-lit-ctrl {
   background: #2563eb !important;
   border-color: #1d4ed8 !important;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35), 0 0 10px rgba(59, 130, 246, 0.55) !important;

@@ -35,7 +35,7 @@ import {
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
-} from "./tour.js?v=20261202j";
+} from "./tour.js?v=20261202n";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";
@@ -106,7 +106,7 @@ import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
 } from "./toolbar-menus.js?v=20261202h";
-import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zn";
+import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261202n";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
 } from "./home-ui.js?v=20261129zs";
@@ -2525,6 +2525,7 @@ initTour({
   stopRun,
   applyLanguage,
   getTimingThresholds,
+  onHelpPopoverChange: invalidateKbdCache,
   isBusy: () => {
     if (isSettingsDrawerOpen()) return true;
     if (isRoomActive() || isRoomPlaying()) return true;

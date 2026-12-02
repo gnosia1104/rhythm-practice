@@ -40,6 +40,12 @@ const CODE_TO_KBD_LABEL = {
   KeyV: "V",
   KeyG: "G",
   Slash: "/",
+  BracketLeft: "[",
+  BracketRight: "]",
+  Comma: ",",
+  Period: ".",
+  KeyQ: "Q",
+  KeyP: "P",
 };
 
 function kbdGlowClassForCode(code) {
@@ -52,13 +58,18 @@ let kbdCache = null; // label -> HTMLElement[]
 
 function rebuildKbdCache() {
   const map = new Map();
-  document.querySelectorAll("#tapHintBrief kbd, #tapHint kbd").forEach((el) => {
+  document.querySelectorAll("#tapHintBrief kbd, #tapHint kbd, #helpPopover kbd").forEach((el) => {
     const lbl = (el.textContent || "").trim();
     if (!lbl) return;
     if (!map.has(lbl)) map.set(lbl, []);
     map.get(lbl).push(el);
   });
   kbdCache = map;
+}
+
+export function invalidateKbdCache() {
+  clearKeyCheckLights();
+  kbdCache = null;
 }
 
 function setShortcutKbdLit(code, lit) {
@@ -109,8 +120,9 @@ export function syncKeyCheckLanguage() {
 }
 
 export function initKeyboard(cbs) {
-  updateKeyCheckButton();
   const btnKc = document.getElementById("btnKeyCheckToggle");
+  if (!btnKc) keyCheckOn = true;
+  updateKeyCheckButton();
   if (btnKc) {
     btnKc.addEventListener("click", (e) => {
       e.currentTarget.blur();
@@ -174,6 +186,7 @@ export function initKeyboard(cbs) {
     if (app.pitchMode) {
       if (cbs.PITCH_KEY_MAP.has(code)) {
         e.preventDefault();
+        if (keyCheckOn) setShortcutKbdLit(code, true);
         if (app.state === "COUNTIN" || app.state === "PLAY") app.heldKeyCodes.add(code);
         cbs.triggerPitchPianoKey(cbs.PITCH_KEY_MAP.get(code));
         return;
