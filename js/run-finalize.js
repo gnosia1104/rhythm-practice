@@ -9,7 +9,7 @@ import { midiIn } from "./midi-in.js";
 import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
-import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ac";
+import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ad";
 import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202ac";
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202ab";
 import {

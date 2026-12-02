@@ -6,7 +6,7 @@ import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261202
 import { getRelativeDegreeName } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { midiIn } from "./midi-in.js";
-import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261202ac";
+import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261202ad";
 import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261202w";
 import { checkSuddenDeathProgress } from "./sudden-death.js?v=20261202aa";
 import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261202u";

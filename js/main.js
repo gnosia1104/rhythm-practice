@@ -40,7 +40,7 @@ import {
 import {
   initRoom, syncRoomLanguage, isRoomActive, isRoomGuest, isRoomSuddenDeath, isRoomPlaying, isRoomCountingDown, getRoomCountdownText,
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped, notifyRoomChartChanged, notifyRoomEndlessProgress,
-} from "./room.js?v=20261202ac";
+} from "./room.js?v=20261202ad";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,

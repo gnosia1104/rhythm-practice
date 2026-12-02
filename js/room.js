@@ -269,7 +269,7 @@ function clearRoundTimers() {
 }
 
 const CHAT_URL_SCAM_RE = /(?:https?:\/\/\S+|www\.\S+|(?:bit\.ly|tinyurl\.com|t\.me|discord\.gg|open\.kakao\.com|line\.me|youtu\.be)\/\S+|\b[a-z0-9-]{2,}\.(?:com|net|org|kr|jp|io|gg|xyz|co|me|tv|app|top|click|ru|cn)(?:\/\S*)?)/gi;
-const CHAT_PROFANITY_RE = /(?:\b(?:fuck(?:ing|er|ed|s)?|shit(?:ty|s)?|bitch(?:es)?|asshole|bastard|dickhead|motherfucker|cunt|stfu|wtf|puta|mierda|pendejo|cabron|joder|coño)\b|씨발|시발|시팔|씨팔|개새끼|새끼|병신|ㅂㅅ|ㅅㅂ|ㅆㅂ|지랄|ㅈㄹ|좆|존나|닥쳐|꺼져|미친놈|미친년|느금마|애미|くそ|クソ|死ね|しね|ボケ|アホ|ふざけんな|ざけんな|うざい|きもい)/gi;
+const CHAT_PROFANITY_RE = /(?:\b(?:fuck(?:ing|er|ed|s)?|shit(?:ty|s)?|bitch(?:es)?|asshole|bastard|dickhead|motherfucker|cunt|stfu|puta|mierda|pendejo|cabr[oó]n|joder|coño)\b|씨발|시발(?!점)|시팔|씨팔|개새끼|씹새끼|십새끼|병신|지랄|좆|존나|미친놈|미친년|느금마|니애미|(?<![ㄱ-ㅎ])(?:ㅅㅂ|ㅆㅂ|ㅂㅅ|ㅈㄹ)(?![ㄱ-ㅎ])|死ね|くそったれ|ふざけんな|ざけんな|(?<![ぁ-ん])くそ(?![ぁ-ん])|(?<![ァ-ヶ])クソ(?![ァ-ヶ]))/gi;
 
 export function hasChatProfanity(raw) {
   CHAT_PROFANITY_RE.lastIndex = 0;
