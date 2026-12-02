@@ -442,6 +442,33 @@ export function measureAnalyser(an, buf) {
   return { rms, peak, headRms, tailRms, flux, level: rms * 1.2 + peak * 0.25 };
 }
 
+export function detectTimedAudioOnset({
+  level, tailLevel, headLevel, prevLevel, minRecent, fluxScaled, fluxBase,
+  thr, freshAttack, sinceLast, lastOnsetLevel = 0, isActivePlay = false,
+}) {
+  // 1) Normal fresh attack rising from below release hysteresis
+  if (freshAttack && level >= thr) return true;
+
+  // 2) Standard macro envelope jump or crisp pluck transient while sustaining
+  const legatoJump = (level >= minRecent * 1.60) && (level >= prevLevel * 1.15) && (tailLevel >= headLevel * 1.30);
+  const pluckTransient = (fluxBase > 0) && (fluxScaled >= fluxBase * 2.75) && (level >= thr * 1.15) && (level >= minRecent * 1.25);
+  const settleGuardOk = sinceLast >= 0.14 || level >= (lastOnsetLevel || 0) * 1.25;
+  if (level >= thr && settleGuardOk && (legatoJump || pluckTransient)) return true;
+
+  // 3) Weak 2nd 8th/16th-note re-attack rescue (timed play only):
+  //    Requires BOTH envelope rebound AND pluck derivative flux spike inside rapid-run window (125..480ms),
+  //    rejecting smooth low-string harmonic beating (low flux) and quiet fret/ghost noise (below dynFloor).
+  if (isActivePlay && sinceLast >= 0.125 && sinceLast <= 0.48) {
+    const dynFloor = Math.max(thr * 0.78, Math.min(thr, (lastOnsetLevel || thr) * 0.34));
+    const hasEnvelopeRebound = (level >= minRecent * 1.32) && (level >= prevLevel * 1.08) && (tailLevel >= headLevel * 1.18);
+    const hasPluckFlux = (fluxBase > 0) && (fluxScaled >= fluxBase * 1.85);
+    if (level >= dynFloor && hasEnvelopeRebound && hasPluckFlux) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function pollAudioInput() {
   const ctx = getAudioCtx();
   if (!audioIn.active || !audioIn.analysers.length || !ctx) return;
@@ -524,11 +551,20 @@ export function pollAudioInput() {
     rising = cleanFresh || strongNewPluck;
     freeFromSustain = !cleanFresh;
   } else {
-    // While already sustaining a bass note in timed mode, require a genuine macro envelope jump or true pluck transient
-    const legatoJump = (level >= minRecent * 1.60) && (level >= audioIn.prevLevel * 1.15) && (tailLevel >= headLevel * 1.30);
-    const pluckTransient = (audioIn.fluxBase > 0) && (fluxScaled >= audioIn.fluxBase * 2.75) && (level >= thr * 1.15) && (level >= minRecent * 1.25);
-    const settleGuardOk = freshAttack || sinceLast >= 0.14 || level >= (audioIn.lastOnsetLevel || 0) * 1.25;
-    rising = (level >= thr) && (freshAttack || (settleGuardOk && (legatoJump || pluckTransient)));
+    rising = detectTimedAudioOnset({
+      level,
+      tailLevel,
+      headLevel,
+      prevLevel: audioIn.prevLevel,
+      minRecent,
+      fluxScaled,
+      fluxBase: audioIn.fluxBase,
+      thr,
+      freshAttack,
+      sinceLast,
+      lastOnsetLevel: audioIn.lastOnsetLevel || 0,
+      isActivePlay: app.state === "COUNTIN" || app.state === "PLAY",
+    });
   }
 
   if (rising && (sinceLast >= minCooldown)) {
