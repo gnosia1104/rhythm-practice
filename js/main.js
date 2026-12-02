@@ -26,7 +26,7 @@ import { comparePitchClass } from "./pitch-detect.js?v=20261129zp";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
 } from "./midi-in.js";
-import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261129zg";
+import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
 import {
   makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
@@ -42,7 +42,7 @@ import {
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped,
   notifyRoomChartChanged, notifyRoomLiveProgress, notifyRoomFinish,
   notifyRoomEndlessProgress, notifyRoomEndlessOut,
-} from "./room.js?v=20261129zg";
+} from "./room.js?v=20261202a";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
@@ -184,7 +184,11 @@ function abortActiveRunTracking(reason = "stop") {
     elapsed = Math.max(0, ctx.currentTime - playStartT);
   }
   app.runTrackOpen = false;
-  trackPracticeStop(app, elapsed, reason, phase);
+  trackPracticeStop(app, elapsed, reason, phase, {
+    isRanked: rankedState.isRankedMatch,
+    isTrialRanked: rankedState.isTrialRankedMatch,
+    isRoom: isRoomActive(),
+  });
 }
 
 function renderFocusDrillBanner() {
@@ -303,7 +307,11 @@ async function startRun(demo = false, keepRushRound = false) {
   if (!demo && rankedState.activeGhost) renderGhostHud(0, 0, "PLAY");
   syncTransportButtons();
   app.runTrackOpen = !demo;
-  trackPracticeStart(app, demo);
+  trackPracticeStart(app, demo, {
+    isRanked: rankedState.isRankedMatch,
+    isTrialRanked: rankedState.isTrialRankedMatch,
+    isRoom: isRoomActive(),
+  });
   if (app.endlessMode && !demo) {
     startEndlessAudioAndState(app.startAudioT);
   } else {
@@ -930,7 +938,15 @@ function finalizeRun() {
   const tsTrack = getTimeSig();
   const durSec = app.numBars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm);
   app.runTrackOpen = false;
-  trackPracticeComplete(app, { rank: rank.grade, acc, durationSec: durSec });
+  trackPracticeComplete(app, {
+    rank: rank.grade,
+    acc,
+    durationSec: durSec,
+    auth: isOfficialRankedSignedIn() ? "user" : "guest",
+    isRanked: rankedState.isRankedMatch,
+    isTrialRanked: rankedState.isTrialRankedMatch,
+    isRoom: isRoomActive(),
+  });
   evaluateStandardRunAchievements({
     hits,
     total,
@@ -1198,7 +1214,13 @@ function finalizeEndlessGameOver(stats) {
     tight: stats.tight,
   });
   const tsTrack = getTimeSig();
-  trackPracticeComplete(app, { rank: rk.grade, acc, durationSec: Math.max(1, bars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm)) });
+  trackPracticeComplete(app, {
+    rank: rk.grade,
+    acc,
+    durationSec: Math.max(1, bars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm)),
+    auth: isOfficialRankedSignedIn() ? "user" : "guest",
+    isRoom: isRoomActive(),
+  });
   evaluateEndlessAchievements({ survivedBars: bars, hits: stats.hits });
   if (bars > 0) {
     recordLeaderboardRun({
@@ -2410,6 +2432,14 @@ initPitchUi({
       },
     };
     const rank = computeScoreRank(app.lastResult);
+    app.runTrackOpen = false;
+    trackPracticeComplete(app, {
+      rank: rank.grade,
+      acc: pitchRes.firstTryPct,
+      durationSec: Math.max(1, app.numBars * 4),
+      mode: "pitch_free",
+      auth: isOfficialRankedSignedIn() ? "user" : "guest",
+    });
     app.history.unshift({
       take: app.takeId++,
       lv: app.level,

@@ -58,7 +58,12 @@
   </url>
   <url>
     <loc>https://gnosia1104.github.io/rhythm-practice/stats.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gnosia1104.github.io/rhythm-practice/stats.html?lang=en" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://gnosia1104.github.io/rhythm-practice/stats.html?lang=ko" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://gnosia1104.github.io/rhythm-practice/stats.html?lang=ja" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://gnosia1104.github.io/rhythm-practice/stats.html?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gnosia1104.github.io/rhythm-practice/stats.html" />
+    <lastmod>2026-12-02</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>

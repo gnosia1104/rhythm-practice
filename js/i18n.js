@@ -1,6 +1,8 @@
 // -------------------------------------------------------------------------
-// 0. Internationalization (KO / EN / JA)
+// 0. Internationalization (KO / EN / JA / ES)
 // -------------------------------------------------------------------------
+import { SITE_URL } from "./site-config.js";
+
 export const I18N = {
   ko: {
     btnStart: "▶ 시작 / 재시도",
@@ -793,7 +795,7 @@ export const I18N = {
     audioBuiltinFile: (dev) => `⚠️ 현재 내장 마이크(${dev}) 연결됨 — 브라우저 주소창의 마이크 권한을 허용하고 오디오 바 드롭다운에서 인터페이스를 선택하세요 (HTTPS 접속 권장).`,
     audioBuiltinSelect: (dev) => `⚠️ 현재 내장 마이크(${dev})에 연결됨 — 위 드롭다운에서 사용할 오디오 인터페이스를 선택하세요.`,
     audioConnected: (dev, sr, ch) => `연결됨: ${dev} (${sr}kHz · ${ch}ch) — 대기 상태에서 줄을 튕겨 미터 반응을 확인하세요`,
-    audioFail: (err, isFile) => `오디오 입력 연결 실패: ${err}${isFile ? " (로컬 file:// 대신 https://gnosia1104.github.io/rhythm-practice/ 에서 여세요)" : " (브라우저 주소창 마이크 권한 및 OS 개인정보 설정 확인)"}`,
+    audioFail: (err, isFile) => `오디오 입력 연결 실패: ${err}${isFile ? ` (로컬 file:// 대신 ${SITE_URL} 에서 여세요)` : " (브라우저 주소창 마이크 권한 및 OS 개인정보 설정 확인)"}`,
     calMeasuring: "줄을 건드리지 말고 잠시 기다리세요 (바닥 노이즈 측정 중)...",
     calDone: (pct) => `노이즈 보정 완료 — 임계값 ${pct}%로 자동 설정됨`,
     brandTagline: "웹 리듬게임 · 1v1 랭크 · 악기/MIDI 직결 — 밀리초(ms) 어택·서스테인·쉼표 실시간 초견",
@@ -1622,7 +1624,7 @@ export const I18N = {
     audioBuiltinFile: (dev) => `⚠️ Built-in mic (${dev}) active — grant microphone permission in the address bar and select your audio interface in the dropdown above (HTTPS required).`,
     audioBuiltinSelect: (dev) => `⚠️ Built-in mic (${dev}) active — select your audio interface in the dropdown above.`,
     audioConnected: (dev, sr, ch) => `Connected: ${dev} (${sr}kHz · ${ch}ch) — pluck a string while idle to check the meter`,
-    audioFail: (err, isFile) => `Audio input failed: ${err}${isFile ? " (open https://gnosia1104.github.io/rhythm-practice/ instead of file://)" : " (check browser & OS microphone permissions)"}`,
+    audioFail: (err, isFile) => `Audio input failed: ${err}${isFile ? ` (open ${SITE_URL} instead of file://)` : " (check browser & OS microphone permissions)"}`,
     calMeasuring: "Keep strings muted — measuring idle noise floor...",
     calDone: (pct) => `Noise calibrated — threshold auto-set to ${pct}%`,
     brandTagline: "Browser rhythm game, 1v1 ranked & real-instrument sight-reading — millisecond attack, sustain & rest grading",
@@ -2451,7 +2453,7 @@ export const I18N = {
     audioBuiltinFile: (dev) => `⚠️ 内蔵マイク(${dev})に接続中 — アドレスバーでマイク権限を許可し、上のプルダウンからオーディオインターフェースを選択してください（HTTPS必須）。`,
     audioBuiltinSelect: (dev) => `⚠️ 内蔵マイク(${dev})に接続中 — 上のプルダウンからオーディオインターフェースを選択してください。`,
     audioConnected: (dev, sr, ch) => `接続済: ${dev} (${sr}kHz · ${ch}ch) — 待機中に弦を弾いてメーター反応を確認してください`,
-    audioFail: (err, isFile) => `オーディオ入力接続失敗: ${err}${isFile ? " (file:// ではなく https://gnosia1104.github.io/rhythm-practice/ で開いてください)" : " (ブラウザおよびOSのマイク権限を確認)"}`,
+    audioFail: (err, isFile) => `オーディオ入力接続失敗: ${err}${isFile ? ` (file:// ではなく ${SITE_URL} で開いてください)` : " (ブラウザおよびOSのマイク権限を確認)"}`,
     calMeasuring: "弦に触れずにお待ちください（フロアノイズ測定中）...",
     calDone: (pct) => `ノイズ補正完了 — しきい値を ${pct}% に自動設定しました`,
     brandTagline: "ブラウザ音ゲー・1v1ランク戦・楽器/MIDI直結 — ms精度アタック＆サステイン・休符リアルタイム初見",
@@ -3280,7 +3282,7 @@ export const I18N = {
     audioBuiltinFile: (dev) => `⚠️ Micrófono interno (${dev}) activo — concede permiso y elige tu interfaz de audio arriba (requiere HTTPS).`,
     audioBuiltinSelect: (dev) => `⚠️ Micrófono interno (${dev}) activo — selecciona tu interfaz de audio en la lista superior.`,
     audioConnected: (dev, sr, ch) => `Conectado: ${dev} (${sr}kHz · ${ch}ch) — toca una nota para comprobar el medidor`,
-    audioFail: (err, isFile) => `Error de audio: ${err}${isFile ? " (abre https://gnosia1104.github.io/rhythm-practice/ en lugar de file://)" : " (revisa permisos de micrófono)"}`,
+    audioFail: (err, isFile) => `Error de audio: ${err}${isFile ? ` (abre ${SITE_URL} en lugar de file://)` : " (revisa permisos de micrófono)"}`,
     calMeasuring: "Mantén las cuerdas muteadas — midiendo ruido de fondo...",
     calDone: (pct) => `Ruido calibrado — umbral fijado al ${pct}%`,
     brandTagline: "Juego de ritmo en navegador, 1v1 Ranked e instrumento/MIDI — ataque en ms, sustain y silencios en tiempo real",

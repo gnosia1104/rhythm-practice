@@ -1,10 +1,11 @@
 // Real-Time Multiplayer Room Engine (Gartic Phone / Kahoot style)
 // Supports Supabase Realtime (Broadcast + Presence) when SUPABASE_URL & SUPABASE_ANON_KEY are set,
 // and seamlessly falls back to Local Multi-Tab Mode (BroadcastChannel) for instant zero-config testing!
+import { SITE_URL } from "./site-config.js";
 import { t } from "./i18n.js";
 import { app, currentFullSeedCode, hitWindowSec, tripletsAllowed, getTimeSig } from "./state.js";
 import { computeDetailedScore, computeScoreRank, getTimingThresholds } from "./scoring.js";
-import { copyToClipboard, flashBtnText } from "./share-card.js?v=20261129zg";
+import { copyToClipboard, flashBtnText } from "./share-card.js?v=20261202a";
 import { trackEvent } from "./analytics.js";
 import {
   SUPABASE_URL, SUPABASE_ANON_KEY, NICK_STORAGE_KEY,
@@ -268,7 +269,7 @@ function syncRoomUrlParam(code) {
 
 function buildRoomInviteUrl(code) {
   const base = location.protocol === "file:"
-    ? "https://gnosia1104.github.io/rhythm-practice/"
+    ? SITE_URL
     : `${location.origin}${location.pathname}`;
   return `${base}?room=${encodeURIComponent(code)}`;
 }

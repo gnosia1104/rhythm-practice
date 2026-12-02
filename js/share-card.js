@@ -1,4 +1,5 @@
 // Share URL Builder, Clipboard Utilities & 1200x630 PNG Score Brag Card Generator
+import { SITE_URL, SITE_DISPLAY_HOST } from "./site-config.js";
 import { getDailyStreak } from "./rhythm.js";
 import { app, getTimeSig, tripletsAllowed, currentFullSeedCode } from "./state.js";
 import { formatPlayMods, computeScoreRank, getTimingThresholds } from "./scoring.js";
@@ -20,7 +21,7 @@ export function clearShareQueryUrl() {
 
 export function buildShareUrl() {
   const base = location.protocol === "file:"
-    ? "https://gnosia1104.github.io/rhythm-practice/"
+    ? SITE_URL
     : `${location.origin}${location.pathname}`;
   const qs = new URLSearchParams();
   if (app.customMode && app.phrase && app.phrase.customCode) {
@@ -354,7 +355,7 @@ export function renderScoreCardPngBlob() {
   // Footer viral URL watermark
   c.fillStyle = "#64748b";
   c.font = '600 16px ui-monospace, Menlo, Consolas, monospace';
-  c.fillText("gnosia1104.github.io/rhythm-practice", 64, H - 56);
+  c.fillText(SITE_DISPLAY_HOST, 64, H - 56);
   c.textAlign = "right";
   c.fillText("Free Online Rhythm & Pitch Sight-Reading Trainer", W - 64, H - 56);
   c.textAlign = "left";
