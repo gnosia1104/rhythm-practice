@@ -868,6 +868,8 @@ export const en = {
   btToastTitle: "🎧 Bluetooth Audio Detected",
   btToastDesc: "Wireless audio adds latency & jitter. Wired/speakers recommended — or calibrate below.",
   btToastCalBtn: "⏱ Open Sync Cal",
+  btLagToastTitle: (ms) => `🎧 Consistent Delay Detected (+${ms}ms)`,
+  btLagToastDesc: "Your rhythm is steady but shifted late (likely Bluetooth lag). Use wired audio or run Sync Cal.",
   calRunningMsg: "Tap or play steadily on every click (beats 1–4 warm-up, 5–16 measured)...",
   calStatus: (b, n) => `Calibrating  ${b} / ${n}`,
   calBadgeRunning: "Calibrating...",

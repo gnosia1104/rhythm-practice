@@ -868,6 +868,8 @@ export const ko = {
   btToastTitle: "🎧 블루투스 출력 감지",
   btToastDesc: "지연·지터가 커 유선/스피커를 권장합니다. 그대로 쓰실 경우 레이턴시 보정을 해주세요.",
   btToastCalBtn: "⏱ 보정 열기",
+  btLagToastTitle: (ms) => `🎧 일정한 지연 감지 (+${ms}ms)`,
+  btLagToastDesc: "박자는 일정한데 전체가 늦게 찍혀요(블루투스 지연 의심). 유선 권장 · 보정으로 바로 맞출 수 있어요.",
   calRunningMsg: "메트로놈에 맞춰 일정하게 탭/연주하세요 (1~4박 준비 · 5~16박 측정)...",
   calStatus: (b, n) => `싱크 보정 중  ${b} / ${n}`,
   calBadgeRunning: "보정 측정 중...",

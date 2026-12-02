@@ -24,6 +24,7 @@ import { setPitchMsg } from "./pitch-ui.js?v=20261202z";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge } from "./results-ui.js?v=20261202e";
 import { recordCurriculumRun } from "./home-ui.js?v=20261202o";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
+import { maybeHintBluetoothLagAfterRun } from "./practice-controls.js";
 
 let cbs = {
   setHitBadge: () => {},
@@ -295,6 +296,9 @@ export function finalizeRun() {
   showResultCard(false);
   if (!isDebugRun && !rankedFinishRes && !isRoomActive()) {
     window.setTimeout(() => maybeOpenContextTour("results"), 420);
+  }
+  if (!isDebugRun) {
+    maybeHintBluetoothLagAfterRun({ mean, sd, hits, inputMode: app.inputMode, soundOn: app.soundOn });
   }
   clearFadeOutClasses();
   if (!isDebugRun) scheduleCloudSavePush(1400);

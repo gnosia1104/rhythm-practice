@@ -29,15 +29,15 @@ export function detectBluetoothOutputLabel(devices) {
   return "";
 }
 
-function showBluetoothLatencyToast() {
+function showBluetoothLatencyToast(titleText = null, descText = null) {
   const stack = document.getElementById("achToastStack");
   if (!stack || document.getElementById("btLatencyToast")) return;
   const el = document.createElement("div");
   el.id = "btLatencyToast";
   el.className = "ach-toast bt-toast";
   el.innerHTML = `<div class="ach-toast-body">
-      <div class="ach-toast-title">${t("btToastTitle")}</div>
-      <div class="ach-toast-desc">${t("btToastDesc")}</div>
+      <div class="ach-toast-title">${titleText || t("btToastTitle")}</div>
+      <div class="ach-toast-desc">${descText || t("btToastDesc")}</div>
       <div class="bt-toast-actions">
         <button type="button" class="bt-toast-cal-btn">${t("btToastCalBtn")}</button>
         <button type="button" class="bt-toast-close-btn" aria-label="Close">✕</button>
@@ -60,18 +60,39 @@ function showBluetoothLatencyToast() {
   }, 12000);
 }
 
+export function isConsistentLagPattern({ mean = 0, sd = 999, hits = 0, inputMode = "", soundOn = true, keyLatencyMs = 0 }) {
+  if (!soundOn || (keyLatencyMs || 0) > 0) return false;
+  if (inputMode !== "KEY" && inputMode !== "PAD") return false;
+  if ((hits || 0) < 6) return false;
+  return Number.isFinite(mean) && Number.isFinite(sd) && mean >= 80 && sd <= 35;
+}
+
+export function maybeHintBluetoothLagAfterRun({ mean = 0, sd = 999, hits = 0, inputMode = "", soundOn = true }) {
+  if (btHintShown) return false;
+  if (!isConsistentLagPattern({ mean, sd, hits, inputMode, soundOn, keyLatencyMs: app.keyLatencyMs })) {
+    return false;
+  }
+  btHintShown = true;
+  showBluetoothLatencyToast(t("btLagToastTitle", Math.round(mean)), t("btLagToastDesc"));
+  return true;
+}
+
 async function checkBluetoothOutputHint() {
   if (btHintShown) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
   if (app.state === "COUNTIN" || app.state === "PLAY" || app.state === "DEMO" || app.state === "CAL") return;
   if (!app.soundOn || (app.keyLatencyMs || 0) > 0) return;
-  try {
-    const devs = await navigator.mediaDevices.enumerateDevices();
-    const btLbl = detectBluetoothOutputLabel(devs);
-    if (!btLbl) return;
-    btHintShown = true;
-    showBluetoothLatencyToast();
-  } catch (_) {}
+  const ctx = getAudioCtx();
+  const highOutLat = Boolean(ctx && Number.isFinite(ctx.outputLatency) && ctx.outputLatency >= 0.08);
+  let btLbl = "";
+  if (!highOutLat && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      btLbl = detectBluetoothOutputLabel(devs);
+    } catch (_) {}
+  }
+  if (!highOutLat && !btLbl) return;
+  btHintShown = true;
+  showBluetoothLatencyToast();
 }
 
 let cbs = {

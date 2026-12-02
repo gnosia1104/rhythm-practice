@@ -868,6 +868,8 @@ export const es = {
   btToastTitle: "🎧 Audio Bluetooth detectado",
   btToastDesc: "El audio Bluetooth tiene retardo y jitter. Usa cable o calibra la latencia.",
   btToastCalBtn: "⏱ Abrir Sincro",
+  btLagToastTitle: (ms) => `🎧 Retardo constante detectado (+${ms}ms)`,
+  btLagToastDesc: "Tu pulso es estable pero llega tarde (posible latencia Bluetooth). Usa cable o calibra abajo.",
   calRunningMsg: "Toca de forma constante en cada clic (pulsos 1–4 calentamiento, 5–16 medición)...",
   calStatus: (b, n) => `Calibrando  ${b} / ${n}`,
   calBadgeRunning: "Calibrando...",

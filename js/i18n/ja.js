@@ -868,6 +868,8 @@ export const ja = {
   btToastTitle: "🎧 Bluetooth出力を検出",
   btToastDesc: "無線は遅延・揺れが大きめです。有線推奨、そのまま使う場合は遅延補正をお試しください。",
   btToastCalBtn: "⏱ 遅延補正を開く",
+  btLagToastTitle: (ms) => `🎧 一定の遅延を検出 (+${ms}ms)`,
+  btLagToastDesc: "リズムは安定していますが全体的に遅れています（Bluetooth遅延の可能性）。有線推奨・遅延補正で調整できます。",
   calRunningMsg: "クリックに合わせて一定にタップ／演奏してください（1〜4拍準備・5〜16拍測定）...",
   calStatus: (b, n) => `遅延補正中  ${b} / ${n}`,
   calBadgeRunning: "補正測定中...",
