@@ -173,6 +173,17 @@ export function startKeyHoldTone(code, freq = 146.83) {
   activeKeyVoice = { code, osc, gain, filter };
 }
 
+function smoothFadeOutParam(gainParam, now, tauSec = 0.012) {
+  // WebKit/iOS Safari-safe click-free release: never read gain.value after cancelScheduledValues
+  // (WebKit returns the stale static value and causes an audible step pop).
+  if (typeof gainParam.cancelAndHoldAtTime === "function") {
+    try { gainParam.cancelAndHoldAtTime(now); } catch (_) { gainParam.cancelScheduledValues(now); }
+  } else {
+    gainParam.cancelScheduledValues(now);
+  }
+  gainParam.setTargetAtTime(0.0001, now, tauSec);
+}
+
 export function stopKeyHoldTone(code = null) {
   if (!activeKeyVoice) return;
   if (code !== null && activeKeyVoice.code !== code) return;
@@ -182,11 +193,8 @@ export function stopKeyHoldTone(code = null) {
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    v.gain.gain.cancelScheduledValues(now);
-    const cur = Math.max(0.0001, v.gain.gain.value || 0.001);
-    v.gain.gain.setValueAtTime(cur, now);
-    v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
-    v.osc.stop(now + 0.022);
+    smoothFadeOutParam(v.gain.gain, now, 0.009);
+    v.osc.stop(now + 0.055);
     v.osc.onended = () => {
       try { v.osc.disconnect(); v.filter.disconnect(); v.gain.disconnect(); } catch (_) {}
     };
@@ -198,7 +206,7 @@ export function stopAllKeyHoldTones() {
 }
 
 // Polyphonic held synth voices for QWERTY Pitch Piano & USB MIDI (up to 8 simultaneous chord notes)
-const polyVoices = new Map(); // voiceId -> { osc1, osc2, osc2Mix, filter, gain }
+const polyVoices = new Map(); // voiceId -> { osc1, osc2, osc2Mix, osc3, osc3Mix, filter, gain }
 const pendingPolyTriggers = new Map(); // voiceId -> { token, released }
 
 function startPolyVoiceNow(ctx, voiceId, freq, autoStopSec = 0) {
@@ -214,7 +222,7 @@ function startPolyVoiceNow(ctx, voiceId, freq, autoStopSec = 0) {
 
   const now = ctx.currentTime;
   const volScale = Math.max(0.25, Math.min(1.5, ((app && app.clickVol) || 100) / 100));
-  const mobileBoost = IS_MOBILE ? ((audioIn && audioIn.active) ? 1.9 : 1.35) : 1.0;
+  const mobileBoost = IS_MOBILE ? ((audioIn && audioIn.active) ? 1.8 : 1.35) : 1.0;
   const voiceCount = polyVoices.size + 1;
   const polyGainScale = 1 / Math.sqrt(Math.max(1, voiceCount * 0.85));
 
@@ -229,19 +237,33 @@ function startPolyVoiceNow(ctx, voiceId, freq, autoStopSec = 0) {
   osc1.frequency.setValueAtTime(freq, now);
   osc2.type = "triangle";
   osc2.frequency.setValueAtTime(freq * 2, now);
-  osc2Mix.gain.setValueAtTime(isBass ? 0.42 : 0.24, now);
-  osc2Mix.gain.exponentialRampToValueAtTime(isBass ? 0.22 : 0.18, now + 0.08);
+  osc2Mix.gain.setValueAtTime(isBass ? (IS_MOBILE ? 0.55 : 0.40) : 0.22, now);
+
+  // Subtle 3rd harmonic for bass notes so small phone speakers render clear warm pitch
+  // via missing-fundamental perception (routed through lowpass — zero click/harshness!)
+  let osc3 = null;
+  let osc3Mix = null;
+  if (isBass) {
+    osc3 = ctx.createOscillator();
+    osc3Mix = ctx.createGain();
+    osc3.type = "sine";
+    osc3.frequency.setValueAtTime(freq * 3, now);
+    osc3Mix.gain.setValueAtTime(IS_MOBILE ? 0.28 : 0.14, now);
+    osc3.connect(osc3Mix);
+    osc3Mix.connect(filter);
+  }
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(Math.min(4200, Math.max(1800, freq * 12)), now);
-  filter.frequency.exponentialRampToValueAtTime(Math.min(1600, Math.max(480, freq * 3.4)), now + 0.16);
-  filter.Q.setValueAtTime(0.7, now);
+  filter.frequency.setValueAtTime(isBass ? Math.min(1800, Math.max(950, freq * 10)) : Math.min(3400, freq * 6.5), now);
+  filter.frequency.exponentialRampToValueAtTime(isBass ? Math.min(920, Math.max(460, freq * 4.5)) : Math.min(1800, Math.max(520, freq * 3.0)), now + 0.18);
+  filter.Q.setValueAtTime(0.65, now);
 
-  const peakAmp = Math.min(0.65, 0.22 * volScale * polyGainScale * mobileBoost);
-  const susAmp = Math.min(0.42, 0.12 * volScale * polyGainScale * mobileBoost);
+  const peakAmp = Math.min(0.55, 0.21 * volScale * polyGainScale * mobileBoost);
+  const susAmp = Math.min(0.36, 0.13 * volScale * polyGainScale * mobileBoost);
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(peakAmp, now + 0.0012);
-  gain.gain.exponentialRampToValueAtTime(susAmp, now + 0.12);
+  // 6ms smooth onset eliminates iOS 128-sample quantum step clicks while staying imperceptibly snappy
+  gain.gain.linearRampToValueAtTime(peakAmp, now + 0.006);
+  gain.gain.exponentialRampToValueAtTime(susAmp, now + 0.14);
 
   osc1.connect(filter);
   osc2.connect(osc2Mix);
@@ -251,23 +273,9 @@ function startPolyVoiceNow(ctx, voiceId, freq, autoStopSec = 0) {
 
   osc1.start(now);
   osc2.start(now);
+  if (osc3) osc3.start(now);
 
-  // Instant 1.2ms pitched harmonic pluck transient (eliminates sluggish low-bass onset perception)
-  const attackOsc = ctx.createOscillator();
-  const attackGain = ctx.createGain();
-  attackOsc.type = "triangle";
-  attackOsc.frequency.setValueAtTime(isBass ? Math.min(1600, freq * 4) : Math.min(2600, freq * 2), now);
-  attackGain.gain.setValueAtTime(0.0001, now);
-  attackGain.gain.linearRampToValueAtTime(Math.min(0.45, (isBass ? 0.14 : 0.08) * volScale * polyGainScale * mobileBoost), now + 0.0012);
-  attackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
-  attackOsc.connect(attackGain).connect(ctx.destination);
-  attackOsc.start(now);
-  attackOsc.stop(now + 0.028);
-  attackOsc.onended = () => {
-    try { attackOsc.disconnect(); attackGain.disconnect(); } catch (_) {}
-  };
-
-  polyVoices.set(voiceId, { osc1, osc2, osc2Mix, filter, gain });
+  polyVoices.set(voiceId, { osc1, osc2, osc2Mix, osc3, osc3Mix, filter, gain });
   if (autoStopSec > 0) {
     window.setTimeout(() => {
       const cur = polyVoices.get(voiceId);
@@ -292,7 +300,7 @@ export function startPolyNote(voiceId, freq) {
           pendingPolyTriggers.delete(voiceId);
           if (ctx.state === "running") {
             audioUnlocked = true;
-            startPolyVoiceNow(ctx, voiceId, freq, entry.released ? 0.16 : 0);
+            startPolyVoiceNow(ctx, voiceId, freq, entry.released ? 0.18 : 0);
           }
         }).catch(() => {});
       }
@@ -314,14 +322,21 @@ export function stopPolyNote(voiceId) {
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    v.gain.gain.cancelScheduledValues(now);
-    const cur = Math.max(0.0001, v.gain.gain.value || 0.001);
-    v.gain.gain.setValueAtTime(cur, now);
-    v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
-    v.osc1.stop(now + 0.034);
-    v.osc2.stop(now + 0.034);
+    smoothFadeOutParam(v.gain.gain, now, 0.012);
+    const stopT = now + 0.075;
+    v.osc1.stop(stopT);
+    v.osc2.stop(stopT);
+    if (v.osc3) v.osc3.stop(stopT);
     v.osc1.onended = () => {
-      try { v.osc1.disconnect(); v.osc2.disconnect(); v.osc2Mix.disconnect(); v.filter.disconnect(); v.gain.disconnect(); } catch (_) {}
+      try {
+        v.osc1.disconnect();
+        v.osc2.disconnect();
+        v.osc2Mix.disconnect();
+        if (v.osc3) v.osc3.disconnect();
+        if (v.osc3Mix) v.osc3Mix.disconnect();
+        v.filter.disconnect();
+        v.gain.disconnect();
+      } catch (_) {}
     };
   } catch (_) {}
 }
