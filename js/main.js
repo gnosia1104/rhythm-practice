@@ -102,8 +102,8 @@ import {
 } from "./results-ui.js?v=20261129zg";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
-  isSettingsDrawerOpen, setSettingsDrawerOpen,
-} from "./toolbar-menus.js?v=20261129y";
+  isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
+} from "./toolbar-menus.js?v=20261202b";
 import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zn";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
@@ -1247,6 +1247,10 @@ function updateMeta() {
   if (bpmInput && document.activeElement !== bpmInput) {
     bpmInput.value = String(app.bpm);
   }
+  const drawerBpmInput = document.getElementById("drawerBpmVal");
+  if (drawerBpmInput && document.activeElement !== drawerBpmInput) {
+    drawerBpmInput.value = String(app.bpm);
+  }
   document.getElementById("metaTempo").textContent = ts.compound ? `♩. = ${app.bpm}` : `♩ = ${app.bpm}`;
   const allowTri = tripletsAllowed(app.level, ts);
   const effTri = allowTri ? app.tripletMode : 0;
@@ -1303,6 +1307,8 @@ function updateMeta() {
   document.getElementById("btnDaily").classList.toggle("active", Boolean(app.dailyDate && !app.dailyPlus));
   document.getElementById("btnDailyPlus").classList.toggle("active", Boolean(app.dailyDate && app.dailyPlus));
   document.getElementById("levelSelect").value = String(app.level);
+  const drawerLevelSel = document.getElementById("drawerLevelSelect");
+  if (drawerLevelSel) drawerLevelSel.value = String(app.level);
   document.getElementById("timeSigSelect").value = app.timeSig;
   const barsSel = document.getElementById("barsSelect");
   if ([...barsSel.options].some(o => Number(o.value) === app.numBars)) {
@@ -1385,7 +1391,7 @@ function applyLanguage(lang) {
   document.getElementById("btnDemo").textContent = t("btnDemo");
   document.getElementById("lblLevel").textContent = t("lblLevel");
   const lvMap = t("lvBtns");
-  document.querySelectorAll("#levelSelect option").forEach(opt => {
+  document.querySelectorAll("#levelSelect option, #drawerLevelSelect option").forEach(opt => {
     opt.textContent = lvMap[Number(opt.value)];
   });
   const barsMap = t("barsLabels");
@@ -1421,11 +1427,23 @@ function applyLanguage(lang) {
   setTxtSafe("btnBackHome", t("btnBackHome"));
   setTxtSafe("btnSettingsText", t("btnSettings"));
   setTxtSafe("lblSettingsTitle", t("settingsTitle"));
+  setTxtSafe("lblSettingsSecCore", t("settingsSecCore"));
+  setTxtSafe("lblSettingsFoldAdv", t("settingsFoldAdv"));
   setTxtSafe("lblSettingsSecScore", t("settingsSecScore"));
   setTxtSafe("lblSettingsSecInput", t("settingsSecInput"));
   setTxtSafe("lblSettingsSecPractice", t("settingsSecPractice"));
   setTxtSafe("lblSettingsSecModes", t("settingsSecModes"));
   setTxtSafe("lblSettingsFoldModes", t("settingsFoldModes") || "🧭 다른 모드 · 통계 바로가기");
+  setTxtSafe("lblDrawerAudioTitle", t("drawerAudioTitle"));
+  setTxtSafe("btnDrawerAudioWizard", t("drawerAudioWizShort"));
+  setTxtSafe("btnDrawerNoiseCal", t("drawerNoiseShort"));
+  setTxtSafe("btnDrawerAudioReconnect", t("btnReconnect"));
+  setTxtSafe("btnDrawerMidiReconnect", t("btnReconnect"));
+  setTxtSafe("lblDrawerGain", t("lblGain"));
+  setTxtSafe("lblDrawerThr", t("lblThr"));
+  setTxtSafe("lblDrawerLat", t("lblLat"));
+  syncDrawerMidiStatus(midiIn.devices);
+  syncSettingsInputContext();
   setTxtSafe("btnSettingsOpenLog", t("btnSettingsLog"));
   setTxtSafe("btnTechText", t("btnTechMenu"));
   setTxtSafe("btnOptsText", t("btnOptsMenu"));
@@ -1647,6 +1665,8 @@ function setBpm(val) {
   if (!Number.isFinite(n)) {
     const inp = document.getElementById("bpmVal");
     if (inp) inp.value = String(app.bpm);
+    const dinp = document.getElementById("drawerBpmVal");
+    if (dinp) dinp.value = String(app.bpm);
     return;
   }
   abortActiveRunTracking("bpm");
@@ -1661,6 +1681,8 @@ function setBpm(val) {
   updateMeta();
   const inp = document.getElementById("bpmVal");
   if (inp) inp.value = String(app.bpm);
+  const dinp = document.getElementById("drawerBpmVal");
+  if (dinp) dinp.value = String(app.bpm);
 }
 
 
@@ -1692,6 +1714,14 @@ function frame() {
       audioLevelText.textContent = `${db}dB (Ch${audioIn.hotChannel + 1})`;
     } else {
       audioLevelText.textContent = t("levelSilent");
+    }
+    if (isSettingsDrawerOpen()) {
+      const srcPitch = document.getElementById("audioPitchReadout");
+      const dstPitch = document.getElementById("drawerAudioPitch");
+      if (srcPitch && dstPitch && dstPitch.textContent !== srcPitch.textContent) {
+        dstPitch.textContent = srcPitch.textContent;
+        dstPitch.classList.toggle("has-pitch", srcPitch.classList.contains("has-pitch"));
+      }
     }
   } else {
     meterFill.style.width = "0%";
@@ -2022,38 +2052,51 @@ document.getElementById("btnBpmUp").addEventListener("click", (e) => {
   e.currentTarget.blur();
   setBpm(app.bpm + 5);
 });
-const bpmValEl = document.getElementById("bpmVal");
-if (bpmValEl) {
+function bindBpmInput(el) {
+  if (!el) return;
   const commitBpmInput = () => {
-    const digits = bpmValEl.value.replace(/[^0-9]/g, "");
+    const digits = el.value.replace(/[^0-9]/g, "");
     if (!digits) {
-      bpmValEl.value = String(app.bpm);
+      el.value = String(app.bpm);
       return;
     }
     setBpm(Number(digits));
   };
-  bpmValEl.addEventListener("focus", () => bpmValEl.select());
-  bpmValEl.addEventListener("blur", commitBpmInput);
-  bpmValEl.addEventListener("keydown", (e) => {
+  el.addEventListener("focus", () => el.select());
+  el.addEventListener("blur", commitBpmInput);
+  el.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       commitBpmInput();
-      bpmValEl.blur();
+      el.blur();
     } else if (e.key === "Escape") {
       e.preventDefault();
-      bpmValEl.value = String(app.bpm);
-      bpmValEl.blur();
+      el.value = String(app.bpm);
+      el.blur();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setBpm(app.bpm + 1);
-      bpmValEl.select();
+      el.select();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       setBpm(app.bpm - 1);
-      bpmValEl.select();
+      el.select();
     }
   });
 }
+bindBpmInput(document.getElementById("bpmVal"));
+bindBpmInput(document.getElementById("drawerBpmVal"));
+
+const btnDrawerBpmDown = document.getElementById("btnDrawerBpmDown");
+if (btnDrawerBpmDown) btnDrawerBpmDown.addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  setBpm(app.bpm - 5);
+});
+const btnDrawerBpmUp = document.getElementById("btnDrawerBpmUp");
+if (btnDrawerBpmUp) btnDrawerBpmUp.addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  setBpm(app.bpm + 5);
+});
 
 function setLevel(lv) {
   app.level = Math.max(1, Math.min(6, Number(lv) || 1));
@@ -2064,6 +2107,13 @@ document.getElementById("levelSelect").addEventListener("change", (e) => {
   e.target.blur();
   setLevel(Number(e.target.value));
 });
+const drawerLevelSelect = document.getElementById("drawerLevelSelect");
+if (drawerLevelSelect) {
+  drawerLevelSelect.addEventListener("change", (e) => {
+    e.target.blur();
+    setLevel(Number(e.target.value));
+  });
+}
 
 document.getElementById("btnTriplets").addEventListener("click", () => {
   if (!tripletsAllowed()) return;
@@ -2325,16 +2375,23 @@ if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
 
 const gainSlider = document.getElementById("gainSlider");
 const gainVal = document.getElementById("gainVal");
+const drawerGainSlider = document.getElementById("drawerGainSlider");
+const drawerGainVal = document.getElementById("drawerGainVal");
 function syncGain(mult) {
   const clamped = Math.max(1, Math.min(20, mult));
   audioIn.gain = clamped;
   gainSlider.value = String(clamped);
   gainVal.textContent = `${clamped}x`;
+  if (drawerGainSlider) drawerGainSlider.value = String(clamped);
+  if (drawerGainVal) drawerGainVal.textContent = `${clamped}x`;
 }
 gainSlider.addEventListener("input", e => syncGain(Number(e.target.value)));
+if (drawerGainSlider) drawerGainSlider.addEventListener("input", e => syncGain(Number(e.target.value)));
 
 const thrSlider = document.getElementById("thrSlider");
 const thrVal = document.getElementById("thrVal");
+const drawerThrSlider = document.getElementById("drawerThrSlider");
+const drawerThrVal = document.getElementById("drawerThrVal");
 const meterThr = document.getElementById("meterThr");
 const meterSusThr = document.getElementById("meterSusThr");
 function syncThreshold(pct) {
@@ -2342,10 +2399,53 @@ function syncThreshold(pct) {
   audioIn.threshold = clamped / 100;
   thrSlider.value = String(clamped);
   thrVal.textContent = `${clamped}%`;
+  if (drawerThrSlider) drawerThrSlider.value = String(clamped);
+  if (drawerThrVal) drawerThrVal.textContent = `${clamped}%`;
   meterThr.style.left = `${Math.min(98, meterPct(audioIn.threshold)).toFixed(1)}%`;
   meterSusThr.style.left = `${Math.min(96, meterPct(audioIn.threshold * 0.28)).toFixed(1)}%`;
 }
 thrSlider.addEventListener("input", e => syncThreshold(Number(e.target.value)));
+if (drawerThrSlider) drawerThrSlider.addEventListener("input", e => syncThreshold(Number(e.target.value)));
+
+const btnDrawerAudioWizard = document.getElementById("btnDrawerAudioWizard");
+if (btnDrawerAudioWizard) btnDrawerAudioWizard.addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  document.getElementById("btnAudioWizard")?.click();
+});
+const btnDrawerNoiseCal = document.getElementById("btnDrawerNoiseCal");
+if (btnDrawerNoiseCal) btnDrawerNoiseCal.addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  document.getElementById("btnNoiseCal")?.click();
+});
+const btnDrawerAudioReconnect = document.getElementById("btnDrawerAudioReconnect");
+if (btnDrawerAudioReconnect) btnDrawerAudioReconnect.addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  document.getElementById("btnAudioReconnect")?.click();
+});
+const btnDrawerMidiReconnect = document.getElementById("btnDrawerMidiReconnect");
+if (btnDrawerMidiReconnect) btnDrawerMidiReconnect.addEventListener("click", async (e) => {
+  e.currentTarget.blur();
+  const res = await startMidiInput();
+  if (!res.ok) {
+    setHitBadge(res.reason === "unsupported" ? t("midiUnsupported") : `MIDI: ${res.reason}`, "err");
+  } else {
+    setHitBadge(res.devices.length ? t("midiConnected", res.devices[0]) : t("midiNoDevice"), res.devices.length ? "tight" : "warn");
+  }
+  syncDrawerMidiStatus(res.devices || []);
+});
+
+function syncDrawerMidiStatus(devices = []) {
+  const el = document.getElementById("drawerMidiStatus");
+  if (!el) return;
+  if (!midiIn.supported) {
+    el.textContent = t("drawerMidiUnsupported");
+  } else if (devices && devices.length > 0) {
+    const fn = t("drawerMidiConnected");
+    el.textContent = typeof fn === "function" ? fn(devices[0]) : `🎹 ${devices[0]}`;
+  } else {
+    el.textContent = t("drawerMidiIdle");
+  }
+}
 
 // -------------------------------------------------------------------------
 // 7B. Daily Challenge & Initial Score Boot
@@ -2576,6 +2676,7 @@ registerMidiCallbacks({
         ? `MIDI: ${devices.join(", ")}`
         : (midiIn.supported ? "USB MIDI (Web MIDI)" : t("midiUnsupported"));
     }
+    syncDrawerMidiStatus(devices);
   },
 });
 initEditor({

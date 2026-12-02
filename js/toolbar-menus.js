@@ -6,8 +6,25 @@ import { setClickMasterGainVol, ensureAudioCtx, scheduleClick } from "./audio-ou
 const AUTO_CLOSE_BTN_IDS = new Set([
   "btnRanked", "btnDaily", "btnDailyPlus", "btnRoom", "btnLeaderboard",
   "btnPitchBeta", "btnEditor", "btnDrill", "btnDiagnostics", "btnAchievements",
-  "btnSyncCal", "btnTour", "btnGuide", "btnFeedback", "btnPrint", "btnSettingsOpenLog",
+  "btnSyncCal", "btnDrawerAudioWizard", "btnTour", "btnGuide", "btnTopGuide",
+  "btnFeedback", "btnPrint", "btnSettingsOpenLog",
 ]);
+
+export function syncSettingsInputContext() {
+  const ctxKey = document.getElementById("settingsCtxKey");
+  const ctxAudio = document.getElementById("settingsCtxAudio");
+  const ctxMidi = document.getElementById("settingsCtxMidi");
+  const keyTip = document.getElementById("drawerKeyTip");
+  const isAudio = Boolean(app.audioOn);
+  const isMidi = Boolean(app.midiOn);
+  const isKeyOrPad = !isAudio && !isMidi;
+  if (ctxKey) ctxKey.classList.toggle("hidden", !isKeyOrPad);
+  if (ctxAudio) ctxAudio.classList.toggle("hidden", !isAudio);
+  if (ctxMidi) ctxMidi.classList.toggle("hidden", !isMidi);
+  if (keyTip) {
+    keyTip.textContent = app.showTouchDock ? t("drawerPadTip") : t("drawerKeyTip");
+  }
+}
 
 export function isSettingsDrawerOpen() {
   const drawer = document.getElementById("settingsDrawer");
@@ -30,6 +47,8 @@ export function setSettingsDrawerOpen(open, focusSectionId = null) {
   if (next && focusSectionId) {
     const sec = document.getElementById(focusSectionId);
     if (sec) {
+      const parentDetails = sec.closest("details");
+      if (parentDetails) parentDetails.open = true;
       sec.scrollIntoView({ behavior: "smooth", block: "start" });
       sec.classList.remove("settings-sec-flash");
       void sec.offsetWidth;
@@ -99,6 +118,35 @@ export function syncAllDropdownBadges() {
   if (dot) {
     dot.classList.toggle("hidden", !anySpecial);
   }
+
+  // Advanced fold active-options badge
+  const advBadge = document.getElementById("settingsAdvBadge");
+  if (advBadge) {
+    let advCount = 0;
+    if (app.timeSig !== "4/4") advCount++;
+    if (app.numBars !== 4) advCount++;
+    if (effTri > 0) advCount++;
+    if (app.ghostOn) advCount++;
+    if (app.staccatoOn) advCount++;
+    if (app.pitchMode) advCount++;
+    if (app.customMode) advCount++;
+    if (app.drumBacking) advCount++;
+    if (app.showBeatNums) advCount++;
+    if (app.showCursor) advCount++;
+    if (app.blindGrade) advCount++;
+    if (app.gapClick !== "OFF" || app.fadeBeats > 0 || app.rushOn) advCount++;
+    if (app.endlessMode) advCount++;
+    if (app.suddenDeath) advCount++;
+    if (advCount > 0) {
+      const fn = t("settingsAdvActive");
+      advBadge.textContent = typeof fn === "function" ? fn(advCount) : String(advCount);
+      advBadge.classList.remove("hidden");
+    } else {
+      advBadge.classList.add("hidden");
+    }
+  }
+
+  syncSettingsInputContext();
 
   // Compact input-mode status chip in 1-row Practice Header
   const inBtn = document.getElementById("btnQuickInput");

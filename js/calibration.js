@@ -27,10 +27,14 @@ export function syncLatency(ms, persist = false) {
   const latVal = document.getElementById("latVal");
   const calAudLatSlider = document.getElementById("calAudLatSlider");
   const calAudLatVal = document.getElementById("calAudLatVal");
+  const drawerLatSlider = document.getElementById("drawerLatSlider");
+  const drawerLatVal = document.getElementById("drawerLatVal");
   if (latSlider) latSlider.value = String(clamped);
   if (latVal) latVal.textContent = `${clamped}ms`;
   if (calAudLatSlider) calAudLatSlider.value = String(clamped);
   if (calAudLatVal) calAudLatVal.textContent = `${clamped}ms`;
+  if (drawerLatSlider) drawerLatSlider.value = String(clamped);
+  if (drawerLatVal) drawerLatVal.textContent = `${clamped}ms`;
   if (persist) {
     try { localStorage.setItem("rhythm_practice_aud_lat", String(clamped)); } catch (_) {}
   }
@@ -177,6 +181,8 @@ export function initCalibration(callbacks = {}) {
 
   document.getElementById("latSlider").addEventListener("input", (e) => syncLatency(Number(e.target.value), true));
   document.getElementById("calAudLatSlider").addEventListener("input", (e) => syncLatency(Number(e.target.value), true));
+  const drawerLatSlider = document.getElementById("drawerLatSlider");
+  if (drawerLatSlider) drawerLatSlider.addEventListener("input", (e) => syncLatency(Number(e.target.value), true));
   document.getElementById("keyLatSlider").addEventListener("input", (e) => syncKeyLatency(Number(e.target.value), true));
 
   document.getElementById("btnSyncCal").addEventListener("click", (e) => {
