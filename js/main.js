@@ -1,5 +1,6 @@
 // Main Application Entry Point — Playback, Grading, Controls & Boot
 import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
+import { applyLanguageDom } from "./i18n-dom.js";
 import {
   TIME_SIGS, BAR_OPTIONS, LEVEL_TITLES, PRE_DELAY_SEC,
   decodeFullSeedCode, getDailyChallengeSpec, getDailyStreak, saveDailyBest, generatePhrase,
@@ -1250,17 +1251,19 @@ function finalizeEndlessGameOver(stats) {
   app.dirtyScore = true;
 }
 
+function syncBpmInputs(skipFocused = false) {
+  for (const id of ["bpmVal", "drawerBpmVal"]) {
+    const inp = document.getElementById(id);
+    if (inp && (!skipFocused || document.activeElement !== inp)) {
+      inp.value = String(app.bpm);
+    }
+  }
+}
+
 function updateMeta() {
   app.inputMode = deriveInputMode();
   const ts = getTimeSig();
-  const bpmInput = document.getElementById("bpmVal");
-  if (bpmInput && document.activeElement !== bpmInput) {
-    bpmInput.value = String(app.bpm);
-  }
-  const drawerBpmInput = document.getElementById("drawerBpmVal");
-  if (drawerBpmInput && document.activeElement !== drawerBpmInput) {
-    drawerBpmInput.value = String(app.bpm);
-  }
+  syncBpmInputs(true);
   document.getElementById("metaTempo").textContent = ts.compound ? `♩. = ${app.bpm}` : `♩ = ${app.bpm}`;
   const allowTri = tripletsAllowed(app.level, ts);
   const effTri = allowTri ? app.tripletMode : 0;
@@ -1392,203 +1395,25 @@ function applyLanguage(lang) {
   if (!I18N[lang]) return;
   setCurLang(lang);
   try { localStorage.setItem("rhythm_practice_lang", lang); } catch (_) {}
-  document.documentElement.lang = lang;
-  document.getElementById("langSelect").value = lang;
 
-  document.getElementById("btnStart").textContent = t("btnStart");
-  document.getElementById("btnDockStart").textContent = t("btnDockStart");
-  document.getElementById("btnStop").textContent = t("btnStop");
-  document.getElementById("btnDockStop").textContent = t("btnStop");
-  document.getElementById("btnNew").textContent = t("btnNew");
-  document.getElementById("btnDockNew").textContent = t("btnDockNew");
-  document.getElementById("btnDemo").textContent = t("btnDemo");
-  document.getElementById("lblLevel").textContent = t("lblLevel");
-  const lvMap = t("lvBtns");
-  document.querySelectorAll("#levelSelect option, #drawerLevelSelect option").forEach(opt => {
-    opt.textContent = lvMap[Number(opt.value)];
-  });
-  const barsMap = t("barsLabels");
-  document.querySelectorAll("#barsSelect option").forEach(opt => {
-    opt.textContent = barsMap[Number(opt.value)];
-  });
-  document.getElementById("btnInKey").textContent = t("btnInKey");
-  document.getElementById("btnInAudio").textContent = t("btnInAudio");
-  document.getElementById("btnInMidi").textContent = t("btnInMidi");
-  document.getElementById("btnTouchPad").textContent = t("btnPad");
-  const inPrefix = document.getElementById("inputMenuPrefix");
-  if (inPrefix) inPrefix.textContent = t("inputMenuPrefix");
-  const inSec = document.getElementById("lblInputSec");
-  if (inSec) inSec.textContent = t("inputSecLbl");
-  document.getElementById("lblClickVol").textContent = t("lblClickVol");
-  document.getElementById("btnPrint").textContent = t("btnPrint");
-  document.getElementById("btnSyncCal").textContent = t("btnSyncCal");
+  applyLanguageDom(lang);
   syncThemeButton();
-  document.getElementById("btnDaily").textContent = t("btnDaily");
-  document.getElementById("btnDailyPlus").textContent = t("btnDailyPlus");
-  const edTextEl = document.getElementById("btnEditorText");
-  if (edTextEl) edTextEl.textContent = t("btnEditor");
-  else document.getElementById("btnEditor").textContent = t("btnEditor");
-  const proNoteEl = document.getElementById("proDrawerNote");
-  if (proNoteEl) proNoteEl.textContent = t("proDrawerNote");
-  document.querySelectorAll(".pro-preview-pill").forEach((el) => {
-    el.textContent = t("proFreePreviewPill");
-  });
-  const setTxtSafe = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-  };
-  setTxtSafe("btnBackHome", t("btnBackHome"));
-  setTxtSafe("btnSettingsText", t("btnSettings"));
-  setTxtSafe("lblSettingsTitle", t("settingsTitle"));
-  setTxtSafe("lblSettingsSecCore", t("settingsSecCore"));
-  setTxtSafe("lblSettingsFoldAdv", t("settingsFoldAdv"));
-  setTxtSafe("lblSettingsSecScore", t("settingsSecScore"));
-  setTxtSafe("lblSettingsSecInput", t("settingsSecInput"));
-  setTxtSafe("lblSettingsSecPractice", t("settingsSecPractice"));
-  setTxtSafe("lblSettingsSecModes", t("settingsSecModes"));
-  setTxtSafe("lblSettingsFoldModes", t("settingsFoldModes") || "🧭 다른 모드 · 통계 바로가기");
-  setTxtSafe("lblDrawerAudioTitle", t("drawerAudioTitle"));
-  setTxtSafe("btnDrawerAudioWizard", t("drawerAudioWizShort"));
-  setTxtSafe("btnDrawerNoiseCal", t("drawerNoiseShort"));
-  setTxtSafe("btnDrawerAudioReconnect", t("btnReconnect"));
-  setTxtSafe("btnDrawerMidiReconnect", t("btnReconnect"));
-  setTxtSafe("lblDrawerGain", t("lblGain"));
-  setTxtSafe("lblDrawerThr", t("lblThr"));
-  setTxtSafe("lblDrawerLat", t("lblLat"));
   syncDrawerMidiStatus(midiIn.devices);
   syncSettingsInputContext();
-  setTxtSafe("btnSettingsOpenLog", t("btnSettingsLog"));
-  setTxtSafe("btnTechText", t("btnTechMenu"));
-  setTxtSafe("btnOptsText", t("btnOptsMenu"));
-  setTxtSafe("lblDiffPanelTitle", t("diffPanelTitle"));
-  setTxtSafe("lblDiffSecScore", t("diffSecScore"));
-  setTxtSafe("btnToolsText", t("btnToolsMenu"));
-  setTxtSafe("btnChallengeText", t("btnChallengeMenu"));
-  setTxtSafe("lblChallengeSecModes", t("challengeSecModes"));
-  setTxtSafe("lblToolsSecCreate", t("toolsSecCreate"));
-  setTxtSafe("lblToolsSecUtil", t("toolsSecUtil"));
-  setTxtSafe("lblToolsSecHelp", t("toolsSecHelp"));
-  document.getElementById("btnLearnPage").textContent = t("btnLearnPage");
-  document.getElementById("lnkPitchLearn").textContent = t("lnkPitchLearn");
-  document.getElementById("btnDrillText").textContent = t("btnDrill");
-  document.getElementById("lblDrillTitle").textContent = t("drillTitle");
-  document.getElementById("lblGapClick").textContent = t("drillGapLbl");
-  const gapOpts = t("drillGapOpts") || [];
-  const gapSel = document.getElementById("gapClickSelect");
-  for (let i = 0; i < gapSel.options.length && i < gapOpts.length; i++) {
-    gapSel.options[i].textContent = gapOpts[i];
-  }
-  document.getElementById("lblFadeOut").textContent = t("drillFadeLbl");
-  const fadeOpts = t("drillFadeOpts") || [];
-  const fadeSel = document.getElementById("fadeOutSelect");
-  for (let i = 0; i < fadeSel.options.length && i < fadeOpts.length; i++) {
-    fadeSel.options[i].textContent = fadeOpts[i];
-  }
-  document.getElementById("btnDrillReset").textContent = t("drillReset");
-  document.getElementById("drillMsg").style.color = "var(--muted)";
-  document.getElementById("drillMsg").textContent = t("drillIdleMsg");
   if (typeof syncDrillUi === "function") syncDrillUi();
-  document.getElementById("btnPitchText").textContent = t("btnPitch");
-  document.getElementById("lblPitchTitle").textContent = t("pitchTitle");
-  document.getElementById("lblPitchKey").textContent = t("pitchKeyLbl");
-  document.getElementById("lblPitchProg").textContent = t("pitchProgLbl");
-  const clefOpts = t("pitchClefOpts") || [];
-  const clefSel = document.getElementById("pitchClefSelect");
-  for (let i = 0; i < clefSel.options.length && i < clefOpts.length; i++) {
-    clefSel.options[i].textContent = clefOpts[i];
-  }
-  const keyRndOpt = document.querySelector('#pitchKeySelect option[value="RND"]');
-  if (keyRndOpt) keyRndOpt.textContent = t("pitchKeyRnd");
-  const keyRndFlatOpt = document.querySelector('#pitchKeySelect option[value="RND_FLAT"]');
-  if (keyRndFlatOpt) keyRndFlatOpt.textContent = t("pitchKeyRndFlat");
-  const keyRndSharpOpt = document.querySelector('#pitchKeySelect option[value="RND_SHARP"]');
-  if (keyRndSharpOpt) keyRndSharpOpt.textContent = t("pitchKeyRndSharp");
-  const progOpts = t("pitchProgOpts") || [];
-  const progSel = document.getElementById("pitchProgSelect");
-  for (let i = 0; i < progSel.options.length && i < progOpts.length; i++) {
-    progSel.options[i].textContent = progOpts[i];
-  }
   setPitchMsg("");
   if (typeof syncPitchUi === "function") syncPitchUi();
-  document.getElementById("btnShareUrl").textContent = t("btnShareUrl");
-  document.getElementById("btnShareResult").textContent = t("btnShareResult");
-  document.getElementById("btnBragCard").textContent = t("btnBragCard");
-  document.getElementById("lblEdTitle").textContent = t("edTitle");
-  const btnEdDemoEl = document.getElementById("btnEdDemo");
-  if (btnEdDemoEl) btnEdDemoEl.textContent = t("edDemo");
-  const btnEdPlayEl = document.getElementById("btnEdPlay");
-  if (btnEdPlayEl) btnEdPlayEl.textContent = t("edPlay");
-  const btnEdUndoEl = document.getElementById("btnEdUndo");
-  if (btnEdUndoEl) btnEdUndoEl.textContent = t("edUndo");
-  const btnEdDupEl = document.getElementById("btnEdDupBar");
-  if (btnEdDupEl) btnEdDupEl.textContent = t("edDupBar");
-  document.getElementById("btnEdImportCur").textContent = t("edImportCur");
-  document.getElementById("btnEdClear").textContent = t("edClear");
-  document.getElementById("btnEdCopyUrl").textContent = t("edCopyUrl");
-  document.getElementById("btnEdLoadCode").textContent = t("edLoadCode");
-  document.getElementById("edCodeInput").placeholder = t("edCodePlaceholder");
-  document.getElementById("edMsg").textContent = t("edDefaultMsg");
-  document.getElementById("metaSeed").title = t("seedTooltip");
-  if (typeof renderEditorUi === "function" && !document.getElementById("editorBar").classList.contains("hidden")) {
+  if (typeof renderEditorUi === "function" && !document.getElementById("editorBar")?.classList.contains("hidden")) {
     renderEditorUi();
   }
-  const btnTourEl = document.getElementById("btnTour");
-  if (btnTourEl) btnTourEl.textContent = t("btnTour");
-  const btnGuideEl = document.getElementById("btnGuide");
-  if (btnGuideEl) btnGuideEl.textContent = t("btnGuide");
   if (typeof tourState !== "undefined" && tourState.open) renderTourStep(false);
-  document.getElementById("lblCalTitle").textContent = t("calTitle");
-  document.getElementById("btnCalRun").textContent = app.state === "CAL" ? t("calStopBtn") : t("calStartBtn");
-  document.getElementById("btnCalReset").textContent = t("calResetBtn");
-  if (app.state !== "CAL") {
-    const calMsg = document.getElementById("calMsg");
-    calMsg.style.color = "var(--muted)";
-    calMsg.textContent = t("calIdleMsg");
-  }
-  const statusSubEl = document.getElementById("statusSub");
-  if (statusSubEl) statusSubEl.textContent = t("statusSub", app.showCursor);
-
-  document.getElementById("lblAudioTitle").textContent = t("audioTitle");
-  document.getElementById("btnAudioReconnect").textContent = t("btnReconnect");
-  if (!audioIn.calibrating) {
-    document.getElementById("btnNoiseCal").textContent = t("btnNoiseCal");
-  }
-  document.getElementById("lblGain").textContent = t("lblGain");
-  document.getElementById("lblThr").textContent = t("lblThr");
-  document.getElementById("lblLat").textContent = t("lblLat");
-  if (!audioIn.active) {
-    const msgEl = document.getElementById("audioMsg");
-    msgEl.style.color = "var(--muted)";
-    msgEl.textContent = t("audioDefaultMsg");
-  } else {
+  if (audioIn.active) {
     populateChannelSelect(audioIn.channelCount);
     populateAudioDevices(audioIn.deviceId);
   }
-
-  const taglineEl = document.getElementById("brandTagline");
-  if (taglineEl) taglineEl.textContent = t("brandTagline");
-  const briefEl = document.getElementById("tapHintBrief");
-  if (briefEl) briefEl.innerHTML = t("tapHintBriefHtml");
-  setTxtSafe("btnFooterHelpShortcuts", t("footerHelpShortcuts"));
-  setTxtSafe("btnFooterHelpGrading", t("footerHelpGrading"));
-  const footerDet = document.getElementById("footerDetails");
-  const footerBtn = document.getElementById("btnFooterToggle");
-  if (footerBtn && footerDet) {
-    const opened = !footerDet.classList.contains("hidden");
-    footerBtn.textContent = opened ? t("footerToggleClose") : t("footerToggleOpen");
-  }
   syncKeyCheckLanguage();
-  const tapHintEl = document.getElementById("tapHint");
-  if (tapHintEl) tapHintEl.innerHTML = t("tapHintHtml");
-  const legendEl = document.getElementById("legendLine");
-  if (legendEl) legendEl.innerHTML = t("legendHtml");
-  document.getElementById("padGhostSub").textContent = t("padGhostSub");
-  document.getElementById("padLeftSub").textContent = t("padLeftSub");
-  document.getElementById("padRightSub").textContent = t("padRightSub");
+  if (app.state === "READY") setHitBadge(t("badgeWait"), "");
 
-  if (app.state === "READY") {
-    setHitBadge(t("badgeWait"), "");
-  }
   if (app.lastResult) {
     const r = app.lastResult;
     drawDistribution(r.errs, r.hits, r.total, r.mean, r.sd, r.tight, r.sustainStats, r.extra);
@@ -1599,21 +1424,15 @@ function applyLanguage(lang) {
       sumEl.classList.remove("hidden");
     }
   }
-  renderLog();
-  syncGuideUi();
-  syncResultsCardSummary(false);
-  syncTourButtonsLanguage();
-  syncRoomLanguage();
-  syncEndlessLanguage();
-  syncAchievementsLanguage();
-  syncLeaderboardLanguage();
-  syncDiagnosticsLanguage();
-  syncFeedbackLanguage();
-  syncAudioWizardLanguage();
-  syncRankedLanguage();
-  renderHomeUi();
-  renderFocusDrillBanner();
-  updateMeta();
+
+  for (const syncFn of [
+    renderLog, syncGuideUi, () => syncResultsCardSummary(false), syncTourButtonsLanguage,
+    syncRoomLanguage, syncEndlessLanguage, syncAchievementsLanguage, syncLeaderboardLanguage,
+    syncDiagnosticsLanguage, syncFeedbackLanguage, syncAudioWizardLanguage, syncRankedLanguage,
+    renderHomeUi, renderFocusDrillBanner, updateMeta,
+  ]) {
+    syncFn();
+  }
   app.dirtyScore = true;
 }
 
@@ -1665,27 +1484,21 @@ async function selectInputMode(mode) {
   return true;
 }
 
+const INPUT_MODE_ORDER = ["KEY", "AUDIO", "MIDI", "PAD"];
+
 async function cycleInputMode() {
   // Keyboard shortcut '/' cycles all 4 exclusive input modes: KEY -> AUDIO -> MIDI -> PAD -> KEY
-  if (app.inputMode === "KEY") {
-    await selectInputMode("AUDIO");
-  } else if (app.inputMode === "AUDIO") {
-    const ok = await selectInputMode("MIDI");
-    if (!ok) await selectInputMode("PAD");
-  } else if (app.inputMode === "MIDI") {
-    await selectInputMode("PAD");
-  } else {
-    await selectInputMode("KEY");
+  const startIdx = Math.max(0, INPUT_MODE_ORDER.indexOf(app.inputMode));
+  for (let step = 1; step <= INPUT_MODE_ORDER.length; step++) {
+    const next = INPUT_MODE_ORDER[(startIdx + step) % INPUT_MODE_ORDER.length];
+    if (await selectInputMode(next)) return;
   }
 }
 
 function setBpm(val) {
   const n = Math.round(Number(val));
   if (!Number.isFinite(n)) {
-    const inp = document.getElementById("bpmVal");
-    if (inp) inp.value = String(app.bpm);
-    const dinp = document.getElementById("drawerBpmVal");
-    if (dinp) dinp.value = String(app.bpm);
+    syncBpmInputs(false);
     return;
   }
   abortActiveRunTracking("bpm");
@@ -1698,10 +1511,7 @@ function setBpm(val) {
     app.state = "READY";
   }
   updateMeta();
-  const inp = document.getElementById("bpmVal");
-  if (inp) inp.value = String(app.bpm);
-  const dinp = document.getElementById("drawerBpmVal");
-  if (dinp) dinp.value = String(app.bpm);
+  syncBpmInputs(false);
 }
 
 
@@ -1719,6 +1529,17 @@ const countinHintEl = document.getElementById("countinHint");
 function meterPct(val) {
   // Perceptual (sqrt) meter curve so healthy -24..-18 dBFS bass signals sit cleanly in the mid-upper meter range
   return Math.min(100, Math.sqrt(Math.max(0, val) / 0.5) * 100);
+}
+
+function resolveCountinHintText(showRoomCd, showRankedCd, showPlayNowNudge) {
+  if (showRoomCd) return getRoomCountdownText();
+  if (showRankedCd) return getRankedCountdownText();
+  if (showPlayNowNudge) return t("countinHintPlayNow");
+  if (app.pitchMode) return t("countinHintPitch");
+  if (app.midiOn) return t("countinHintMidi");
+  if (app.audioOn && !app.keyOn && !app.showTouchDock) return t("countinHintAudio");
+  if (app.showTouchDock && !app.keyOn) return t("countinHintPad");
+  return t("countinHintKey");
 }
 
 function frame() {
@@ -1904,19 +1725,7 @@ function frame() {
       && playElapsedHint >= 0 && playElapsedHint < tsHint.clickSec(app.bpm) * 2.2;
     const showHint = showRoomCd || showRankedCd || app.state === "COUNTIN" || showPlayNowNudge;
     if (showHint) {
-      const hintTxt = showRoomCd
-        ? getRoomCountdownText()
-        : (showRankedCd
-          ? getRankedCountdownText()
-          : (showPlayNowNudge
-            ? t("countinHintPlayNow")
-            : (app.pitchMode
-              ? t("countinHintPitch")
-              : (app.midiOn
-                ? t("countinHintMidi")
-                : (app.audioOn && !app.keyOn && !app.showTouchDock
-                  ? t("countinHintAudio")
-                  : (app.showTouchDock && !app.keyOn ? t("countinHintPad") : t("countinHintKey")))))));
+      const hintTxt = resolveCountinHintText(showRoomCd, showRankedCd, showPlayNowNudge);
       if (countinHintEl.textContent !== hintTxt) countinHintEl.textContent = hintTxt;
       countinHintEl.classList.toggle("play-now", showPlayNowNudge);
       if (countinHintEl.classList.contains("hidden")) countinHintEl.classList.remove("hidden");
@@ -2227,18 +2036,12 @@ document.getElementById("btnSuddenDeath").addEventListener("click", () => {
   renderSdLivesHud(false);
 });
 
-document.getElementById("btnInKey").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  selectInputMode("KEY");
-});
-document.getElementById("btnInAudio").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  selectInputMode("AUDIO");
-});
-document.getElementById("btnInMidi").addEventListener("click", async (e) => {
-  e.currentTarget.blur();
-  await selectInputMode("MIDI");
-});
+for (const [id, mode] of [["btnInKey", "KEY"], ["btnInAudio", "AUDIO"], ["btnInMidi", "MIDI"]]) {
+  document.getElementById(id)?.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    selectInputMode(mode);
+  });
+}
 document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
 const THEME_STORAGE_KEY = "rhythm_practice_theme_v1";
@@ -2440,21 +2243,16 @@ function syncThreshold(pct) {
 thrSlider.addEventListener("input", e => syncThreshold(Number(e.target.value)));
 if (drawerThrSlider) drawerThrSlider.addEventListener("input", e => syncThreshold(Number(e.target.value)));
 
-const btnDrawerAudioWizard = document.getElementById("btnDrawerAudioWizard");
-if (btnDrawerAudioWizard) btnDrawerAudioWizard.addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  document.getElementById("btnAudioWizard")?.click();
-});
-const btnDrawerNoiseCal = document.getElementById("btnDrawerNoiseCal");
-if (btnDrawerNoiseCal) btnDrawerNoiseCal.addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  document.getElementById("btnNoiseCal")?.click();
-});
-const btnDrawerAudioReconnect = document.getElementById("btnDrawerAudioReconnect");
-if (btnDrawerAudioReconnect) btnDrawerAudioReconnect.addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  document.getElementById("btnAudioReconnect")?.click();
-});
+for (const [srcId, dstId] of [
+  ["btnDrawerAudioWizard", "btnAudioWizard"],
+  ["btnDrawerNoiseCal", "btnNoiseCal"],
+  ["btnDrawerAudioReconnect", "btnAudioReconnect"],
+]) {
+  document.getElementById(srcId)?.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    document.getElementById(dstId)?.click();
+  });
+}
 const btnDrawerMidiReconnect = document.getElementById("btnDrawerMidiReconnect");
 if (btnDrawerMidiReconnect) btnDrawerMidiReconnect.addEventListener("click", async (e) => {
   e.currentTarget.blur();
