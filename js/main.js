@@ -1309,9 +1309,12 @@ function updateMeta() {
     maxEl.title = `Chart Max: ${chartMax.maxScore.toLocaleString()} pts (Meter ×${chartMax.meterMult.toFixed(2)} · Log BPM ×${chartMax.bpmMult.toFixed(2)}${modDesc}${susDesc}${pitchDesc})`;
   }
   const twMeta = getTimingThresholds(app.bpm);
-  document.getElementById("legendLine").innerHTML = t("legendHtml")
-    .replace(/35ms/g, `${twMeta.tight}ms`)
-    .replace(/80ms/g, `${twMeta.ok}ms`);
+  const legendLineEl = document.getElementById("legendLine");
+  if (legendLineEl) {
+    legendLineEl.innerHTML = t("legendHtml")
+      .replace(/35ms/g, `${twMeta.tight}ms`)
+      .replace(/80ms/g, `${twMeta.ok}ms`);
+  }
   document.getElementById("btnDaily").classList.toggle("active", Boolean(app.dailyDate && !app.dailyPlus));
   document.getElementById("btnDailyPlus").classList.toggle("active", Boolean(app.dailyDate && app.dailyPlus));
   document.getElementById("levelSelect").value = String(app.level);
@@ -1564,6 +1567,8 @@ function applyLanguage(lang) {
   if (taglineEl) taglineEl.textContent = t("brandTagline");
   const briefEl = document.getElementById("tapHintBrief");
   if (briefEl) briefEl.innerHTML = t("tapHintBriefHtml");
+  setTxtSafe("btnFooterHelpShortcuts", t("footerHelpShortcuts"));
+  setTxtSafe("btnFooterHelpGrading", t("footerHelpGrading"));
   const footerDet = document.getElementById("footerDetails");
   const footerBtn = document.getElementById("btnFooterToggle");
   if (footerBtn && footerDet) {
@@ -1571,8 +1576,10 @@ function applyLanguage(lang) {
     footerBtn.textContent = opened ? t("footerToggleClose") : t("footerToggleOpen");
   }
   syncKeyCheckLanguage();
-  document.getElementById("tapHint").innerHTML = t("tapHintHtml");
-  document.getElementById("legendLine").innerHTML = t("legendHtml");
+  const tapHintEl = document.getElementById("tapHint");
+  if (tapHintEl) tapHintEl.innerHTML = t("tapHintHtml");
+  const legendEl = document.getElementById("legendLine");
+  if (legendEl) legendEl.innerHTML = t("legendHtml");
   document.getElementById("padGhostSub").textContent = t("padGhostSub");
   document.getElementById("padLeftSub").textContent = t("padLeftSub");
   document.getElementById("padRightSub").textContent = t("padRightSub");
@@ -1885,21 +1892,35 @@ function frame() {
   if (countinHintEl) {
     const showRoomCd = isRoomCountingDown();
     const showRankedCd = isRankedCountdown();
-    const showHint = showRoomCd || showRankedCd || app.state === "COUNTIN";
+    const tsHint = getTimeSig();
+    const countInSecHint = tsHint.countInClicks * tsHint.clickSec(app.bpm);
+    const playElapsedHint = (app.state === "PLAY" && getAudioCtx())
+      ? (getAudioCtx().currentTime - app.startAudioT - countInSecHint)
+      : -1;
+    const anyHitYet = Boolean(app.phrase && app.phrase.targets && app.phrase.targets.some(tg => tg.hit));
+    const showPlayNowNudge = app.state === "PLAY" && !app.showCursor && !anyHitYet && !isPitchFreeActive()
+      && playElapsedHint >= 0 && playElapsedHint < tsHint.clickSec(app.bpm) * 2.2;
+    const showHint = showRoomCd || showRankedCd || app.state === "COUNTIN" || showPlayNowNudge;
     if (showHint) {
       const hintTxt = showRoomCd
         ? getRoomCountdownText()
         : (showRankedCd
           ? getRankedCountdownText()
-          : (app.pitchMode
-            ? t("countinHintPitch")
-            : (app.audioOn && !app.keyOn && !app.showTouchDock
-              ? t("countinHintAudio")
-              : (app.showTouchDock && !app.keyOn ? t("countinHintPad") : t("countinHintKey")))));
+          : (showPlayNowNudge
+            ? t("countinHintPlayNow")
+            : (app.pitchMode
+              ? t("countinHintPitch")
+              : (app.midiOn
+                ? t("countinHintMidi")
+                : (app.audioOn && !app.keyOn && !app.showTouchDock
+                  ? t("countinHintAudio")
+                  : (app.showTouchDock && !app.keyOn ? t("countinHintPad") : t("countinHintKey")))))));
       if (countinHintEl.textContent !== hintTxt) countinHintEl.textContent = hintTxt;
+      countinHintEl.classList.toggle("play-now", showPlayNowNudge);
       if (countinHintEl.classList.contains("hidden")) countinHintEl.classList.remove("hidden");
     } else if (!countinHintEl.classList.contains("hidden")) {
       countinHintEl.classList.add("hidden");
+      countinHintEl.classList.remove("play-now");
     }
   }
 
