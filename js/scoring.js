@@ -1,6 +1,9 @@
 // Difficulty-Weighted Precision Scoring & Rank Engine
 import { app } from "./state.js";
 
+// Bump whenever audio/grading detection rules change so A/B benchmarks & logs stay traceable.
+export const GRADING_ENGINE_VERSION = "1.2.0";
+
 export function formatPlayMods(soundOn, showBeatNums, showCursor, blindGrade, inputMode, gapClick = app.gapClick, fadeBeats = app.fadeBeats, rushOn = app.rushOn) {
   const parts = [inputMode === "AUDIO" ? "AUD" : inputMode];
   if (!soundOn) parts.push("M×");

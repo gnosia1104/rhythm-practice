@@ -303,6 +303,7 @@ export async function recordLeaderboardRun({
   bpm = 60,
   level = 1,
   inputMode = "KEY",
+  engineVer = "1.2.0",
 }) {
   if (!tab) return;
   const survival = isSurvivalTab(tab);
@@ -339,6 +340,7 @@ export async function recordLeaderboardRun({
     bpm: Math.max(40, Math.min(180, Math.round(bpm || 60))),
     level: Math.max(1, Math.min(6, Math.round(level || 1))),
     input_mode: cleanMode,
+    engine_ver: String(engineVer || "1.2.0").slice(0, 16),
     updated_at: new Date().toISOString(),
   };
 

@@ -2,7 +2,7 @@
 import { app, audioIn, getTimeSig, hitWindowSec } from "./state.js";
 import { getTimingThresholds, computeDetailedScore } from "./scoring.js";
 import { getAudioCtx } from "./audio-out.js";
-import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261129zr";
+import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261202t";
 import { getRelativeDegreeName } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261129zp";
 import { midiIn } from "./midi-in.js";

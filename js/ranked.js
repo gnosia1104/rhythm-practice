@@ -945,7 +945,7 @@ export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resu
   });
 }
 
-export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits }) {
+export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits, engineVer = "1.2.0" }) {
   clearCountdownTimersOnly();
   const leagueId = rankedState.isRankedMatch ? rankedState.rankedLeagueId : getActiveLeagueId();
   const prof = getLeagueProfile(leagueId);
@@ -966,6 +966,7 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
         sd: Number(sd.toFixed(1)),
         b64,
         noteCount: targets.length,
+        engineVer: String(engineVer || "1.2.0").slice(0, 16),
         date: getTodayDateStr(),
       };
       saveRankedState();

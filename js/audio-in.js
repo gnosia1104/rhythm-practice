@@ -114,8 +114,124 @@ export function populateChannelSelect(chCount) {
   }
 }
 
+function attachSourceToAudioIn(ctx, source, chCount, { stream = null, isDebug = false, monitor = false } = {}) {
+  // Split every input channel FIRST with discrete interpretation (prevents 4ch->2ch surround downmix in Web Audio),
+  // then apply dedicated mono 26Hz..1200Hz bass bandpass + analyser per channel.
+  const safeCh = Math.max(1, Math.min(16, chCount || 1));
+  const splitter = ctx.createChannelSplitter(safeCh);
+  splitter.channelInterpretation = "discrete";
+  const zeroGain = ctx.createGain();
+  zeroGain.gain.value = 0;
+  zeroGain.connect(ctx.destination);
+
+  let monitorGain = null;
+  if (isDebug && monitor) {
+    monitorGain = ctx.createGain();
+    monitorGain.gain.value = 0.7;
+    source.connect(monitorGain);
+    monitorGain.connect(ctx.destination);
+  }
+
+  source.connect(splitter);
+  const filters = [];
+  const analysers = [];
+  const pitchAnalysers = [];
+  const panFftSize = (ctx.sampleRate && ctx.sampleRate > 55000) ? 8192 : 4096;
+  for (let c = 0; c < safeCh; c++) {
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 26;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 1200;
+    const an = ctx.createAnalyser();
+    an.fftSize = 1024;
+    const pan = ctx.createAnalyser();
+    pan.fftSize = panFftSize;
+    splitter.connect(hp, c);
+    hp.connect(lp);
+    lp.connect(an);
+    lp.connect(pan);
+    an.connect(zeroGain);
+    pan.connect(zeroGain);
+    filters.push(hp, lp);
+    analysers.push(an);
+    pitchAnalysers.push(pan);
+  }
+
+  audioIn.stream = stream;
+  audioIn.source = source;
+  audioIn.filters = filters;
+  audioIn.splitter = splitter;
+  audioIn.analysers = analysers;
+  audioIn.pitchAnalysers = pitchAnalysers;
+  audioIn.zeroGain = zeroGain;
+  audioIn.debugMonitorGain = monitorGain;
+  audioIn.debugInjected = Boolean(isDebug);
+  audioIn.buf = new Float32Array(1024);
+  audioIn.pitchBuf = new Float32Array(panFftSize);
+  audioIn.pendingPitchChecks = [];
+  audioIn.channelCount = safeCh;
+  audioIn.active = true;
+  audioIn.prevLevel = 0;
+  audioIn.recentLevels = [];
+  audioIn.fluxBase = 0;
+  audioIn.wasAbove = false;
+  audioIn.lastOnset = 0;
+  audioIn.lastOnsetLevel = 0;
+  lastFreePc = null;
+  freeMutedSinceStep = true;
+  freeQuietFrames = 10;
+  freeSustainPeak = 0;
+  return safeCh;
+}
+
+export async function startDebugAudioBuffer(audioBuffer, { startAtAudioT = null, offsetSec = 0, monitor = true, label = "Debug WAV", onEnded = null } = {}) {
+  if (!audioBuffer) return false;
+  stopAudioInput();
+  const ctx = ensureAudioCtx();
+  if (ctx.state !== "running") {
+    try { await ctx.resume(); } catch (_) {}
+  }
+
+  const bufSrc = ctx.createBufferSource();
+  bufSrc.buffer = audioBuffer;
+  bufSrc.channelInterpretation = "discrete";
+  const chCount = attachSourceToAudioIn(ctx, bufSrc, audioBuffer.numberOfChannels || 1, {
+    stream: null,
+    isDebug: true,
+    monitor,
+  });
+  audioIn.deviceLabel = `🧪 ${label}`;
+  populateChannelSelect(chCount);
+
+  const msgEl = document.getElementById("audioMsg");
+  if (msgEl) {
+    const srKhz = (ctx.sampleRate / 1000).toFixed(1).replace(/\.0$/, "");
+    msgEl.style.color = "var(--accent)";
+    msgEl.textContent = `🧪 Debug Injection: ${label} (${srKhz}kHz · ${chCount}ch · ${audioBuffer.duration.toFixed(2)}s)`;
+  }
+
+  const when = Number.isFinite(startAtAudioT) ? Math.max(ctx.currentTime, startAtAudioT) : ctx.currentTime;
+  const off = Math.max(0, Number(offsetSec) || 0);
+  if (off < audioBuffer.duration) {
+    bufSrc.start(when, off);
+  }
+  bufSrc.onended = () => {
+    if (audioIn.source === bufSrc && typeof onEnded === "function") {
+      try { onEnded(); } catch (_) {}
+    }
+  };
+  audioIn.pollId = window.setInterval(pollAudioInput, 6);
+  return true;
+}
+
+export function stopDebugAudioBuffer() {
+  if (audioIn.debugInjected) stopAudioInput();
+}
+
 export async function startAudioInput(forceReconnect = false) {
-  if (audioIn.active && !forceReconnect) return true;
+  if (audioIn.active && !audioIn.debugInjected && !forceReconnect) return true;
   stopAudioInput();
 
   const msgEl = document.getElementById("audioMsg");
@@ -217,61 +333,11 @@ export async function startAudioInput(forceReconnect = false) {
 
     const source = ctx.createMediaStreamSource(stream);
     source.channelInterpretation = "discrete";
-    const chCount = Math.max(1, Math.min(16, settings.channelCount || source.channelCount || 1));
-
-    // Split every input channel FIRST with discrete interpretation (prevents 4ch->2ch surround downmix in Web Audio),
-    // then apply dedicated mono 35Hz..1200Hz bass bandpass + analyser per channel.
-    const splitter = ctx.createChannelSplitter(chCount);
-    splitter.channelInterpretation = "discrete";
-    const zeroGain = ctx.createGain();
-    zeroGain.gain.value = 0;
-    zeroGain.connect(ctx.destination);
-
-    source.connect(splitter);
-    const filters = [];
-    const analysers = [];
-    const pitchAnalysers = [];
-    const panFftSize = (ctx.sampleRate && ctx.sampleRate > 55000) ? 8192 : 4096;
-    for (let c = 0; c < chCount; c++) {
-      const hp = ctx.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.value = 26;
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 1200;
-      const an = ctx.createAnalyser();
-      an.fftSize = 1024;
-      const pan = ctx.createAnalyser();
-      pan.fftSize = panFftSize;
-      splitter.connect(hp, c);
-      hp.connect(lp);
-      lp.connect(an);
-      lp.connect(pan);
-      an.connect(zeroGain);
-      pan.connect(zeroGain);
-      filters.push(hp, lp);
-      analysers.push(an);
-      pitchAnalysers.push(pan);
-    }
-
-    audioIn.stream = stream;
-    audioIn.source = source;
-    audioIn.filters = filters;
-    audioIn.splitter = splitter;
-    audioIn.analysers = analysers;
-    audioIn.pitchAnalysers = pitchAnalysers;
-    audioIn.zeroGain = zeroGain;
-    audioIn.buf = new Float32Array(1024);
-    audioIn.pitchBuf = new Float32Array(panFftSize);
-    audioIn.pendingPitchChecks = [];
-    audioIn.channelCount = chCount;
-    audioIn.active = true;
-    audioIn.prevLevel = 0;
-    audioIn.recentLevels = [];
-    audioIn.fluxBase = 0;
-    audioIn.wasAbove = false;
-    audioIn.lastOnset = 0;
-    audioIn.lastOnsetLevel = 0;
+    const chCount = attachSourceToAudioIn(ctx, source, settings.channelCount || source.channelCount || 1, {
+      stream,
+      isDebug: false,
+      monitor: false,
+    });
 
     audioIn.deviceLabel = track ? (track.label || "Default Input") : "Default Input";
     const actualId = settings.deviceId || audioIn.deviceId || "";
@@ -315,7 +381,11 @@ export function stopAudioInput() {
     clearInterval(audioIn.pollId);
     audioIn.pollId = null;
   }
-  if (audioIn.source) { try { audioIn.source.disconnect(); } catch (_) {} }
+  if (audioIn.source) {
+    try { if (typeof audioIn.source.stop === "function") audioIn.source.stop(); } catch (_) {}
+    try { audioIn.source.disconnect(); } catch (_) {}
+  }
+  if (audioIn.debugMonitorGain) { try { audioIn.debugMonitorGain.disconnect(); } catch (_) {} }
   for (const flt of (audioIn.filters || [])) { try { flt.disconnect(); } catch (_) {} }
   if (audioIn.splitter) { try { audioIn.splitter.disconnect(); } catch (_) {} }
   for (const an of audioIn.analysers) { try { an.disconnect(); } catch (_) {} }
@@ -326,6 +396,8 @@ export function stopAudioInput() {
   }
   audioIn.stream = null;
   audioIn.source = null;
+  audioIn.debugMonitorGain = null;
+  audioIn.debugInjected = false;
   audioIn.filters = [];
   audioIn.splitter = null;
   audioIn.analysers = [];

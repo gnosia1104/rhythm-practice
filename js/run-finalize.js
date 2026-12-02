@@ -2,9 +2,9 @@
 import { t } from "./i18n.js";
 import { getDailyStreak, saveDailyBest, generatePhrase } from "./rhythm.js";
 import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode } from "./state.js";
-import { formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank } from "./scoring.js";
+import { GRADING_ENGINE_VERSION, formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank } from "./scoring.js";
 import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
-import { closeSustainTarget } from "./audio-in.js?v=20261129zr";
+import { closeSustainTarget } from "./audio-in.js?v=20261202t";
 import { midiIn } from "./midi-in.js";
 import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202n";
@@ -14,9 +14,9 @@ import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202e";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
-} from "./ranked.js?v=20261202p";
+} from "./ranked.js?v=20261202t";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261128as";
-import { recordLeaderboardRun } from "./leaderboard.js?v=20261202e";
+import { recordLeaderboardRun } from "./leaderboard.js?v=20261202t";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261128as";
 import { recordDiagnosticsRun } from "./diagnostics.js?v=20261129zk";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
@@ -31,6 +31,7 @@ let cbs = {
   resetTargets: () => {},
   updateMeta: () => {},
   startRun: () => {},
+  onDebugRunFinalized: () => {},
 };
 
 export function initRunFinalize(callbacks = {}) {
@@ -105,44 +106,50 @@ export function finalizeRun() {
     sustainStats, score: scoreDetail.score, maxScore: scoreDetail.maxScore,
   });
 
-  pushHistoryRecord({
-    take: app.takeId,
-    tsIso: new Date().toISOString(),
-    seed: app.phrase.seed.toString(16).toUpperCase().padStart(4, "0"),
-    fullSeed: app.customMode ? (app.phrase.customCode || "Custom") : currentFullSeedCode(),
-    bpm: app.bpm,
-    bars: app.numBars,
-    lv: app.level,
-    tripletMode: tripletsAllowed() ? app.tripletMode : 0,
-    staccato: app.staccatoOn,
-    ghost: app.ghostOn,
-    daily: Boolean(app.dailyDate),
-    dailyPlus: Boolean(app.dailyDate && app.dailyPlus),
-    dailyDate: app.dailyDate || null,
-    custom: app.customMode,
-    ts: app.timeSig,
-    mode: app.inputMode,
-    soundOn: app.soundOn,
-    showBeatNums: app.showBeatNums,
-    showCursor: app.showCursor,
-    blindGrade: app.blindGrade,
-    gapClick: app.gapClick,
-    fadeBeats: app.fadeBeats,
-    rushOn: app.rushOn,
-    rank: rankNow.grade,
-    rankCls: rankNow.cls,
-    score: scoreDetail.score,
-    maxScore: scoreDetail.maxScore,
-    ptsPerBar: Math.round(scoreDetail.score / Math.max(1, app.numBars)),
-    hits, total, acc, tight, mean, sd, extra: app.extraHits, restErrs,
-    susTotal, susOk,
-  });
+  const isDebugRun = Boolean(audioIn.debugInjected);
 
-  if (app.dailyDate) saveDailyBest(app.dailyDate, acc, tight, app.dailyPlus);
+  if (!isDebugRun) {
+    pushHistoryRecord({
+      take: app.takeId,
+      tsIso: new Date().toISOString(),
+      engineVer: GRADING_ENGINE_VERSION,
+      seed: app.phrase.seed.toString(16).toUpperCase().padStart(4, "0"),
+      fullSeed: app.customMode ? (app.phrase.customCode || "Custom") : currentFullSeedCode(),
+      bpm: app.bpm,
+      bars: app.numBars,
+      lv: app.level,
+      tripletMode: tripletsAllowed() ? app.tripletMode : 0,
+      staccato: app.staccatoOn,
+      ghost: app.ghostOn,
+      daily: Boolean(app.dailyDate),
+      dailyPlus: Boolean(app.dailyDate && app.dailyPlus),
+      dailyDate: app.dailyDate || null,
+      custom: app.customMode,
+      ts: app.timeSig,
+      mode: app.inputMode,
+      soundOn: app.soundOn,
+      showBeatNums: app.showBeatNums,
+      showCursor: app.showCursor,
+      blindGrade: app.blindGrade,
+      gapClick: app.gapClick,
+      fadeBeats: app.fadeBeats,
+      rushOn: app.rushOn,
+      rank: rankNow.grade,
+      rankCls: rankNow.cls,
+      score: scoreDetail.score,
+      maxScore: scoreDetail.maxScore,
+      ptsPerBar: Math.round(scoreDetail.score / Math.max(1, app.numBars)),
+      hits, total, acc, tight, mean, sd, extra: app.extraHits, restErrs,
+      susTotal, susOk,
+    });
+    if (app.dailyDate) saveDailyBest(app.dailyDate, acc, tight, app.dailyPlus);
+  }
 
   const effTriSnap = tripletsAllowed() ? app.tripletMode : 0;
   const lvFlagsSnap = `${effTriSnap === 2 ? "T2" : (effTriSnap === 1 ? "T1" : "")}${app.staccatoOn ? "S" : ""}${app.ghostOn ? "G" : ""}`;
   app.lastResult = {
+    engineVer: GRADING_ENGINE_VERSION,
+    debugInjected: isDebugRun,
     errs, hits, total, mean, sd, tight,
     extra: app.extraHits,
     keyExtra: app.keyExtraHits,
@@ -182,48 +189,52 @@ export function finalizeRun() {
   const rank = computeScoreRank(app.lastResult);
   const tsTrack = getTimeSig();
   app.runTrackOpen = false;
-  trackPracticeComplete(app, {
-    rank: rank.grade,
-    acc,
-    durationSec: app.numBars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm),
-    auth: isOfficialRankedSignedIn() ? "user" : "guest",
-    isRanked: rankedState.isRankedMatch,
-    isTrialRanked: rankedState.isTrialRankedMatch,
-    isRoom: isRoomActive(),
-  });
-  evaluateStandardRunAchievements({
-    hits, total, acc, sd, bpm: app.bpm, level: app.level, rank: rank.grade,
-    restCount: (app.phrase.rests || []).length, restErrs,
-  });
-  recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
-
-  if (app.dailyDate && !isRoomPlaying()) {
-    recordLeaderboardRun({
-      tab: app.dailyPlus ? "dailyplus" : "daily",
-      dateStr: app.dailyDate,
-      score: scoreDetail.score,
-      maxScore: scoreDetail.maxScore,
-      bars: app.numBars,
-      acc, sd, rank: rank.grade, bpm: app.bpm, level: app.level, inputMode: app.inputMode,
-    });
-  }
-
   let rankedFinishRes = null;
-  if (!isRoomPlaying()) {
-    rankedFinishRes = handleRankedAndGhostFinish({
-      score: scoreDetail.score,
-      maxScore: scoreDetail.maxScore,
-      acc, sd, bpm: app.bpm, level: app.level, inputMode: app.inputMode,
-      targets: app.phrase.targets, restErrs, extraHits: app.extraHits,
+  if (!isDebugRun) {
+    trackPracticeComplete(app, {
+      rank: rank.grade,
+      acc,
+      durationSec: app.numBars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm),
+      auth: isOfficialRankedSignedIn() ? "user" : "guest",
+      isRanked: rankedState.isRankedMatch,
+      isTrialRanked: rankedState.isTrialRankedMatch,
+      isRoom: isRoomActive(),
     });
-    if (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial) && app.lastResult) {
-      app.lastResult.rankedLeague = rankedFinishRes.leagueId || getActiveLeagueId();
+    evaluateStandardRunAchievements({
+      hits, total, acc, sd, bpm: app.bpm, level: app.level, rank: rank.grade,
+      restCount: (app.phrase.rests || []).length, restErrs,
+    });
+    recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
+
+    if (app.dailyDate && !isRoomPlaying()) {
+      recordLeaderboardRun({
+        tab: app.dailyPlus ? "dailyplus" : "daily",
+        dateStr: app.dailyDate,
+        score: scoreDetail.score,
+        maxScore: scoreDetail.maxScore,
+        bars: app.numBars,
+        acc, sd, rank: rank.grade, bpm: app.bpm, level: app.level, inputMode: app.inputMode,
+        engineVer: GRADING_ENGINE_VERSION,
+      });
     }
+
+    if (!isRoomPlaying()) {
+      rankedFinishRes = handleRankedAndGhostFinish({
+        score: scoreDetail.score,
+        maxScore: scoreDetail.maxScore,
+        acc, sd, bpm: app.bpm, level: app.level, inputMode: app.inputMode,
+        targets: app.phrase.targets, restErrs, extraHits: app.extraHits,
+        engineVer: GRADING_ENGINE_VERSION,
+      });
+      if (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial) && app.lastResult) {
+        app.lastResult.rankedLeague = rankedFinishRes.leagueId || getActiveLeagueId();
+      }
+    }
+    notifyRoomFinish({
+      score: scoreDetail.score, maxScore: scoreDetail.maxScore, acc, hits, total,
+      misses: (total - hits) + restErrs, tight, mean, sd, rank: rank.grade, rankCls: rank.cls,
+    });
   }
-  notifyRoomFinish({
-    score: scoreDetail.score, maxScore: scoreDetail.maxScore, acc, hits, total,
-    misses: (total - hits) + restErrs, tight, mean, sd, rank: rank.grade, rankCls: rank.cls,
-  });
 
   revealRankBadge(rank);
   const scoreEl = document.getElementById("scoreBadge");
@@ -245,22 +256,23 @@ export function finalizeRun() {
     scoreDetail.sdBonus > 0 ? `SD +${scoreDetail.sdBonus}` : "",
     scoreDetail.penalty > 0 ? `Pen -${scoreDetail.penalty}` : "",
   ].filter(Boolean);
-  scoreEl.title = `Score ${scoreDetail.pct.toFixed(1)}% (${tipParts.join(" · ")})`;
+  scoreEl.title = `Score ${scoreDetail.pct.toFixed(1)}% · Engine v${GRADING_ENGINE_VERSION} (${tipParts.join(" · ")})`;
   scoreEl.classList.remove("hidden");
 
-  const showOpenLb = Boolean(app.dailyDate || (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial)));
+  const showOpenLb = Boolean(!isDebugRun && (app.dailyDate || (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial))));
   document.getElementById("btnOpenLbFromResult")?.classList.toggle("hidden", !showOpenLb);
   document.getElementById("btnShareResult")?.classList.remove("hidden");
   document.getElementById("btnBragCard")?.classList.remove("hidden");
 
-  setResultCurriculumBadge((!app.customMode && !isRoomPlaying()) ? recordCurriculumRun(app.level, rank.grade) : null);
+  setResultCurriculumBadge((!isDebugRun && !app.customMode && !isRoomPlaying()) ? recordCurriculumRun(app.level, rank.grade) : null);
   renderLog();
   showResultCard(false);
-  if (!rankedFinishRes && !isRoomActive()) {
+  if (!isDebugRun && !rankedFinishRes && !isRoomActive()) {
     window.setTimeout(() => maybeOpenContextTour("results"), 420);
   }
   clearFadeOutClasses();
-  scheduleCloudSavePush(1400);
+  if (!isDebugRun) scheduleCloudSavePush(1400);
+  if (typeof cbs.onDebugRunFinalized === "function") cbs.onDebugRunFinalized();
 
   if (app.pitchMode) {
     const pitchedTgts = app.phrase.targets.filter((tg) => tg.hit && tg.pitchOk !== null);

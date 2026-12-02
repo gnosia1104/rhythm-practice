@@ -19,7 +19,7 @@ import {
 } from "./audio-out.js";
 import {
   registerAudioInCallbacks, populateAudioDevices, populateChannelSelect, startAudioInput, stopAudioInput,
-} from "./audio-in.js?v=20261129zr";
+} from "./audio-in.js?v=20261202t";
 import { JAZZ_KEYS } from "./pitch-gen.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
@@ -60,13 +60,13 @@ import {
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
   handleGoogleSignInClick, handleGoogleSignOutClick,
-} from "./ranked.js?v=20261202p";
+} from "./ranked.js?v=20261202t";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261202e";
+} from "./leaderboard.js?v=20261202t";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceMiss, animateScoreRollup, celebrateRankReveal,
 } from "./juice.js?v=20261128as";
@@ -309,12 +309,14 @@ async function startRun(demo = false, keepRushRound = false) {
   setHitBadge(demo ? t("badgeDemo") : t("badgeCountIn"), "");
   if (!demo && rankedState.activeGhost) renderGhostHud(0, 0, "PLAY");
   syncTransportButtons();
-  app.runTrackOpen = !demo;
-  trackPracticeStart(app, demo, {
-    isRanked: rankedState.isRankedMatch,
-    isTrialRanked: rankedState.isTrialRankedMatch,
-    isRoom: isRoomActive(),
-  });
+  app.runTrackOpen = !demo && !audioIn.debugInjected;
+  if (!audioIn.debugInjected) {
+    trackPracticeStart(app, demo, {
+      isRanked: rankedState.isRankedMatch,
+      isTrialRanked: rankedState.isTrialRankedMatch,
+      isRoom: isRoomActive(),
+    });
+  }
   if (app.endlessMode && !demo) {
     startEndlessAudioAndState(app.startAudioT);
   } else {
@@ -329,6 +331,7 @@ async function startRun(demo = false, keepRushRound = false) {
       demo ? "OFF" : app.gapClick
     );
   }
+  return app.startAudioT;
 }
 
 let rankedForfeitConfirmUntil = 0;
@@ -372,6 +375,7 @@ function stopRun(fromRoom = false) {
   }
   abortActiveRunTracking("stop");
   stopScheduledAudio();
+  if (audioIn.debugInjected) stopAudioInput();
   app.activeKeySustain = null;
   app.heldKeyCodes.clear();
   if (app.endlessMode) {
@@ -1078,7 +1082,15 @@ function bootInitialScore() {
 
 // Wire cross-module callbacks cleanly before Boot
 initPlayGrading({ setHitBadge });
-initRunFinalize({ setHitBadge, syncTransportButtons, resetTargets, updateMeta, startRun });
+let debugRunFinalizedHook = () => {};
+initRunFinalize({
+  setHitBadge,
+  syncTransportButtons,
+  resetTargets,
+  updateMeta,
+  startRun,
+  onDebugRunFinalized: () => debugRunFinalizedHook(),
+});
 initPracticeControls({
   handleMainStartAction,
   handleMainStopAction,
@@ -1351,6 +1363,30 @@ if (location.protocol !== "file:" && location.href.endsWith("#") && !location.ha
 }
 trackCleanPageView();
 const bootParams = new URLSearchParams(location.search || "");
+const enableAudioDebug = bootParams.get("debugAudio") === "1"
+  || ["localhost", "127.0.0.1", ""].includes(location.hostname);
+if (enableAudioDebug) {
+  import("./audio-debug.js?v=20261202t").then((mod) => {
+    debugRunFinalizedHook = mod.onDebugRunFinalized;
+    mod.initAudioDebug({
+      prepareAudioModeForDebug: () => {
+        if (app.midiOn) stopMidiInput();
+        app.keyOn = false;
+        app.audioOn = true;
+        if (app.showTouchDock) {
+          app.showTouchDock = false;
+          syncTouchDock();
+        }
+        app.inputMode = deriveInputMode();
+        updateMeta();
+      },
+      startRunForDebug: async () => startRun(false),
+      stopRun: () => stopRun(false),
+      syncLatency,
+      setHitBadge,
+    });
+  }).catch(() => {});
+}
 const arrivedViaSharedLink = ["seed", "daily", "dailyplus", "custom", "room", "ghost", "focus_lv"].some(k => bootParams.has(k));
 if (bootParams.has("ref")) {
   trackRefVisit(bootParams.get("ref"));

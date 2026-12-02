@@ -2,7 +2,7 @@
 import { t } from "./i18n.js";
 import { app, audioIn, edState, tripletsAllowed, deriveInputMode } from "./state.js";
 import { getAudioCtx, ensureAudioCtx, stopScheduledAudio } from "./audio-out.js";
-import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261129zr";
+import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261202t";
 import { midiIn, startMidiInput } from "./midi-in.js";
 import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261202g";
 import { isRoomCountingDown } from "./room.js?v=20261202g";

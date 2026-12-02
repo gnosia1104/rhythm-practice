@@ -583,3 +583,135 @@ html[data-theme="night"] .ed-pitch-pill.is-sel .ed-pitch-val {
   color: var(--ink);
 }
 
+/* Local Debug WAV/WebM Audio Injection Harness (hidden unless ?debugAudio=1 or localhost) */
+.audio-debug-box {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed #60a5fa;
+  background: #eff6ff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.dbg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dbg-ver-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+}
+
+.dbg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.dbg-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dbg-file-btn:hover {
+  background: #f8fafc;
+  border-color: #93c5fd;
+}
+
+.dbg-info {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dbg-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.dbg-off {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+}
+
+.dbg-off input {
+  width: 68px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+
+.dbg-ab-row {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.dbg-snap {
+  margin: 0;
+  flex: 1 1 340px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
+}
+
+.dbg-ab-btns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-theme="night"] .audio-debug-box {
+  background: #131b2b;
+  border-color: #3b82f6;
+}
+
+html[data-theme="night"] .dbg-ver-pill {
+  background: #1e3a5f;
+  color: #93c5fd;
+  border-color: #2563eb;
+}
+
+html[data-theme="night"] .dbg-file-btn,
+html[data-theme="night"] .dbg-snap {
+  background: #182030;
+  border-color: #2a364d;
+  color: var(--ink);
+}
+
