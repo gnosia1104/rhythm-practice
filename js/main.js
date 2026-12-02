@@ -6,7 +6,7 @@ import {
   decodeFullSeedCode, getDailyChallengeSpec, getDailyStreak, generatePhrase,
 } from "./rhythm.js";
 import {
-  app, audioIn, edState, calState, tourState,
+  app, audioIn, calState, tourState,
   getTimeSig, tripletsAllowed, isGapBar, hitWindowSec, currentFullSeedCode, deriveInputMode,
 } from "./state.js";
 import {
@@ -26,8 +26,8 @@ import {
 } from "./midi-in.js";
 import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
 import {
-  makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
-  loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
+  renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
+  loadCustomFromInput, initEditor, assignPitchToEditorNote,
 } from "./editor.js?v=20261202g";
 import {
   renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
@@ -75,7 +75,7 @@ import {
 } from "./diagnostics.js?v=20261129zk";
 import { initFeedback, syncFeedbackLanguage } from "./feedback.js?v=20261129zf";
 import {
-  initAudioWizard, onAudioBarShown, onAudioNoiseCalDone, syncAudioWizardLanguage,
+  initAudioWizard, onAudioBarShown, syncAudioWizardLanguage,
 } from "./audio-wizard.js";
 import {
   cancelRushTimer, clearFadeOutClasses, syncDrillUi, initDrills,
@@ -106,6 +106,10 @@ import {
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
 import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js";
+import {
+  initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
+  syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus,
+} from "./practice-controls.js";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -725,11 +729,6 @@ const audioLevelText = document.getElementById("audioLevelText");
 const scoreSvg = document.getElementById("scoreSvg");
 const countinHintEl = document.getElementById("countinHint");
 
-function meterPct(val) {
-  // Perceptual (sqrt) meter curve so healthy -24..-18 dBFS bass signals sit cleanly in the mid-upper meter range
-  return Math.min(100, Math.sqrt(Math.max(0, val) / 0.5) * 100);
-}
-
 function resolveCountinHintText(showRoomCd, showRankedCd, showPlayNowNudge) {
   if (showRoomCd) return getRoomCountdownText();
   if (showRankedCd) return getRankedCountdownText();
@@ -1069,426 +1068,6 @@ function handleMainDemoAction() {
   }
   startRun(true);
 }
-document.getElementById("btnStart").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  handleMainStartAction();
-});
-document.getElementById("btnDockStart").addEventListener("click", handleMainStartAction);
-document.getElementById("btnStop").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  handleMainStopAction();
-});
-document.getElementById("btnDockStop").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  handleMainStopAction();
-});
-document.getElementById("btnNew").addEventListener("click", handleMainNewAction);
-document.getElementById("btnDockNew").addEventListener("click", handleMainNewAction);
-document.getElementById("btnDemo").addEventListener("click", handleMainDemoAction);
-document.getElementById("btnBpmDown").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  setBpm(app.bpm - 5);
-});
-document.getElementById("btnBpmUp").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  setBpm(app.bpm + 5);
-});
-function bindBpmInput(el) {
-  if (!el) return;
-  const commitBpmInput = () => {
-    const digits = el.value.replace(/[^0-9]/g, "");
-    if (!digits) {
-      el.value = String(app.bpm);
-      return;
-    }
-    setBpm(Number(digits));
-  };
-  el.addEventListener("focus", () => el.select());
-  el.addEventListener("blur", commitBpmInput);
-  el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      commitBpmInput();
-      el.blur();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      el.value = String(app.bpm);
-      el.blur();
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setBpm(app.bpm + 1);
-      el.select();
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setBpm(app.bpm - 1);
-      el.select();
-    }
-  });
-}
-bindBpmInput(document.getElementById("bpmVal"));
-bindBpmInput(document.getElementById("drawerBpmVal"));
-
-const btnDrawerBpmDown = document.getElementById("btnDrawerBpmDown");
-if (btnDrawerBpmDown) btnDrawerBpmDown.addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  setBpm(app.bpm - 5);
-});
-const btnDrawerBpmUp = document.getElementById("btnDrawerBpmUp");
-if (btnDrawerBpmUp) btnDrawerBpmUp.addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  setBpm(app.bpm + 5);
-});
-
-function setLevel(lv) {
-  app.level = Math.max(1, Math.min(6, Number(lv) || 1));
-  newPhrase();
-}
-
-document.getElementById("levelSelect").addEventListener("change", (e) => {
-  e.target.blur();
-  setLevel(Number(e.target.value));
-});
-const drawerLevelSelect = document.getElementById("drawerLevelSelect");
-if (drawerLevelSelect) {
-  drawerLevelSelect.addEventListener("change", (e) => {
-    e.target.blur();
-    setLevel(Number(e.target.value));
-  });
-}
-
-document.getElementById("btnTriplets").addEventListener("click", () => {
-  if (!tripletsAllowed()) return;
-  app.tripletMode = (app.tripletMode + 1) % 3;
-  newPhrase();
-});
-
-document.getElementById("btnStaccato").addEventListener("click", () => {
-  app.staccatoOn = !app.staccatoOn;
-  newPhrase();
-});
-
-document.getElementById("btnGhost").addEventListener("click", () => {
-  app.ghostOn = !app.ghostOn;
-  newPhrase();
-});
-
-document.getElementById("timeSigSelect").addEventListener("change", (e) => {
-  app.timeSig = e.target.value;
-  e.target.blur();
-  if (edState.open) {
-    pushEdUndo();
-    edState.timeSig = app.timeSig;
-    const nBars = Math.max(1, Math.min(8, edState.bars.length || 4));
-    edState.bars = Array.from({ length: nBars }, () => makeDefaultBar(app.timeSig));
-    edState.selBar = 0;
-    edState.selBeat = 0;
-    applyCustomToApp();
-    renderEditorUi();
-  } else {
-    newPhrase();
-  }
-});
-
-document.getElementById("barsSelect").addEventListener("change", (e) => {
-  app.numBars = Number(e.target.value);
-  e.target.blur();
-  newPhrase();
-});
-
-document.getElementById("btnSound").addEventListener("click", () => {
-  app.soundOn = !app.soundOn;
-  if (!app.soundOn) stopScheduledAudio();
-  updateMeta();
-});
-
-document.getElementById("btnBeatNums").addEventListener("click", () => {
-  app.showBeatNums = !app.showBeatNums;
-  app.dirtyScore = true;
-  updateMeta();
-});
-
-document.getElementById("btnCursor").addEventListener("click", () => {
-  app.showCursor = !app.showCursor;
-  updateMeta();
-});
-
-document.getElementById("btnBlindGrade").addEventListener("click", () => {
-  app.blindGrade = !app.blindGrade;
-  app.dirtyScore = true;
-  if (app.state === "PLAY" && app.blindGrade) setHitBadge(t("badgeBlindPlay"), "");
-  updateMeta();
-});
-
-document.getElementById("btnSuddenDeath").addEventListener("click", () => {
-  app.suddenDeath = !app.suddenDeath;
-  resetSuddenDeathRunState();
-  if (app.endlessMode) {
-    if (app.state === "READY" || app.state === "DONE") buildEndlessPreviewPhrase();
-    const msg = document.getElementById("endlessMsg");
-    if (msg) {
-      msg.style.color = "var(--muted)";
-      msg.textContent = app.suddenDeath ? t("sdEndlessIdleMsg") : t("endlessIdleMsg");
-    }
-    renderEndlessHud();
-  }
-  updateMeta();
-  renderSdLivesHud(false);
-});
-
-for (const [id, mode] of [["btnInKey", "KEY"], ["btnInAudio", "AUDIO"], ["btnInMidi", "MIDI"]]) {
-  document.getElementById(id)?.addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    selectInputMode(mode);
-  });
-}
-document.getElementById("btnPrint").addEventListener("click", () => window.print());
-
-const THEME_STORAGE_KEY = "rhythm_practice_theme_v1";
-function isNightTheme() {
-  return document.documentElement.dataset.theme === "night";
-}
-function syncThemeButton() {
-  const btn = document.getElementById("btnDarkMode");
-  if (!btn) return;
-  const night = isNightTheme();
-  btn.textContent = night ? t("btnLightMode") : t("btnDarkMode");
-  btn.classList.toggle("active", night);
-}
-function applyTheme(night, persist = true) {
-  if (night) {
-    document.documentElement.dataset.theme = "night";
-  } else {
-    delete document.documentElement.dataset.theme;
-  }
-  if (persist) {
-    try { localStorage.setItem(THEME_STORAGE_KEY, night ? "night" : "light"); } catch (_) {}
-  }
-  syncThemeButton();
-  renderHomeUi();
-}
-const btnDarkMode = document.getElementById("btnDarkMode");
-if (btnDarkMode) {
-  btnDarkMode.addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    applyTheme(!isNightTheme(), true);
-  });
-}
-const btnSettingsOpenLog = document.getElementById("btnSettingsOpenLog");
-if (btnSettingsOpenLog) {
-  btnSettingsOpenLog.addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    renderLog();
-    showResultCard(true);
-    document.getElementById("resultsCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
-}
-
-const btnFooterToggle = document.getElementById("btnFooterToggle");
-const footerDetails = document.getElementById("footerDetails");
-if (btnFooterToggle && footerDetails) {
-  btnFooterToggle.addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    const willOpen = footerDetails.classList.contains("hidden");
-    footerDetails.classList.toggle("hidden", !willOpen);
-    btnFooterToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
-    btnFooterToggle.textContent = willOpen ? t("footerToggleClose") : t("footerToggleOpen");
-  });
-}
-
-document.getElementById("langSelect").addEventListener("change", (e) => {
-  applyLanguage(e.target.value);
-  e.target.blur();
-});
-
-// Mobile two-finger touch pad dock (auto-on exclusively for touch-only devices)
-const touchDock = document.getElementById("touchDock");
-const btnTouchPad = document.getElementById("btnTouchPad");
-const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-const isTouchOnly = isCoarsePointer && !window.matchMedia("(any-pointer: fine)").matches;
-if (isTouchOnly) {
-  app.showTouchDock = true;
-  app.keyOn = false;
-  app.inputMode = deriveInputMode();
-}
-
-function syncTouchDock() {
-  touchDock.classList.toggle("visible", app.showTouchDock);
-  document.body.classList.toggle("has-dock", app.showTouchDock);
-  btnTouchPad.classList.toggle("active", app.showTouchDock);
-  if (typeof syncPitchUi === "function") syncPitchUi();
-}
-btnTouchPad.addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  selectInputMode("PAD");
-});
-
-function bindTouchPad(padEl, hitKind = "NORMAL") {
-  const trigger = (e) => {
-    e.preventDefault();
-    ensureAudioCtx();
-    padEl.classList.add("pressed");
-    window.setTimeout(() => padEl.classList.remove("pressed"), 90);
-    if (app.state === "CAL" && getAudioCtx()) {
-      recordCalibrationTap(getAudioCtx().currentTime, "KEY");
-    } else if (app.state === "COUNTIN" || app.state === "PLAY") {
-      if (app.showTouchDock && getAudioCtx()) {
-        handleHit(getAudioCtx().currentTime - app.keyLatencyMs / 1000, "PAD", hitKind, null);
-      }
-    } else if (app.state === "READY") {
-      if (!isRoomCountingDown()) handleMainStartAction();
-    }
-  };
-  padEl.addEventListener("pointerdown", trigger, { passive: false });
-}
-bindTouchPad(document.getElementById("padGhost"), "GHOST");
-bindTouchPad(document.getElementById("padLeft"), "NORMAL");
-bindTouchPad(document.getElementById("padRight"), "NORMAL");
-
-let lastNarrow = window.innerWidth <= 640;
-window.addEventListener("resize", () => {
-  const nowNarrow = window.innerWidth <= 640;
-  if (nowNarrow !== lastNarrow) {
-    lastNarrow = nowNarrow;
-    if (app.endlessMode && app.state === "READY") {
-      buildEndlessPreviewPhrase();
-    } else {
-      app.dirtyScore = true;
-    }
-  }
-});
-
-const audioDeviceSelect = document.getElementById("audioDeviceSelect");
-audioDeviceSelect.addEventListener("change", async (e) => {
-  audioIn.deviceId = e.target.value;
-  audioIn.userPickedDevice = Boolean(e.target.value);
-  e.target.blur();
-  if (app.inputMode === "AUDIO") {
-    await startAudioInput(true);
-  }
-});
-
-const audioChSelect = document.getElementById("audioChSelect");
-audioChSelect.addEventListener("change", (e) => {
-  audioIn.channelMode = e.target.value;
-  e.target.blur();
-});
-
-document.getElementById("btnAudioReconnect").addEventListener("click", async () => {
-  if (app.inputMode === "AUDIO") {
-    await startAudioInput(true);
-  }
-});
-
-const btnNoiseCal = document.getElementById("btnNoiseCal");
-btnNoiseCal.addEventListener("click", () => {
-  if (!audioIn.active || audioIn.calibrating) return;
-  audioIn.calibrating = true;
-  audioIn.calMaxLevel = 0;
-  const msgEl = document.getElementById("audioMsg");
-  btnNoiseCal.disabled = true;
-  btnNoiseCal.textContent = t("btnMeasuring");
-  msgEl.style.color = "var(--accent)";
-  msgEl.textContent = t("calMeasuring");
-  window.setTimeout(() => {
-    audioIn.calibrating = false;
-    btnNoiseCal.disabled = false;
-    btnNoiseCal.textContent = t("btnNoiseCal");
-    // Set threshold comfortably above measured idle noise floor (2.2x + 3% margin)
-    const targetPct = Math.ceil(audioIn.calMaxLevel * 220) + 3;
-    syncThreshold(Math.max(6, Math.min(45, targetPct)));
-    msgEl.style.color = "var(--muted)";
-    msgEl.textContent = t("calDone", Math.round(audioIn.threshold * 100));
-    onAudioNoiseCalDone();
-  }, 650);
-});
-
-if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
-  navigator.mediaDevices.addEventListener("devicechange", () => {
-    if (audioIn.active) populateAudioDevices(audioIn.deviceId);
-  });
-}
-
-const gainSlider = document.getElementById("gainSlider");
-const gainVal = document.getElementById("gainVal");
-const drawerGainSlider = document.getElementById("drawerGainSlider");
-const drawerGainVal = document.getElementById("drawerGainVal");
-function syncGain(mult) {
-  const clamped = Math.max(1, Math.min(20, mult));
-  audioIn.gain = clamped;
-  gainSlider.value = String(clamped);
-  gainVal.textContent = `${clamped}x`;
-  if (drawerGainSlider) drawerGainSlider.value = String(clamped);
-  if (drawerGainVal) drawerGainVal.textContent = `${clamped}x`;
-}
-gainSlider.addEventListener("input", e => syncGain(Number(e.target.value)));
-if (drawerGainSlider) drawerGainSlider.addEventListener("input", e => syncGain(Number(e.target.value)));
-
-const thrSlider = document.getElementById("thrSlider");
-const thrVal = document.getElementById("thrVal");
-const drawerThrSlider = document.getElementById("drawerThrSlider");
-const drawerThrVal = document.getElementById("drawerThrVal");
-const meterThr = document.getElementById("meterThr");
-const meterSusThr = document.getElementById("meterSusThr");
-function syncThreshold(pct) {
-  const clamped = Math.max(2, Math.min(48, pct));
-  audioIn.threshold = clamped / 100;
-  thrSlider.value = String(clamped);
-  thrVal.textContent = `${clamped}%`;
-  if (drawerThrSlider) drawerThrSlider.value = String(clamped);
-  if (drawerThrVal) drawerThrVal.textContent = `${clamped}%`;
-  meterThr.style.left = `${Math.min(98, meterPct(audioIn.threshold)).toFixed(1)}%`;
-  meterSusThr.style.left = `${Math.min(96, meterPct(audioIn.threshold * 0.28)).toFixed(1)}%`;
-}
-thrSlider.addEventListener("input", e => syncThreshold(Number(e.target.value)));
-if (drawerThrSlider) drawerThrSlider.addEventListener("input", e => syncThreshold(Number(e.target.value)));
-
-for (const [srcId, dstId] of [
-  ["btnDrawerAudioWizard", "btnAudioWizard"],
-  ["btnDrawerNoiseCal", "btnNoiseCal"],
-  ["btnDrawerAudioReconnect", "btnAudioReconnect"],
-]) {
-  document.getElementById(srcId)?.addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    document.getElementById(dstId)?.click();
-  });
-}
-const btnDrawerMidiReconnect = document.getElementById("btnDrawerMidiReconnect");
-if (btnDrawerMidiReconnect) btnDrawerMidiReconnect.addEventListener("click", async (e) => {
-  e.currentTarget.blur();
-  const res = await startMidiInput();
-  if (!res.ok) {
-    setHitBadge(res.reason === "unsupported" ? t("midiUnsupported") : `MIDI: ${res.reason}`, "err");
-  } else {
-    setHitBadge(res.devices.length ? t("midiConnected", res.devices[0]) : t("midiNoDevice"), res.devices.length ? "tight" : "warn");
-  }
-  syncDrawerMidiStatus(res.devices || []);
-});
-
-function syncDrawerMidiStatus(devices = []) {
-  const el = document.getElementById("drawerMidiStatus");
-  if (!el) return;
-  if (!midiIn.supported) {
-    el.textContent = t("drawerMidiUnsupported");
-  } else if (devices && devices.length > 0) {
-    const fn = t("drawerMidiConnected");
-    el.textContent = typeof fn === "function" ? fn(devices[0]) : `🎹 ${devices[0]}`;
-  } else {
-    el.textContent = t("drawerMidiIdle");
-  }
-}
-
-// -------------------------------------------------------------------------
-// 7B. Daily Challenge & Initial Score Boot
-document.getElementById("btnDaily").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  loadDailyChallenge(null, false);
-});
-
-document.getElementById("btnDailyPlus").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  loadDailyChallenge(null, true);
-});
-
 function bootInitialScore() {
   const params = new URLSearchParams(location.search || "");
   if (applySeedQueryParams(params)) return;
@@ -1500,6 +1079,19 @@ function bootInitialScore() {
 // Wire cross-module callbacks cleanly before Boot
 initPlayGrading({ setHitBadge });
 initRunFinalize({ setHitBadge, syncTransportButtons, resetTargets, updateMeta, startRun });
+initPracticeControls({
+  handleMainStartAction,
+  handleMainStopAction,
+  handleMainNewAction,
+  handleMainDemoAction,
+  setBpm,
+  newPhrase,
+  updateMeta,
+  setHitBadge,
+  selectInputMode,
+  applyLanguage,
+  loadDailyChallenge,
+});
 initToolbarMenus();
 initDrills({ updateMeta, newPhrase, onUiChange: () => syncToolsMenuBadge() });
 initCalibration({
