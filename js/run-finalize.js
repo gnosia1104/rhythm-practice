@@ -18,7 +18,7 @@ import {
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261128as";
 import { recordLeaderboardRun } from "./leaderboard.js?v=20261202t";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
-import { recordDiagnosticsRun } from "./diagnostics.js?v=20261129zk";
+import { recordDiagnosticsRun } from "./diagnostics.js?v=20261202y";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
 import { setPitchMsg } from "./pitch-ui.js?v=20261202v";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge } from "./results-ui.js?v=20261202e";

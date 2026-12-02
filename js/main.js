@@ -73,7 +73,7 @@ import {
 } from "./juice.js?v=20261202u";
 import {
   initDiagnostics, syncDiagnosticsLanguage, reloadDiagnosticsFromStorage,
-} from "./diagnostics.js?v=20261129zk";
+} from "./diagnostics.js?v=20261202y";
 import { initFeedback, syncFeedbackLanguage } from "./feedback.js?v=20261129zf";
 import {
   initAudioWizard, onAudioBarShown, syncAudioWizardLanguage,

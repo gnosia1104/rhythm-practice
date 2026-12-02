@@ -3,7 +3,7 @@
 //   - Subdivision breakdown (Beat 1 / 16th-e / 8th-& / 16th-a / Triplet): rush/drag bias & accuracy
 //   - Measure-beat breakdown (Beat 1 / 2 / 3 / 4 / 5): bar-internal weak beat & rush/drag bias
 //   - 4-bar phrase breakdown (Bar 1 Entry / Bar 2 / Bar 3 / Bar 4 Turnaround): phrase entry & fill focus
-//   - Song-section stamina breakdown (Intro 1-4 / Verse 5-8 / Bridge 9-12 / Outro 13+): long-chart endurance
+//   - Song-section stamina breakdown (Intro 1-8 / Verse 9-16 / Bridge 17-24 / Outro 25+): long-chart endurance
 //   - BPM band breakdown (40-79 / 80-119 / 120-149 / 150-180): attack accuracy vs rest-mute error rate
 //   - Recent 20-run Accuracy & Timing SD sparkline SVG
 //   - Composite weakness detection + real weighted weakness-focused drill generator
@@ -132,9 +132,9 @@ function classifyBar4(barIdx) {
 
 function classifySection(barIdx) {
   const b = Math.max(0, Math.floor(Number(barIdx) || 0));
-  if (b < 4) return "intro";
-  if (b < 8) return "verse";
-  if (b < 12) return "bridge";
+  if (b < 8) return "intro";
+  if (b < 16) return "verse";
+  if (b < 24) return "bridge";
   return "outro";
 }
 
@@ -288,10 +288,10 @@ function analyzeBar4Phrase(st) {
 
 function analyzeSectionEndurance(st) {
   const labels = t("diagSectionLabels") || {
-    intro: "1–4마디 (도입)",
-    verse: "5–8마디 (벌스)",
-    bridge: "9–12마디 (브리지)",
-    outro: "13마디+ (후반)",
+    intro: "도입 1–8",
+    verse: "벌스 9–16",
+    bridge: "브리지 17–24",
+    outro: "후반 25+",
   };
   const intro = bucketStats(st.sections.intro);
   const laterKeys = ["verse", "bridge", "outro"];
@@ -309,11 +309,11 @@ function analyzeSectionEndurance(st) {
   }
   const drop = intro.acc - worstLater.acc;
   if (drop >= 6) {
-    const recBars = worstLater.key === "verse" ? 8 : (worstLater.key === "bridge" ? 12 : 16);
+    const recBars = worstLater.key === "verse" ? 16 : (worstLater.key === "bridge" ? 24 : 32);
     return { kind: "fatigue", ...worstLater, introAcc: intro.acc, drop, recBars, notable: true };
   }
   if (drop <= -6) {
-    return { kind: "coldStart", ...worstLater, introAcc: intro.acc, gain: -drop, recBars: 8, notable: true };
+    return { kind: "coldStart", ...worstLater, introAcc: intro.acc, gain: -drop, recBars: 16, notable: true };
   }
   return { kind: "steady", ...worstLater, introAcc: intro.acc, drop, notable: false };
 }
@@ -656,15 +656,15 @@ export function renderDiagnosticsUi() {
     }
   }
 
-  // 5. Song Section / Endurance Breakdown (Intro 1-4 / Verse 5-8 / Bridge 9-12 / Outro 13+)
+  // 5. Song Section / Endurance Breakdown (Intro 1-8 / Verse 9-16 / Bridge 17-24 / Outro 25+)
   const secEl = document.getElementById("diagSectionGrid");
   const secInsEl = document.getElementById("diagSectionInsight");
   if (secEl) {
     const labels = t("diagSectionLabels") || {
-      intro: "도입 1–4",
-      verse: "벌스 5–8",
-      bridge: "브리지 9–12",
-      outro: "후반 13+",
+      intro: "도입 1–8",
+      verse: "벌스 9–16",
+      bridge: "브리지 17–24",
+      outro: "후반 25+",
     };
     secEl.innerHTML = SECTION_KEYS.map((k) => renderStandardMetricRow(labels[k] || k, bucketStats(st.sections[k]), "count")).join("");
   }
@@ -674,13 +674,13 @@ export function renderDiagnosticsUi() {
       secInsEl.textContent = t("diagSecFatigue", sw.label, sw.drop.toFixed(0)) || `집중력 저하: ${sw.label}에서 도입 대비 -${sw.drop.toFixed(0)}%p 하락`;
       secInsEl.className = "diag-insight warn";
     } else if (sw.kind === "coldStart") {
-      secInsEl.textContent = t("diagSecColdStart", sw.gain.toFixed(0)) || `초반 워밍업 지연: 5마디 이후 +${sw.gain.toFixed(0)}%p 안정화`;
+      secInsEl.textContent = t("diagSecColdStart", sw.gain.toFixed(0)) || `초반 워밍업 지연: 9마디 이후 +${sw.gain.toFixed(0)}%p 안정화`;
       secInsEl.className = "diag-insight warn";
     } else if (sw.kind === "steady") {
-      secInsEl.textContent = t("diagSecSteady") || "8마디 이상 긴 악보에서도 후반 집중력이 안정적입니다.";
+      secInsEl.textContent = t("diagSecSteady") || "12마디 이상 긴 악보에서도 후반 집중력이 안정적입니다.";
       secInsEl.className = "diag-insight good";
     } else {
-      secInsEl.textContent = t("diagSecNeedLong") || "8마디 이상 긴 악보를 연주하면 벌스·후반 집중력 저하를 분석합니다.";
+      secInsEl.textContent = t("diagSecNeedLong") || "12마디 이상 긴 악보를 연주하면 8마디 구간별 후반 집중력 저하를 분석합니다.";
       secInsEl.className = "diag-insight";
     }
   }
