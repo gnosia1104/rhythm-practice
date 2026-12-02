@@ -2,16 +2,15 @@
 import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
 import { applyLanguageDom } from "./i18n-dom.js";
 import {
-  TIME_SIGS, BAR_OPTIONS, LEVEL_TITLES, PRE_DELAY_SEC,
-  decodeFullSeedCode, getDailyChallengeSpec, getDailyStreak, saveDailyBest, generatePhrase,
+  BAR_OPTIONS, LEVEL_TITLES, PRE_DELAY_SEC,
+  decodeFullSeedCode, getDailyChallengeSpec, getDailyStreak, generatePhrase,
 } from "./rhythm.js";
 import {
   app, audioIn, edState, calState, tourState,
   getTimeSig, tripletsAllowed, isGapBar, hitWindowSec, currentFullSeedCode, deriveInputMode,
 } from "./state.js";
 import {
-  formatPlayMods, computeChartMaxInfo,
-  getTimingThresholds, computeDetailedScore, computeScoreRank,
+  formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
 } from "./scoring.js";
 import { renderScore } from "./engraver.js?v=20261128af";
 import {
@@ -20,10 +19,8 @@ import {
 } from "./audio-out.js";
 import {
   registerAudioInCallbacks, populateAudioDevices, populateChannelSelect, startAudioInput, stopAudioInput,
-  closeSustainTarget, schedulePitchCheck,
 } from "./audio-in.js?v=20261129zr";
-import { JAZZ_KEYS, getRelativeDegreeName } from "./pitch-gen.js";
-import { comparePitchClass } from "./pitch-detect.js?v=20261129zp";
+import { JAZZ_KEYS } from "./pitch-gen.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
 } from "./midi-in.js";
@@ -33,7 +30,7 @@ import {
   loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
 } from "./editor.js?v=20261202g";
 import {
-  hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
+  renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
 } from "./tour.js?v=20261202n";
 import {
@@ -41,28 +38,23 @@ import {
 } from "./analytics.js";
 import {
   initRoom, syncRoomLanguage, isRoomActive, isRoomGuest, isRoomSuddenDeath, isRoomPlaying, isRoomCountingDown, getRoomCountdownText,
-  refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped,
-  notifyRoomChartChanged, notifyRoomLiveProgress, notifyRoomFinish,
-  notifyRoomEndlessProgress, notifyRoomEndlessOut,
+  refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped, notifyRoomChartChanged, notifyRoomEndlessProgress,
 } from "./room.js?v=20261202g";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
-  onEndlessHit, onEndlessMiss, onEndlessRestPassed, onEndlessRestError, onEndlessExtraHit,
-  saveEndlessBest, reloadEndlessBestFromStorage,
+  onEndlessMiss, onEndlessRestPassed, onEndlessRestError, saveEndlessBest, reloadEndlessBestFromStorage,
 } from "./endless.js?v=20261128aq";
 import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
-  evaluateStandardRunAchievements, evaluateEndlessAchievements, evaluateRoomWinAchievement,
-  evaluateRankedGhostAchievements,
+  evaluateRoomWinAchievement, evaluateRankedGhostAchievements,
 } from "./achievements.js?v=20261129zg";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
 } from "./cloud-sync.js?v=20261202e";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
-  updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
-  onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
+  updateLiveGhostHud, renderGhostHud, onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
   isRankedCountdown, getRankedCountdownText, isRankedLocked, cancelRankedCountdown,
   isRankedLobbyReadyForStart, startRankedMatch, toggleRankedBar,
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
@@ -70,24 +62,23 @@ import {
   handleGoogleSignInClick, handleGoogleSignOutClick,
 } from "./ranked.js?v=20261202p";
 import {
-  initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, playSuddenDeathFailSfx, checkSuddenDeathProgress,
+  initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261128as";
 import {
-  initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
+  initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
 } from "./leaderboard.js?v=20261202e";
 import {
-  initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
-  animateScoreRollup, celebrateRankReveal,
+  initJuice, syncJuiceUi, resetJuiceCombo, onJuiceMiss, animateScoreRollup, celebrateRankReveal,
 } from "./juice.js?v=20261128as";
 import {
-  initDiagnostics, syncDiagnosticsLanguage, recordDiagnosticsRun, reloadDiagnosticsFromStorage,
+  initDiagnostics, syncDiagnosticsLanguage, reloadDiagnosticsFromStorage,
 } from "./diagnostics.js?v=20261129zk";
 import { initFeedback, syncFeedbackLanguage } from "./feedback.js?v=20261129zf";
 import {
   initAudioWizard, onAudioBarShown, onAudioNoiseCalDone, syncAudioWizardLanguage,
 } from "./audio-wizard.js";
 import {
-  cancelRushTimer, saveRushBest, clearFadeOutClasses, syncDrillUi, initDrills,
+  cancelRushTimer, clearFadeOutClasses, syncDrillUi, initDrills,
 } from "./drills.js";
 import {
   stopCalibration, recordCalibrationTap, finishCalibration, syncLatency, syncKeyLatency, initCalibration,
@@ -95,7 +86,7 @@ import {
 import {
   PITCH_KEY_MAP, PITCH_TOP_ROW_SWALLOW,
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
-  handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, releaseMidiPolyNote, clearAllPitchPianoVoices,
+  handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
 } from "./pitch-ui.js?v=20261129x";
 import {
@@ -108,8 +99,13 @@ import {
 } from "./toolbar-menus.js?v=20261202h";
 import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261202n";
 import {
-  initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
+  initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
 } from "./home-ui.js?v=20261202o";
+import {
+  initPlayGrading, handleMidiNoteOff, updateMidiSustainAndRests,
+  closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
+} from "./play-grading.js";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -460,800 +456,6 @@ function setHitBadge(text, cls) {
   const b = document.getElementById("hitBadge");
   b.textContent = text;
   b.className = "hit-badge" + (cls ? " " + cls : "");
-}
-
-function closeMidiSustain(releaseElapsed, stillHeld = false) {
-  if (!app.activeMidiSustain) return;
-  const { tgt } = app.activeMidiSustain;
-  app.activeMidiSustain = null;
-  if (!tgt || tgt.sustainDone) return;
-  if (tgt.hasRestAfter && releaseElapsed > tgt.endSec) {
-    tgt.bleedMs = Math.max(tgt.bleedMs || 0, (releaseElapsed - tgt.endSec) * 1000);
-  }
-  closeSustainTarget(tgt, releaseElapsed, stillHeld);
-}
-
-function handleMidiNoteOff(midiNote) {
-  releaseMidiPolyNote(midiNote);
-  const ctx = getAudioCtx();
-  if (!ctx || (app.state !== "COUNTIN" && app.state !== "PLAY")) return;
-  const elapsed = ctx.currentTime - app.startAudioT;
-  if (app.activeMidiSustain && app.activeMidiSustain.note === midiNote) {
-    closeMidiSustain(elapsed, false);
-  }
-}
-
-function updateMidiSustainAndRests(elapsed) {
-  if (app.state !== "PLAY" || !app.midiOn) return;
-  if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) {
-    const { tgt, note } = app.activeMidiSustain;
-    const isHeld = midiIn.heldNotes.has(note);
-    const restDurSec = Math.max(0, tgt.restEndSec - tgt.endSec);
-    const monitorEndSec = tgt.art === "ghost"
-      ? Math.min(tgt.endSec + 0.06, tgt.hitTimeSec + 0.24)
-      : (tgt.hasRestAfter
-        ? Math.min(tgt.restEndSec - 0.02, tgt.endSec + Math.min(0.32, Math.max(0.18, restDurSec * 0.8)))
-        : tgt.endSec + 0.04);
-    if (!isHeld) {
-      closeMidiSustain(elapsed, false);
-    } else if (elapsed >= monitorEndSec) {
-      closeMidiSustain(elapsed, true);
-    }
-  }
-  if (midiIn.heldNotes.size > 0) {
-    for (const rst of (app.phrase.rests || [])) {
-      if (rst.error) continue;
-      const restDur = rst.endSec - rst.timeSec;
-      if (restDur < 0.14) continue;
-      const graceStart = rst.timeSec + Math.min(0.10, restDur * 0.30);
-      if (elapsed >= graceStart && elapsed <= rst.endSec) {
-        rst.error = true;
-        rst.passed = false;
-        rst.errorKind = "RING";
-        if (!app.blindGrade) {
-          setHitBadge("[MIDI] REST ERR !", "err");
-          app.dirtyScore = true;
-        }
-      }
-    }
-  }
-}
-
-function closeKeySustain(releaseElapsed, stillHeld = false) {
-  if (!app.activeKeySustain) return;
-  const { tgt } = app.activeKeySustain;
-  app.activeKeySustain = null;
-  if (!tgt || tgt.sustainDone) return;
-  if (tgt.hasRestAfter && releaseElapsed > tgt.endSec) {
-    tgt.bleedMs = Math.max(tgt.bleedMs || 0, (releaseElapsed - tgt.endSec) * 1000);
-  }
-  closeSustainTarget(tgt, releaseElapsed, stillHeld);
-}
-
-function updateKeySustainAndRests(elapsed) {
-  if (app.state !== "PLAY" || !app.keyOn) return;
-  if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone) {
-    const { tgt, code } = app.activeKeySustain;
-    const isHeld = app.heldKeyCodes.has(code);
-    const restDurSec = Math.max(0, tgt.restEndSec - tgt.endSec);
-    const monitorEndSec = tgt.art === "ghost"
-      ? Math.min(tgt.endSec + 0.06, tgt.hitTimeSec + 0.24)
-      : (tgt.hasRestAfter
-        ? Math.min(tgt.restEndSec - 0.02, tgt.endSec + Math.min(0.32, Math.max(0.18, restDurSec * 0.8)))
-        : tgt.endSec + 0.04);
-    if (!isHeld) {
-      closeKeySustain(elapsed, false);
-    } else if (elapsed >= monitorEndSec) {
-      closeKeySustain(elapsed, true);
-    }
-  }
-  if (app.heldKeyCodes.size > 0) {
-    for (const rst of (app.phrase.rests || [])) {
-      if (rst.error) continue;
-      const restDur = rst.endSec - rst.timeSec;
-      if (restDur < 0.14) continue;
-      const graceStart = rst.timeSec + Math.min(0.10, restDur * 0.30);
-      if (elapsed >= graceStart && elapsed <= rst.endSec) {
-        rst.error = true;
-        rst.passed = false;
-        rst.errorKind = "RING";
-        if (!app.blindGrade) {
-          setHitBadge("[KEY] REST ERR !", "err");
-          app.dirtyScore = true;
-        }
-      }
-    }
-  }
-}
-
-function closeKeyStaccato(releaseElapsed) {
-  if (!app.activeKeyStac) return;
-  const { tgt } = app.activeKeyStac;
-  app.activeKeyStac = null;
-  if (!tgt || tgt.sustainDone) return;
-  const heldSec = Math.max(0, releaseElapsed - tgt.hitTimeSec);
-  const ratio = tgt.durSec > 0 ? heldSec / tgt.durSec : 0;
-  tgt.sustainRatio = ratio;
-  if (ratio > 0.58 && heldSec > 0.14) {
-    tgt.sustainStatus = "LONG";
-  } else if (tgt.durSec >= 0.50 && ratio < 0.22) {
-    tgt.sustainStatus = "SHORT";
-  } else {
-    tgt.sustainStatus = "OK";
-  }
-  tgt.sustainDone = true;
-  app.dirtyScore = true;
-}
-
-function pushLiveRoomProgress() {
-  if (!isRoomPlaying() || !app.phrase) return;
-  const tgts = app.phrase.targets || [];
-  const total = tgts.length;
-  let hits = 0, missedNotes = 0, tight = 0;
-  const tw = getTimingThresholds(app.bpm);
-  const errs = [];
-  for (const tg of tgts) {
-    if (tg.hit) {
-      hits += 1;
-      if (tg.errMs !== null) {
-        errs.push(tg.errMs);
-        if (Math.abs(tg.errMs) <= tw.tight) tight += 1;
-      }
-    } else if (tg.missed) {
-      missedNotes += 1;
-    }
-  }
-  const restErrs = (app.phrase.rests || []).filter(r => r.error).length;
-  const doneNotes = hits + missedNotes;
-  const misses = missedNotes + restErrs;
-  let sd = 0;
-  if (errs.length > 1) {
-    const m = errs.reduce((a, b) => a + b, 0) / errs.length;
-    sd = Math.sqrt(errs.reduce((s, e) => s + (e - m) ** 2, 0) / errs.length);
-  }
-  const det = computeDetailedScore(app.phrase, hits, total, sd, app.extraHits, restErrs, app.keyExtraHits, app.audioExtraHits);
-  const acc = doneNotes > 0 ? (hits / doneNotes) * 100 : 100;
-  notifyRoomLiveProgress({
-    score: det.score,
-    maxScore: det.maxScore,
-    hits,
-    total,
-    doneNotes,
-    misses,
-    acc,
-    tight,
-  });
-}
-
-function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null, playedMidi = null) {
-  if (app.state !== "COUNTIN" && app.state !== "PLAY") return;
-  const ts = getTimeSig();
-  const countIn = ts.countInClicks * ts.clickSec(app.bpm);
-  const elapsed = hitAudioT - app.startAudioT;
-  const win = hitWindowSec();
-  if (elapsed < countIn - win) return;
-
-  let best = null;
-  let bestAbs = 999;
-  for (const tgt of app.phrase.targets) {
-    if (tgt.hit || tgt.missed) continue;
-    const diff = Math.abs(elapsed - tgt.timeSec);
-    if (diff <= win && diff < bestAbs) {
-      bestAbs = diff;
-      best = tgt;
-    }
-  }
-
-  const src = source === "AUDIO" ? "AUD" : (source === "MIDI" ? "MIDI" : (source === "PAD" ? "PAD" : "KEY"));
-  if (best) {
-    // Close any previously sustaining audio or keyboard staccato note at this new attack
-    if (app.activeSustainTgt && !app.activeSustainTgt.sustainDone) {
-      closeSustainTarget(app.activeSustainTgt, elapsed, false);
-    }
-    if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) {
-      closeMidiSustain(elapsed, false);
-    }
-    if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone) {
-      closeKeySustain(elapsed, false);
-    }
-    if (app.activeKeyStac) {
-      closeKeyStaccato(elapsed);
-    }
-    best.hit = true;
-    best.hitSource = source;
-    best.hitTimeSec = elapsed;
-    best.errMs = (elapsed - best.timeSec) * 1000;
-
-    let artBadgeOverride = null;
-    if (source === "AUDIO") {
-      if (app.pitchMode) schedulePitchCheck(best, hitAudioT);
-      if (best.art === "staccato" || best.art === "ghost" || best.durSec >= 0.30 || (best.hasRestAfter && (best.restEndSec - best.endSec) >= 0.18)) {
-        best.sustainFloor = Math.max(audioIn.threshold * 0.28, 0.005);
-        best.peakLevel = audioIn.level;
-        best.quietFrames = 0;
-        best.lastAudibleSec = elapsed;
-        app.activeSustainTgt = best;
-      }
-    } else if (source === "MIDI") {
-      // MIDI keyboard/instrument Note-On -> Note-Off sustain, staccato, ghost & rest-ringing grading (same rules as AUDIO!)
-      if (best.art === "staccato" || best.art === "ghost" || best.durSec >= 0.30 || (best.hasRestAfter && (best.restEndSec - best.endSec) >= 0.18)) {
-        app.activeMidiSustain = { tgt: best, note: keyCode };
-      }
-      if (app.pitchMode && best.pitch && Number.isFinite(playedMidi) && best.art !== "ghost") {
-        const useRel = Boolean(app.pitchRelative);
-        const cmp = comparePitchClass(playedMidi, best.pitch.midi, 45);
-        const tgtLbl = useRel ? getRelativeDegreeName(best.pitch.midi, getActivePitchKeyId()) : best.pitch.name;
-        const detLbl = useRel ? getRelativeDegreeName(Math.round(playedMidi), getActivePitchKeyId()) : cmp.detectedName;
-        best.pitchOk = cmp.ok;
-        best.detectedPitch = detLbl;
-        best.pitchCents = 0;
-        if (!cmp.ok) {
-          const signP = best.errMs >= 0 ? "+" : "";
-          artBadgeOverride = {
-            text: `[MIDI] ${tgtLbl} ≠ ${detLbl} · ${signP}${best.errMs.toFixed(1)}ms`,
-            cls: "err",
-          };
-        }
-      }
-    } else {
-      // KEY / Touch Pad articulation grading
-      if (best.art === "ghost") {
-        if (hitKind === "GHOST") {
-          best.sustainStatus = "OK";
-          best.sustainRatio = 0.25;
-          best.sustainDone = true;
-        } else {
-          best.sustainStatus = "LONG";
-          best.sustainRatio = 1.0;
-          best.sustainDone = true;
-          artBadgeOverride = { text: `[KEY] GHOST ERR (F/D)`, cls: "err" };
-        }
-      } else if (hitKind === "GHOST") {
-        best.ghostWrongKey = true;
-        best.sustainStatus = "LONG";
-        best.sustainRatio = 1.0;
-        best.sustainDone = true;
-        artBadgeOverride = { text: `[KEY] NOT GHOST !`, cls: "err" };
-      } else if (best.art === "staccato") {
-        if (keyCode && app.heldKeyCodes.has(keyCode)) {
-          app.activeKeySustain = { tgt: best, code: keyCode };
-        } else if (keyCode) {
-          app.activeKeyStac = { tgt: best, code: keyCode };
-        } else {
-          // Touch pad tap is inherently short staccato
-          best.sustainStatus = "OK";
-          best.sustainRatio = 0.32;
-          best.sustainDone = true;
-        }
-      } else if (source === "KEY" && keyCode && app.heldKeyCodes.has(keyCode)) {
-        // Full KEY hold sustain & rest-release grading (matches MIDI/Audio rules!)
-        if (best.durSec >= 0.30 || (best.hasRestAfter && (best.restEndSec - best.endSec) >= 0.18)) {
-          app.activeKeySustain = { tgt: best, code: keyCode };
-        }
-      }
-      // Pitch BETA: QWERTY piano / MIDI keyboard input grades pitch class immediately (octave-agnostic!)
-      if (app.pitchMode && best.pitch && Number.isFinite(playedMidi) && best.art !== "ghost") {
-        const useRel = Boolean(app.pitchRelative && source !== "AUDIO");
-        const cmp = comparePitchClass(playedMidi, best.pitch.midi, 45);
-        const tgtLbl = useRel ? getRelativeDegreeName(best.pitch.midi, getActivePitchKeyId()) : best.pitch.name;
-        const detLbl = useRel ? getRelativeDegreeName(Math.round(playedMidi), getActivePitchKeyId()) : cmp.detectedName;
-        best.pitchOk = cmp.ok;
-        best.detectedPitch = detLbl;
-        best.pitchCents = 0;
-        if (!cmp.ok && !artBadgeOverride) {
-          const signP = best.errMs >= 0 ? "+" : "";
-          artBadgeOverride = {
-            text: `[${src}] ${tgtLbl} ≠ ${detLbl} · ${signP}${best.errMs.toFixed(1)}ms`,
-            cls: "err",
-          };
-        }
-      }
-    }
-
-    if (!app.blindGrade) {
-      if (artBadgeOverride) {
-        setHitBadge(artBadgeOverride.text, artBadgeOverride.cls);
-      } else {
-        const tw = getTimingThresholds(app.bpm);
-        const ae = Math.abs(best.errMs);
-        const sign = best.errMs >= 0 ? "+" : "";
-        const tag = ae <= tw.tight ? "TIGHT" : (best.errMs > 0 ? "LATE" : "EARLY");
-        const cls = ae <= tw.tight ? "tight" : (ae <= tw.ok ? "warn" : "err");
-        const gPrefix = (best.art === "ghost" && hitKind === "GHOST") ? "× " : "";
-        const useRelBadge = Boolean(app.pitchRelative && source !== "AUDIO");
-        const okLbl = best.pitch ? (useRelBadge ? getRelativeDegreeName(best.pitch.midi, getActivePitchKeyId()) : best.pitch.name) : "";
-        const pPrefix = (app.pitchMode && best.pitch && best.pitchOk === true) ? `${okLbl} · ` : "";
-        setHitBadge(`[${src}] ${gPrefix}${pPrefix}${sign}${best.errMs.toFixed(1)}ms ${tag}`, cls);
-      }
-      app.dirtyScore = true;
-    }
-    const twJuice = getTimingThresholds(app.bpm);
-    const aeJuice = Math.abs(best.errMs || 0);
-    const tierJuice = aeJuice <= twJuice.tight ? "tight" : (aeJuice <= twJuice.ok ? "ok" : "bad");
-    onJuiceHit({
-      tier: tierJuice,
-      isGhost: best.art === "ghost" && hitKind === "GHOST",
-      pitchBad: best.pitchOk === false,
-      source,
-    });
-    onEndlessHit(best);
-  } else {
-    app.extraHits += 1;
-    if (source === "AUDIO") app.audioExtraHits += 1;
-    else app.keyExtraHits += 1;
-    onJuiceExtraHit(source);
-    // Forward-only rest check: only flag hits inside [rst.timeSec, rst.endSec]
-    let hitRest = null;
-    for (const rst of (app.phrase.rests || [])) {
-      if (elapsed >= rst.timeSec && elapsed <= rst.endSec) {
-        hitRest = rst;
-        break;
-      }
-    }
-    if (hitRest) {
-      hitRest.error = true;
-      hitRest.passed = false;
-      hitRest.errorKind = "HIT";
-      if (!hitRest.hpCounted) {
-        hitRest.hpCounted = true;
-        onEndlessRestError();
-      }
-      if (!app.blindGrade) app.dirtyScore = true;
-      pushLiveRoomProgress();
-      checkSuddenDeathProgress();
-    } else {
-      onEndlessExtraHit();
-    }
-    if (!app.blindGrade) {
-      setHitBadge(hitRest ? `[${src}] REST ERR !` : `[${src}] EXTRA !`, "err");
-    }
-  }
-  pushLiveRoomProgress();
-}
-
-function finalizeRun() {
-  if (app.activeSustainTgt && !app.activeSustainTgt.sustainDone && getAudioCtx()) {
-    const endElapsed = (getAudioCtx().currentTime - audioIn.latencyMs / 1000) - app.startAudioT;
-    closeSustainTarget(app.activeSustainTgt, endElapsed, audioIn.level >= app.activeSustainTgt.sustainFloor);
-  }
-  if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone && getAudioCtx()) {
-    const endElapsed = getAudioCtx().currentTime - app.startAudioT;
-    closeMidiSustain(endElapsed, midiIn.heldNotes.has(app.activeMidiSustain.note));
-  }
-  if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone && getAudioCtx()) {
-    const endElapsed = (getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT;
-    closeKeySustain(endElapsed, app.heldKeyCodes.has(app.activeKeySustain.code));
-  }
-  if (app.activeKeyStac && getAudioCtx()) {
-    closeKeyStaccato((getAudioCtx().currentTime - app.keyLatencyMs / 1000) - app.startAudioT);
-  }
-  app.heldKeyCodes.clear();
-  for (const rst of (app.phrase.rests || [])) {
-    if (!rst.error) rst.passed = true;
-  }
-  stopScheduledAudio();
-  app.state = "DONE";
-  const errs = app.phrase.targets.filter(t => t.hit && t.errMs !== null).map(t => t.errMs);
-  const total = app.phrase.targets.length;
-  const hits = errs.length;
-  const acc = total ? (hits / total) * 100 : 0;
-  let mean = 0, sd = 0, tight = 0;
-  const twFin = getTimingThresholds(app.bpm);
-  if (hits > 0) {
-    mean = errs.reduce((a, b) => a + b, 0) / hits;
-    sd = Math.sqrt(errs.reduce((a, b) => a + (b - mean) ** 2, 0) / hits);
-    tight = errs.filter(e => Math.abs(e) <= twFin.tight).length;
-  }
-
-  const susTargets = app.phrase.targets.filter(t => t.hit && t.sustainStatus);
-  const susTotal = susTargets.length;
-  const susOk = susTargets.filter(t => t.sustainStatus === "OK").length;
-  const susShort = susTargets.filter(t => t.sustainStatus === "SHORT").length;
-  const susLong = susTargets.filter(t => t.sustainStatus === "LONG").length;
-  const restErrs = (app.phrase.rests || []).filter(r => r.error).length;
-  const sustainStats = { total: susTotal, ok: susOk, short: susShort, long: susLong, restErrs };
-
-  const scoreDetail = computeDetailedScore(app.phrase, hits, total, sd, app.extraHits, restErrs, app.keyExtraHits, app.audioExtraHits);
-  const rankNow = computeScoreRank({
-    hits, total, tight, extra: app.extraHits,
-    keyExtra: app.keyExtraHits, audioExtra: app.audioExtraHits, inputMode: app.inputMode,
-    sustainStats, score: scoreDetail.score, maxScore: scoreDetail.maxScore
-  });
-  app.history.unshift({
-    take: app.takeId,
-    tsIso: new Date().toISOString(),
-    seed: app.phrase.seed.toString(16).toUpperCase().padStart(4, "0"),
-    fullSeed: app.customMode ? (app.phrase.customCode || "Custom") : currentFullSeedCode(),
-    bpm: app.bpm,
-    bars: app.numBars,
-    lv: app.level,
-    tripletMode: tripletsAllowed() ? app.tripletMode : 0,
-    staccato: app.staccatoOn,
-    ghost: app.ghostOn,
-    daily: Boolean(app.dailyDate),
-    dailyPlus: Boolean(app.dailyDate && app.dailyPlus),
-    dailyDate: app.dailyDate || null,
-    custom: app.customMode,
-    ts: app.timeSig,
-    mode: app.inputMode,
-    soundOn: app.soundOn,
-    showBeatNums: app.showBeatNums,
-    showCursor: app.showCursor,
-    blindGrade: app.blindGrade,
-    gapClick: app.gapClick,
-    fadeBeats: app.fadeBeats,
-    rushOn: app.rushOn,
-    rank: rankNow.grade,
-    rankCls: rankNow.cls,
-    score: scoreDetail.score,
-    maxScore: scoreDetail.maxScore,
-    ptsPerBar: Math.round(scoreDetail.score / Math.max(1, app.numBars)),
-    hits, total, acc, tight, mean, sd, extra: app.extraHits, restErrs,
-    susTotal, susOk,
-  });
-  if (app.history.length > 12) app.history.pop();
-  try { localStorage.setItem("rhythm_practice_history_v1", JSON.stringify(app.history)); } catch (_) {}
-
-  if (app.dailyDate) {
-    saveDailyBest(app.dailyDate, acc, tight, app.dailyPlus);
-  }
-
-  const effTriSnap = tripletsAllowed() ? app.tripletMode : 0;
-  const tTagSnap = effTriSnap === 2 ? "T2" : (effTriSnap === 1 ? "T1" : "");
-  const lvFlagsSnap = `${tTagSnap}${app.staccatoOn ? "S" : ""}${app.ghostOn ? "G" : ""}`;
-  app.lastResult = {
-    errs, hits, total, mean, sd, tight,
-    extra: app.extraHits,
-    keyExtra: app.keyExtraHits,
-    audioExtra: app.audioExtraHits,
-    inputMode: app.inputMode,
-    sustainStats,
-    pitchStats: scoreDetail.pitchMax > 0 ? {
-      hits: scoreDetail.pitchHits,
-      total: scoreDetail.pitchCount,
-      earned: scoreDetail.pitchEarned,
-      max: scoreDetail.pitchMax,
-    } : null,
-    score: scoreDetail.score,
-    maxScore: scoreDetail.maxScore,
-    noteGrades: app.phrase.targets.map(tgt => {
-      if (!tgt.hit || tgt.errMs === null) return "miss";
-      const ae = Math.abs(tgt.errMs);
-      return ae <= twFin.tight ? "tight" : (ae <= twFin.ok ? "ok" : "miss");
-    }),
-    snap: {
-      timeSig: app.timeSig,
-      numBars: app.numBars,
-      bpm: app.bpm,
-      level: app.level,
-      lvFlags: lvFlagsSnap,
-      mods: formatPlayMods(app.soundOn, app.showBeatNums, app.showCursor, app.blindGrade, app.inputMode),
-      dailyDate: app.dailyDate,
-      dailyPlus: app.dailyPlus,
-      customMode: app.customMode,
-      seedCode: currentFullSeedCode(),
-      shareUrl: buildShareUrl(),
-      streak: app.dailyDate ? getDailyStreak(app.dailyPlus) : 0,
-      rankedTier: getRankedSummaryForCard(),
-    },
-  };
-  drawDistribution(errs, hits, total, mean, sd, tight, sustainStats, app.extraHits);
-  const rank = computeScoreRank(app.lastResult);
-  const tsTrack = getTimeSig();
-  const durSec = app.numBars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm);
-  app.runTrackOpen = false;
-  trackPracticeComplete(app, {
-    rank: rank.grade,
-    acc,
-    durationSec: durSec,
-    auth: isOfficialRankedSignedIn() ? "user" : "guest",
-    isRanked: rankedState.isRankedMatch,
-    isTrialRanked: rankedState.isTrialRankedMatch,
-    isRoom: isRoomActive(),
-  });
-  evaluateStandardRunAchievements({
-    hits,
-    total,
-    acc,
-    sd,
-    bpm: app.bpm,
-    level: app.level,
-    rank: rank.grade,
-    restCount: (app.phrase.rests || []).length,
-    restErrs,
-  });
-  recordDiagnosticsRun({
-    phrase: app.phrase,
-    bpm: app.bpm,
-    level: app.level,
-    acc,
-    sd,
-    mean,
-  });
-  if (app.dailyDate && !isRoomPlaying()) {
-    recordLeaderboardRun({
-      tab: app.dailyPlus ? "dailyplus" : "daily",
-      dateStr: app.dailyDate,
-      score: scoreDetail.score,
-      maxScore: scoreDetail.maxScore,
-      bars: app.numBars,
-      acc,
-      sd,
-      rank: rank.grade,
-      bpm: app.bpm,
-      level: app.level,
-      inputMode: app.inputMode,
-    });
-  }
-  let rankedFinishRes = null;
-  if (!isRoomPlaying()) {
-    rankedFinishRes = handleRankedAndGhostFinish({
-      score: scoreDetail.score,
-      maxScore: scoreDetail.maxScore,
-      acc,
-      sd,
-      bpm: app.bpm,
-      level: app.level,
-      inputMode: app.inputMode,
-      targets: app.phrase.targets,
-      restErrs,
-      extraHits: app.extraHits,
-    });
-    if (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial) && app.lastResult) {
-      app.lastResult.rankedLeague = rankedFinishRes.leagueId || getActiveLeagueId();
-    }
-  }
-  notifyRoomFinish({
-    score: scoreDetail.score,
-    maxScore: scoreDetail.maxScore,
-    acc,
-    hits,
-    total,
-    misses: (total - hits) + restErrs,
-    tight,
-    mean,
-    sd,
-    rank: rank.grade,
-    rankCls: rank.cls,
-  });
-  resetJuiceCombo();
-  const rankEl = document.getElementById("rankBadge");
-  rankEl.textContent = rank.grade;
-  rankEl.className = `rank-pill ${rank.cls}`;
-  celebrateRankReveal(rankEl, rank.grade);
-  const scoreEl = document.getElementById("scoreBadge");
-  if (scoreDetail.sustainMax > 0 || scoreDetail.pitchMax > 0) {
-    const parts = [scoreDetail.noteScore.toLocaleString()];
-    if (scoreDetail.sustainMax > 0) parts.push(`Sus ${scoreDetail.sustainEarned.toLocaleString()}`);
-    if (scoreDetail.pitchMax > 0) parts.push(`Pitch ${scoreDetail.pitchEarned.toLocaleString()}`);
-    const prefix = parts.join(" + ");
-    animateScoreRollup(scoreEl, scoreDetail.score, (val) => `${prefix} = ${val.toLocaleString()} / ${scoreDetail.maxScore.toLocaleString()}`);
-  } else {
-    animateScoreRollup(scoreEl, scoreDetail.score, (val) => `${val.toLocaleString()} / ${scoreDetail.maxScore.toLocaleString()}`);
-  }
-  const susTip = scoreDetail.sustainMax > 0 ? ` · Note ${scoreDetail.noteScore}/${scoreDetail.noteMax} + Sus ${scoreDetail.sustainEarned}/${scoreDetail.sustainMax}` : "";
-  const pitchTip = scoreDetail.pitchMax > 0 ? ` · Pitch ${scoreDetail.pitchEarned}/${scoreDetail.pitchMax} (${scoreDetail.pitchHits}/${scoreDetail.pitchCount})` : "";
-  const sdTip = scoreDetail.sdBonus > 0 ? ` · SD +${scoreDetail.sdBonus}` : "";
-  const penTip = scoreDetail.penalty > 0 ? ` · Pen -${scoreDetail.penalty}` : "";
-  const modTipStr = scoreDetail.info.modTags.length ? ` · ${scoreDetail.info.modTags.join(", ")}` : "";
-  scoreEl.title = `Score ${scoreDetail.pct.toFixed(1)}% (Meter ×${scoreDetail.info.meterMult.toFixed(2)} · BPM ×${scoreDetail.info.bpmMult.toFixed(2)}${modTipStr}${susTip}${pitchTip}${sdTip}${penTip})`;
-  scoreEl.classList.remove("hidden");
-  const openLbBtn = document.getElementById("btnOpenLbFromResult");
-  const showOpenLb = Boolean(app.dailyDate || (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial)));
-  if (openLbBtn) openLbBtn.classList.toggle("hidden", !showOpenLb);
-  document.getElementById("btnShareResult").classList.remove("hidden");
-  document.getElementById("btnBragCard").classList.remove("hidden");
-  const currRes = (!app.customMode && !isRoomPlaying()) ? recordCurriculumRun(app.level, rank.grade) : null;
-  setResultCurriculumBadge(currRes);
-  renderLog();
-  showResultCard(false);
-  if (!rankedFinishRes && !isRoomActive()) {
-    window.setTimeout(() => maybeOpenContextTour("results"), 420);
-  }
-  clearFadeOutClasses();
-  scheduleCloudSavePush(1400);
-
-  // Pitch BETA post-run summary (Audio pitch-class accuracy)
-  if (app.pitchMode) {
-    const pitchedTgts = app.phrase.targets.filter(tg => tg.hit && tg.pitchOk !== null);
-    if (pitchedTgts.length) {
-      const pOk = pitchedTgts.filter(tg => tg.pitchOk === true).length;
-      const pPct = (pOk / pitchedTgts.length) * 100;
-      setPitchMsg(t("pitchResult", pOk, pitchedTgts.length, pPct), pPct >= 85 ? "var(--green)" : (pPct >= 65 ? "var(--amber)" : "var(--red)"));
-    }
-  }
-
-  // Special Training BETA post-run feedback (Gap Click sub-score & BPM Rush sudden death)
-  const drillMsgEl = document.getElementById("drillMsg");
-  const tsDone = getTimeSig();
-  if (app.gapClick !== "OFF") {
-    const gapTgts = app.phrase.targets.filter(tg => isGapBar(Math.floor(tg.globalSlot / tsDone.barTicks), app.gapClick));
-    if (gapTgts.length) {
-      const gapHits = gapTgts.filter(tg => tg.hit && tg.errMs !== null);
-      const gAcc = (gapHits.length / gapTgts.length) * 100;
-      const gMean = gapHits.length ? gapHits.reduce((s, tg) => s + tg.errMs, 0) / gapHits.length : 0;
-      drillMsgEl.style.color = gAcc >= 85 ? "var(--green)" : "var(--amber)";
-      drillMsgEl.textContent = t("drillGapResult", gAcc, gapHits.length, gapTgts.length, gMean);
-    }
-  }
-
-  if (app.rushOn && !app.dailyDate && !app.customMode) {
-    if (acc >= app.rushMinAcc) {
-      app.rushRound += 1;
-      saveRushBest(app.bpm, app.rushRound);
-      const nextBpm = Math.min(180, app.bpm + 5);
-      drillMsgEl.style.color = "var(--green)";
-      drillMsgEl.textContent = t("drillRushClear", app.rushRound, acc, nextBpm);
-      setHitBadge(t("drillRushBadge", app.rushRound, nextBpm), "tight");
-      const rushSeq = app.runSeq;
-      app.rushTimerId = window.setTimeout(() => {
-        app.rushTimerId = null;
-        if (!app.rushOn || rushSeq !== app.runSeq) return;
-        app.bpm = nextBpm;
-        app.takeId += 1;
-        app.phrase = generatePhrase(app.numBars, app.level, app.tripletMode, app.timeSig, null, app.staccatoOn, app.ghostOn);
-        resetTargets();
-        updateMeta();
-        startRun(false, true);
-      }, 1500);
-    } else {
-      const peakBpm = app.rushRound > 0 ? Math.max(40, app.bpm - 5) : app.bpm;
-      drillMsgEl.style.color = "var(--red)";
-      drillMsgEl.textContent = t("drillRushFail", app.rushRound, peakBpm, acc, app.rushMinAcc);
-      setHitBadge(`💥 RUSH ${app.rushRound}R · ${peakBpm}BPM`, "err");
-      app.rushRound = 0;
-    }
-  } else if (app.suddenDeath && !app.endlessMode && !isRoomPlaying() && !app.suddenDeathOut) {
-    const left = Math.max(1, (app.suddenDeathMax || 3) - ((total - hits) + restErrs));
-    setHitBadge(t("sdClearBadge", left), "tight");
-  } else if (app.blindGrade) {
-    const cls = acc >= 90 ? "tight" : (acc >= 70 ? "warn" : "err");
-    setHitBadge(t("badgeDone", hits, total), cls);
-  }
-  renderSdLivesHud(false);
-  syncTransportButtons();
-  app.dirtyScore = true;
-}
-
-function finalizeEndlessGameOver(stats) {
-  stopScheduledAudio();
-  app.state = "DONE";
-  app.runTrackOpen = false;
-  clearFadeOutClasses();
-
-  const isSd = stats.variant === "sd3";
-  if (isSd) {
-    app.suddenDeathOut = true;
-    playSuddenDeathFailSfx();
-    renderSdLivesHud(true);
-  }
-
-  const total = stats.hits + stats.missed;
-  const acc = total ? (stats.hits / total) * 100 : 0;
-  let mean = 0, sd = 0;
-  if (stats.errs.length) {
-    mean = stats.errs.reduce((a, b) => a + b, 0) / stats.errs.length;
-    sd = Math.sqrt(stats.errs.reduce((s, e) => s + (e - mean) ** 2, 0) / stats.errs.length);
-  }
-  const bars = stats.survivedBars;
-  const ENDLESS_RANKS = [
-    [50, "S+", "rank-sp"],
-    [30, "S", "rank-s"],
-    [16, "A", "rank-a"],
-    [8, "B", "rank-b"],
-    [4, isSd ? "💀 OUT" : "C", "rank-c"],
-    [0, isSd ? "💀 OUT" : "D", "rank-d"],
-  ];
-  const [, rkGrade, rkCls] = ENDLESS_RANKS.find(([minB]) => bars >= minB);
-  const rk = { grade: rkGrade, cls: rkCls };
-
-  app.history.unshift({
-    take: app.takeId++,
-    tsIso: new Date().toISOString(),
-    seed: isSd ? "SD3" : "ENDL",
-    fullSeed: "",
-    bpm: stats.peakBpm || app.bpm,
-    bars,
-    lv: app.level,
-    tripletMode: tripletsAllowed() ? app.tripletMode : 0,
-    staccato: app.staccatoOn,
-    ghost: app.ghostOn,
-    endless: true,
-    daily: false,
-    dailyPlus: false,
-    custom: false,
-    ts: app.timeSig,
-    mode: app.inputMode,
-    soundOn: app.soundOn,
-    showBeatNums: app.showBeatNums,
-    showCursor: app.showCursor,
-    blindGrade: app.blindGrade,
-    gapClick: app.gapClick,
-    fadeBeats: app.fadeBeats,
-    rushOn: false,
-    rank: rk.grade,
-    rankCls: rk.cls,
-    score: bars * 100 + stats.maxCombo * 10,
-    maxScore: bars * 100 + stats.maxCombo * 10,
-    hits: stats.hits,
-    total,
-    acc,
-    tight: stats.tight,
-    mean,
-    sd,
-    extra: stats.extra,
-    restErrs: stats.restErrs,
-    susTotal: 0,
-    susOk: 0,
-  });
-  if (app.history.length > 12) app.history.pop();
-  try { localStorage.setItem("rhythm_practice_history_v1", JSON.stringify(app.history)); } catch (_) {}
-
-  drawDistribution(stats.errs, stats.hits, total, mean, sd, stats.tight, { total: 0, ok: 0, short: 0, long: 0, restErrs: stats.restErrs }, stats.extra, stats.peakBpm || app.bpm);
-  resetJuiceCombo();
-  const rankEl = document.getElementById("rankBadge");
-  rankEl.textContent = rk.grade;
-  rankEl.className = `rank-pill ${rk.cls}`;
-  celebrateRankReveal(rankEl, rk.grade);
-  const scoreEl = document.getElementById("scoreBadge");
-  animateScoreRollup(scoreEl, bars, (v) => `${isSd ? "💀" : "♾️"} ${v}B · Max ${stats.maxCombo}C`);
-  scoreEl.classList.remove("hidden");
-  const openLbBtn = document.getElementById("btnOpenLbFromResult");
-  if (openLbBtn) openLbBtn.classList.remove("hidden");
-  setResultCurriculumBadge(null);
-  renderLog();
-  showResultCard(false);
-  if (!isRoomActive()) {
-    window.setTimeout(() => maybeOpenContextTour("results"), 420);
-  }
-
-  const goText = isSd
-    ? t("sdGameOver", bars, stats.bestBars, stats.isNewBest, stats.maxCombo, stats.peakBpm || app.bpm)
-    : t("endlessGameOver", bars, stats.bestBars, stats.isNewBest, stats.maxCombo, stats.peakBpm || app.bpm);
-  const msgEl = document.getElementById("endlessMsg");
-  if (msgEl) {
-    msgEl.style.color = stats.isNewBest ? "var(--green)" : "var(--red)";
-    msgEl.textContent = goText;
-  }
-  setHitBadge(
-    isSd
-      ? `💀 OUT · ${bars}B${stats.isNewBest ? " 🏆 NEW BEST!" : ""}`
-      : `💀 ${bars}B${stats.isNewBest ? " 🏆 NEW BEST!" : ""}`,
-    stats.isNewBest ? "tight" : "err"
-  );
-  notifyRoomEndlessOut({
-    survivedBars: bars,
-    maxCombo: stats.maxCombo,
-    hits: stats.hits,
-    total,
-    acc,
-    tight: stats.tight,
-  });
-  const tsTrack = getTimeSig();
-  trackPracticeComplete(app, {
-    rank: rk.grade,
-    acc,
-    durationSec: Math.max(1, bars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm)),
-    auth: isOfficialRankedSignedIn() ? "user" : "guest",
-    isRoom: isRoomActive(),
-  });
-  evaluateEndlessAchievements({ survivedBars: bars, hits: stats.hits });
-  if (bars > 0) {
-    recordLeaderboardRun({
-      tab: isSd ? "endless_sd3" : "endless",
-      score: bars * 100 + stats.maxCombo * 10,
-      maxScore: bars * 100 + stats.maxCombo * 10,
-      bars,
-      acc,
-      sd,
-      rank: rk.grade,
-      bpm: stats.peakBpm || app.bpm,
-      level: app.level,
-      inputMode: app.inputMode,
-    });
-  }
-  syncTransportButtons();
-  app.dirtyScore = true;
 }
 
 function syncBpmInputs(skipFocused = false) {
@@ -2296,6 +1498,8 @@ function bootInitialScore() {
 }
 
 // Wire cross-module callbacks cleanly before Boot
+initPlayGrading({ setHitBadge });
+initRunFinalize({ setHitBadge, syncTransportButtons, resetTargets, updateMeta, startRun });
 initToolbarMenus();
 initDrills({ updateMeta, newPhrase, onUiChange: () => syncToolsMenuBadge() });
 initCalibration({

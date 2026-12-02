@@ -1,0 +1,436 @@
+// Post-Run Finalization (Standard, Daily, Ranked, Room, BPM Rush & Endless Game-Over)
+import { t } from "./i18n.js";
+import { getDailyStreak, saveDailyBest, generatePhrase } from "./rhythm.js";
+import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode } from "./state.js";
+import { formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank } from "./scoring.js";
+import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
+import { closeSustainTarget } from "./audio-in.js?v=20261129zr";
+import { midiIn } from "./midi-in.js";
+import { buildShareUrl } from "./share-card.js?v=20261202a";
+import { maybeOpenContextTour } from "./tour.js?v=20261202n";
+import { trackPracticeComplete } from "./analytics.js";
+import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202g";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261129zg";
+import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202e";
+import {
+  rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
+} from "./ranked.js?v=20261202p";
+import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261128as";
+import { recordLeaderboardRun } from "./leaderboard.js?v=20261202e";
+import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261128as";
+import { recordDiagnosticsRun } from "./diagnostics.js?v=20261129zk";
+import { saveRushBest, clearFadeOutClasses } from "./drills.js";
+import { setPitchMsg } from "./pitch-ui.js?v=20261129x";
+import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge } from "./results-ui.js?v=20261202e";
+import { recordCurriculumRun } from "./home-ui.js?v=20261202o";
+import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
+
+let cbs = {
+  setHitBadge: () => {},
+  syncTransportButtons: () => {},
+  resetTargets: () => {},
+  updateMeta: () => {},
+  startRun: () => {},
+};
+
+export function initRunFinalize(callbacks = {}) {
+  cbs = { ...cbs, ...callbacks };
+}
+
+function calcMeanSd(errs) {
+  if (!errs.length) return { mean: 0, sd: 0 };
+  const mean = errs.reduce((a, b) => a + b, 0) / errs.length;
+  const sd = Math.sqrt(errs.reduce((s, e) => s + (e - mean) ** 2, 0) / errs.length);
+  return { mean, sd };
+}
+
+function pushHistoryRecord(rec) {
+  app.history.unshift(rec);
+  if (app.history.length > 12) app.history.pop();
+  try { localStorage.setItem("rhythm_practice_history_v1", JSON.stringify(app.history)); } catch (_) {}
+}
+
+function revealRankBadge(rank) {
+  resetJuiceCombo();
+  const rankEl = document.getElementById("rankBadge");
+  if (!rankEl) return;
+  rankEl.textContent = rank.grade;
+  rankEl.className = `rank-pill ${rank.cls}`;
+  celebrateRankReveal(rankEl, rank.grade);
+}
+
+export function finalizeRun() {
+  const ctx = getAudioCtx();
+  if (ctx) {
+    if (app.activeSustainTgt && !app.activeSustainTgt.sustainDone) {
+      closeSustainTarget(app.activeSustainTgt, (ctx.currentTime - audioIn.latencyMs / 1000) - app.startAudioT, audioIn.level >= app.activeSustainTgt.sustainFloor);
+    }
+    if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) {
+      closeMidiSustain(ctx.currentTime - app.startAudioT, midiIn.heldNotes.has(app.activeMidiSustain.note));
+    }
+    if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone) {
+      closeKeySustain((ctx.currentTime - app.keyLatencyMs / 1000) - app.startAudioT, app.heldKeyCodes.has(app.activeKeySustain.code));
+    }
+    if (app.activeKeyStac) {
+      closeKeyStaccato((ctx.currentTime - app.keyLatencyMs / 1000) - app.startAudioT);
+    }
+  }
+  app.heldKeyCodes.clear();
+  for (const rst of (app.phrase.rests || [])) {
+    if (!rst.error) rst.passed = true;
+  }
+  stopScheduledAudio();
+  app.state = "DONE";
+
+  const errs = app.phrase.targets.filter((tg) => tg.hit && tg.errMs !== null).map((tg) => tg.errMs);
+  const total = app.phrase.targets.length;
+  const hits = errs.length;
+  const acc = total ? (hits / total) * 100 : 0;
+  const twFin = getTimingThresholds(app.bpm);
+  const { mean, sd } = calcMeanSd(errs);
+  const tight = errs.filter((e) => Math.abs(e) <= twFin.tight).length;
+
+  const susTargets = app.phrase.targets.filter((tg) => tg.hit && tg.sustainStatus);
+  const susTotal = susTargets.length;
+  const susOk = susTargets.filter((tg) => tg.sustainStatus === "OK").length;
+  const susShort = susTargets.filter((tg) => tg.sustainStatus === "SHORT").length;
+  const susLong = susTargets.filter((tg) => tg.sustainStatus === "LONG").length;
+  const restErrs = (app.phrase.rests || []).filter((r) => r.error).length;
+  const sustainStats = { total: susTotal, ok: susOk, short: susShort, long: susLong, restErrs };
+
+  const scoreDetail = computeDetailedScore(app.phrase, hits, total, sd, app.extraHits, restErrs, app.keyExtraHits, app.audioExtraHits);
+  const rankNow = computeScoreRank({
+    hits, total, tight, extra: app.extraHits,
+    keyExtra: app.keyExtraHits, audioExtra: app.audioExtraHits, inputMode: app.inputMode,
+    sustainStats, score: scoreDetail.score, maxScore: scoreDetail.maxScore,
+  });
+
+  pushHistoryRecord({
+    take: app.takeId,
+    tsIso: new Date().toISOString(),
+    seed: app.phrase.seed.toString(16).toUpperCase().padStart(4, "0"),
+    fullSeed: app.customMode ? (app.phrase.customCode || "Custom") : currentFullSeedCode(),
+    bpm: app.bpm,
+    bars: app.numBars,
+    lv: app.level,
+    tripletMode: tripletsAllowed() ? app.tripletMode : 0,
+    staccato: app.staccatoOn,
+    ghost: app.ghostOn,
+    daily: Boolean(app.dailyDate),
+    dailyPlus: Boolean(app.dailyDate && app.dailyPlus),
+    dailyDate: app.dailyDate || null,
+    custom: app.customMode,
+    ts: app.timeSig,
+    mode: app.inputMode,
+    soundOn: app.soundOn,
+    showBeatNums: app.showBeatNums,
+    showCursor: app.showCursor,
+    blindGrade: app.blindGrade,
+    gapClick: app.gapClick,
+    fadeBeats: app.fadeBeats,
+    rushOn: app.rushOn,
+    rank: rankNow.grade,
+    rankCls: rankNow.cls,
+    score: scoreDetail.score,
+    maxScore: scoreDetail.maxScore,
+    ptsPerBar: Math.round(scoreDetail.score / Math.max(1, app.numBars)),
+    hits, total, acc, tight, mean, sd, extra: app.extraHits, restErrs,
+    susTotal, susOk,
+  });
+
+  if (app.dailyDate) saveDailyBest(app.dailyDate, acc, tight, app.dailyPlus);
+
+  const effTriSnap = tripletsAllowed() ? app.tripletMode : 0;
+  const lvFlagsSnap = `${effTriSnap === 2 ? "T2" : (effTriSnap === 1 ? "T1" : "")}${app.staccatoOn ? "S" : ""}${app.ghostOn ? "G" : ""}`;
+  app.lastResult = {
+    errs, hits, total, mean, sd, tight,
+    extra: app.extraHits,
+    keyExtra: app.keyExtraHits,
+    audioExtra: app.audioExtraHits,
+    inputMode: app.inputMode,
+    sustainStats,
+    pitchStats: scoreDetail.pitchMax > 0 ? {
+      hits: scoreDetail.pitchHits,
+      total: scoreDetail.pitchCount,
+      earned: scoreDetail.pitchEarned,
+      max: scoreDetail.pitchMax,
+    } : null,
+    score: scoreDetail.score,
+    maxScore: scoreDetail.maxScore,
+    noteGrades: app.phrase.targets.map((tgt) => {
+      if (!tgt.hit || tgt.errMs === null) return "miss";
+      const ae = Math.abs(tgt.errMs);
+      return ae <= twFin.tight ? "tight" : (ae <= twFin.ok ? "ok" : "miss");
+    }),
+    snap: {
+      timeSig: app.timeSig,
+      numBars: app.numBars,
+      bpm: app.bpm,
+      level: app.level,
+      lvFlags: lvFlagsSnap,
+      mods: formatPlayMods(app.soundOn, app.showBeatNums, app.showCursor, app.blindGrade, app.inputMode),
+      dailyDate: app.dailyDate,
+      dailyPlus: app.dailyPlus,
+      customMode: app.customMode,
+      seedCode: currentFullSeedCode(),
+      shareUrl: buildShareUrl(),
+      streak: app.dailyDate ? getDailyStreak(app.dailyPlus) : 0,
+      rankedTier: getRankedSummaryForCard(),
+    },
+  };
+  drawDistribution(errs, hits, total, mean, sd, tight, sustainStats, app.extraHits);
+  const rank = computeScoreRank(app.lastResult);
+  const tsTrack = getTimeSig();
+  app.runTrackOpen = false;
+  trackPracticeComplete(app, {
+    rank: rank.grade,
+    acc,
+    durationSec: app.numBars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm),
+    auth: isOfficialRankedSignedIn() ? "user" : "guest",
+    isRanked: rankedState.isRankedMatch,
+    isTrialRanked: rankedState.isTrialRankedMatch,
+    isRoom: isRoomActive(),
+  });
+  evaluateStandardRunAchievements({
+    hits, total, acc, sd, bpm: app.bpm, level: app.level, rank: rank.grade,
+    restCount: (app.phrase.rests || []).length, restErrs,
+  });
+  recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
+
+  if (app.dailyDate && !isRoomPlaying()) {
+    recordLeaderboardRun({
+      tab: app.dailyPlus ? "dailyplus" : "daily",
+      dateStr: app.dailyDate,
+      score: scoreDetail.score,
+      maxScore: scoreDetail.maxScore,
+      bars: app.numBars,
+      acc, sd, rank: rank.grade, bpm: app.bpm, level: app.level, inputMode: app.inputMode,
+    });
+  }
+
+  let rankedFinishRes = null;
+  if (!isRoomPlaying()) {
+    rankedFinishRes = handleRankedAndGhostFinish({
+      score: scoreDetail.score,
+      maxScore: scoreDetail.maxScore,
+      acc, sd, bpm: app.bpm, level: app.level, inputMode: app.inputMode,
+      targets: app.phrase.targets, restErrs, extraHits: app.extraHits,
+    });
+    if (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial) && app.lastResult) {
+      app.lastResult.rankedLeague = rankedFinishRes.leagueId || getActiveLeagueId();
+    }
+  }
+  notifyRoomFinish({
+    score: scoreDetail.score, maxScore: scoreDetail.maxScore, acc, hits, total,
+    misses: (total - hits) + restErrs, tight, mean, sd, rank: rank.grade, rankCls: rank.cls,
+  });
+
+  revealRankBadge(rank);
+  const scoreEl = document.getElementById("scoreBadge");
+  if (scoreDetail.sustainMax > 0 || scoreDetail.pitchMax > 0) {
+    const parts = [scoreDetail.noteScore.toLocaleString()];
+    if (scoreDetail.sustainMax > 0) parts.push(`Sus ${scoreDetail.sustainEarned.toLocaleString()}`);
+    if (scoreDetail.pitchMax > 0) parts.push(`Pitch ${scoreDetail.pitchEarned.toLocaleString()}`);
+    const prefix = parts.join(" + ");
+    animateScoreRollup(scoreEl, scoreDetail.score, (val) => `${prefix} = ${val.toLocaleString()} / ${scoreDetail.maxScore.toLocaleString()}`);
+  } else {
+    animateScoreRollup(scoreEl, scoreDetail.score, (val) => `${val.toLocaleString()} / ${scoreDetail.maxScore.toLocaleString()}`);
+  }
+  const tipParts = [
+    `Meter ×${scoreDetail.info.meterMult.toFixed(2)}`,
+    `BPM ×${scoreDetail.info.bpmMult.toFixed(2)}`,
+    scoreDetail.info.modTags.length ? scoreDetail.info.modTags.join(", ") : "",
+    scoreDetail.sustainMax > 0 ? `Note ${scoreDetail.noteScore}/${scoreDetail.noteMax} + Sus ${scoreDetail.sustainEarned}/${scoreDetail.sustainMax}` : "",
+    scoreDetail.pitchMax > 0 ? `Pitch ${scoreDetail.pitchEarned}/${scoreDetail.pitchMax} (${scoreDetail.pitchHits}/${scoreDetail.pitchCount})` : "",
+    scoreDetail.sdBonus > 0 ? `SD +${scoreDetail.sdBonus}` : "",
+    scoreDetail.penalty > 0 ? `Pen -${scoreDetail.penalty}` : "",
+  ].filter(Boolean);
+  scoreEl.title = `Score ${scoreDetail.pct.toFixed(1)}% (${tipParts.join(" · ")})`;
+  scoreEl.classList.remove("hidden");
+
+  const showOpenLb = Boolean(app.dailyDate || (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial)));
+  document.getElementById("btnOpenLbFromResult")?.classList.toggle("hidden", !showOpenLb);
+  document.getElementById("btnShareResult")?.classList.remove("hidden");
+  document.getElementById("btnBragCard")?.classList.remove("hidden");
+
+  setResultCurriculumBadge((!app.customMode && !isRoomPlaying()) ? recordCurriculumRun(app.level, rank.grade) : null);
+  renderLog();
+  showResultCard(false);
+  if (!rankedFinishRes && !isRoomActive()) {
+    window.setTimeout(() => maybeOpenContextTour("results"), 420);
+  }
+  clearFadeOutClasses();
+  scheduleCloudSavePush(1400);
+
+  if (app.pitchMode) {
+    const pitchedTgts = app.phrase.targets.filter((tg) => tg.hit && tg.pitchOk !== null);
+    if (pitchedTgts.length) {
+      const pOk = pitchedTgts.filter((tg) => tg.pitchOk === true).length;
+      const pPct = (pOk / pitchedTgts.length) * 100;
+      setPitchMsg(t("pitchResult", pOk, pitchedTgts.length, pPct), pPct >= 85 ? "var(--green)" : (pPct >= 65 ? "var(--amber)" : "var(--red)"));
+    }
+  }
+
+  const drillMsgEl = document.getElementById("drillMsg");
+  if (app.gapClick !== "OFF") {
+    const gapTgts = app.phrase.targets.filter((tg) => isGapBar(Math.floor(tg.globalSlot / tsTrack.barTicks), app.gapClick));
+    if (gapTgts.length) {
+      const gapHits = gapTgts.filter((tg) => tg.hit && tg.errMs !== null);
+      const gAcc = (gapHits.length / gapTgts.length) * 100;
+      const gMean = gapHits.length ? gapHits.reduce((s, tg) => s + tg.errMs, 0) / gapHits.length : 0;
+      drillMsgEl.style.color = gAcc >= 85 ? "var(--green)" : "var(--amber)";
+      drillMsgEl.textContent = t("drillGapResult", gAcc, gapHits.length, gapTgts.length, gMean);
+    }
+  }
+
+  if (app.rushOn && !app.dailyDate && !app.customMode) {
+    if (acc >= app.rushMinAcc) {
+      app.rushRound += 1;
+      saveRushBest(app.bpm, app.rushRound);
+      const nextBpm = Math.min(180, app.bpm + 5);
+      drillMsgEl.style.color = "var(--green)";
+      drillMsgEl.textContent = t("drillRushClear", app.rushRound, acc, nextBpm);
+      cbs.setHitBadge(t("drillRushBadge", app.rushRound, nextBpm), "tight");
+      const rushSeq = app.runSeq;
+      app.rushTimerId = window.setTimeout(() => {
+        app.rushTimerId = null;
+        if (!app.rushOn || rushSeq !== app.runSeq) return;
+        app.bpm = nextBpm;
+        app.takeId += 1;
+        app.phrase = generatePhrase(app.numBars, app.level, app.tripletMode, app.timeSig, null, app.staccatoOn, app.ghostOn);
+        cbs.resetTargets();
+        cbs.updateMeta();
+        cbs.startRun(false, true);
+      }, 1500);
+    } else {
+      const peakBpm = app.rushRound > 0 ? Math.max(40, app.bpm - 5) : app.bpm;
+      drillMsgEl.style.color = "var(--red)";
+      drillMsgEl.textContent = t("drillRushFail", app.rushRound, peakBpm, acc, app.rushMinAcc);
+      cbs.setHitBadge(`💥 RUSH ${app.rushRound}R · ${peakBpm}BPM`, "err");
+      app.rushRound = 0;
+    }
+  } else if (app.suddenDeath && !app.endlessMode && !isRoomPlaying() && !app.suddenDeathOut) {
+    const left = Math.max(1, (app.suddenDeathMax || 3) - ((total - hits) + restErrs));
+    cbs.setHitBadge(t("sdClearBadge", left), "tight");
+  } else if (app.blindGrade) {
+    cbs.setHitBadge(t("badgeDone", hits, total), acc >= 90 ? "tight" : (acc >= 70 ? "warn" : "err"));
+  }
+  renderSdLivesHud(false);
+  cbs.syncTransportButtons();
+  app.dirtyScore = true;
+}
+
+export function finalizeEndlessGameOver(stats) {
+  stopScheduledAudio();
+  app.state = "DONE";
+  app.runTrackOpen = false;
+  clearFadeOutClasses();
+
+  const isSd = stats.variant === "sd3";
+  if (isSd) {
+    app.suddenDeathOut = true;
+    playSuddenDeathFailSfx();
+    renderSdLivesHud(true);
+  }
+
+  const total = stats.hits + stats.missed;
+  const acc = total ? (stats.hits / total) * 100 : 0;
+  const { mean, sd } = calcMeanSd(stats.errs);
+  const bars = stats.survivedBars;
+  const ENDLESS_RANKS = [
+    [50, "S+", "rank-sp"],
+    [30, "S", "rank-s"],
+    [16, "A", "rank-a"],
+    [8, "B", "rank-b"],
+    [4, isSd ? "💀 OUT" : "C", "rank-c"],
+    [0, isSd ? "💀 OUT" : "D", "rank-d"],
+  ];
+  const [, rkGrade, rkCls] = ENDLESS_RANKS.find(([minB]) => bars >= minB);
+  const rk = { grade: rkGrade, cls: rkCls };
+  const endlessScore = bars * 100 + stats.maxCombo * 10;
+
+  pushHistoryRecord({
+    take: app.takeId++,
+    tsIso: new Date().toISOString(),
+    seed: isSd ? "SD3" : "ENDL",
+    fullSeed: "",
+    bpm: stats.peakBpm || app.bpm,
+    bars,
+    lv: app.level,
+    tripletMode: tripletsAllowed() ? app.tripletMode : 0,
+    staccato: app.staccatoOn,
+    ghost: app.ghostOn,
+    endless: true,
+    daily: false,
+    dailyPlus: false,
+    custom: false,
+    ts: app.timeSig,
+    mode: app.inputMode,
+    soundOn: app.soundOn,
+    showBeatNums: app.showBeatNums,
+    showCursor: app.showCursor,
+    blindGrade: app.blindGrade,
+    gapClick: app.gapClick,
+    fadeBeats: app.fadeBeats,
+    rushOn: false,
+    rank: rk.grade,
+    rankCls: rk.cls,
+    score: endlessScore,
+    maxScore: endlessScore,
+    hits: stats.hits,
+    total,
+    acc,
+    tight: stats.tight,
+    mean,
+    sd,
+    extra: stats.extra,
+    restErrs: stats.restErrs,
+    susTotal: 0,
+    susOk: 0,
+  });
+
+  drawDistribution(stats.errs, stats.hits, total, mean, sd, stats.tight, { total: 0, ok: 0, short: 0, long: 0, restErrs: stats.restErrs }, stats.extra, stats.peakBpm || app.bpm);
+  revealRankBadge(rk);
+  const scoreEl = document.getElementById("scoreBadge");
+  animateScoreRollup(scoreEl, bars, (v) => `${isSd ? "💀" : "♾️"} ${v}B · Max ${stats.maxCombo}C`);
+  scoreEl.classList.remove("hidden");
+  document.getElementById("btnOpenLbFromResult")?.classList.remove("hidden");
+  setResultCurriculumBadge(null);
+  renderLog();
+  showResultCard(false);
+  if (!isRoomActive()) window.setTimeout(() => maybeOpenContextTour("results"), 420);
+
+  const msgEl = document.getElementById("endlessMsg");
+  if (msgEl) {
+    msgEl.style.color = stats.isNewBest ? "var(--green)" : "var(--red)";
+    msgEl.textContent = t(isSd ? "sdGameOver" : "endlessGameOver", bars, stats.bestBars, stats.isNewBest, stats.maxCombo, stats.peakBpm || app.bpm);
+  }
+  cbs.setHitBadge(
+    `${isSd ? "💀 OUT · " : "💀 "}${bars}B${stats.isNewBest ? " 🏆 NEW BEST!" : ""}`,
+    stats.isNewBest ? "tight" : "err",
+  );
+  notifyRoomEndlessOut({ survivedBars: bars, maxCombo: stats.maxCombo, hits: stats.hits, total, acc, tight: stats.tight });
+
+  const tsTrack = getTimeSig();
+  trackPracticeComplete(app, {
+    rank: rk.grade,
+    acc,
+    durationSec: Math.max(1, bars * tsTrack.clicksPerBar * tsTrack.clickSec(app.bpm)),
+    auth: isOfficialRankedSignedIn() ? "user" : "guest",
+    isRoom: isRoomActive(),
+  });
+  evaluateEndlessAchievements({ survivedBars: bars, hits: stats.hits });
+  if (bars > 0) {
+    recordLeaderboardRun({
+      tab: isSd ? "endless_sd3" : "endless",
+      score: endlessScore,
+      maxScore: endlessScore,
+      bars, acc, sd, rank: rk.grade,
+      bpm: stats.peakBpm || app.bpm,
+      level: app.level,
+      inputMode: app.inputMode,
+    });
+  }
+  cbs.syncTransportButtons();
+  app.dirtyScore = true;
+}
