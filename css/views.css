@@ -1033,6 +1033,119 @@ html[data-theme="night"] .settings-body .settings-signout-btn {
   border-color: rgba(248, 113, 113, 0.32);
   color: #fca5a5;
 }
+/* --- Mobile & Touch-Device Transport Relocation (Above Metronome) + Mis-Tap Protection ---
+   Desktop (>780px with fine pointer) remains 100% untouched. */
+@media (max-width: 780px), (hover: none) and (pointer: coarse) {
+  /* Move transport bar above .sheet-paper (above the metronome LED) */
+  #practiceView > .practice-header { order: 1; }
+  #practiceView > .cal-bar,
+  #practiceView > .audio-bar,
+  #practiceView > .editor-bar,
+  #practiceView > .pitch-bar,
+  #practiceView > .drill-bar,
+  #practiceView > .room-bar,
+  #practiceView > .ranked-bar,
+  #practiceView > .endless-bar,
+  #practiceView > .ghost-hud,
+  #practiceView > .ach-bar,
+  #practiceView > .lb-bar,
+  #practiceView > .diag-bar,
+  #practiceView > .fb-bar { order: 2; }
+  #practiceView > .practice-actions { order: 3; }
+  #practiceView > .sheet-paper { order: 4; }
+  #practiceView > .pitch-piano-bar { order: 5; }
+  #practiceView > .result-sheet { order: 6; }
+
+  /* Keep bottom #touchDock 100% pure touch pads (remove adjacent Start/Stop/New mis-tap trap) */
+  .touch-dock .dock-controls {
+    display: none !important;
+  }
+  body.has-dock {
+    padding-bottom: 112px;
+  }
+
+  /* Restore unified transport bar above metronome even when Touch Dock is visible */
+  body.has-dock .practice-actions {
+    display: flex !important;
+    justify-content: flex-start;
+  }
+  body.has-dock .practice-actions #btnStart:not(.hidden),
+  body.has-dock .practice-actions #btnStop:not(.hidden),
+  body.has-dock .practice-actions #btnNew {
+    display: inline-flex !important;
+  }
+
+  /* Touch-friendly (>=44px) transport bar with destructive 'New Score' isolated on the far right */
+  .practice-actions {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+  }
+  .practice-actions #btnStart,
+  .practice-actions #btnStop {
+    order: 1;
+    flex: 1.45 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .practice-actions #btnDemo {
+    order: 2;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .practice-actions #btnNew {
+    order: 3;
+    flex: 0.85 1 0;
+    min-width: 0;
+    min-height: 44px;
+    margin-left: 8px;
+    padding: 10px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    justify-content: center;
+    white-space: nowrap;
+    border-style: dashed;
+  }
+  .practice-actions #btnNew:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  /* Comfortable >=40px header touch targets with clear spacing */
+  .practice-header-right {
+    gap: 8px;
+  }
+  .back-home-btn,
+  .quick-input-chip,
+  .settings-gear-btn {
+    min-height: 40px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+  }
+  .practice-header-center .header-level-select {
+    min-height: 40px;
+  }
+  .practice-header-center .bpm-step-btn {
+    min-width: 34px;
+    min-height: 36px;
+  }
+}
+
 @media (max-width: 640px) {
   .home-view {
     padding: 4px 0 24px;
@@ -1075,7 +1188,7 @@ html[data-theme="night"] .settings-body .settings-signout-btn {
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
-    gap: 5px;
+    gap: 8px;
   }
   .practice-header-center {
     grid-column: 1 / -1;
@@ -1100,8 +1213,9 @@ html[data-theme="night"] .settings-body .settings-signout-btn {
   .back-home-btn,
   .quick-input-chip,
   .settings-gear-btn {
-    padding: 6px 9px;
-    font-size: 12px;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12.5px;
   }
 
   /* Crisp single-line embedded status bar inside sheet music */
@@ -1126,24 +1240,7 @@ html[data-theme="night"] .settings-body .settings-signout-btn {
     flex-shrink: 0;
   }
 
-  /* Balanced full-width action dock on mobile */
-  .practice-actions {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr 1fr;
-    gap: 6px;
-    width: 100%;
-  }
-  .practice-start-btn,
-  .practice-stop-btn,
-  .practice-sec-btn {
-    min-width: 0;
-    width: 100%;
-    padding: 10px 6px;
-    font-size: 12.5px;
-    text-align: center;
-    justify-content: center;
-    white-space: nowrap;
-  }
+  /* Keep mobile transport bar flex layout from the touch-device rule above */
   .res-kpi-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;

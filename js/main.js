@@ -421,12 +421,13 @@ function syncTransportButtons() {
       : t("btnDockStart");
     btnDockStart.title = rankedBusy ? t("rankedLockedMsg") : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "Enter / A"));
   }
+  const playLocked = app.state === "COUNTIN" || app.state === "PLAY" || app.state === "CAL" || isRankedCountdown();
   if (btnNew) {
-    btnNew.disabled = guestInRoom || roomBusy || rankedBusy;
+    btnNew.disabled = guestInRoom || roomBusy || rankedBusy || playLocked;
     btnNew.title = rankedBusy ? t("rankedLockedMsg") : (roomBusy ? t("roomLockedPlaying") : (guestInRoom ? t("roomHostOnlyStart") : "n"));
   }
   if (btnDockNew) {
-    btnDockNew.disabled = guestInRoom || roomBusy || rankedBusy;
+    btnDockNew.disabled = guestInRoom || roomBusy || rankedBusy || playLocked;
   }
   const canStop = running && !roomBusy && !guestInRoom;
   const officialRankedActive = isOfficialRankedActiveNow();
