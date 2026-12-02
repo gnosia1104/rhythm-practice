@@ -32,8 +32,9 @@ import {
   loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
 } from "./editor.js?v=20261129zn";
 import {
-  hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, closeTour, nextTourStep, prevTourStep, initTour,
-} from "./tour.js?v=20261129ze";
+  hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
+  closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
+} from "./tour.js?v=20261202c";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";
@@ -276,6 +277,7 @@ function isPitchFreeActive() {
 
 async function startRun(demo = false, keepRushRound = false) {
   hideResultCard();
+  closeHelpPopover();
   if (document.activeElement && typeof document.activeElement.blur === "function") {
     document.activeElement.blur();
   }
@@ -1043,6 +1045,9 @@ function finalizeRun() {
   setResultCurriculumBadge(currRes);
   renderLog();
   showResultCard(false);
+  if (!rankedFinishRes && !isRoomActive()) {
+    window.setTimeout(() => maybeOpenContextTour("results"), 420);
+  }
   clearFadeOutClasses();
   scheduleCloudSavePush(1400);
 
@@ -1190,6 +1195,9 @@ function finalizeEndlessGameOver(stats) {
   setResultCurriculumBadge(null);
   renderLog();
   showResultCard(false);
+  if (!isRoomActive()) {
+    window.setTimeout(() => maybeOpenContextTour("results"), 420);
+  }
 
   const goText = isSd
     ? t("sdGameOver", bars, stats.bestBars, stats.isNewBest, stats.maxCombo, stats.peakBpm || app.bpm)
@@ -1624,6 +1632,7 @@ async function selectInputMode(mode) {
     }
     app.inputMode = deriveInputMode();
     updateMeta();
+    window.setTimeout(() => maybeOpenContextTour("audio_midi"), 320);
     return true;
   }
 
@@ -1639,6 +1648,7 @@ async function selectInputMode(mode) {
   if (app.audioOn && !prevAudio) {
     onAudioBarShown();
     await startAudioInput();
+    window.setTimeout(() => maybeOpenContextTour("audio_midi"), 380);
   } else if (!app.audioOn && prevAudio) {
     stopAudioInput();
     onAudioBarShown();
@@ -2693,7 +2703,31 @@ initEditor({
     if (app.pitchMode) applyPitchToCurrentPhrase(false);
   },
 });
-initTour({ stopRun, applyLanguage });
+initTour({
+  stopRun,
+  applyLanguage,
+  getTimingThresholds,
+  isBusy: () => {
+    if (isSettingsDrawerOpen()) return true;
+    if (isRoomActive() || isRoomPlaying()) return true;
+    if (isRankedLocked() || isOfficialRankedActiveNow() || rankedState.active) return true;
+    const aw = document.getElementById("audioWizard");
+    if (aw && !aw.classList.contains("hidden")) return true;
+    return false;
+  },
+});
+document.getElementById("btnPitchBeta")?.addEventListener("click", () => {
+  window.setTimeout(() => {
+    const pBar = document.getElementById("pitchBar");
+    if (pBar && !pBar.classList.contains("hidden")) maybeOpenContextTour("pitch");
+  }, 260);
+});
+document.getElementById("btnRanked")?.addEventListener("click", () => {
+  window.setTimeout(() => {
+    const rBar = document.getElementById("rankedBar");
+    if (rBar && !rBar.classList.contains("hidden")) maybeOpenContextTour("ranked");
+  }, 260);
+});
 
 // Boot
 if (location.protocol !== "file:" && location.href.endsWith("#") && !location.hash) {
@@ -3063,10 +3097,14 @@ initHomeUi({
       return false;
     }
     setSettingsDrawerOpen(false);
+    closeHelpPopover();
     stopRun();
     return true;
   },
-  onStartContinue: (activeLv) => enterContinuePractice(activeLv),
+  onStartContinue: (activeLv) => {
+    enterContinuePractice(activeLv);
+    window.setTimeout(() => maybeOpenContextTour("main"), 280);
+  },
   onStartDaily: () => {
     closePracticeOverlaysForModeSwitch();
     loadDailyChallenge(null, false);
@@ -3081,6 +3119,7 @@ initHomeUi({
     closePracticeOverlaysForModeSwitch();
     toggleRankedBar(true);
     syncToolsMenuBadge();
+    window.setTimeout(() => maybeOpenContextTour("ranked"), 300);
   },
   onStartRoom: () => {
     closePracticeOverlaysForModeSwitch();
@@ -3090,6 +3129,7 @@ initHomeUi({
   onStartFree: () => {
     closePracticeOverlaysForModeSwitch();
     syncToolsMenuBadge();
+    window.setTimeout(() => maybeOpenContextTour("main"), 280);
   },
   onStartPitch: () => {
     closePracticeOverlaysForModeSwitch();
@@ -3101,6 +3141,7 @@ initHomeUi({
       document.getElementById("btnPitchToggle")?.click();
     }
     syncToolsMenuBadge();
+    window.setTimeout(() => maybeOpenContextTour("pitch"), 300);
   },
   onStartEditor: () => {
     closePracticeOverlaysForModeSwitch();
@@ -3203,6 +3244,6 @@ hideResultCard();
 const startOnHome = shouldStartOnHome(arrivedViaSharedLink);
 setAppView(startOnHome ? "home" : "practice");
 requestAnimationFrame(frame);
-if (!startOnHome && !hasSeenTour() && !arrivedViaSharedLink) {
-  window.setTimeout(() => openTour(0), 260);
+if (!startOnHome && !arrivedViaSharedLink) {
+  window.setTimeout(() => maybeOpenContextTour("main"), 260);
 }

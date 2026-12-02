@@ -120,7 +120,7 @@ export const I18N = {
     btnTopGuide: "📖 가이드",
     gradingTourSteps: [
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "🎯 1. 어택 타이밍 판정 기호 (ms 오차)",
         body: "모든 음표는 정박과의 밀리초(ms) 차이로 채점됩니다. 40~75 BPM 기준 ±35ms 이내가 ★ TIGHT이며, BPM이 빨라질수록 판정 창도 음악적 간격에 맞춰 정밀하게 좁혀집니다. 기호에 마우스를 올리면 정확한 ms 오차가 보입니다.",
         chips: [
@@ -143,32 +143,32 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
+        target: "#btnSettingsDrawer",
         title: "🎯 3. 스타카토(•) & 고스트 노트(×) 특수 판정",
         body: "스타카토(•)는 표기 길이의 약 절반(50%)만큼만 유지한 뒤 깔끔히 끊어야 통과합니다(너무 짧으면 노랑, 절반 넘게 끌면 빨강). 고스트 노트(×)는 오디오에서 짧은 퍼커시브 뮤트 감쇠를 자동 판별하며, 키보드에선 F/D 키로 입력합니다.",
         chips: ["• 스타카토 ~50% 유지 후 컷", "× 고스트 퍼커시브 뮤트", "<kbd>F</kbd>/<kbd>D</kbd> 고스트 키"],
       },
       {
         target: "#resultsCard",
-        title: "🎯 4. 정밀 점수 & S+~C 랭크 기준",
-        body: "점수는 난이도·타이밍 정밀도·서스테인 기준으로 엄격하게 매겨져 글로벌 경쟁에 쓰이고, 랭크는 적중률 중심으로 넉넉하게 부여됩니다. 거의 다 쳤다면 기분 좋게 S/A 랭크를 받을 수 있어요!",
+        title: "🎯 4. 정밀 점수 & 등급 기준",
+        body: "점수는 난이도·타이밍 정밀도·서스테인 기준으로 엄격하게 매겨져 글로벌 경쟁에 쓰이고, 랭크는 적중률 중심으로 부여됩니다. 거의 다 쳤다면 기분 좋게 S/A 랭크를 받을 수 있어요!",
         chips: [
           "<strong style=\"color:#d97706\">S+</strong> 노미스·쉼표0·점수94%↑",
           "<strong style=\"color:var(--green)\">S</strong> 노미스 또는 적중90%↑·점수75%↑",
           "<strong style=\"color:#2563eb\">A</strong> 적중85%↑ (또는 80%↑·점수60%↑)",
-          "B 적중65%↑ · C 그 미만",
+          "B 적중65%↑ · C/D 그 미만",
         ],
       },
     ],
     guideTourSteps: [
       {
-        target: ".toolbar-transport",
+        target: ".practice-actions",
         title: "📖 1. 시작 · 정지 · 정답 듣기 · 새 악보",
         body: "▶ 시작을 누르면 1마디 카운트인 후 본 연주가 시작됩니다. 리듬이 헷갈릴 때는 ♪ 정답 듣기로 메트로놈에 맞춘 가이드 음을 먼저 들어보고, 중간에 멈춰도 같은 악보로 바로 재시도할 수 있습니다.",
         chips: ["<kbd>Enter</kbd>/<kbd>A</kbd> 시작·재시도", "<kbd>Esc</kbd> 즉시 정지", "<kbd>H</kbd> 정답 듣기", "<kbd>N</kbd> 새 악보"],
       },
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "📖 2. 메트로놈 LED & 판정 기호 읽는 법",
         body: "1박은 초록, 나머지 박은 노랑 LED가 깜빡입니다. 음표 타이밍과 쉼표 뮤트 여부가 악보 위에 즉시 채점되며, ±35ms 정박을 연속 적중하면 🔥 콤보가 쌓입니다.",
         chips: [
@@ -191,13 +191,13 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
-        title: "📖 4. 난이도 · 리듬 · 서바이벌 조합",
-        body: "Lv1 정박 기초부터 Lv6 16분음표 심화까지 5종 박자표(4/4·3/4·2/4·5/4·6/8)와 3연음·고스트·스타카토를 자유롭게 섞을 수 있습니다. 메트로놈 대신 🥁 드럼 비트를 켜거나, ♾️ 엔드리스 · 💀 서든데스(3미스)에 도전해 보세요.",
+        target: ".practice-header-center",
+        title: "📖 4. 난이도 · BPM & 고급 옵션",
+        body: "상단 헤더에서 Lv1~Lv6 난이도와 BPM을 즉시 바꾸고, ⚙️ 설정 → 🔧 고급 설정에서 5종 박자표·3연음·고스트·스타카토·🥁 드럼 비트·♾️ 엔드리스·💀 서든데스를 조합할 수 있습니다.",
         chips: ["Lv1~Lv6", "4/4·3/4·2/4·5/4·6/8", "🥁 드럼 비트", "♾️ 엔드리스", "💀 서든데스"],
       },
       {
-        target: "#inputGroup",
+        target: "#btnQuickInput",
         title: "📖 5. 실제 악기 · 오디오 인터페이스 연결 팁",
         body: "🎤 오디오를 처음 켜면 3단계 실시간 셋업 위저드가 권한·장치·바닥 노이즈·게인을 순서대로 안내합니다. macOS에서는 상단 주황 마이크 아이콘을 '표준 모드'로 두어야 저음 악기가 잘리지 않으며, 지연이 느껴지면 ⚙️ 설정 → ⏱ 보정을 실행하세요.",
         chips: ["🧭 3단계 오디오 셋업", "🔇 노이즈 자동 보정", "macOS 표준 모드", "⏱ 16박 지연 보정"],
@@ -209,15 +209,15 @@ export const I18N = {
         chips: ["타이밍 분포 차트", "기록 클릭 재도전", "🏆 글로벌 리더보드", "🖼️ PNG 자랑 카드"],
       },
       {
-        target: "#btnRanked",
+        target: "#btnSettingsDrawer",
         title: "📖 7. 랭크 매치 · 원소 등급표 & 일반 연습 전환",
-        body: "구리(Cu)~오스뮴(Os) 11개 금속 × 4단계(50 RP) → 최상위 👑 포켓 마스터(2,200+ RP)까지 총 45단계! 탭(KEY/PAD)과 악기(AUDIO/MIDI) 리그가 공정하게 분리됩니다. 랭크 창을 열어두면 Enter/A로 마우스 없이 연속 매칭되고, 창을 닫거나 🎵 일반 연습(또는 N)을 누르면 로그인을 유지한 채 언제든 일반 연습으로 전환됩니다.",
+        body: "구리(Cu)~오스뮴(Os) 11개 금속 × 4단계(50 RP) → 최상위 👑 포켓 마스터(2,200+ RP)까지 총 45단계! 탭(KEY/PAD)과 악기(AUDIO/MIDI) 리그가 공정하게 분리됩니다. 랭크 창을 열어두면 Enter/A로 마우스 없이 연속 매칭되고, 닫으면 언제든 일반 연습으로 전환됩니다.",
         chips: ["Cu→Os→👑 마스터 (45단계)", "⌨️ 탭 / 🎸 악기 듀얼 리그", "<kbd>Enter</kbd> 연속 매칭", "🎵 일반 연습 언제든 전환"],
       },
     ],
     shortcutTourSteps: [
       {
-        target: ".toolbar-transport",
+        target: ".practice-actions",
         title: "⌨️ 1. 핵심 연주 & 재생 단축키",
         body: "한글·일본어 입력(IME) 상태에서도 물리 키 위치로 그대로 동작합니다. 왼손으로 A(시작/재시도)·Esc(정지)를, 오른손으로 J/K(리듬 입력)·H(정답 듣기)·N(새 악보)을 누르면 마우스 없이 쾌적하게 연습할 수 있습니다.",
         chips: [
@@ -230,7 +230,7 @@ export const I18N = {
         ],
       },
       {
-        target: ".toolbar-chart-cfg",
+        target: ".practice-header-center",
         title: "⌨️ 2. 난이도 & 리듬 옵션 (Z · X · C)",
         body: "리듬 옵션 3종이 왼손 아랫줄 Z · X · C에 나란히 모여 있습니다. 위·아래 화살표(↑↓)로 난이도를, +/-로 BPM을 ±5씩 빠르게 조절하세요.",
         chips: [
@@ -244,7 +244,7 @@ export const I18N = {
         ],
       },
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "⌨️ 3. 화면 & 연습 옵션 (V · B · M · G)",
         body: "Z·X·C 바로 오른쪽 V·B·M 키로 입문 커서·박자표기·메트로놈을, G 키로 실시간 채점 ↔ 완료 후 채점(블라인드)을 즉시 전환할 수 있습니다.",
         chips: [
@@ -255,7 +255,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#inputGroup",
+        target: "#btnQuickInput",
         title: "⌨️ 4. 입력 모드 & 오디오 미세조정",
         body: "오른손 아랫줄( , . / )과 대괄호( [ ] )로 오디오 입력 모드, 임계값, 지연 보정을 마우스 없이 실시간으로 미세조정할 수 있습니다.",
         chips: [
@@ -265,7 +265,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnToolsMenu",
+        target: "#btnSettingsDrawer",
         title: "⌨️ 5. 음정 초견 건반과 0% 충돌 설계!",
         body: "모든 단축키를 아랫줄·가운뎃줄로 옮겨두었기 때문에, 윗줄 Q~P와 숫자 2·4·5·7·8·9는 🎼 음정 초견 피아노 건반(C = E키 기준 e4r5ty7u8i9op)으로 100% 충돌 없이 사용할 수 있습니다!",
         chips: [
@@ -277,55 +277,132 @@ export const I18N = {
     ],
     tourWelcomeChips: ["⌨️ 키보드 (Space/J/K)", "📱 모바일 터치 패드", "🎤 오디오 · MIDI 입력"],
     tourChoiceGoLearn: "📖 아니요, 처음이에요 — 오선보·음표 기초 페이지로 바로 이동 →",
-    tourChoiceKnowBasics: "✅ 네, 알고 있어요 — 연습 튜토리얼 계속하기",
+    tourChoiceKnowBasics: "✅ 네, 알고 있어요 — 핵심 조작 보기 (2단계)",
     tourSteps: [
       {
         target: null,
-        title: "🎼 Rhythm Sight-Reader에 오신 걸 환영합니다!",
-        body: "설치·로그인 없이 브라우저에서 바로 연습하는 무료 리듬 · 음정 초견 트레이너입니다. 30초 만에 핵심 기능을 한눈에 둘러볼까요? (언제든 📖 가이드 → 🧭 튜토리얼로 다시 볼 수 있어요.)",
-      },
-      {
-        target: null,
         kind: "basicsCheck",
-        title: "📖 오선보 · 음표 기초 지식이 있으신가요?",
-        body: "오선보·음자리표·4분음표·8분음표·쉼표 읽기가 처음이라면, 인터랙티브 기초 학습 페이지에서 소리를 들으며 3분 만에 익히고 돌아올 수 있습니다.",
+        title: "🎼 오선보 · 음표 기초 지식이 있으신가요?",
+        body: "Rhythm Sight-Reader에 오신 걸 환영합니다! 오선보·4분/8분음표·쉼표 읽기가 처음이라면 기초 페이지에서 소리를 들으며 3분 만에 익히고 돌아올 수 있습니다.",
       },
       {
         target: ".sheet-paper",
-        title: "🎼 악보를 읽고 바로 연주해 보세요",
-        body: "▶ 시작(Enter 또는 A)을 누르면 1마디 카운트인 후 연주가 시작됩니다. 음표에 맞춰 Space / J / K(누름 유지로 서스테인 채점 · 고스트 F/D · 패드 · MIDI · 실제 악기)를 연주하고, 쉼표는 조용히 넘기세요. ♪ 정답 듣기(H) · 새 악보(N)도 바로 쓸 수 있습니다.",
+        title: "▶ 시작하고 리듬에 맞춰 연주하세요",
+        body: "▶ 시작(Enter / A)을 누르면 1마디 카운트인 후 연주가 시작됩니다. 음표에 맞춰 Space / J / K(길게 누르면 서스테인 채점)나 악기·MIDI·터치 패드로 연주하고, 쉼표는 조용히 넘기세요. 헷갈리면 ♪ 정답 듣기(H)를 먼저 들어보세요!",
+        chips: ["<kbd>Enter</kbd>/<kbd>A</kbd> 시작", "<kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> 연주", "<kbd>H</kbd> 정답 듣기", "<kbd>N</kbd> 새 악보"],
       },
       {
-        target: ".status-strip",
-        title: "🟢 메트로놈 LED · 🔥 콤보 · 밀리초 채점",
-        body: "1박은 초록, 나머지 박은 노랑 LED가 깜빡입니다. ±35ms 이내는 초록(★ TIGHT)으로 연속 적중 시 🔥 콤보가 쌓입니다. 실전 감각을 키우려면 🔇 메트로놈 OFF나 채점: 완료후도 활용해 보세요!",
-      },
-      {
-        target: "#btnDiffMenu",
-        title: "🎚️ 6단계 난이도 · 리듬 옵션 · 서바이벌 모드",
-        body: "Lv1~Lv6과 5종 박자표에 3연음(Z)·고스트(X)·스타카토(C), 🥁 드럼 백킹 비트·🪵 타격음을 조합할 수 있습니다. 2줄 교차 ♾️ 엔드리스와 3미스 탈락 💀 서든데스(무료 · BETA)도 여기에서 켤 수 있어요!",
-      },
-      {
-        target: "#inputGroup",
-        title: "🎤 키보드 · 오디오 · MIDI · 터치 패드",
-        body: "⌨️ 키 · 🎤 오디오 · 🎹 MIDI · 👆 패드 중 원하는 입력 방식을 선택하세요(/ 키로 순환). 🎤 오디오를 선택하면 오디오 인터페이스나 마이크로 실제 악기 어택·서스테인·쉼표 뮤트까지 실시간 채점합니다.",
-      },
-      {
-        target: "#btnToolsMenu",
-        title: "⚙️ 설정 서랍 & 전용 통계 허브",
-        body: "우측 상단 ⚙️ 설정에서 박자·마디·🎼 음정 초견(30조성)·✏️ 커스텀 에디터·🧪 특수훈련·⏱ 싱크 보정·모드를 한 번에 조절할 수 있습니다. 🏆 글로벌 리더보드 · 📊 개인 연주 분석(1~4박·4마디·지구력·맞춤 약점 드릴) · 🏅 도전과제(24종)는 홈 하단과 ⚙️ 설정에서 전용 통계 페이지로 바로 열 수 있어요!",
-      },
-      {
-        target: "#btnRanked",
-        title: "🏆 랭크 매치 — 원소 티어 & 1:1 고스트 대결",
-        body: "구리(Cu)→오스뮴(Os)→👑 포켓 마스터(45단계)까지 실제 유저 리플레이와 1:1 대결! 비로그인 🧪 체험 모드도 가능하며 Google 로그인 시 공식 RP·닉네임(실명 비공개)이 서버에 저장됩니다. 랭크 창이 열려 있으면 Enter로 바로 매칭, 닫거나 N을 누르면 언제든 일반 연습!",
-      },
-      {
-        target: "#btnChallengeMenu",
-        title: "⚔️ 데일리 챌린지 & 실시간 방 대결",
-        body: "매일 같은 악보로 글로벌 TOP 20에 도전하는 🏆 데일리(4/4) / 🔥 데일리+(변박), 4자리 코드로 친구와 최대 10명까지 경쟁하는 ⚔️ 실시간 방 대결까지! 완주 후 🖼️ 이미지 자랑 카드로 기록을 공유해 보세요.",
+        target: ".practice-header",
+        title: "⚙️ 난이도 · BPM · 입력 방식은 상단에서",
+        body: "상단에서 난이도(Lv1~6)와 BPM을 바로 바꾸고, 우측 입력 칩(/ 키)이나 ⚙️ 설정에서 오디오 인터페이스·MIDI·음정 초견·특수훈련을 열 수 있습니다. 상세 기준은 각 패널의 ? 버튼에서 언제든 확인하세요!",
+        chips: ["Lv1~Lv6 · BPM", "🎤 오디오 · 🎹 MIDI", "⚙️ 설정 · ? 도움말"],
       },
     ],
+    ctxTourResults: [
+      {
+        target: "#resultsCard",
+        title: "📊 첫 완주 완료! 결과 읽는 법",
+        body: "상단 등급(S+~D)과 정확도·평균 오차(ms)·일관성(SD)을 확인하세요. 음수(−)는 박보다 빠름(러시), 양수(+)는 느림(드래그)을 뜻합니다. 자세한 판정 기호는 우측 ? 버튼을 눌러 언제든 볼 수 있습니다.",
+        chips: ["− 빠름(러시) / + 느림(드래그)", "SD 낮을수록 안정적", "? 채점 기준표"],
+      },
+      {
+        target: ".res-action-row",
+        title: "↻ 바로 다시 치기 & 다음 악보",
+        body: "방금 헷갈린 마디는 Enter(다시 치기)로 같은 악보를 복습하고, 감을 잡았으면 N(다음 악보)으로 새 초견 악보로 넘어가세요!",
+        chips: ["<kbd>Enter</kbd> 같은 악보 재도전", "<kbd>N</kbd> 새 악보", "🖼️ 이미지 자랑"],
+      },
+    ],
+    ctxTourPitch: [
+      {
+        target: "#pitchBar",
+        title: "🎼 음정 초견 모드에 오신 걸 환영해요!",
+        body: "음자리표(낮은음/높은음)·조표(30조성)·난이도를 고를 수 있습니다. 처음엔 ⏱ 자유템포(Free Tempo)를 켜면 박자 압박 없이 맞는 음을 칠 때마다 한 음씩 넘어가며 독보력을 빠르게 키울 수 있어요.",
+        chips: ["𝄢 낮은음 / 𝄞 높은음", "30개 조성 · 랜덤 조표", "⏱ 자유템포 추천"],
+      },
+      {
+        target: ".sheet-paper",
+        title: "🎹 건반 · MIDI · 실제 악기로 음정 입력",
+        body: "QWERTY 윗줄 피아노 건반(Q~P), USB MIDI, 또는 🎤 오디오(실물 베이스·기타)로 음을 연주하면 실시간으로 음정 일치 여부가 채점됩니다.",
+        chips: ["QWERTY 피아노 건반", "🎹 USB MIDI", "🎤 실물 악기 튜너 연동"],
+      },
+    ],
+    ctxTourAudioMidi: [
+      {
+        target: "#audioBar, #btnQuickInput",
+        title: "🎸 악기 입력 셋업 안내",
+        body: "🎤 오디오 모드에서는 🧭 셋업 가이드와 🔇 노이즈 보정으로 바닥 잡음을 먼저 맞추면 판정이 훨씬 정확해집니다. (MIDI 모드는 연결 즉시 초저지연 입력됩니다.) 각 슬라이더 설명은 ? 버튼을 눌러 확인하세요.",
+        chips: ["🧭 3단계 셋업", "🔇 노이즈 자동 보정", "? 오디오 도움말"],
+      },
+      {
+        target: ".sheet-paper",
+        title: "▬ 서스테인 & 쉼표 뮤트까지 채점!",
+        body: "어택 타이밍뿐 아니라 음을 충분히 유지했는지(초록 ▬), 쉼표에서 깔끔히 뮤트했는지(초록 ★)까지 실시간 채점합니다. 소리가 밀리면 ⚙️ 설정 → ⏱ 보정(16박)을 실행해 보세요.",
+        chips: ["▬ 서스테인 판정", "★ 쉼표 뮤트 채점", "⏱ 16박 지연 보정"],
+      },
+    ],
+    ctxTourRanked: [
+      {
+        target: "#rankedBar",
+        title: "🏆 1v1 랭크 매치 안내",
+        body: "탭(키보드·패드)과 악기(오디오·MIDI) 리그가 공정하게 분리되며, 구리(Cu)→오스뮴(Os)→👑 포켓 마스터(45단계)까지 승급합니다. 비로그인 🧪 체험 모드도 자유롭게 가능하며 Google 로그인 시 공식 RP가 저장됩니다.",
+        chips: ["⌨️ 탭 / 🎸 악기 분리 리그", "45단계 원소 티어", "? 티어·RP 기준"],
+      },
+      {
+        target: "#btnRankedMatch",
+        title: "⚔️ 5초 초견 후 자동 시작 & 연속 매칭",
+        body: "매치를 시작하면 실제 유저 고스트와 5초 초견 준비 후 자동 출발합니다. 끝난 뒤 랭크 바가 열려 있으면 Enter 키만으로 바로 다음 매치를 이어갈 수 있어요!",
+        chips: ["5초 초견 준비", "실제 유저 1v1 고스트", "<kbd>Enter</kbd> 연속 매칭"],
+      },
+    ],
+    helpPopovers: {
+      grading: {
+        title: "🎯 채점 기호 & 판정 기준",
+        items: [
+          "<strong style=\"color:var(--green)\">★ TIGHT</strong>: 정박 ±35ms 이내 적중 · 쉼표 깔끔히 통과",
+          "<strong style=\"color:var(--amber)\">− / +</strong>: ±80ms 이내 빠름(−) / 느림(+)",
+          "<strong style=\"color:var(--red)\">&lt; / &gt; · ×</strong>: &gt;80ms 크게 벗어남 · 미스 또는 쉼표 침범",
+          "<strong>서스테인 바</strong>: <strong style=\"color:var(--green)\">▬ 양호</strong> / <strong style=\"color:var(--amber)\">▬ 짧음(&lt;62%)</strong> / <strong style=\"color:var(--red)\">▬ 쉼표 침범</strong>",
+          "<strong>스타카토(•)</strong>: 표기 길이의 ~50% 유지 후 컷 · <strong>고스트(×)</strong>: 퍼커시브 뮤트(<kbd>F</kbd>/<kbd>D</kbd>)",
+        ],
+        cta: "🎯 상세 판정 투어 →",
+        tourMode: "grading",
+      },
+      audio: {
+        title: "🎤 오디오 패널 설정 도움말",
+        items: [
+          "<strong>🔇 노이즈 보정</strong>: 연주하지 않은 상태에서 0.6초간 바닥 잡음을 측정해 임계값을 자동 설정합니다.",
+          "<strong>게인 (Gain)</strong>: 입력 신호 증폭 배율. 소리가 너무 작으면 올리고, 붉게 찌그러지면 내리세요.",
+          "<strong>임계값 (Threshold)</strong>: 빨간 세로선. 이 선을 넘는 순간을 음표 어택으로 인식합니다(파란선은 서스테인 유지선).",
+          "<strong>지연보정 (Latency)</strong>: 오디오 인터페이스·블루투스 입력이 일정하게 늦게 찍히면 ms를 올리거나 ⏱ 16박 보정을 쓰세요.",
+          "<strong>macOS 팁</strong>: 메뉴바 주황 마이크 아이콘을 <strong>표준 모드</strong>로 두어야 저음 베이스가 잘리지 않습니다.",
+        ],
+        cta: "📖 오디오 가이드 보기 →",
+        tourMode: "guide",
+      },
+      ranked: {
+        title: "🏆 랭크 리그 · 티어 & RP 기준",
+        items: [
+          "<strong>듀얼 리그</strong>: ⌨️ 탭(KEY/PAD)과 🎸 악기(AUDIO/MIDI) 리그의 RP와 티어가 별도 집계됩니다.",
+          "<strong>45단계 원소 티어</strong>: 구리(Cu)→오스뮴(Os) 11개 금속 × 4단계(단계당 50 RP) → 2,200+ RP 👑 포켓 마스터.",
+          "<strong>RP 산정</strong>: 상대 고스트와의 점수 차·정확도·연승 보너스에 따라 승리 시 RP 상승, 패배 시 소폭 하락합니다.",
+          "<strong>체험 vs 공식</strong>: 비로그인은 🧪 체험 모드(RP 미저장), Google 로그인 시 공식 RP가 클라우드에 저장됩니다.",
+        ],
+        cta: "📖 랭크 가이드 보기 →",
+        tourMode: "guide",
+      },
+      shortcuts: {
+        title: "⌨️ 키보드 단축키 요약",
+        items: [
+          "<strong>연주</strong>: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> 리듬(누름 유지=서스테인) · <kbd>F</kbd>/<kbd>D</kbd> 고스트",
+          "<strong>재생</strong>: <kbd>Enter</kbd>/<kbd>A</kbd> 시작·재시도 · <kbd>Esc</kbd> 정지 · <kbd>N</kbd> 새 악보 · <kbd>H</kbd> 정답 듣기",
+          "<strong>악보</strong>: <kbd>↑</kbd><kbd>↓</kbd> 난이도 · <kbd>+</kbd><kbd>−</kbd> BPM ±5 · <kbd>S</kbd> 박자 · <kbd>L</kbd> 마디",
+          "<strong>옵션</strong>: <kbd>Z</kbd> 3연음 · <kbd>X</kbd> 고스트 · <kbd>C</kbd> 스타카토 · <kbd>V</kbd> 커서 · <kbd>B</kbd> 박자표기 · <kbd>M</kbd> 메트로놈 · <kbd>G</kbd> 채점시점",
+          "<strong>입력</strong>: <kbd>/</kbd> 입력 전환 · <kbd>[</kbd><kbd>]</kbd> 오디오 임계값 · <kbd>,</kbd><kbd>.</kbd> 지연 ±5ms · <kbd>Q</kbd>~<kbd>P</kbd> 음정 건반",
+        ],
+        cta: "⌨️ 단축키 투어 →",
+        tourMode: "shortcuts",
+      },
+    },
     btnDaily: "🏆 데일리",
     btnDailyPlus: "🔥 데일리+",
     btnEndless: "♾️ 엔드리스",
@@ -960,7 +1037,7 @@ export const I18N = {
     btnTopGuide: "📖 Guide",
     gradingTourSteps: [
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "🎯 1. Attack Timing Symbols (ms Error)",
         body: "Every note is graded by millisecond offset from the beat. At 40–75 BPM, ±35ms scores ★ TIGHT, and windows tighten musically at faster tempos. Hover any mark on the sheet to inspect exact ms error.",
         chips: [
@@ -983,32 +1060,32 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
+        target: "#btnSettingsDrawer",
         title: "🎯 3. Staccato (•) & Ghost Note (×) Rules",
         body: "Staccato (•) grades holding ~50% of written duration then muting cleanly (amber if too dead/short, red if held too long). Ghost Notes (×) detect fast percussive decay in Audio mode or F/D mute keys in Key mode.",
         chips: ["• Staccato ~50% cut", "× Ghost percussive mute", "<kbd>F</kbd>/<kbd>D</kbd> Ghost keys"],
       },
       {
         target: "#resultsCard",
-        title: "🎯 4. Precision Score & S+–C Rank Rules",
+        title: "🎯 4. Precision Score & Rank Rules",
         body: "Points stay strict by timing precision, difficulty, and sustain for competitive leaderboards, while Ranks are accuracy-led and encouraging so hitting almost every note feels rewarding!",
         chips: [
           "<strong style=\"color:#d97706\">S+</strong> No Miss·0 Rest Err·≥94% Score",
           "<strong style=\"color:var(--green)\">S</strong> No Miss or ≥90% Hit·≥75% Score",
           "<strong style=\"color:#2563eb\">A</strong> ≥85% Hit (or ≥80%·≥60% Score)",
-          "B ≥65% Hit · C Below",
+          "B ≥65% Hit · C/D Below",
         ],
       },
     ],
     guideTourSteps: [
       {
-        target: ".toolbar-transport",
+        target: ".practice-actions",
         title: "📖 1. Start, Stop, Demo & New Score",
         body: "Press ▶ Start for a 1-bar count-in before playing. Unsure how a rhythm sounds? Hit ♪ Play Demo to hear the exact groove with the metronome, and stop/retry the same sheet anytime.",
         chips: ["<kbd>Enter</kbd>/<kbd>A</kbd> Start·Retry", "<kbd>Esc</kbd> Stop", "<kbd>H</kbd> Play Demo", "<kbd>N</kbd> New Score"],
       },
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "📖 2. Metronome LED & Grading Symbols",
         body: "Beat 1 flashes green; other beats flash amber. Every note attack and rest mute is graded on the sheet, and consecutive ±35ms tight hits build live 🔥 combos.",
         chips: [
@@ -1031,13 +1108,13 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
-        title: "📖 4. Levels, Rhythm Options & Survival",
-        body: "Combine Lv1–Lv6 and 5 meters (4/4·3/4·2/4·5/4·6/8) with Triplets, Ghost Notes, and Staccato. Swap the click for 🥁 Drum Beat or test your stamina in ♾️ Endless and 💀 Sudden Death (3 misses).",
+        target: ".practice-header-center",
+        title: "📖 4. Levels, BPM & Advanced Options",
+        body: "Change Lv1–Lv6 and BPM right in the top bar, or open ⚙️ Settings → 🔧 Advanced Options for 5 meters, Triplets, Ghost Notes, Staccato, 🥁 Drum Beat, ♾️ Endless, and 💀 Sudden Death.",
         chips: ["Lv1–Lv6", "4/4·3/4·2/4·5/4·6/8", "🥁 Drum Beat", "♾️ Endless", "💀 Sudden Death"],
       },
       {
-        target: "#inputGroup",
+        target: "#btnQuickInput",
         title: "📖 5. Instrument & Audio Interface Setup",
         body: "Turning on 🎤 Audio for the first time launches our live 3-step Setup Wizard (Permission/Device → Noise Floor → Gain Pluck Check). On macOS, set the orange Mic Mode to Standard so bass notes aren't filtered out.",
         chips: ["🧭 3-Step Setup Wizard", "🔇 Auto Noise Cal", "macOS Standard Mode", "⏱ 16-Beat Sync Cal"],
@@ -1049,15 +1126,15 @@ export const I18N = {
         chips: ["Timing Distribution", "Click Log to Replay", "🏆 Global Leaderboard", "🖼️ PNG Share Card"],
       },
       {
-        target: "#btnRanked",
+        target: "#btnSettingsDrawer",
         title: "📖 7. Ranked Match Ladder & Practice Switching",
-        body: "Climb 11 periodic-table metals (Cu → Os, 4 divisions × 50 RP each) up to 👑 Pocket Master (2,200+ RP) in separate Tap (KEY/PAD) and Instrument (AUDIO/MIDI) leagues. While the Ranked panel is open, press Enter/A to start matches hands-free; close it or click 🎵 Normal Practice (or N) anytime to practice unrated while staying signed in.",
+        body: "Climb 11 periodic-table metals (Cu → Os, 4 divisions × 50 RP each) up to 👑 Pocket Master (2,200+ RP) in separate Tap (KEY/PAD) and Instrument (AUDIO/MIDI) leagues. Press Enter/A while Ranked is open to rematch hands-free, or close it anytime for normal practice.",
         chips: ["Cu→Os→👑 Master (45 steps)", "⌨️ Tap / 🎸 Inst Leagues", "<kbd>Enter</kbd> Hands-Free Start", "🎵 Normal Practice Anytime"],
       },
     ],
     shortcutTourSteps: [
       {
-        target: ".toolbar-transport",
+        target: ".practice-actions",
         title: "⌨️ 1. Core Play & Transport Keys",
         body: "All shortcuts use physical key codes so they work under any IME. Keep your left hand on A (Start/Retry) & Esc (Stop), and your right hand on J/K (Tap), H (Hear Demo), and N (New Score).",
         chips: [
@@ -1070,7 +1147,7 @@ export const I18N = {
         ],
       },
       {
-        target: ".toolbar-chart-cfg",
+        target: ".practice-header-center",
         title: "⌨️ 2. Levels & Rhythm Toggles (Z · X · C)",
         body: "The 3 rhythm toggles sit together on Z · X · C. Adjust levels with ↑/↓, cycle meter/bars with S/L, and step BPM ±5 with +/−.",
         chips: [
@@ -1084,7 +1161,7 @@ export const I18N = {
         ],
       },
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "⌨️ 3. Display & Practice Modes (V · B · M · G)",
         body: "Toggle the visual guide cursor (V), beat numbers (B), metronome audio (M), and live vs. end-only blind grading (G) without touching the mouse.",
         chips: [
@@ -1095,7 +1172,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#inputGroup",
+        target: "#btnQuickInput",
         title: "⌨️ 4. Input Switching & Audio Fine-Tuning",
         body: "Cycle input modes with / and dial in audio onset threshold ([ / ]) or latency offset (, / .) on the fly.",
         chips: [
@@ -1105,7 +1182,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnToolsMenu",
+        target: "#btnSettingsDrawer",
         title: "⌨️ 5. Zero-Overlap Pitch Piano Row!",
         body: "Because every shortcut lives off the QWERTY row, Q–P and 2·4·5·7·8·9 are 100% dedicated to the 🎼 Pitch Sight-Reading piano (e4r5ty7u8i9op) with zero accidental triggers!",
         chips: [
@@ -1117,55 +1194,132 @@ export const I18N = {
     ],
     tourWelcomeChips: ["⌨️ Keyboard (Space/J/K)", "📱 Mobile Touch Pads", "🎤 Audio & MIDI Input"],
     tourChoiceGoLearn: "📖 I'm new — Take me to Staff & Note Basics →",
-    tourChoiceKnowBasics: "✅ Yes, I know the basics — Continue tour",
+    tourChoiceKnowBasics: "✅ Yes, I know the basics — Quick 2-step controls",
     tourSteps: [
       {
         target: null,
-        title: "🎼 Welcome to Rhythm Sight-Reader!",
-        body: "A free browser-based rhythm & pitch sight-reading trainer with zero install or sign-up. Take a quick 30-second tour of the core features! (Replay anytime via 📖 Guide → 🧭 Tour.)",
-      },
-      {
-        target: null,
         kind: "basicsCheck",
-        title: "📖 Do you know Staff & Note Basics?",
-        body: "If reading the musical staff, clefs, quarter/eighth notes, or rests is new to you, jump straight to our interactive 3-minute Basics guide with audio playback first!",
+        title: "🎼 Do you know Staff & Note Basics?",
+        body: "Welcome to Rhythm Sight-Reader! If reading the staff, quarter/eighth notes, or rests is new to you, try our interactive 3-minute Basics guide with audio playback first.",
       },
       {
         target: ".sheet-paper",
-        title: "🎼 Read & Play Right Away",
-        body: "Press ▶ Start (Enter or A) for a 1-bar count-in, then play Space / J / K (hold for sustain · Ghost F/D, mobile pads, MIDI, or real instrument) on notes while staying silent on rests. Hit ♪ Demo (H) or New Score (N) anytime.",
+        title: "▶ Start & Play Along With the Sheet",
+        body: "Press ▶ Start (Enter or A) for a 1-bar count-in, then play Space / J / K (hold to grade sustain), touch pads, MIDI, or a real instrument while staying silent on rests. Hit ♪ Demo (H) anytime to hear the groove!",
+        chips: ["<kbd>Enter</kbd>/<kbd>A</kbd> Start", "<kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> Play", "<kbd>H</kbd> Demo", "<kbd>N</kbd> New"],
       },
       {
-        target: ".status-strip",
-        title: "🟢 Metronome LED, 🔥 Combos & Millisecond Grading",
-        body: "Beat 1 flashes green; other beats flash amber. Hits within ±35ms score green (★ TIGHT) and build live 🔥 combos! Try 🔇 Metronome OFF or Grade: End for a pure sight-reading test.",
-      },
-      {
-        target: "#btnDiffMenu",
-        title: "🎚️ Levels, Rhythm Options & Survival Modes",
-        body: "Mix Lv1–Lv6 and 5 meters with Triplets (Z), Ghost Notes (X), Staccato (C), 🥁 Drum Backing Beat, and 🪵 Hit SFX. You can also toggle 2-line ♾️ Endless and 3-miss 💀 Sudden Death (Free · BETA) right here!",
-      },
-      {
-        target: "#inputGroup",
-        title: "🎤 Keyboard, Audio, MIDI & Touch Pads",
-        body: "Choose between ⌨️ Key · 🎤 Audio · 🎹 MIDI · 👆 Pad (or press / to cycle). Select 🎤 Audio to grade real instrument attacks, sustain length, and rest mutes via your audio interface or mic.",
-      },
-      {
-        target: "#btnToolsMenu",
-        title: "⚙️ Settings Drawer & Dedicated Stats Hub",
-        body: "Open ⚙️ Settings for meters, bars, 🎼 Pitch Sight-Reading (all 30 keys), ✏️ Custom Editor, 🧪 Special Drills, ⏱ Sync Cal, and modes. Access 🏆 Global Leaderboards, 📊 Personal Analytics (beats 1–4, 4-bar focus, endurance & weighted weakness drills), and 🏅 24 Achievements on the dedicated Stats page from Home or ⚙️ Settings.",
-      },
-      {
-        target: "#btnRanked",
-        title: "🏆 Ranked Match — Periodic-Table Tiers & 1v1 Ghosts",
-        body: "Battle real player replays across 45 steps (Cu → Os → 👑 Pocket Master)! Try 🧪 Guest Trial anytime, or sign in with Google for official server-saved RP & custom handle (real name stays private). Press Enter while the Ranked bar is open for hands-free matches, or close / press N for normal practice.",
-      },
-      {
-        target: "#btnChallengeMenu",
-        title: "⚔️ Daily Challenges & Live Room Battles",
-        body: "Compete for Global Top 20 in 🏆 Daily (4/4) & 🔥 Daily+ (odd meters), or race up to 10 friends in real time with a 4-letter code in ⚔️ Room Battle! Share your S+–C rank with a downloadable 🖼️ Share Card PNG.",
+        target: ".practice-header",
+        title: "⚙️ Level, BPM & Input Modes Up Top",
+        body: "Switch Lv1–Lv6 and BPM in the header, or open the Input chip (/ key) and ⚙️ Settings for Audio Interface, MIDI, Pitch Sight-Reading, and Drills. Click any small ? button anytime for quick reference tables!",
+        chips: ["Lv1–Lv6 · BPM", "🎤 Audio · 🎹 MIDI", "⚙️ Settings · ? Help"],
       },
     ],
+    ctxTourResults: [
+      {
+        target: "#resultsCard",
+        title: "📊 First Run Complete! Reading Your Results",
+        body: "Check your Grade (S+–D), Accuracy, Mean Offset (ms), and Consistency (SD). Negative (−) means rushing early; positive (+) means dragging late. Tap the ? button here anytime for full grading rules.",
+        chips: ["− Early (Rush) / + Late (Drag)", "Lower SD = tighter pocket", "? Grading Table"],
+      },
+      {
+        target: ".res-action-row",
+        title: "↻ Instant Retry & Next Score Loop",
+        body: "Press Enter (Retry) to nail any tricky bar on the same sheet, or hit N (Next Score) to keep sight-reading fresh phrases!",
+        chips: ["<kbd>Enter</kbd> Retry Same Sheet", "<kbd>N</kbd> New Score", "🖼️ Share Card"],
+      },
+    ],
+    ctxTourPitch: [
+      {
+        target: "#pitchBar",
+        title: "🎼 Welcome to Pitch Sight-Reading!",
+        body: "Pick Bass or Treble clef, any of 30 keys, and difficulty. Enable ⏱ Free Tempo at first to advance one note at a time with zero tempo pressure while building note-reading fluency.",
+        chips: ["𝄢 Bass / 𝄞 Treble", "All 30 Keys · Random", "⏱ Try Free Tempo"],
+      },
+      {
+        target: ".sheet-paper",
+        title: "🎹 Play Notes via Keyboard, MIDI, or Instrument",
+        body: "Use the top-row QWERTY piano (Q–P), a USB MIDI controller, or 🎤 Audio (real bass/guitar) to get instant pitch-accuracy grading on the staff.",
+        chips: ["QWERTY Piano Row", "🎹 USB MIDI", "🎤 Live Instrument Tuner"],
+      },
+    ],
+    ctxTourAudioMidi: [
+      {
+        target: "#audioBar, #btnQuickInput",
+        title: "🎸 Real Instrument & MIDI Setup",
+        body: "In 🎤 Audio mode, run 🧭 Setup Guide or 🔇 Noise Cal first so room noise never misfires triggers. (MIDI connects automatically with ~1ms latency.) Click the ? icon for Gain, Threshold, and Latency tips.",
+        chips: ["🧭 3-Step Setup", "🔇 Auto Noise Cal", "? Audio Help"],
+      },
+      {
+        target: ".sheet-paper",
+        title: "▬ Sustain & Rest-Mute Grading Active!",
+        body: "We grade both your attack timing and how cleanly you hold notes (green ▬) and mute rests (green ★). If timing feels offset, open ⚙️ Settings → ⏱ Sync (16-beat calibration).",
+        chips: ["▬ Sustain Bars", "★ Rest Mute Check", "⏱ 16-Beat Sync Cal"],
+      },
+    ],
+    ctxTourRanked: [
+      {
+        target: "#rankedBar",
+        title: "🏆 Welcome to 1v1 Ranked Match!",
+        body: "Tap (Key/Pad) and Instrument (Audio/MIDI) leagues are tracked separately across 45 steps (Copper Cu → Osmium Os → 👑 Pocket Master). Play 🧪 Guest Trial anytime, or sign in with Google to save official RP.",
+        chips: ["⌨️ Tap / 🎸 Inst Leagues", "45 Element Tiers", "? Tier & RP Rules"],
+      },
+      {
+        target: "#btnRankedMatch",
+        title: "⚔️ 5s Sight-Read Countdown & Quick Rematch",
+        body: "Each match pairs you with a real player's ghost replay after a 5-second sight-reading preview. Keep the Ranked bar open and press Enter to queue the next match hands-free!",
+        chips: ["5s Preview", "Real 1v1 Ghost", "<kbd>Enter</kbd> Quick Rematch"],
+      },
+    ],
+    helpPopovers: {
+      grading: {
+        title: "🎯 Grading Symbols & Rules",
+        items: [
+          "<strong style=\"color:var(--green)\">★ TIGHT</strong>: Within ±35ms of the beat · Clean silent rest",
+          "<strong style=\"color:var(--amber)\">− / +</strong>: Early (−) or Late (+) within ±80ms",
+          "<strong style=\"color:var(--red)\">&lt; / &gt; · ×</strong>: Beyond 80ms · Missed note or rest violation",
+          "<strong>Sustain Bar</strong>: <strong style=\"color:var(--green)\">▬ OK</strong> / <strong style=\"color:var(--amber)\">▬ Short (&lt;62%)</strong> / <strong style=\"color:var(--red)\">▬ Rest Bleed</strong>",
+          "<strong>Staccato (•)</strong>: Hold ~50% then cut · <strong>Ghost (×)</strong>: Percussive mute (<kbd>F</kbd>/<kbd>D</kbd>)",
+        ],
+        cta: "🎯 Full Grading Tour →",
+        tourMode: "grading",
+      },
+      audio: {
+        title: "🎤 Audio Panel Help",
+        items: [
+          "<strong>🔇 Noise Cal</strong>: Samples 0.6s of silence to set your attack threshold automatically.",
+          "<strong>Gain</strong>: Boosts quiet DI/mic signals; lower if the meter clips constantly.",
+          "<strong>Threshold</strong>: Red marker — signal peaks crossing it trigger note attacks (blue line = sustain floor).",
+          "<strong>Latency</strong>: Compensates for interface/Bluetooth delay; raise ms or run ⏱ 16-beat Sync Cal.",
+          "<strong>macOS Tip</strong>: Keep the orange menu-bar Mic Mode on <strong>Standard</strong> so low bass notes aren't filtered out.",
+        ],
+        cta: "📖 Audio Guide →",
+        tourMode: "guide",
+      },
+      ranked: {
+        title: "🏆 Ranked Leagues, Tiers & RP",
+        items: [
+          "<strong>Dual Leagues</strong>: ⌨️ Tap (KEY/PAD) and 🎸 Instrument (AUDIO/MIDI) keep separate RP & ranks.",
+          "<strong>45 Element Steps</strong>: Copper (Cu) → Osmium (Os) across 11 metals × 4 divs (50 RP each) → 2,200+ RP 👑 Pocket Master.",
+          "<strong>RP Gain/Loss</strong>: Based on score margin vs. ghost opponent, accuracy, and win streaks.",
+          "<strong>Trial vs Official</strong>: Guests play 🧪 Trial (unrated); Google sign-in saves official RP to the cloud.",
+        ],
+        cta: "📖 Ranked Guide →",
+        tourMode: "guide",
+      },
+      shortcuts: {
+        title: "⌨️ Keyboard Shortcuts",
+        items: [
+          "<strong>Play</strong>: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> Tap (hold = sustain) · <kbd>F</kbd>/<kbd>D</kbd> Ghost",
+          "<strong>Transport</strong>: <kbd>Enter</kbd>/<kbd>A</kbd> Start·Retry · <kbd>Esc</kbd> Stop · <kbd>N</kbd> New · <kbd>H</kbd> Demo",
+          "<strong>Chart</strong>: <kbd>↑</kbd><kbd>↓</kbd> Level · <kbd>+</kbd><kbd>−</kbd> BPM ±5 · <kbd>S</kbd> Meter · <kbd>L</kbd> Bars",
+          "<strong>Toggles</strong>: <kbd>Z</kbd> Triplets · <kbd>X</kbd> Ghost · <kbd>C</kbd> Staccato · <kbd>V</kbd> Cursor · <kbd>B</kbd> Beats · <kbd>M</kbd> Click · <kbd>G</kbd> Grade Mode",
+          "<strong>Input</strong>: <kbd>/</kbd> Cycle Input · <kbd>[</kbd><kbd>]</kbd> Thresh · <kbd>,</kbd><kbd>.</kbd> Latency · <kbd>Q</kbd>–<kbd>P</kbd> Pitch Piano",
+        ],
+        cta: "⌨️ Shortcut Tour →",
+        tourMode: "shortcuts",
+      },
+    },
     btnDaily: "🏆 Daily",
     btnDailyPlus: "🔥 Daily+",
     btnEndless: "♾️ Endless",
@@ -1800,7 +1954,7 @@ export const I18N = {
     btnTopGuide: "📖 ガイド",
     gradingTourSteps: [
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "🎯 1. アタック判定記号（ms誤差）",
         body: "すべての音符はジャスト拍とのミリ秒(ms)誤差で採点されます。40〜75 BPM基準で±35ms以内が ★ TIGHT、速いBPMでは音楽的間隔に合わせて判定窓も精密になります。記号にカーソルを合わせると正確なms誤差が見えます。",
         chips: [
@@ -1823,32 +1977,32 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
+        target: "#btnSettingsDrawer",
         title: "🎯 3. スタッカート(•)＆ゴースト(×)の特殊判定",
         body: "スタッカート(•)は音価の約半分（50%）だけ伸ばして綺麗に切る必要があります（短すぎは黄、長すぎは赤）。ゴースト(×)は音声でパーカッシブなミュート減衰を自動判別し、キーではF/Dで入力します。",
         chips: ["• スタッカート約50%カット", "× ゴーストミュート", "<kbd>F</kbd>/<kbd>D</kbd> ゴーストキー"],
       },
       {
         target: "#resultsCard",
-        title: "🎯 4. 精密スコア＆S+〜Cランク基準",
-        body: "スコアは難易度・タイミング精度・サステインで厳密に採点されランキング競争に使われ、ランクは的中率中心で優しく判定されます。しっかり弾き切れば気持ちよくS・Aランクが取れます！",
+        title: "🎯 4. 精密スコア＆ランク基準",
+        body: "スコアは難易度・タイミング精度・サステインで厳密に採点されランキング競争に使われ、ランクは的中率中心で判定されます。しっかり弾き切れば気持ちよくS・Aランクが取れます！",
         chips: [
           "<strong style=\"color:#d97706\">S+</strong> ノーミス·休符0·スコア94%↑",
           "<strong style=\"color:var(--green)\">S</strong> ノーミス または 的中90%↑·スコア75%↑",
           "<strong style=\"color:#2563eb\">A</strong> 的中85%↑ (または 80%↑·スコア60%↑)",
-          "B 的中65%↑ · C それ未満",
+          "B 的中65%↑ · C/D それ未満",
         ],
       },
     ],
     guideTourSteps: [
       {
-        target: ".toolbar-transport",
+        target: ".practice-actions",
         title: "📖 1. 開始 · 停止 · お手本 · 新しい譜面",
         body: "▶ 開始を押すと1小節カウントイン後に演奏が始まります。リズムが分からない時は ♪ お手本再生でメトロノーム付きのガイド音を確認でき、途中で止めても同じ譜面で再挑戦できます。",
         chips: ["<kbd>Enter</kbd>/<kbd>A</kbd> 開始·再挑戦", "<kbd>Esc</kbd> 停止", "<kbd>H</kbd> お手本", "<kbd>N</kbd> 新しい譜面"],
       },
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "📖 2. メトロノームLED＆判定記号の見方",
         body: "1拍目は緑、他の拍は黄色LEDが光ります。音符のタイミングと休符ミュートが楽譜上に採点され、±35msジャストを連続で出すと 🔥 コンボが伸びます。",
         chips: [
@@ -1871,13 +2025,13 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
-        title: "📖 4. 難易度 · リズム設定 · サバイバル",
-        body: "Lv1〜Lv6と5拍子(4/4·3/4·2/4·5/4·6/8)に3連符・ゴースト・スタッカートを自由に組み合わせ可能。🥁 ドラムビートや ♾️ エンドレス・💀 サドンデス(3ミス)もここから切替できます。",
+        target: ".practice-header-center",
+        title: "📖 4. 難易度 · BPM・詳細設定",
+        body: "上部ヘッダーでLv1〜Lv6とBPMをすぐ変更でき、⚙️ 設定 → 🔧 詳細設定から5拍子・3連符・ゴースト・スタッカート・🥁 ドラムビート・♾️ エンドレス・💀 サドンデスを組み合わせられます。",
         chips: ["Lv1〜Lv6", "4/4·3/4·2/4·5/4·6/8", "🥁 ドラムビート", "♾️ エンドレス", "💀 サドンデス"],
       },
       {
-        target: "#inputGroup",
+        target: "#btnQuickInput",
         title: "📖 5. 楽器 · オーディオI/F接続のコツ",
         body: "初めて 🎤 音声をオンにすると3ステップ簡単セットアップが自動で開き、マイク権限・機器・フロアノイズ・ゲインを順に案内します。macOSはメニューバーのオレンジマイクを「標準」に設定してください。",
         chips: ["🧭 3ステップ案内", "🔇 ノイズ自動補正", "macOS 標準モード", "⏱ 16拍遅延補正"],
@@ -1889,15 +2043,15 @@ export const I18N = {
         chips: ["タイミング分布", "履歴クリック再挑戦", "🏆 グローバルランキング", "🖼️ 画像カード共有"],
       },
       {
-        target: "#btnRanked",
+        target: "#btnSettingsDrawer",
         title: "📖 7. ランクマッチ等級表＆通常練習への切替",
-        body: "銅(Cu)〜オスミウム(Os)の11元素×4段階(50 RP)→最高位 👑 ポケットマスター(2,200+ RP)の計45段階！タップ(KEY/PAD)と楽器(AUDIO/MIDI)で別集計されます。ランク画面を開いていれば Enter/A で連続マッチでき、閉じる(✕)か 🎵 通常練習（またはN）でログインしたままいつでも通常練習に戻れます。",
+        body: "銅(Cu)〜オスミウム(Os)の11元素×4段階(50 RP)→最高位 👑 ポケットマスター(2,200+ RP)の計45段階！タップ(KEY/PAD)と楽器(AUDIO/MIDI)で別集計されます。ランク画面を開いていれば Enter/A で連続マッチでき、閉じればいつでも通常練習に戻れます。",
         chips: ["Cu→Os→👑 マスター (45段階)", "⌨️ タップ / 🎸 楽器別集計", "<kbd>Enter</kbd> 連続マッチ", "🎵 いつでも通常練習"],
       },
     ],
     shortcutTourSteps: [
       {
-        target: ".toolbar-transport",
+        target: ".practice-actions",
         title: "⌨️ 1. 基本演奏＆再生ショートカット",
         body: "日本語IMEオンでも物理キー位置でそのまま動作します。左手でA（開始）・Esc（停止）、右手でJ/K（入力）・H（お手本）・N（新規譜面）を素早く操作できます。",
         chips: [
@@ -1910,7 +2064,7 @@ export const I18N = {
         ],
       },
       {
-        target: ".toolbar-chart-cfg",
+        target: ".practice-header-center",
         title: "⌨️ 2. 難易度＆リズム設定 (Z · X · C)",
         body: "3種のリズム切替が左下 Z · X · C にまとまっています。↑↓で難易度、S/Lで拍子・小節数、+/−でBPMを±5ずつ調整できます。",
         chips: [
@@ -1924,7 +2078,7 @@ export const I18N = {
         ],
       },
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "⌨️ 3. 表示＆練習モード (V · B · M · G)",
         body: "入門カーソル(V)・拍番号(B)・メトロノーム(M)・採点タイミング即時/終了後(G)をワンキーで切替できます。",
         chips: [
@@ -1935,7 +2089,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#inputGroup",
+        target: "#btnQuickInput",
         title: "⌨️ 4. 入力切替＆オーディオ微調整",
         body: "/ キーで入力モードを切替でき、[ ] でしきい値±2%、, . で遅延補正±5msを演奏前後すぐ調整できます。",
         chips: [
@@ -1945,7 +2099,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnToolsMenu",
+        target: "#btnSettingsDrawer",
         title: "⌨️ 5. 音程初見ピアノと衝突0%設計！",
         body: "全ショートカットをQWERTY段から外したため、Q〜Pと2・4・5・7・8・9は 🎼 音程初見ピアノ鍵盤（e4r5ty7u8i9op）専用として誤爆0%で使えます！",
         chips: [
@@ -1957,55 +2111,132 @@ export const I18N = {
     ],
     tourWelcomeChips: ["⌨️ キーボード (Space/J/K)", "📱 スマホタッチパッド", "🎤 オーディオ・MIDI入力"],
     tourChoiceGoLearn: "📖 初めてです — 五線譜・音符の基礎ページへ移動 →",
-    tourChoiceKnowBasics: "✅ はい、知っています — ツアーを続ける",
+    tourChoiceKnowBasics: "✅ はい、知っています — 基本操作を見る（2ステップ）",
     tourSteps: [
       {
         target: null,
-        title: "🎼 Rhythm Sight-Reader へようこそ！",
-        body: "インストール・登録不要で今すぐ練習できるリズム＆音程初見トレーナーです。30秒で主な機能をサクッとご案内します。（いつでも 📖 ガイド → 🧭 ツアーから見直せます）",
-      },
-      {
-        target: null,
         kind: "basicsCheck",
-        title: "📖 五線譜・音符の基礎知識はありますか？",
-        body: "五線譜や音部記号、四分音符・八分音符・休符の読み方が初めてなら、音を聴きながら3分で学べるインタラクティブ基礎ページへ今すぐ移動できます。",
+        title: "🎼 五線譜・音符の基礎知識はありますか？",
+        body: "Rhythm Sight-Reader へようこそ！五線譜や四分・八分音符・休符の読み方が初めてなら、音を聴きながら3分で学べる基礎ページへ先に移動できます。",
       },
       {
         target: ".sheet-paper",
-        title: "🎼 譜面を読んでそのまま演奏",
-        body: "▶ 開始（Enter または A）で1小節カウントイン後に演奏開始。音符に合わせて Space / J / K（長押しサステイン対応・ゴースト F/D・パッド・MIDI・楽器）を弾き、休符はしっかりミュート！♪ お手本（H）・新しい譜面（N）もすぐ使えます。",
+        title: "▶ 開始して楽譜どおりに演奏しよう",
+        body: "▶ 開始（Enter / A）で1小節カウントイン後に始まります。音符に合わせて Space / J / K（長押しでサステイン判定）や楽器・MIDI・タッチパッドで弾き、休符は静かに！迷ったら ♪ お手本（H）を聴いてみましょう。",
+        chips: ["<kbd>Enter</kbd>/<kbd>A</kbd> 開始", "<kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> 演奏", "<kbd>H</kbd> お手本", "<kbd>N</kbd> 新規譜面"],
       },
       {
-        target: ".status-strip",
-        title: "🟢 メトロノームLED · 🔥 コンボ · ミリ秒判定",
-        body: "1拍目は緑、他の拍は黄色LEDが光ります。±35ms以内は緑(★ TIGHT)で連続的中すると 🔥 コンボが伸びます！実戦練習には 🔇 メトロノームOFF や 採点: 終了後 もおすすめです。",
-      },
-      {
-        target: "#btnDiffMenu",
-        title: "🎚️ 6段階レベル · リズム設定 · サバイバル",
-        body: "Lv1〜Lv6と5拍子に3連符(Z)・ゴースト(X)・スタッカート(C)、🥁 ドラムビート・🪵 打鍵音を自由に組み合わせ可能。2段交互の ♾️ エンドレスと3ミス脱落 💀 サドンデス(無料・BETA)もここで切替できます！",
-      },
-      {
-        target: "#inputGroup",
-        title: "🎤 キーボード · 音声 · MIDI · パッド",
-        body: "⌨️ キー・🎤 音声・🎹 MIDI・👆 パッドから入力方式を選択できます（/ キーで切替）。🎤 音声を選ぶとオーディオI/Fやマイクから楽器演奏のアタック・サステイン・休符ミュートまでリアルタイム採点します。",
-      },
-      {
-        target: "#btnToolsMenu",
-        title: "⚙️ 設定ドロワー＆専用統計ハブ",
-        body: "右上の ⚙️ 設定に拍子・小節数・🎼 音程初見（全30調）・✏️ エディター・🧪 特訓・⏱ 16拍補正・各モードが集約されています。🏆 ランキング・📊 演奏分析（1〜4拍・4小節・長尺持久力・弱点特化ドリル）・🏅 実績(24種)はホーム下部や ⚙️ 設定から専用統計ページで開けます！",
-      },
-      {
-        target: "#btnRanked",
-        title: "🏆 ランクマッチ — 元素ティア＆1v1ゴースト対戦",
-        body: "銅(Cu)→オスミウム(Os)→👑 ポケットマスター（45段階）で実ユーザーのリプレイと1v1対戦！ログイン不要の 🧪 体験モードもあり、Googleログインで公式RP・ニックネーム（本名非公開）を保存できます。ランク画面中は Enter で即マッチ、閉じればいつでも通常練習！",
-      },
-      {
-        target: "#btnChallengeMenu",
-        title: "⚔️ デイリー挑戦 & リアルタイム対戦ルーム",
-        body: "毎日共通譜面で世界TOP 20に挑む 🏆 デイリー(4/4) / 🔥 デイリー+(変拍子)、4桁コードで最大10人と同時対戦できる ⚔️ ルーム対戦まで！演奏後は 🖼️ 画像カードで結果をシェアしましょう。",
+        target: ".practice-header",
+        title: "⚙️ レベル・BPM・入力方式は上部から",
+        body: "上部バーでLv1〜6とBPMをすぐ変更でき、入力ボタン（/ キー）や ⚙️ 設定からオーディオI/F・MIDI・音程初見・特訓を開けます。詳しい基準は各所の ? ボタンでいつでも確認できます！",
+        chips: ["Lv1〜6 · BPM", "🎤 音声 · 🎹 MIDI", "⚙️ 設定 · ? ヘルプ"],
       },
     ],
+    ctxTourResults: [
+      {
+        target: "#resultsCard",
+        title: "📊 初完走おめでとう！結果の見方",
+        body: "ランク（S+〜D）・的中率・平均誤差(ms)・安定度(SD)を確認しましょう。マイナス(−)は走り気味、プラス(+)はもたり気味を示します。記号の詳細は右上の ? ボタンからいつでも見られます。",
+        chips: ["− 早い(走り) / + 遅い(もたり)", "SDが低いほど安定", "? 採点基準表"],
+      },
+      {
+        target: ".res-action-row",
+        title: "↻ すぐ再挑戦＆次の譜面へ",
+        body: "つまずいた小節は Enter（もう一度）で同じ譜面を復習し、慣れたら N（次の譜面）で新しい初見譜面に進みましょう！",
+        chips: ["<kbd>Enter</kbd> 同じ譜面で再挑戦", "<kbd>N</kbd> 次の譜面", "🖼️ 画像共有"],
+      },
+    ],
+    ctxTourPitch: [
+      {
+        target: "#pitchBar",
+        title: "🎼 音程初見モードへようこそ！",
+        body: "音部記号（ヘ音/ト音）・全30調・難易度を選べます。最初は ⏱ フリーテンポ をオンにすると、拍のプレッシャーなしで正しい音を弾くたびに1音ずつ進めて読譜力を伸ばせます。",
+        chips: ["𝄢 ヘ音 / 𝄞 ト音", "全30調・ランダム調号", "⏱ フリーテンポ推奨"],
+      },
+      {
+        target: ".sheet-paper",
+        title: "🎹 鍵盤・MIDI・実楽器で音程入力",
+        body: "QWERTY上段ピアノ（Q〜P）・USB MIDI・🎤 音声（実ベース/ギター）で弾くと、音程の一致がリアルタイムで楽譜上に採点されます。",
+        chips: ["QWERTYピアノ鍵盤", "🎹 USB MIDI", "🎤 実楽器チューナー連動"],
+      },
+    ],
+    ctxTourAudioMidi: [
+      {
+        target: "#audioBar, #btnQuickInput",
+        title: "🎸 実楽器・MIDI セットアップ案内",
+        body: "🎤 音声モードではまず 🧭 セットアップ や 🔇 ノイズ補正 で環境ノイズを合わせると誤反応が激減します（MIDIは接続即低遅延対応）。各スライダーの詳細は ? ボタンで確認できます。",
+        chips: ["🧭 3ステップ案内", "🔇 ノイズ自動補正", "? 音声ヘルプ"],
+      },
+      {
+        target: ".sheet-paper",
+        title: "▬ サステイン＆休符ミュートまで採点！",
+        body: "アタック精度だけでなく音の伸び（緑 ▬）や休符のミュート（緑 ★）までリアルタイム判定します。一定のズレを感じたら ⚙️ 設定 → ⏱ 補正（16拍測定）を実行してください。",
+        chips: ["▬ サステイン判定", "★ 休符ミュート判定", "⏱ 16拍遅延補正"],
+      },
+    ],
+    ctxTourRanked: [
+      {
+        target: "#rankedBar",
+        title: "🏆 1v1 ランクマッチへようこそ！",
+        body: "タップ（キー/パッド）と楽器（音声/MIDI）でリーグが公平に分かれ、銅(Cu)→オスミウム(Os)→👑 ポケットマスター（45段階）を目指します。🧪 体験モードも自由、Googleログインで公式RPを保存できます。",
+        chips: ["⌨️ タップ / 🎸 楽器別リーグ", "45段階の元素ティア", "? ティア・RP基準"],
+      },
+      {
+        target: "#btnRankedMatch",
+        title: "⚔️ 5秒予見スタート＆Enter連続マッチ",
+        body: "対戦を始めると実ユーザーゴーストと5秒の譜面予見後に自動スタート。ランクバーが開いていれば終了後 Enter だけで次の対戦へすぐ進めます！",
+        chips: ["5秒の譜面予見", "実ユーザー1v1ゴースト", "<kbd>Enter</kbd> 連続マッチ"],
+      },
+    ],
+    helpPopovers: {
+      grading: {
+        title: "🎯 採点記号＆判定基準",
+        items: [
+          "<strong style=\"color:var(--green)\">★ TIGHT</strong>: ジャスト拍±35ms以内・休符を静かにクリア",
+          "<strong style=\"color:var(--amber)\">− / +</strong>: ±80ms以内の早い(−) / 遅い(+)",
+          "<strong style=\"color:var(--red)\">&lt; / &gt; · ×</strong>: &gt;80ms の大きなズレ・ミスまたは休符エラー",
+          "<strong>サステインバー</strong>: <strong style=\"color:var(--green)\">▬ 良好</strong> / <strong style=\"color:var(--amber)\">▬ 短い(&lt;62%)</strong> / <strong style=\"color:var(--red)\">▬ はみ出し</strong>",
+          "<strong>スタッカート(•)</strong>: 約50%伸ばしてカット・<strong>ゴースト(×)</strong>: ミュート打音（<kbd>F</kbd>/<kbd>D</kbd>）",
+        ],
+        cta: "🎯 詳細判定ツアー →",
+        tourMode: "grading",
+      },
+      audio: {
+        title: "🎤 オーディオパネル設定ヘルプ",
+        items: [
+          "<strong>🔇 ノイズ補正</strong>: 無音状態を0.6秒測定し、しきい値を自動調整します。",
+          "<strong>ゲイン (Gain)</strong>: 入力増幅倍率。信号が小さければ上げ、歪む場合は下げてください。",
+          "<strong>しきい値 (Threshold)</strong>: 赤線を超えた瞬間をアタックとして検知します（青線はサステイン維持線）。",
+          "<strong>遅延補正 (Latency)</strong>: I/FやBluetoothの一定遅延をmsで補正します（⏱ 16拍測定も便利）。",
+          "<strong>macOSコツ</strong>: 上部オレンジのマイクアイコンを<strong>標準モード</strong>にすると低音ベースが切れません。",
+        ],
+        cta: "📖 オーディオガイド →",
+        tourMode: "guide",
+      },
+      ranked: {
+        title: "🏆 ランクリーグ・ティア＆RP基準",
+        items: [
+          "<strong>デュアルリーグ</strong>: ⌨️ タップ（KEY/PAD）と 🎸 楽器（AUDIO/MIDI）は別々にRP集計されます。",
+          "<strong>全45段階</strong>: 銅(Cu)→オスミウム(Os) 11金属×4段階（各50 RP）→ 2,200+ RP 👑 ポケットマスター。",
+          "<strong>RP増減</strong>: 相手ゴーストとのスコア差・的中率・連勝ボーナスで増減します。",
+          "<strong>体験 vs 公式</strong>: 未ログインは 🧪 体験（未保存）、Googleログインで公式RPが保存されます。",
+        ],
+        cta: "📖 ランクガイド →",
+        tourMode: "guide",
+      },
+      shortcuts: {
+        title: "⌨️ キーボードショートカット",
+        items: [
+          "<strong>演奏</strong>: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> 入力（長押し=サステイン）・<kbd>F</kbd>/<kbd>D</kbd> ゴースト",
+          "<strong>操作</strong>: <kbd>Enter</kbd>/<kbd>A</kbd> 開始・<kbd>Esc</kbd> 停止・<kbd>N</kbd> 新規・<kbd>H</kbd> お手本",
+          "<strong>譜面</strong>: <kbd>↑</kbd><kbd>↓</kbd> 難易度・<kbd>+</kbd><kbd>−</kbd> BPM ±5・<kbd>S</kbd> 拍子・<kbd>L</kbd> 小節数",
+          "<strong>切替</strong>: <kbd>Z</kbd> 3連符・<kbd>X</kbd> ゴースト・<kbd>C</kbd> スタッカート・<kbd>V</kbd> カーソル・<kbd>B</kbd> 拍番号・<kbd>M</kbd> クリック・<kbd>G</kbd> 採点",
+          "<strong>入力</strong>: <kbd>/</kbd> 入力切替・<kbd>[</kbd><kbd>]</kbd> しきい値・<kbd>,</kbd><kbd>.</kbd> 遅延・<kbd>Q</kbd>〜<kbd>P</kbd> 音程鍵盤",
+        ],
+        cta: "⌨️ ショートカットツアー →",
+        tourMode: "shortcuts",
+      },
+    },
     btnDaily: "🏆 デイリー",
     btnDailyPlus: "🔥 デイリー+",
     btnEndless: "♾️ エンドレス",
@@ -2640,7 +2871,7 @@ export const I18N = {
     btnTopGuide: "📖 Guía",
     gradingTourSteps: [
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "🎯 1. Símbolos de precisión (error en ms)",
         body: "Cada nota se evalúa según su desfase en milisegundos respecto al pulso. De 40 a 75 BPM, ±35ms obtiene ★ TIGHT y la ventana se ajusta en tempos más rápidos. Pasa el cursor sobre cualquier marca para ver los ms exactos.",
         chips: [
@@ -2663,32 +2894,32 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
+        target: "#btnSettingsDrawer",
         title: "🎯 3. Staccato (•) y Notas fantasma (×)",
         body: "Staccato (•) premia sostener ~50% del valor escrito y cortar limpio (ámbar si es muy corto, rojo si se alarga). Las notas fantasma (×) detectan el golpe percusivo muteado en Audio, o las teclas F/D en Teclado.",
         chips: ["• Staccato corte al ~50%", "× Fantasma muteo percusivo", "<kbd>F</kbd>/<kbd>D</kbd> Teclas fantasma"],
       },
       {
         target: "#resultsCard",
-        title: "🎯 4. Puntuación de precisión y Rangos S+ a C",
+        title: "🎯 4. Puntuación de precisión y Rangos",
         body: "Los puntos son exigentes (dificultad, precisión en ms y sustain) para competir en el ranking, mientras los rangos se basan en aciertos para motivarte cuando tocas casi todo limpio.",
         chips: [
           "<strong style=\"color:#d97706\">S+</strong> Sin fallos·0 sil.·≥94% pts",
           "<strong style=\"color:var(--green)\">S</strong> Sin fallos o ≥90%·≥75% pts",
           "<strong style=\"color:#2563eb\">A</strong> ≥85% (o ≥80%·≥60% pts)",
-          "B ≥65% · C Menor",
+          "B ≥65% · C/D Menor",
         ],
       },
     ],
     guideTourSteps: [
       {
-        target: ".toolbar-transport",
+        target: ".practice-actions",
         title: "📖 1. Iniciar, Parar, Guía y Nueva partitura",
         body: "Pulsa ▶ Iniciar para escuchar 1 compás de cuenta regresiva y empezar. ¿Dudas con un ritmo? Usa ♪ Escuchar guía para oírlo exacto con metrónomo y reintenta la misma partitura cuando quieras.",
         chips: ["<kbd>Enter</kbd>/<kbd>A</kbd> Iniciar·Reintentar", "<kbd>Esc</kbd> Parar", "<kbd>H</kbd> Escuchar guía", "<kbd>N</kbd> Nueva"],
       },
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "📖 2. LED del metrónomo y marcas",
         body: "El tiempo 1 parpadea en verde y los demás en ámbar. Cada ataque y silencio se califica al instante en la partitura, y encadenar golpes ±35ms acumula 🔥 combos.",
         chips: [
@@ -2711,13 +2942,13 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnDiffMenu",
-        title: "📖 4. Niveles, opciones rítmicas y supervivencia",
-        body: "Combina Nv1–Nv6 y 5 compases (4/4·3/4·2/4·5/4·6/8) con tresillos, fantasma y staccato. Cambia el clic por 🥁 Base de batería o pon a prueba tu resistencia en ♾️ Infinito y 💀 Muerte Súbita.",
+        target: ".practice-header-center",
+        title: "📖 4. Niveles, BPM y opciones avanzadas",
+        body: "Cambia Nv1–Nv6 y el BPM en la barra superior, o abre ⚙️ Ajustes → 🔧 Opciones avanzadas para 5 compases, tresillos, fantasma, staccato, 🥁 Base de batería, ♾️ Infinito y 💀 Muerte Súbita.",
         chips: ["Nv1–Nv6", "4/4·3/4·2/4·5/4·6/8", "🥁 Batería", "♾️ Infinito", "💀 Muerte Súbita"],
       },
       {
-        target: "#inputGroup",
+        target: "#btnQuickInput",
         title: "📖 5. Conexión de instrumento e interfaz de audio",
         body: "Al activar 🎤 Audio por primera vez se abre el asistente de 3 pasos (Permiso/Interfaz → Ruido de fondo → Prueba de ganancia). En macOS pon el micrófono naranja en modo Estándar para no filtrar graves.",
         chips: ["🧭 Asistente 3 pasos", "🔇 Calibración ruido", "macOS Modo Estándar", "⏱ Sincro 16 pulsos"],
@@ -2729,15 +2960,15 @@ export const I18N = {
         chips: ["Distribución temporal", "Clic para repetir", "🏆 Ranking Global", "🖼️ Tarjeta PNG"],
       },
       {
-        target: "#btnRanked",
+        target: "#btnSettingsDrawer",
         title: "📖 7. Duelos Ranked y cambio a práctica libre",
-        body: "Escala 11 metales (Cu → Os, 4 divisiones × 50 RP) hasta 👑 Pocket Master (2,200+ RP) en ligas separadas de Teclado/Pad e Instrumento/MIDI. Con el panel abierto pulsa Enter para emparejar sin ratón, o 🎵 Práctica libre (N) cuando quieras.",
+        body: "Escala 11 metales (Cu → Os, 4 divisiones × 50 RP) hasta 👑 Pocket Master (2,200+ RP) en ligas separadas de Teclado/Pad e Instrumento/MIDI. Con el panel abierto pulsa Enter para emparejar sin ratón, o ciérralo cuando quieras.",
         chips: ["Cu→Os→👑 Master (45 niveles)", "⌨️ Liga Tap / 🎸 Inst", "<kbd>Enter</kbd> Emparejar", "🎵 Práctica libre"],
       },
     ],
     shortcutTourSteps: [
       {
-        target: ".toolbar-transport",
+        target: ".practice-actions",
         title: "⌨️ 1. Atajos principales de toque y control",
         body: "Todos los atajos usan la posición física de la tecla. Usa A (Iniciar/Reintentar) y Esc (Parar) con la izquierda, y J/K (Tocar), H (Guía) y N (Nueva) con la derecha.",
         chips: [
@@ -2750,7 +2981,7 @@ export const I18N = {
         ],
       },
       {
-        target: ".toolbar-chart-cfg",
+        target: ".practice-header-center",
         title: "⌨️ 2. Nivel, BPM y opciones (Z · X · C)",
         body: "Las 3 opciones rítmicas están juntas en Z · X · C. Sube o baja nivel con ↑/↓, cambia compás/compases con S/L y ajusta el BPM ±5 con +/−.",
         chips: [
@@ -2764,7 +2995,7 @@ export const I18N = {
         ],
       },
       {
-        target: ".status-strip",
+        target: ".sheet-status-bar",
         title: "⌨️ 3. Vista y modos de práctica (V · B · M · G)",
         body: "Activa o desactiva el cursor visual (V), números de tiempo (B), metrónomo (M) y evaluación en vivo vs. al final (G) sin soltar el teclado.",
         chips: [
@@ -2775,7 +3006,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#inputGroup",
+        target: "#btnQuickInput",
         title: "⌨️ 4. Cambio de entrada y ajuste de audio",
         body: "Cambia de modo de entrada con / y ajusta al vuelo el umbral de audio ([ / ]) o la latencia (, / .).",
         chips: [
@@ -2785,7 +3016,7 @@ export const I18N = {
         ],
       },
       {
-        target: "#btnToolsMenu",
+        target: "#btnSettingsDrawer",
         title: "⌨️ 5. ¡Fila de piano sin conflictos!",
         body: "Como los atajos están en las filas inferiores, Q–P y 2·4·5·7·8·9 quedan 100% libres para tocar el piano en 🎼 Lectura de notas (e4r5ty7u8i9op).",
         chips: [
@@ -2797,55 +3028,132 @@ export const I18N = {
     ],
     tourWelcomeChips: ["⌨️ Teclado (Space/J/K)", "📱 Pads táctiles", "🎤 Audio y MIDI"],
     tourChoiceGoLearn: "📖 Soy principiante — Ir a la guía básica de pentagrama →",
-    tourChoiceKnowBasics: "✅ Ya sé lo básico — Seguir con el tutorial",
+    tourChoiceKnowBasics: "✅ Ya sé lo básico — Ver controles rápidos (2 pasos)",
     tourSteps: [
       {
         target: null,
-        title: "🎼 ¡Bienvenido a Rhythm Sight-Reader!",
-        body: "Entrenador gratuito de lectura rítmica y melódica en tu navegador, sin instalar ni registrarte. ¿Hacemos un recorrido rápido de 30 segundos? (Siempre disponible en 📖 Guía.)",
-      },
-      {
-        target: null,
         kind: "basicsCheck",
-        title: "📖 ¿Conoces lo básico del pentagrama y las figuras?",
-        body: "Si es tu primera vez leyendo claves, negras, corcheas o silencios, puedes practicar 3 minutos en nuestra guía interactiva con sonido antes de empezar.",
+        title: "🎼 ¿Conoces lo básico del pentagrama y las figuras?",
+        body: "¡Bienvenido a Rhythm Sight-Reader! Si es tu primera vez leyendo claves, negras, corcheas o silencios, puedes probar primero nuestra guía interactiva de 3 minutos con sonido.",
       },
       {
         target: ".sheet-paper",
-        title: "🎼 Lee y toca al instante",
-        body: "Pulsa ▶ Iniciar (Enter o A) para 1 compás de cuenta regresiva y toca Space / J / K (mantén para sustain · Fantasma F/D, pads, MIDI o tu instrumento) en las notas respetando los silencios. Usa ♪ Guía (H) o Nueva (N) cuando quieras.",
+        title: "▶ Inicia y toca sobre la partitura",
+        body: "Pulsa ▶ Iniciar (Enter o A) para 1 compás de cuenta regresiva y toca con Space / J / K (mantén para sustain), pads táctiles, MIDI o tu instrumento respetando los silencios. Usa ♪ Guía (H) para escucharla antes.",
+        chips: ["<kbd>Enter</kbd>/<kbd>A</kbd> Iniciar", "<kbd>Space</kbd>/<kbd>J</kbd>/<kbd>K</kbd> Tocar", "<kbd>H</kbd> Guía", "<kbd>N</kbd> Nueva"],
       },
       {
-        target: ".status-strip",
-        title: "🟢 LED del metrónomo, 🔥 Combos y milisegundos",
-        body: "El pulso 1 es verde y el resto ámbar. Los golpes dentro de ±35ms marcan verde (★ TIGHT) y suman 🔥 combo. Prueba 🔇 Metrónomo OFF o Nota: Al final para lectura pura.",
-      },
-      {
-        target: "#btnDiffMenu",
-        title: "🎚️ 6 niveles, opciones rítmicas y supervivencia",
-        body: "Combina Nv1–Nv6 y 5 compases con tresillos (Z), notas fantasma (X), staccato (C), 🥁 Base de batería y 🪵 Sonido golpe. Aquí también activas ♾️ Infinito y 💀 Muerte Súbita.",
-      },
-      {
-        target: "#inputGroup",
-        title: "🎤 Teclado, Audio, MIDI y Pads táctiles",
-        body: "Elige entre ⌨️ Teclado · 🎤 Audio · 🎹 MIDI · 👆 Pad (o pulsa / para rotar). Con 🎤 Audio evalúa ataque, sustain y silencios de tu instrumento real.",
-      },
-      {
-        target: "#btnToolsMenu",
-        title: "⚙️ Panel de Ajustes y Centro de Estadísticas",
-        body: "Abre ⚙️ Ajustes para compases, 🎼 Lectura de notas (30 tonalidades), ✏️ Editor, 🧪 Ejercicios, ⏱ Sincro y modos. Consulta 🏆 Ranking global, 📊 Análisis personal (pulsos 1–4, frases de 4 compases, resistencia y ejercicios ponderados) y 🏅 24 logros en la página de Estadísticas desde Inicio o ⚙️ Ajustes.",
-      },
-      {
-        target: "#btnRanked",
-        title: "🏆 Ranked Match — Escala elemental y duelos 1v1",
-        body: "¡Reta repeticiones reales en 45 rangos (Cu → Os → 👑 Pocket Master)! Prueba sin cuenta en 🧪 Modo prueba o inicia con Google para guardar RP oficial y tu apodo.",
-      },
-      {
-        target: "#btnChallengeMenu",
-        title: "⚔️ Desafío Diario y Salas en vivo",
-        body: "Compite en el Top 20 global en 🏆 Diario (4/4) y 🔥 Diario+ (compases compuestos/irregulares), o reta hasta a 10 amigos con un código en ⚔️ Sala en vivo.",
+        target: ".practice-header",
+        title: "⚙️ Nivel, BPM y entrada en la barra superior",
+        body: "Ajusta Nv1–Nv6 y BPM arriba, o abre el botón de entrada (/) y ⚙️ Ajustes para interfaz de audio, MIDI, Lectura de notas y ejercicios. Usa los botones ? para ver referencias rápidas.",
+        chips: ["Nv1–Nv6 · BPM", "🎤 Audio · 🎹 MIDI", "⚙️ Ajustes · ? Ayuda"],
       },
     ],
+    ctxTourResults: [
+      {
+        target: "#resultsCard",
+        title: "📊 ¡Primera partida completa! Cómo leer tus resultados",
+        body: "Revisa tu rango (S+–D), precisión, desfase medio (ms) y consistencia (SD). Negativo (−) es adelantarse; positivo (+) es atrasarse. Pulsa ? aquí cuando quieras consultar las reglas.",
+        chips: ["− Rápido / + Lento", "Menor SD = pulso más firme", "? Tabla de criterios"],
+      },
+      {
+        target: ".res-action-row",
+        title: "↻ Reintento rápido y siguiente partitura",
+        body: "Pulsa Enter (Reintentar) para clavar un compás difícil en la misma partitura, o N (Siguiente) para seguir leyendo nuevos ritmos.",
+        chips: ["<kbd>Enter</kbd> Reintentar", "<kbd>N</kbd> Nueva partitura", "🖼️ Tarjeta PNG"],
+      },
+    ],
+    ctxTourPitch: [
+      {
+        target: "#pitchBar",
+        title: "🎼 ¡Bienvenido a Lectura de Notas!",
+        body: "Elige clave de Fa o Sol, cualquiera de las 30 tonalidades y nivel. Activa ⏱ Tempo libre al principio para avanzar nota por nota sin presión de metrónomo.",
+        chips: ["𝄢 Fa / 𝄞 Sol", "30 tonalidades", "⏱ Prueba Tempo libre"],
+      },
+      {
+        target: ".sheet-paper",
+        title: "🎹 Toca notas con Teclado, MIDI o Instrumento",
+        body: "Usa el piano QWERTY superior (Q–P), un controlador USB MIDI o 🎤 Audio (bajo/guitarra real) para recibir calificación de afinación al instante.",
+        chips: ["Piano QWERTY", "🎹 USB MIDI", "🎤 Afinador en vivo"],
+      },
+    ],
+    ctxTourAudioMidi: [
+      {
+        target: "#audioBar, #btnQuickInput",
+        title: "🎸 Configuración de instrumento y MIDI",
+        body: "En modo 🎤 Audio, usa 🧭 Asistente o 🔇 Ruido primero para evitar disparos por ruido ambiente. (MIDI se conecta con ~1ms de latencia.) Pulsa ? para ver detalles de ganancia, umbral y latencia.",
+        chips: ["🧭 Asistente 3 pasos", "🔇 Calibrar ruido", "? Ayuda de audio"],
+      },
+      {
+        target: ".sheet-paper",
+        title: "▬ ¡Evaluación de sustain y silencios activa!",
+        body: "Evaluamos tu ataque, cuánto mantienes la nota (verde ▬) y si muteas limpio en los silencios (verde ★). Si notas retraso constante, abre ⚙️ Ajustes → ⏱ Sincro.",
+        chips: ["▬ Barras de sustain", "★ Muteo de silencios", "⏱ Sincro 16 pulsos"],
+      },
+    ],
+    ctxTourRanked: [
+      {
+        target: "#rankedBar",
+        title: "🏆 ¡Bienvenido a Duelos Ranked 1v1!",
+        body: "Las ligas de Teclado/Pad e Instrumento/MIDI se separan en 45 rangos (Cu → Os → 👑 Pocket Master). Puedes jugar en 🧪 Modo prueba sin cuenta o entrar con Google para guardar RP oficial.",
+        chips: ["⌨️ Tap / 🎸 Inst", "45 rangos elementales", "? Reglas de RP"],
+      },
+      {
+        target: "#btnRankedMatch",
+        title: "⚔️ Vista previa de 5s y revancha con Enter",
+        body: "Cada duelo te enfrenta al fantasma de un jugador real tras 5 segundos de lectura previa. Con la barra Ranked abierta, pulsa Enter para enlazar otro duelo sin usar el ratón.",
+        chips: ["5s lectura previa", "Fantasma real 1v1", "<kbd>Enter</kbd> Siguiente duelo"],
+      },
+    ],
+    helpPopovers: {
+      grading: {
+        title: "🎯 Símbolos y criterios de evaluación",
+        items: [
+          "<strong style=\"color:var(--green)\">★ TIGHT</strong>: Dentro de ±35ms del pulso · Silencio limpio",
+          "<strong style=\"color:var(--amber)\">− / +</strong>: Adelantado (−) o atrasado (+) hasta ±80ms",
+          "<strong style=\"color:var(--red)\">&lt; / &gt; · ×</strong>: Más de 80ms · Nota perdida o invasión de silencio",
+          "<strong>Sustain</strong>: <strong style=\"color:var(--green)\">▬ OK</strong> / <strong style=\"color:var(--amber)\">▬ Corto (&lt;62%)</strong> / <strong style=\"color:var(--red)\">▬ Desborde</strong>",
+          "<strong>Staccato (•)</strong>: Sostener ~50% y cortar · <strong>Fantasma (×)</strong>: Golpe muteado (<kbd>F</kbd>/<kbd>D</kbd>)",
+        ],
+        cta: "🎯 Ver guía de criterios →",
+        tourMode: "grading",
+      },
+      audio: {
+        title: "🎤 Ayuda del panel de audio",
+        items: [
+          "<strong>🔇 Ruido</strong>: Mide 0.6s en silencio para fijar el umbral automáticamente.",
+          "<strong>Ganancia</strong>: Amplifica señales suaves de DI/micrófono; bájala si satura.",
+          "<strong>Umbral</strong>: Línea roja — superarla dispara un ataque (línea azul = suelo de sustain).",
+          "<strong>Latencia</strong>: Compensa retrasos de interfaz o Bluetooth; sube ms o usa ⏱ Sincro.",
+          "<strong>macOS</strong>: Mantén el micrófono naranja en modo <strong>Estándar</strong> para no cortar graves.",
+        ],
+        cta: "📖 Guía de audio →",
+        tourMode: "guide",
+      },
+      ranked: {
+        title: "🏆 Ligas Ranked, rangos y RP",
+        items: [
+          "<strong>Ligas separadas</strong>: ⌨️ Tap (KEY/PAD) y 🎸 Instrumento (AUDIO/MIDI) tienen RP independiente.",
+          "<strong>45 rangos</strong>: Cobre (Cu) → Osmio (Os), 11 metales × 4 div. (50 RP) → 2,200+ RP 👑 Pocket Master.",
+          "<strong>Cálculo de RP</strong>: Depende de la diferencia contra el fantasma, precisión y rachas.",
+          "<strong>Prueba vs Oficial</strong>: Sin sesión es 🧪 Prueba (sin guardar); Google guarda tu RP oficial.",
+        ],
+        cta: "📖 Guía Ranked →",
+        tourMode: "guide",
+      },
+      shortcuts: {
+        title: "⌨️ Atajos de teclado",
+        items: [
+          "<strong>Tocar</strong>: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> Golpe (mantener = sustain) · <kbd>F</kbd>/<kbd>D</kbd> Fantasma",
+          "<strong>Control</strong>: <kbd>Enter</kbd>/<kbd>A</kbd> Iniciar · <kbd>Esc</kbd> Parar · <kbd>N</kbd> Nueva · <kbd>H</kbd> Guía",
+          "<strong>Partitura</strong>: <kbd>↑</kbd><kbd>↓</kbd> Nivel · <kbd>+</kbd><kbd>−</kbd> BPM ±5 · <kbd>S</kbd> Compás · <kbd>L</kbd> Compases",
+          "<strong>Opciones</strong>: <kbd>Z</kbd> Tresillos · <kbd>X</kbd> Fantasma · <kbd>C</kbd> Staccato · <kbd>V</kbd> Cursor · <kbd>B</kbd> Pulsos · <kbd>M</kbd> Clic · <kbd>G</kbd> Nota",
+          "<strong>Entrada</strong>: <kbd>/</kbd> Modo · <kbd>[</kbd><kbd>]</kbd> Umbral · <kbd>,</kbd><kbd>.</kbd> Latencia · <kbd>Q</kbd>–<kbd>P</kbd> Piano",
+        ],
+        cta: "⌨️ Tour de atajos →",
+        tourMode: "shortcuts",
+      },
+    },
     btnDaily: "🏆 Diario",
     btnDailyPlus: "🔥 Diario+",
     btnEndless: "♾️ Infinito",

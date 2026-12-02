@@ -1,60 +1,102 @@
-// Interactive Spotlight Walkthrough Engine (3 Decks: Onboarding Tour · User Guide · Shortcuts)
+// Contextual Spotlight Mini-Tour Engine + Inline '?' Help Popovers
 import { app, tourState } from "./state.js";
 import { t, getCurLang } from "./i18n.js";
 
-export const TOUR_STORAGE_KEY = "rhythm_practice_tour_v1";
+export const TOUR_STORAGE_KEY = "rhythm_practice_tour_v2";
+const LEGACY_TOUR_KEY = "rhythm_practice_tour_v1";
 
 const DECK_KEYS = {
   tour: "tourSteps",
   guide: "guideTourSteps",
   grading: "gradingTourSteps",
   shortcuts: "shortcutTourSteps",
+  ctx_results: "ctxTourResults",
+  ctx_pitch: "ctxTourPitch",
+  ctx_audio_midi: "ctxTourAudioMidi",
+  ctx_ranked: "ctxTourRanked",
+};
+
+const CTX_TO_DECK = {
+  main: "tour",
+  results: "ctx_results",
+  pitch: "ctx_pitch",
+  audio_midi: "ctx_audio_midi",
+  ranked: "ctx_ranked",
+};
+
+const DECK_TO_CTX = {
+  tour: "main",
+  ctx_results: "results",
+  ctx_pitch: "pitch",
+  ctx_audio_midi: "audio_midi",
+  ctx_ranked: "ranked",
 };
 
 const tourCbs = {
   stopRun: () => {},
   applyLanguage: () => {},
+  isBusy: () => false,
+  getTimingThresholds: null,
 };
 
 let tourRepositionTimers = [];
+let activePopoverKey = null;
+let activePopoverAnchor = null;
 
 function clearRepositionTimers() {
   for (const id of tourRepositionTimers) window.clearTimeout(id);
   tourRepositionTimers = [];
 }
 
-const LEGACY_SELECTOR_MAP = {
-  ".status-strip": ".sheet-status-bar",
-  "#btnDiffMenu": ".practice-header-center",
-  ".toolbar-chart-cfg": ".practice-header-center",
-  ".toolbar-transport": ".practice-actions",
-  "#inputGroup": "#btnQuickInput",
-  "#btnToolsMenu": "#btnSettingsDrawer",
-  "#btnChallengeMenu": "#btnSettingsDrawer",
-  "#btnRanked": "#btnSettingsDrawer",
-};
+function loadTourSeenMap() {
+  const map = {};
+  try {
+    const raw = localStorage.getItem(TOUR_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") Object.assign(map, parsed);
+    }
+    if (!map.main && localStorage.getItem(LEGACY_TOUR_KEY) === "1") {
+      map.main = 1;
+    }
+  } catch (_) {}
+  return map;
+}
+
+function saveTourSeenMap(map) {
+  try { localStorage.setItem(TOUR_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+}
+
+export function markTourSeen(ctx = "main") {
+  const map = loadTourSeenMap();
+  map[ctx || "main"] = 1;
+  saveTourSeenMap(map);
+}
+
+export function hasSeenTour(ctx = "main") {
+  const map = loadTourSeenMap();
+  return Boolean(map[ctx || "main"]);
+}
+
+function isContextualMode(mode = tourState.mode) {
+  return String(mode || "").startsWith("ctx_");
+}
 
 function resolveVisibleTarget(selector) {
   if (!selector) return null;
-  const mapped = LEGACY_SELECTOR_MAP[selector] || selector;
-  let el = document.querySelector(mapped) || document.querySelector(selector);
-  if (!el) return null;
-  // If target lives inside a collapsed <details> body (outside its <summary>), highlight the <details> container itself
-  const closedDetails = el.closest("details:not([open])");
-  if (closedDetails && !el.closest("summary")) {
-    el = closedDetails;
+  const parts = String(selector).split(",").map((s) => s.trim()).filter(Boolean);
+  for (const sel of parts) {
+    let el = document.querySelector(sel);
+    if (!el) continue;
+    // If target lives inside a collapsed <details> body (outside its <summary>), highlight the <details> container itself
+    const closedDetails = el.closest("details:not([open])");
+    if (closedDetails && !el.closest("summary")) {
+      el = closedDetails;
+    }
+    const r = el.getBoundingClientRect();
+    if (r.width >= 2 && r.height >= 2) return el;
   }
-  const r = el.getBoundingClientRect();
-  if (r.width < 2 || r.height < 2) return null;
-  return el;
-}
-
-export function markTourSeen() {
-  try { localStorage.setItem(TOUR_STORAGE_KEY, "1"); } catch (_) {}
-}
-
-export function hasSeenTour() {
-  try { return localStorage.getItem(TOUR_STORAGE_KEY) === "1"; } catch (_) { return false; }
+  return null;
 }
 
 function getActiveSteps(mode = tourState.mode) {
@@ -142,6 +184,15 @@ export function syncTourButtonsLanguage() {
     const k = modeLabels[b.dataset.tourMode];
     if (k) b.textContent = t(k);
   });
+  const popMap = t("helpPopovers") || {};
+  document.querySelectorAll(".help-q-btn[data-help-pop]").forEach((btn) => {
+    const item = popMap[btn.dataset.helpPop];
+    if (item && item.title) {
+      btn.title = item.title;
+      btn.setAttribute("aria-label", item.title);
+    }
+  });
+  refreshHelpPopover();
 }
 
 export function renderTourStep(shouldScroll = true) {
@@ -151,6 +202,10 @@ export function renderTourStep(shouldScroll = true) {
   const step = steps[tourState.idx];
 
   syncTourButtonsLanguage();
+  const modeTabs = document.getElementById("tourModeTabs");
+  if (modeTabs) {
+    modeTabs.classList.toggle("hidden", isContextualMode(tourState.mode));
+  }
   document.querySelectorAll(".tour-mode-tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tourMode === tourState.mode);
   });
@@ -218,6 +273,7 @@ export function renderTourStep(shouldScroll = true) {
 }
 
 export function openTour(startIdx = 0, mode = "tour") {
+  closeHelpPopover();
   if (app.state === "COUNTIN" || app.state === "PLAY" || app.state === "DEMO") {
     tourCbs.stopRun();
   }
@@ -228,10 +284,27 @@ export function openTour(startIdx = 0, mode = "tour") {
   renderTourStep(true);
 }
 
+export function maybeOpenContextTour(ctx) {
+  const deck = CTX_TO_DECK[ctx];
+  if (!deck) return false;
+  if (hasSeenTour(ctx)) return false;
+  if (tourState.open) return false;
+  if (app.state === "COUNTIN" || app.state === "PLAY" || app.state === "DEMO" || app.state === "CAL") return false;
+  if (app.viewMode === "home") return false;
+  if (tourCbs.isBusy && tourCbs.isBusy()) return false;
+  const steps = getActiveSteps(deck);
+  if (!steps.length) return false;
+  // Require first step's target (if specified) to be visibly mounted before showing contextual mini-tour
+  if (steps[0].target && !resolveVisibleTarget(steps[0].target)) return false;
+  openTour(0, deck);
+  return true;
+}
+
 export function closeTour(persist = true) {
+  const ctx = DECK_TO_CTX[tourState.mode];
   tourState.open = false;
   document.getElementById("tourOverlay").classList.add("hidden");
-  if (persist) markTourSeen();
+  if (persist) markTourSeen(ctx || "main");
 }
 
 export function nextTourStep() {
@@ -251,8 +324,149 @@ export function prevTourStep() {
   }
 }
 
+// -------------------------------------------------------------------------
+// Inline '?' Context Help Popovers (Grading / Audio / Ranked / Shortcuts)
+// -------------------------------------------------------------------------
+function positionHelpPopover() {
+  const pop = document.getElementById("helpPopover");
+  if (!pop || pop.classList.contains("hidden") || !activePopoverAnchor) return;
+  const rect = activePopoverAnchor.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pw = pop.offsetWidth || Math.min(340, vw - 24);
+  const ph = pop.offsetHeight || 200;
+  const gap = 8;
+
+  let left = rect.right - pw;
+  if (left < 12) left = rect.left;
+  left = Math.max(12, Math.min(vw - pw - 12, left));
+
+  let top = rect.bottom + gap;
+  if (top + ph > vh - 12 && rect.top - ph - gap >= 12) {
+    top = rect.top - ph - gap;
+  } else {
+    top = Math.max(12, Math.min(vh - ph - 12, top));
+  }
+  pop.style.left = `${Math.round(left)}px`;
+  pop.style.top = `${Math.round(top)}px`;
+}
+
+function renderHelpPopoverBody(key) {
+  const pop = document.getElementById("helpPopover");
+  const titleEl = document.getElementById("helpPopTitle");
+  const bodyEl = document.getElementById("helpPopBody");
+  const footEl = document.getElementById("helpPopFoot");
+  if (!pop || !titleEl || !bodyEl) return false;
+
+  const map = t("helpPopovers") || {};
+  const data = map[key];
+  if (!data) return false;
+
+  titleEl.textContent = data.title || "";
+  let html = "";
+  if (Array.isArray(data.items)) {
+    let items = data.items;
+    if (key === "grading" && typeof tourCbs.getTimingThresholds === "function") {
+      const tw = tourCbs.getTimingThresholds(app.bpm);
+      items = items.map((s) => s.replace(/35ms/g, `${tw.tight}ms`).replace(/80ms/g, `${tw.ok}ms`));
+    }
+    html = `<ul class="help-pop-list">${items.map((line) => `<li>${line}</li>`).join("")}</ul>`;
+  }
+  bodyEl.innerHTML = html;
+
+  if (footEl) {
+    if (data.tourMode && data.cta) {
+      footEl.innerHTML = `<button type="button" class="help-pop-cta" data-open-tour="${data.tourMode}">${data.cta}</button>`;
+      footEl.classList.remove("hidden");
+    } else {
+      footEl.innerHTML = "";
+      footEl.classList.add("hidden");
+    }
+  }
+  return true;
+}
+
+export function closeHelpPopover() {
+  const pop = document.getElementById("helpPopover");
+  if (pop) pop.classList.add("hidden");
+  if (activePopoverAnchor) {
+    activePopoverAnchor.setAttribute("aria-expanded", "false");
+    activePopoverAnchor.classList.remove("active");
+  }
+  activePopoverKey = null;
+  activePopoverAnchor = null;
+}
+
+export function refreshHelpPopover() {
+  if (!activePopoverKey || !activePopoverAnchor) return;
+  if (renderHelpPopoverBody(activePopoverKey)) {
+    requestAnimationFrame(positionHelpPopover);
+  }
+}
+
+export function openHelpPopover(key, anchorEl) {
+  if (activePopoverKey === key && activePopoverAnchor === anchorEl) {
+    closeHelpPopover();
+    return;
+  }
+  closeHelpPopover();
+  const pop = document.getElementById("helpPopover");
+  if (!pop || !anchorEl) return;
+  if (!renderHelpPopoverBody(key)) return;
+  activePopoverKey = key;
+  activePopoverAnchor = anchorEl;
+  anchorEl.setAttribute("aria-expanded", "true");
+  anchorEl.classList.add("active");
+  pop.classList.remove("hidden");
+  requestAnimationFrame(positionHelpPopover);
+}
+
+export function initHelpPopovers() {
+  document.addEventListener("click", (e) => {
+    const qBtn = e.target.closest(".help-q-btn[data-help-pop]");
+    if (qBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      qBtn.blur();
+      openHelpPopover(qBtn.dataset.helpPop, qBtn);
+      return;
+    }
+    const cta = e.target.closest(".help-pop-cta[data-open-tour]");
+    if (cta) {
+      e.preventDefault();
+      e.stopPropagation();
+      const mode = cta.dataset.openTour;
+      closeHelpPopover();
+      openTour(0, mode);
+      return;
+    }
+    const closeBtn = e.target.closest("#btnHelpPopClose");
+    if (closeBtn) {
+      e.preventDefault();
+      closeHelpPopover();
+      return;
+    }
+    const pop = document.getElementById("helpPopover");
+    if (pop && !pop.classList.contains("hidden") && !e.target.closest("#helpPopover")) {
+      closeHelpPopover();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Escape" && activePopoverKey) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeHelpPopover();
+    }
+  }, true);
+
+  window.addEventListener("resize", positionHelpPopover);
+  window.addEventListener("scroll", positionHelpPopover, { passive: true });
+}
+
 export function initTour(cbs) {
   Object.assign(tourCbs, cbs);
+  initHelpPopovers();
   const btnTour = document.getElementById("btnTour");
   if (btnTour) {
     btnTour.addEventListener("click", (e) => {
@@ -302,7 +516,7 @@ export function initTour(cbs) {
     goLearnBtn.addEventListener("click", () => {
       const curLang = getCurLang();
       try { localStorage.setItem("rhythm_practice_lang", curLang); } catch (_) {}
-      markTourSeen();
+      markTourSeen("main");
       window.location.href = `learn.html?lang=${encodeURIComponent(curLang)}`;
     });
   }

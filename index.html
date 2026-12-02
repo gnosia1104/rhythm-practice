@@ -77,11 +77,11 @@
 </script>
 <link rel="stylesheet" href="css/base.css?v=20261129zd" />
 <link rel="stylesheet" href="css/editor-audio.css?v=20261129zp" />
-<link rel="stylesheet" href="css/sheet-dock.css?v=20261129ze" />
+<link rel="stylesheet" href="css/sheet-dock.css?v=20261202c" />
 <link rel="stylesheet" href="css/drills-pitch.css?v=20261129zd" />
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zk" />
-<link rel="stylesheet" href="css/theme-night.css?v=20261129zk" />
+<link rel="stylesheet" href="css/theme-night.css?v=20261202c" />
 <link rel="stylesheet" href="css/views.css?v=20261202b" />
 <script src="js/theme-init.js"></script>
 <script src="js/umami-filter.js?v=20261202a"></script>
@@ -272,6 +272,7 @@
   <!-- Audio Input Monitor (shown when AUDIO) -->
   <div id="audioBar" class="audio-bar hidden">
     <strong id="lblAudioTitle">🎤 오디오 입력</strong>
+    <button id="btnHelpAudio" type="button" class="help-q-btn" data-help-pop="audio" aria-expanded="false" aria-label="오디오 설정 도움말" title="오디오 설정 도움말">?</button>
     <button id="btnAudioWizard" type="button" class="aw-toggle-btn" title="처음 오디오 인터페이스 연결 시 3단계 실시간 셋업 가이드">🧭 셋업 가이드</button>
     <select id="audioDeviceSelect" title="오디오 입력 장치 선택">
       <option value="">기본 입력 장치</option>
@@ -652,6 +653,7 @@
         <strong id="lblRankedTitle">🏆 랭크 매치</strong>
         <span id="rankedLeaguePill" class="ranked-league-pill league-tap">⌨️ 탭 리그</span>
         <span id="rankedTierPill" class="ranked-tier-pill">🎸 니켈(Ni) 3 · 체험</span>
+        <button id="btnHelpRanked" type="button" class="help-q-btn" data-help-pop="ranked" aria-expanded="false" aria-label="랭크 티어·RP 도움말" title="랭크 티어·RP 도움말">?</button>
       </div>
       <div class="group ranked-auth-group">
         <span id="rankedAuthBadge" class="ranked-auth-badge guest">🧪 체험 모드 (RP 미반영)</span>
@@ -749,6 +751,7 @@
       <div class="sheet-meta sheet-meta-right">
         <span id="metaSeed">Seed #0000</span>
         <button id="btnShareUrl" type="button" class="meta-share-btn" title="현재 악보 공유 링크 복사">🔗 공유</button>
+        <button id="btnHelpShortcuts" type="button" class="help-q-btn" data-help-pop="shortcuts" aria-expanded="false" aria-label="단축키 목록" title="단축키 목록">?</button>
       </div>
     </div>
     <div class="score-wrap">
@@ -825,7 +828,10 @@
           <span id="resCurrPill" class="res-curr-pill hidden"></span>
         </div>
       </div>
-      <button id="btnResultClose" type="button" class="cal-close" title="닫기 (Esc)">✕</button>
+      <div class="res-top-actions">
+        <button id="btnHelpGrading" type="button" class="help-q-btn" data-help-pop="grading" aria-expanded="false" aria-label="채점 기준표" title="채점 기준표">?</button>
+        <button id="btnResultClose" type="button" class="cal-close" title="닫기 (Esc)">✕</button>
+      </div>
     </div>
 
     <div class="res-main-body">
@@ -1169,10 +1175,20 @@
   </div>
 </div>
 
+<!-- Shared Inline '?' Context Help Popover -->
+<div id="helpPopover" class="help-popover hidden" role="dialog" aria-labelledby="helpPopTitle">
+  <div class="help-pop-head">
+    <strong id="helpPopTitle" class="help-pop-title"></strong>
+    <button id="btnHelpPopClose" type="button" class="help-pop-close" aria-label="Close">✕</button>
+  </div>
+  <div id="helpPopBody" class="help-pop-body"></div>
+  <div id="helpPopFoot" class="help-pop-foot hidden"></div>
+</div>
+
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261202b"></script>
+<script type="module" src="js/main.js?v=20261202c"></script>
 </body>
 </html>
 
