@@ -4,7 +4,7 @@ import { app, audioIn, edState, tripletsAllowed, deriveInputMode } from "./state
 import { getAudioCtx, ensureAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone } from "./audio-out.js";
 import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261202w";
 import { midiIn, startMidiInput } from "./midi-in.js";
-import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261202g";
+import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261202x";
 import { isRoomCountingDown } from "./room.js?v=20261202g";
 import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=20261202w";
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261128as";

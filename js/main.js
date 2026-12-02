@@ -13,7 +13,7 @@ import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
   linkRestNeighbors, evaluateRestCompletion,
 } from "./scoring.js";
-import { renderScore } from "./engraver.js?v=20261128af";
+import { renderScore } from "./engraver.js?v=20261202x";
 import {
   getAudioCtx, isAudioCtxRunning, onAudioStateChange, ensureAudioCtx, ensureAudioCtxReady,
   stopScheduledAudio, scheduleClick, scheduleRunAudio,
@@ -29,7 +29,7 @@ import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
 import {
   renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, assignPitchToEditorNote,
-} from "./editor.js?v=20261202g";
+} from "./editor.js?v=20261202x";
 import {
   renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,

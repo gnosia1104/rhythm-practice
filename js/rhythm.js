@@ -329,7 +329,7 @@ export function encodeCustomScore(timeSigKey, bars, pitchCfg = null) {
         else if (ev.tuplet === "4t") fl += "q";
         if (ev.tiedIn) fl += "i";
         if (ev.tiedOut) fl += "o";
-        if (!ev.rest && Number.isFinite(ev.midi) && ev.midi >= 24 && ev.midi <= 96) {
+        if (!ev.rest && Number.isFinite(ev.midi) && ev.midi >= 23 && ev.midi <= 96) {
           fl += "p" + Math.round(ev.midi).toString(36);
           hasAnyPitch = true;
         }
@@ -399,7 +399,7 @@ export function decodeCustomScore(input) {
           const fl = pIdx >= 0 ? rawFl.slice(0, pIdx) : rawFl;
           const parsedMidi = pIdx >= 0 ? parseInt(rawFl.slice(pIdx + 1), 36) : NaN;
           const rest = fl.includes("r");
-          const midi = (!rest && Number.isFinite(parsedMidi) && parsedMidi >= 24 && parsedMidi <= 96) ? parsedMidi : null;
+          const midi = (!rest && Number.isFinite(parsedMidi) && parsedMidi >= 23 && parsedMidi <= 96) ? parsedMidi : null;
           if (midi !== null) anyNoteMidi = true;
           const art = rest ? null : (fl.includes("s") ? "staccato" : (fl.includes("g") ? "ghost" : null));
           const tuplet = fl.includes("t") ? "8t" : (fl.includes("q") ? "4t" : null);

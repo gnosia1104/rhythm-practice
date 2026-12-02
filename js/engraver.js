@@ -252,12 +252,17 @@ export function drawFlag(g, sx, topY, doubleFlag) {
   if (doubleFlag) g.appendChild(flagPath(topY + 7));
 }
 
-export function drawTie(g, x1, x2, y) {
+export function drawTie(g, x1, x2, y, above = false) {
   const mx = (x1 + x2) / 2;
-  const dip = Math.min(16, Math.max(9, (x2 - x1) * 0.18));
+  const span = Math.max(8, x2 - x1);
+  const dip = Math.min(15, Math.max(8, span * 0.18));
+  const dir = above ? -1 : 1;
+  const yBase = y + dir * 7.2;
+  const yOuter = yBase + dir * (dip + 2.2);
+  const yInner = yBase + dir * (dip - 0.6);
   g.appendChild(el("path", {
-    d: `M ${x1 + 2} ${y + 7.5} Q ${mx} ${y + 7.5 + dip + 2.2}, ${x2 - 2} ${y + 7.5}
-        Q ${mx} ${y + 7.5 + dip - 0.6}, ${x1 + 2} ${y + 7.5} Z`,
+    d: `M ${x1 + 2} ${yBase} Q ${mx} ${yOuter}, ${x2 - 2} ${yBase}
+        Q ${mx} ${yInner}, ${x1 + 2} ${yBase} Z`,
     fill: "#111"
   }));
 }
@@ -309,6 +314,8 @@ export function renderScore(svg, phrase) {
   for (const rst of (phrase.rests || [])) {
     restFbMap.set(`${rst.bar}:${rst.beat}:${rst.slotInBeat}`, rst);
   }
+
+  let prevBarTie = null; // { sys, g, x, y, above, barX1 } for cross-barline & system-break ties
 
   for (let sys = 0; sys < numSystems; sys++) {
     const staffTop = sys * sysH + (hasPitch ? 68 : 58);
@@ -755,13 +762,28 @@ export function renderScore(svg, phrase) {
           drawTuplet(beatG, xStart, xEnd, tupTopY, true);
         }
 
-        // Cross-beat tie
+        // Cross-beat tie (and cross-barline / system-break tie when bt === 0)
         if (bt > 0 && beats[bt - 1].length && events.length) {
           const prevEv = beats[bt - 1][beats[bt - 1].length - 1];
           const currEv = events[0];
           if (prevEv.tiedOut && currEv.tiedIn) {
-            const tieY = (hasPitch && currEv.pitch) ? (midY - currEv.pitch.staffPos * 5) : midY;
-            drawTie(beatG, slotX(bt - 1, prevEv.slot), slotX(bt, currEv.slot), tieY);
+            const staffPos = (hasPitch && currEv.pitch) ? currEv.pitch.staffPos : 0;
+            const tieY = midY - staffPos * 5;
+            const tieAbove = hasPitch && staffPos >= 1;
+            drawTie(beatG, slotX(bt - 1, prevEv.slot), slotX(bt, currEv.slot), tieY, tieAbove);
+          }
+        } else if (bt === 0 && events.length && events[0].tiedIn && prevBarTie) {
+          const currEv = events[0];
+          const currX = slotX(0, currEv.slot);
+          const staffPos = (hasPitch && currEv.pitch) ? currEv.pitch.staffPos : 0;
+          const tieY = midY - staffPos * 5;
+          const tieAbove = hasPitch && staffPos >= 1;
+          if (prevBarTie.sys === sys) {
+            drawTie(g, prevBarTie.x, currX, tieY, tieAbove);
+          } else {
+            // System-break split tie: outgoing half-arc at end of previous system + incoming half-arc at start of this system
+            drawTie(prevBarTie.g, prevBarTie.x, Math.min(prevBarTie.barX1 - 2, prevBarTie.x + 18), prevBarTie.y, prevBarTie.above);
+            drawTie(g, Math.max(barX0 + 2, currX - 18), currX, tieY, tieAbove);
           }
         }
 
@@ -929,6 +951,23 @@ export function renderScore(svg, phrase) {
             g.appendChild(barG);
           }
         }
+      }
+
+      // Track trailing tiedOut note for cross-barline / system-break tie into next bar
+      const lastBeatEvs = beats[ts.beatsPerBar - 1] || [];
+      const lastBarEv = lastBeatEvs.length ? lastBeatEvs[lastBeatEvs.length - 1] : null;
+      if (lastBarEv && !lastBarEv.rest && lastBarEv.tiedOut) {
+        const lStaffPos = (hasPitch && lastBarEv.pitch) ? lastBarEv.pitch.staffPos : 0;
+        prevBarTie = {
+          sys,
+          g,
+          x: slotX(ts.beatsPerBar - 1, lastBarEv.slot),
+          y: midY - lStaffPos * 5,
+          above: hasPitch && lStaffPos >= 1,
+          barX1,
+        };
+      } else {
+        prevBarTie = null;
       }
 
       // Right barline (final double barline on very last bar, except in infinite Endless Mode)

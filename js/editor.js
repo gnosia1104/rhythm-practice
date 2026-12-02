@@ -133,29 +133,59 @@ export function sanitizeBarTies(bar, ts) {
       if (ev.rest) { ev.tiedIn = false; ev.tiedOut = false; ev.art = null; }
     }
   }
-  for (let bt = 0; bt < bar.length; bt++) {
+  for (let bt = 1; bt < bar.length; bt++) {
     const curr = bar[bt];
     if (!curr.length) continue;
-    if (bt === 0) {
-      curr[0].tiedIn = false;
+    const prev = bar[bt - 1];
+    const prevEv = prev.length ? prev[prev.length - 1] : null;
+    const firstEv = curr[0];
+    const valid = prevEv && !prevEv.rest && !firstEv.rest && !prevEv.tuplet && !firstEv.tuplet &&
+      (prevEv.slot + prevEv.dur === ts.beatTicks) && firstEv.slot === 0 &&
+      (prevEv.tiedOut && firstEv.tiedIn);
+    if (!valid) {
+      if (prevEv) prevEv.tiedOut = false;
+      firstEv.tiedIn = false;
     } else {
-      const prev = bar[bt - 1];
-      const prevEv = prev.length ? prev[prev.length - 1] : null;
-      const firstEv = curr[0];
-      const valid = prevEv && !prevEv.rest && !firstEv.rest && !prevEv.tuplet && !firstEv.tuplet &&
-        (prevEv.slot + prevEv.dur === ts.beatTicks) && firstEv.slot === 0 &&
-        (prevEv.tiedOut && firstEv.tiedIn);
-      if (!valid) {
-        if (prevEv) prevEv.tiedOut = false;
-        firstEv.tiedIn = false;
-      } else {
-        prevEv.art = null;
-        firstEv.art = null;
-      }
+      prevEv.art = null;
+      firstEv.art = null;
+      if (Number.isFinite(prevEv.midi)) firstEv.midi = prevEv.midi;
     }
   }
-  const last = bar[bar.length - 1];
-  if (last && last.length) last[last.length - 1].tiedOut = false;
+}
+
+export function sanitizeAllEditorTies(bars, ts) {
+  if (!Array.isArray(bars) || !bars.length) return;
+  for (let b = 0; b < bars.length; b++) {
+    const bar = bars[b];
+    if (!bar || !bar.length) continue;
+    // Validate cross-barline tie into beat 0 of bar b
+    const firstBeat = bar[0];
+    if (firstBeat && firstBeat.length) {
+      const firstEv = firstBeat[0];
+      if (b === 0) {
+        firstEv.tiedIn = false;
+      } else {
+        const prevBar = bars[b - 1];
+        const prevBeat = prevBar && prevBar.length ? prevBar[prevBar.length - 1] : null;
+        const prevEv = prevBeat && prevBeat.length ? prevBeat[prevBeat.length - 1] : null;
+        const valid = prevEv && !prevEv.rest && !firstEv.rest && !prevEv.tuplet && !firstEv.tuplet &&
+          (prevEv.slot + prevEv.dur === ts.beatTicks) && firstEv.slot === 0 &&
+          (prevEv.tiedOut && firstEv.tiedIn);
+        if (!valid) {
+          if (prevEv) prevEv.tiedOut = false;
+          firstEv.tiedIn = false;
+        } else {
+          prevEv.art = null;
+          firstEv.art = null;
+          if (Number.isFinite(prevEv.midi)) firstEv.midi = prevEv.midi;
+        }
+      }
+    }
+    sanitizeBarTies(bar, ts);
+  }
+  const lastBar = bars[bars.length - 1];
+  const lastBeat = lastBar && lastBar.length ? lastBar[lastBar.length - 1] : null;
+  if (lastBeat && lastBeat.length) lastBeat[lastBeat.length - 1].tiedOut = false;
 }
 
 export function applyStampAt(bIdx, btIdx, cells) {
@@ -194,7 +224,7 @@ export function applyStampAt(bIdx, btIdx, cells) {
     bar[k] = makeDefaultBeat(ts);
   }
 
-  sanitizeBarTies(bar, ts);
+  sanitizeAllEditorTies(edState.bars, ts);
   applyCustomToApp();
   // Auto-advance selection to next editable beat for rapid entry
   const nextBt = btIdx + cells.length;
@@ -223,7 +253,9 @@ function ensureEditorPitches() {
     for (let bt = 0; bt < edState.bars[b].length; bt++) {
       for (const ev of edState.bars[b][bt]) {
         if (ev.rest) continue;
-        if (Number.isFinite(ev.midi)) {
+        if (ev.tiedIn) {
+          ev.midi = lastMidi;
+        } else if (Number.isFinite(ev.midi)) {
           lastMidi = ev.midi;
         } else {
           ev.midi = lastMidi;
@@ -334,6 +366,8 @@ export function applyCustomToApp() {
   app.customMode = true;
   app.timeSig = edState.timeSig;
   app.numBars = edState.bars.length;
+  const ts = TIME_SIGS[edState.timeSig] || TIME_SIGS["4/4"];
+  sanitizeAllEditorTies(edState.bars, ts);
   const pitchCfg = app.pitchMode ? { enabled: true, clef: app.pitchClef, key: getResolvedEditorKey() } : null;
   const code = encodeCustomScore(edState.timeSig, edState.bars, pitchCfg);
   app.phrase = buildPhraseFromBars(cloneBars(edState.bars), edState.timeSig, 0, true, code);
@@ -572,9 +606,11 @@ export function renderEditorUi() {
       });
     }
 
-    // Tie toggle from previous beat
-    if (edState.selBeat > 0 && curEvs.length) {
-      const prev = curBar[edState.selBeat - 1];
+    // Tie toggle from previous beat (supports both intra-bar and cross-barline ties!)
+    if ((edState.selBeat > 0 || edState.selBar > 0) && curEvs.length) {
+      const prev = edState.selBeat > 0
+        ? curBar[edState.selBeat - 1]
+        : (edState.bars[edState.selBar - 1] ? edState.bars[edState.selBar - 1][ts.beatsPerBar - 1] : null);
       const prevEv = prev && prev.length ? prev[prev.length - 1] : null;
       const firstEv = curEvs[0];
       const canTie = prevEv && !prevEv.rest && !firstEv.rest && !prevEv.tuplet && !firstEv.tuplet &&
@@ -590,7 +626,12 @@ export function renderEditorUi() {
           const next = !firstEv.tiedIn;
           prevEv.tiedOut = next;
           firstEv.tiedIn = next;
-          if (next) { prevEv.art = null; firstEv.art = null; }
+          if (next) {
+            prevEv.art = null;
+            firstEv.art = null;
+            if (Number.isFinite(prevEv.midi)) firstEv.midi = prevEv.midi;
+          }
+          sanitizeAllEditorTies(edState.bars, ts);
           applyCustomToApp();
           renderEditorUi();
         });
