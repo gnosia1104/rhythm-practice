@@ -37,6 +37,7 @@ create table if not exists public.leaderboard_scores (
   bpm         integer      not null default 60,
   level       integer      not null default 1,
   input_mode  text         not null default 'KEY',
+  engine_ver  text         not null default 'unknown',
   updated_at  timestamptz  not null default now(),
   primary key (board_key, user_id),
   constraint chk_lb_acc        check (acc >= 0 and acc <= 100),
@@ -46,6 +47,14 @@ create table if not exists public.leaderboard_scores (
   constraint chk_lb_rank       check (rank_grade in ('S+', 'S', 'A', 'B', 'C', 'D')),
   constraint chk_lb_input_mode check (input_mode in ('KEY', 'AUDIO', 'MIDI', 'PAD', 'BOTH'))
 );
+
+-- Safe idempotent migrations for already-provisioned tables (no DROP TABLE)
+alter table public.leaderboard_scores
+  add column if not exists engine_ver text not null default 'unknown';
+alter table public.leaderboard_scores
+  drop constraint if exists chk_lb_rank;
+alter table public.leaderboard_scores
+  add constraint chk_lb_rank check (rank_grade in ('S+', 'S', 'A', 'B', 'C', 'D'));
 
 -- 2) Indexes for fast global + input-mode filtered leaderboards
 create index if not exists idx_lb_daily_rank
@@ -126,6 +135,7 @@ $$;
 revoke all on function public.is_clean_nickname(text, integer) from public, anon, authenticated;
 
 -- 5) Public Read RPC — NEVER returns user_id; returns server-computed is_me boolean
+drop function if exists public.get_leaderboard(text, text, integer);
 create or replace function public.get_leaderboard(
   p_board_key   text,
   p_input_mode  text    default 'ALL',
@@ -144,6 +154,7 @@ returns table (
   bpm         integer,
   level       integer,
   input_mode  text,
+  engine_ver  text,
   updated_at  timestamptz,
   is_me       boolean
 )
@@ -175,7 +186,7 @@ begin
     return query
       select
         s.board_key, s.nickname, s.title, s.score, s.max_score, s.bars,
-        s.acc, s.sd_ms, s.rank_grade, s.bpm, s.level, s.input_mode, s.updated_at,
+        s.acc, s.sd_ms, s.rank_grade, s.bpm, s.level, s.input_mode, s.engine_ver, s.updated_at,
         (v_uid is not null and s.user_id = v_uid) as is_me
       from public.leaderboard_scores s
       where s.board_key = p_board_key
@@ -190,7 +201,7 @@ begin
     return query
       select
         s.board_key, s.nickname, s.title, s.score, s.max_score, s.bars,
-        s.acc, s.sd_ms, s.rank_grade, s.bpm, s.level, s.input_mode, s.updated_at,
+        s.acc, s.sd_ms, s.rank_grade, s.bpm, s.level, s.input_mode, s.engine_ver, s.updated_at,
         (v_uid is not null and s.user_id = v_uid) as is_me
       from public.leaderboard_scores s
       where s.board_key = p_board_key
@@ -208,6 +219,9 @@ $$;
 grant execute on function public.get_leaderboard(text, text, integer) to anon, authenticated;
 
 -- 6) Authenticated Write RPC — uses auth.uid() ONLY, full anti-cheat + rate limit + non-destructive nickname fallback
+drop function if exists public.submit_leaderboard_score(
+  text, text, text, integer, integer, integer, numeric, numeric, text, integer, integer, text
+);
 create or replace function public.submit_leaderboard_score(
   p_board_key   text,
   p_nickname    text,
@@ -220,7 +234,8 @@ create or replace function public.submit_leaderboard_score(
   p_rank_grade  text    default 'C',
   p_bpm         integer default 60,
   p_level       integer default 1,
-  p_input_mode  text    default 'KEY'
+  p_input_mode  text    default 'KEY',
+  p_engine_ver  text    default 'unknown'
 )
 returns jsonb
 language plpgsql
@@ -237,6 +252,7 @@ declare
   v_title          text;
   v_rank           text;
   v_mode           text;
+  v_engine_ver     text;
   v_acc            numeric(5,1);
   v_sd             numeric(6,1);
   v_last_upd       timestamptz;
@@ -280,17 +296,28 @@ begin
     v_nick := 'Player-' || upper(left(replace(v_uid::text, '-', ''), 4));
   end if;
 
-  -- Title whitelist: only accept official achievement IDs so viewers see titles in their own language (KO/EN/JA)
-  v_title := left(btrim(coalesce(p_title, '')), 24);
+  -- Title whitelist: only accept official achievement IDs (69 total) so viewers see titles in their own language (KO/EN/JA/ES)
+  v_title := left(btrim(coalesce(p_title, '')), 32);
   if v_title not in (
-    'first_take', 'notes_100', 'notes_1000', 'streak_3', 'streak_7',
-    'clean_rest', 's_plus', 'human_metro', 'syncopation_16',
-    'endless_20', 'endless_50', 'room_win',
-    'ghost_first_win', 'ghost_real_win', 'ranked_first_win',
-    'ranked_streak_3', 'ranked_streak_5', 'ranked_dual_league',
-    'tier_cobalt', 'tier_silver', 'tier_gold', 'tier_platinum', 'tier_osmium', 'tier_master'
+    'first_take', 'notes_100', 'notes_1000', 'notes_5000', 'notes_20000', 'streak_3',
+    'streak_7', 'streak_14', 'streak_30', 'first_key_take', 'first_pad_take', 'first_audio_take',
+    'first_midi_take', 'daily_first_clear', 'pitch_first_clear', 'clean_rest', 's_plus', 'human_metro',
+    'syncopation_16', 'endless_20', 'endless_50', 'room_win', 'ghost_first_win', 'ghost_real_win',
+    'ranked_first_win', 'ranked_streak_3', 'ranked_streak_5', 'ranked_dual_league', 'tier_cobalt', 'tier_silver',
+    'tier_gold', 'tier_platinum', 'tier_osmium', 'tier_master', 'first_d_rank', 'chronic_rusher',
+    'chronic_dragger', 'extra_hit_storm', 'sudden_death_quick', 'comeback_kid', 'room_play', 'room_loss',
+    'odd_meter_clear', 'funk_ghost_pocket', 'hidden_433', 'hidden_night_owl', 'hidden_rest_destroyer', 'hidden_one_miss',
+    'hidden_speed_demon', 'hidden_inner_clock', 'hidden_composer', 'setting_tweaker', 'read_the_manual', 'room_silent_wolf',
+    'room_chatterbox', 'room_procrastinator', 'room_soap_mouth', 'all_four_inputs', 'hidden_chart_shopper', 'hidden_peek_demo',
+    'hidden_slow_40', 'hidden_blind_a', 'hidden_night_theme', 'hidden_whiplash', 'hidden_its_jazz', 'hidden_up_to_eleven',
+    'hidden_flat_hell', 'hidden_clap_13', 'hidden_no_swing'
   ) then
     v_title := '';
+  end if;
+
+  v_engine_ver := left(btrim(coalesce(p_engine_ver, '')), 16);
+  if v_engine_ver = '' or v_engine_ver !~ '^[0-9A-Za-z._-]+$' then
+    v_engine_ver := 'unknown';
   end if;
 
   -- Strict whitelists & numeric bounds (reject tampered values instead of silently clamping)
@@ -349,12 +376,12 @@ begin
   insert into public.leaderboard_scores (
     board_key, user_id, nickname, title,
     score, max_score, bars, acc, sd_ms,
-    rank_grade, bpm, level, input_mode, updated_at
+    rank_grade, bpm, level, input_mode, engine_ver, updated_at
   )
   values (
     p_board_key, v_uid, v_nick, v_title,
     p_score, greatest(0, coalesce(p_max_score, 0)), greatest(0, coalesce(p_bars, 0)),
-    v_acc, v_sd, v_rank, p_bpm, p_level, v_mode, now()
+    v_acc, v_sd, v_rank, p_bpm, p_level, v_mode, v_engine_ver, now()
   )
   on conflict (board_key, user_id) do update
   set
@@ -459,7 +486,18 @@ begin
         or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
         or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
       ))
-    ) then excluded.input_mode else leaderboard_scores.input_mode end;
+    ) then excluded.input_mode else leaderboard_scores.input_mode end,
+    engine_ver = case when (
+      (v_survival and (
+        excluded.bars > leaderboard_scores.bars
+        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
+      )) or (not v_survival and (
+        excluded.score > leaderboard_scores.score
+        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
+        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
+      ))
+    ) then excluded.engine_ver else leaderboard_scores.engine_ver end;
 
   return jsonb_build_object(
     'ok', true,
@@ -471,11 +509,11 @@ $$;
 
 -- Only authenticated (including Supabase Anonymous Sign-In) users can call submit_leaderboard_score
 revoke all on function public.submit_leaderboard_score(
-  text, text, text, integer, integer, integer, numeric, numeric, text, integer, integer, text
+  text, text, text, integer, integer, integer, numeric, numeric, text, integer, integer, text, text
 ) from public, anon;
 
 grant execute on function public.submit_leaderboard_score(
-  text, text, text, integer, integer, integer, numeric, numeric, text, integer, integer, text
+  text, text, text, integer, integer, integer, numeric, numeric, text, integer, integer, text, text
 ) to authenticated;
 
 -- Refresh PostgREST schema cache immediately

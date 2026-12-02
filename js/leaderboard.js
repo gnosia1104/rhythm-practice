@@ -268,10 +268,19 @@ async function submitEntryToSupabase(entry) {
       p_bpm: Math.max(40, Math.min(180, Math.round(entry.bpm || 60))),
       p_level: Math.max(1, Math.min(6, Math.round(entry.level || 1))),
       p_input_mode: ["KEY", "AUDIO", "MIDI", "PAD", "BOTH"].includes(entry.input_mode) ? entry.input_mode : "KEY",
+      p_engine_ver: String(entry.engine_ver || "unknown").slice(0, 16),
     };
     let { data, error } = await sb.rpc("submit_leaderboard_score", payload);
-    // Backward-compatible fallback if live Supabase DB constraint hasn't been migrated to allow 'D' yet
-    if (error && payload.p_rank_grade === "D" && String(error.message || "").includes("invalid_rank_grade")) {
+    // Backward-compatible fallback if live Supabase RPC hasn't added p_engine_ver yet
+    if (error && (String(error.code || "") === "PGRST202" || String(error.message || "").includes("p_engine_ver") || String(error.message || "").includes("Could not find the function"))) {
+      const legacyPayload = { ...payload };
+      delete legacyPayload.p_engine_ver;
+      ({ data, error } = await sb.rpc("submit_leaderboard_score", legacyPayload));
+      if (error && legacyPayload.p_rank_grade === "D" && (String(error.message || "").includes("invalid_rank_grade") || String(error.message || "").includes("chk_lb_rank"))) {
+        ({ data, error } = await sb.rpc("submit_leaderboard_score", { ...legacyPayload, p_rank_grade: "C" }));
+      }
+    } else if (error && payload.p_rank_grade === "D" && (String(error.message || "").includes("invalid_rank_grade") || String(error.message || "").includes("chk_lb_rank"))) {
+      // Backward-compatible fallback if live Supabase DB constraint hasn't been migrated to allow 'D' yet
       ({ data, error } = await sb.rpc("submit_leaderboard_score", { ...payload, p_rank_grade: "C" }));
     }
     if (!error) {
@@ -303,7 +312,7 @@ export async function recordLeaderboardRun({
   bpm = 60,
   level = 1,
   inputMode = "KEY",
-  engineVer = "1.2.0",
+  engineVer = "unknown",
 }) {
   if (!tab) return;
   const survival = isSurvivalTab(tab);
@@ -340,7 +349,7 @@ export async function recordLeaderboardRun({
     bpm: Math.max(40, Math.min(180, Math.round(bpm || 60))),
     level: Math.max(1, Math.min(6, Math.round(level || 1))),
     input_mode: cleanMode,
-    engine_ver: String(engineVer || "1.2.0").slice(0, 16),
+    engine_ver: String(engineVer || "unknown").slice(0, 16),
     updated_at: new Date().toISOString(),
   };
 

@@ -14,9 +14,9 @@ import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202ab";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
-} from "./ranked.js?v=20261202t";
+} from "./ranked.js?v=20261202ag";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261202aa";
-import { recordLeaderboardRun } from "./leaderboard.js?v=20261202t";
+import { recordLeaderboardRun } from "./leaderboard.js?v=20261202ag";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun } from "./diagnostics.js?v=20261202y";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
@@ -471,6 +471,7 @@ export function finalizeEndlessGameOver(stats) {
       bpm: stats.peakBpm || app.bpm,
       level: app.level,
       inputMode: app.inputMode,
+      engineVer: GRADING_ENGINE_VERSION,
     });
   }
   cbs.syncTransportButtons();

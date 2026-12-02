@@ -513,8 +513,6 @@ export const ko = {
   btnOptsMenu: "⚙️ 연습 옵션",
   diffPanelTitle: "난이도 & 연습 설정",
   diffSecScore: "악보 · 박자 · 마디",
-  btnToolsMenu: "⋯ 도구",
-  btnChallengeMenu: "⚔️ 챌린지",
   challengeSecModes: "데일리 · 대전 · 랭킹",
   toolsSecCreate: "제작 · 훈련",
   toolsSecUtil: "보정 · 출력",

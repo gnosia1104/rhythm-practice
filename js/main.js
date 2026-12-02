@@ -63,13 +63,13 @@ import {
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
   handleGoogleSignInClick, handleGoogleSignOutClick,
-} from "./ranked.js?v=20261202t";
+} from "./ranked.js?v=20261202ag";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261202aa";
 import {
   initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261202t";
+} from "./leaderboard.js?v=20261202ag";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceMiss, animateScoreRollup, celebrateRankReveal,
 } from "./juice.js?v=20261202u";

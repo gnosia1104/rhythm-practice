@@ -513,8 +513,6 @@ export const ja = {
   btnOptsMenu: "⚙️ 練習設定",
   diffPanelTitle: "難易度 & 練習設定",
   diffSecScore: "譜面 · 拍子 · 小節",
-  btnToolsMenu: "⋯ ツール",
-  btnChallengeMenu: "⚔️ チャレンジ",
   challengeSecModes: "デイリー · 対戦 · ランキング",
   toolsSecCreate: "作成 · 特訓",
   toolsSecUtil: "補正 · 出力",

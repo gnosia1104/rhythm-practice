@@ -513,8 +513,6 @@ export const en = {
   btnOptsMenu: "⚙️ Options",
   diffPanelTitle: "Difficulty & Practice",
   diffSecScore: "Score · Meter · Bars",
-  btnToolsMenu: "⋯ Tools",
-  btnChallengeMenu: "⚔️ Challenges",
   challengeSecModes: "Daily · Room · Rankings",
   toolsSecCreate: "Create · Drills",
   toolsSecUtil: "Sync · Export",
