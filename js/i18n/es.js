@@ -705,7 +705,7 @@ export const es = {
   drillRushOn: "⚡ BPM Rush ON",
   drillRushBest: (bpm, rnd) => `Mejor ${bpm} BPM (${rnd}R)`,
   drillReset: "Reiniciar",
-  drillIdleMsg: "Entrenamientos especiales (Gratis · BETA): combina Gap Click (reloj interno), lectura anticipada con desvanecimiento y BPM Rush (+5 BPM muerte súbita).",
+  drillIdleMsg: "Entrenamientos especiales: combina Gap Click (reloj interno), lectura anticipada con desvanecimiento y BPM Rush (+5 BPM muerte súbita).",
   statusGapMute: "🔇 COMPÁS EN SILENCIO — ¡Mantén tu pulso interno!",
   drillGapResult: (acc, hits, total, mean) => `🔇 Compases GAP: ${hits}/${total} (${acc.toFixed(0)}%) · Media ${mean >= 0 ? "+" : ""}${mean.toFixed(1)}ms`,
   drillRushClear: (rnd, acc, nextBpm) => `⚡ ¡R${rnd} SUPERADA (${acc.toFixed(0)}%)! → Siguiente ${nextBpm} BPM... (Esc para parar)`,

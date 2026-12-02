@@ -399,10 +399,10 @@
     <span id="edMsg" class="ed-msg">마디의 박자를 클릭한 뒤 리듬 패턴을 찍어 나만의 악보를 만들고 링크로 공유하세요 (서버 없이 URL에 저장됨).</span>
   </div>
 
-  <!-- Special Training BETA Drawer (hidden unless user clicks 🧪 특수훈련) -->
+  <!-- Special Training Drawer (hidden unless user clicks 🧪 특수훈련) -->
   <div id="drillBar" class="drill-bar hidden">
     <div class="drill-row">
-      <strong><span id="lblDrillTitle">🧪 특수 훈련</span> <span class="beta-tag">BETA</span></strong>
+      <strong><span id="lblDrillTitle">🧪 특수 훈련</span></strong>
       <label class="group">
         <span id="lblGapClick" class="label">🔇 갭 클릭</span>
         <select id="gapClickSelect" title="일부 마디 메트로놈 음소거 (내적 박자 훈련)">
@@ -432,7 +432,7 @@
       <button id="btnDrillReset" type="button">초기화</button>
       <button id="btnDrillClose" type="button" class="cal-close" title="닫기">✕</button>
     </div>
-    <span id="drillMsg" class="drill-msg">실험적 특수 초견 훈련(베타): 갭 클릭(내적 박자), 시야 방해(선독 강제), BPM 러쉬(성공 시 +5 BPM 가속)를 자유롭게 조합해 보세요.</span>
+    <span id="drillMsg" class="drill-msg">특수 초견 훈련: 갭 클릭(내적 박자), 시야 방해(선독 강제), BPM 러쉬(통과 시 +5 BPM 가속)를 조합해 보세요.</span>
   </div>
 
   <!-- Pitch Sight-Reading Drawer (30 Keys + Octave-Agnostic Audio/MIDI/QWERTY Pitch Detection) -->
@@ -600,7 +600,6 @@
     <div class="endless-head">
       <div class="group">
         <strong id="lblEndlessTitle">♾️ 엔드리스 서바이벌</strong>
-        <span class="beta-tag">BETA</span>
       </div>
       <button id="btnEndlessClose" type="button" class="cal-close" title="엔드리스 종료">✕</button>
     </div>
@@ -1027,9 +1026,9 @@
             <button id="btnBeatNums" type="button" title="마디 위 박자 번호 표기 (단축키 B)">박자표기 OFF</button>
             <button id="btnCursor" type="button" title="입문용 악보 진행 커서 표시 ON/OFF (단축키 V)">커서 OFF</button>
             <button id="btnBlindGrade" type="button" title="채점 시점 전환: 즉시 / 완료후 (단축키 G)">채점: 즉시</button>
-            <button id="btnDrill" type="button" class="settings-span-2" title="특수 훈련 (갭 클릭 · 시야 방해 · BPM 러쉬 · 무료 베타)"><span id="btnDrillText">🧪 특수훈련</span><span class="beta-tag">BETA</span></button>
-            <button id="btnEndless" type="button" class="endless-btn settings-span-2" title="2줄 교차 무한 초견 서바이벌 모드 (무료 베타)"><span id="btnEndlessText">♾️ 엔드리스 OFF</span><span class="beta-tag">BETA</span></button>
-            <button id="btnSuddenDeath" type="button" class="settings-span-2" title="3미스 시 즉시 탈락 서든데스 모드 (무료 베타)"><span id="btnSuddenDeathText">💀 서든데스 (3미스) OFF</span><span class="beta-tag">BETA</span></button>
+            <button id="btnDrill" type="button" class="settings-span-2" title="특수 훈련 (갭 클릭 · 시야 방해 · BPM 러쉬)"><span id="btnDrillText">🧪 특수훈련</span></button>
+            <button id="btnEndless" type="button" class="endless-btn settings-span-2" title="2줄 교차 무한 초견 서바이벌 모드"><span id="btnEndlessText">♾️ 엔드리스 OFF</span></button>
+            <button id="btnSuddenDeath" type="button" class="settings-span-2" title="3미스 시 즉시 탈락 서든데스 모드"><span id="btnSuddenDeathText">💀 서든데스 (3미스) OFF</span></button>
           </div>
         </section>
       </div>

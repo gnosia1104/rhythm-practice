@@ -705,7 +705,7 @@ export const ja = {
   drillRushOn: "⚡ BPMラッシュ ON",
   drillRushBest: (bpm, rnd) => `最高 ${bpm} BPM (${rnd}R)`,
   drillReset: "初期化",
-  drillIdleMsg: "特殊初見トレーニング(無料・BETA): ギャップクリック・先読みフェードアウト・BPMラッシュ(+5 BPM加速)を組み合わせられます。",
+  drillIdleMsg: "特殊初見トレーニング: ギャップクリック・先読みフェードアウト・BPMラッシュ(+5 BPM加速)を組み合わせられます。",
   statusGapMute: "🔇 GAP区間 — 体内リズムを維持！",
   drillGapResult: (acc, hits, total, mean) => `🔇 GAP区間: ${hits}/${total} (${acc.toFixed(0)}%) · 平均 ${mean >= 0 ? "+" : ""}${mean.toFixed(1)}ms`,
   drillRushClear: (rnd, acc, nextBpm) => `⚡ R${rnd} CLEAR (${acc.toFixed(0)}%)! → ${nextBpm} BPM 自動開始 (Esc停止)`,

@@ -705,7 +705,7 @@ export const ko = {
   drillRushOn: "⚡ BPM 러쉬 ON",
   drillRushBest: (bpm, rnd) => `최고 ${bpm} BPM (${rnd}R)`,
   drillReset: "초기화",
-  drillIdleMsg: "특수 초견 훈련(무료 · BETA): 갭 클릭(내적 박자), 시야 방해(선독 강제), BPM 러쉬(통과 시 +5 BPM 가속)를 조합해 보세요.",
+  drillIdleMsg: "특수 초견 훈련: 갭 클릭(내적 박자), 시야 방해(선독 강제), BPM 러쉬(통과 시 +5 BPM 가속)를 조합해 보세요.",
   statusGapMute: "🔇 GAP 구간 — 내적 박자 유지!",
   drillGapResult: (acc, hits, total, mean) => `🔇 GAP 구간 성적: ${hits}/${total} (${acc.toFixed(0)}%) · 평균 ${mean >= 0 ? "+" : ""}${mean.toFixed(1)}ms`,
   drillRushClear: (rnd, acc, nextBpm) => `⚡ R${rnd} CLEAR (${acc.toFixed(0)}%)! → ${nextBpm} BPM 자동 시작 (Esc 중지)`,

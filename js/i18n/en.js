@@ -705,7 +705,7 @@ export const en = {
   drillRushOn: "⚡ BPM Rush ON",
   drillRushBest: (bpm, rnd) => `Best ${bpm} BPM (${rnd}R)`,
   drillReset: "Reset",
-  drillIdleMsg: "Special sight-reading drills (Free · BETA): mix Gap Click (internal clock), Look-ahead Fade-out, and BPM Rush (+5 BPM sudden death).",
+  drillIdleMsg: "Special sight-reading drills: mix Gap Click (internal clock), Look-ahead Fade-out, and BPM Rush (+5 BPM sudden death).",
   statusGapMute: "🔇 GAP BAR — Hold your internal clock!",
   drillGapResult: (acc, hits, total, mean) => `🔇 GAP Bars: ${hits}/${total} (${acc.toFixed(0)}%) · Mean ${mean >= 0 ? "+" : ""}${mean.toFixed(1)}ms`,
   drillRushClear: (rnd, acc, nextBpm) => `⚡ R${rnd} CLEAR (${acc.toFixed(0)}%)! → ${nextBpm} BPM starting... (Esc to stop)`,
