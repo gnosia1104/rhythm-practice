@@ -1,0 +1,283 @@
+// Ranked Tier, Periodic-Table Element Ranks, Divisions & Sliding Chart Pool (Pure Data & Math)
+export const SLIDING_POOL_DAYS = 8;
+export const SLIDING_SLOTS_PER_DAY = 2;
+
+// 5 Progressive Musical Tiers with anti-abuse minimum difficulty floors
+export const RANKED_TIERS = [
+  {
+    id: "bronze",
+    icon: "🥉",
+    color: "#b45309",
+    minRp: 0,
+    nextRp: 1000,
+    name: { ko: "브론즈", en: "Bronze", ja: "ブロンズ", es: "Bronce" },
+    spec: { timeSig: "4/4", level: 2, numBars: 4, bpm: 80, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "BronzeBot", sdMs: 34, biasMs: 6, hitRate: 0.88, restErrProb: 0.14 },
+  },
+  {
+    id: "silver",
+    icon: "🥈",
+    color: "#475569",
+    minRp: 1000,
+    nextRp: 1400,
+    name: { ko: "실버", en: "Silver", ja: "シルバー", es: "Plata" },
+    spec: { timeSig: "4/4", level: 3, numBars: 8, bpm: 90, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "SilverGroove", sdMs: 25, biasMs: -4, hitRate: 0.93, restErrProb: 0.08 },
+  },
+  {
+    id: "gold",
+    icon: "🥇",
+    color: "#d97706",
+    minRp: 1400,
+    nextRp: 1800,
+    name: { ko: "골드", en: "Gold", ja: "ゴールド", es: "Oro" },
+    spec: { timeSig: "4/4", level: 4, numBars: 8, bpm: 100, tripletMode: 1, staccatoOn: false, ghostOn: false },
+    ai: { name: "GoldPocket", sdMs: 18, biasMs: 3, hitRate: 0.96, restErrProb: 0.05 },
+  },
+  {
+    id: "platinum",
+    icon: "💎",
+    color: "#0284c7",
+    minRp: 1800,
+    nextRp: 2200,
+    name: { ko: "플래티넘", en: "Platinum", ja: "プラチナ", es: "Platino" },
+    spec: { timeSig: "4/4", level: 5, numBars: 8, bpm: 110, tripletMode: 1, staccatoOn: true, ghostOn: false },
+    ai: { name: "PlatSync", sdMs: 13, biasMs: -2, hitRate: 0.98, restErrProb: 0.02 },
+  },
+  {
+    id: "master",
+    icon: "👑",
+    color: "#7c3aed",
+    minRp: 2200,
+    nextRp: null,
+    name: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター", es: "Pocket Master" },
+    spec: { timeSig: "4/4", level: 6, numBars: 8, bpm: 120, tripletMode: 1, staccatoOn: true, ghostOn: true },
+    ai: { name: "PocketMaster", sdMs: 9, biasMs: 0, hitRate: 0.995, restErrProb: 0.01 },
+  },
+];
+
+export const TIER_MAP = new Map(RANKED_TIERS.map((tr) => [tr.id, tr]));
+
+// 11 Periodic-Table Element Ranks (200 RP each = 4 divisions × 50 RP) + Apex Pocket Master (2,200+ RP)
+export const ELEMENT_RANKS = [
+  {
+    id: "cu", sym: "Cu", icon: "🟠", color: "#b45309", minRp: 0, poolTierId: "bronze",
+    name: { ko: "구리", en: "Copper", ja: "銅", es: "Cobre" },
+    spec: { timeSig: "4/4", level: 1, numBars: 4, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "CopperBot", sdMs: 38, biasMs: 7, hitRate: 0.84, restErrProb: 0.16 },
+  },
+  {
+    id: "fe", sym: "Fe", icon: "⚙️", color: "#64748b", minRp: 200, poolTierId: "bronze",
+    name: { ko: "철", en: "Iron", ja: "鉄", es: "Hierro" },
+    spec: { timeSig: "4/4", level: 2, numBars: 4, bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "IronPulse", sdMs: 35, biasMs: 5, hitRate: 0.87, restErrProb: 0.14 },
+  },
+  {
+    id: "ni", sym: "Ni", icon: "🎸", color: "#0d9488", minRp: 400, poolTierId: "bronze",
+    name: { ko: "니켈", en: "Nickel", ja: "ニッケル", es: "Níquel" },
+    spec: { timeSig: "4/4", level: 2, numBars: 4, bpm: 80, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "NickelGroove", sdMs: 31, biasMs: -4, hitRate: 0.89, restErrProb: 0.12 },
+  },
+  {
+    id: "co", sym: "Co", icon: "🔵", color: "#2563eb", minRp: 600, poolTierId: "bronze",
+    name: { ko: "코발트", en: "Cobalt", ja: "コバルト", es: "Cobalto" },
+    spec: { timeSig: "4/4", level: 3, numBars: 4, bpm: 85, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "CobaltBeat", sdMs: 28, biasMs: 4, hitRate: 0.91, restErrProb: 0.10 },
+  },
+  {
+    id: "ti", sym: "Ti", icon: "🛡️", color: "#475569", minRp: 800, poolTierId: "bronze",
+    name: { ko: "티타늄", en: "Titanium", ja: "チタン", es: "Titanio" },
+    spec: { timeSig: "4/4", level: 3, numBars: 8, bpm: 90, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "TitanLock", sdMs: 25, biasMs: -3, hitRate: 0.93, restErrProb: 0.08 },
+  },
+  {
+    id: "ag", sym: "Ag", icon: "🥈", color: "#64748b", minRp: 1000, poolTierId: "silver",
+    name: { ko: "은", en: "Silver", ja: "銀", es: "Plata" },
+    spec: { timeSig: "4/4", level: 4, numBars: 8, bpm: 95, tripletMode: 0, staccatoOn: false, ghostOn: false },
+    ai: { name: "SilverSwing", sdMs: 22, biasMs: 3, hitRate: 0.945, restErrProb: 0.06 },
+  },
+  {
+    id: "pd", sym: "Pd", icon: "✨", color: "#0891b2", minRp: 1200, poolTierId: "silver",
+    name: { ko: "팔라듐", en: "Palladium", ja: "パラジウム", es: "Paladio" },
+    spec: { timeSig: "4/4", level: 4, numBars: 8, bpm: 100, tripletMode: 1, staccatoOn: false, ghostOn: false },
+    ai: { name: "PalladiumQ", sdMs: 20, biasMs: -2, hitRate: 0.955, restErrProb: 0.05 },
+  },
+  {
+    id: "au", sym: "Au", icon: "🥇", color: "#d97706", minRp: 1400, poolTierId: "gold",
+    name: { ko: "금", en: "Gold", ja: "金", es: "Oro" },
+    spec: { timeSig: "4/4", level: 4, numBars: 8, bpm: 105, tripletMode: 1, staccatoOn: true, ghostOn: false },
+    ai: { name: "GoldPocket", sdMs: 17, biasMs: 2, hitRate: 0.965, restErrProb: 0.04 },
+  },
+  {
+    id: "pt", sym: "Pt", icon: "💎", color: "#0284c7", minRp: 1600, poolTierId: "gold",
+    name: { ko: "백금", en: "Platinum", ja: "白金", es: "Platino" },
+    spec: { timeSig: "4/4", level: 5, numBars: 8, bpm: 110, tripletMode: 1, staccatoOn: false, ghostOn: false },
+    ai: { name: "PlatSync", sdMs: 15, biasMs: -2, hitRate: 0.975, restErrProb: 0.03 },
+  },
+  {
+    id: "ir", sym: "Ir", icon: "🔮", color: "#7c3aed", minRp: 1800, poolTierId: "platinum",
+    name: { ko: "이리듐", en: "Iridium", ja: "イリジウム", es: "Iridio" },
+    spec: { timeSig: "4/4", level: 5, numBars: 8, bpm: 115, tripletMode: 1, staccatoOn: true, ghostOn: false },
+    ai: { name: "IridiumGrid", sdMs: 13, biasMs: 1, hitRate: 0.985, restErrProb: 0.02 },
+  },
+  {
+    id: "os", sym: "Os", icon: "⚡", color: "#4338ca", minRp: 2000, poolTierId: "platinum",
+    name: { ko: "오스뮴", en: "Osmium", ja: "オスミウム", es: "Osmio" },
+    spec: { timeSig: "4/4", level: 6, numBars: 8, bpm: 120, tripletMode: 1, staccatoOn: true, ghostOn: false },
+    ai: { name: "OsmiumCore", sdMs: 11, biasMs: -1, hitRate: 0.99, restErrProb: 0.015 },
+  },
+  {
+    id: "master", sym: "PM", icon: "👑", color: "#9333ea", minRp: 2200, poolTierId: "master", apex: true,
+    name: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター", es: "Pocket Master" },
+    spec: { timeSig: "4/4", level: 6, numBars: 8, bpm: 125, tripletMode: 1, staccatoOn: true, ghostOn: true },
+    ai: { name: "PocketMaster", sdMs: 9, biasMs: 0, hitRate: 0.995, restErrProb: 0.01 },
+  },
+];
+
+export const ELEM_MAP = new Map(ELEMENT_RANKS.map((el) => [el.id, el]));
+
+// 45 total steps: 11 elements × 4 divisions (50 RP each) + single apex Pocket Master (2200+)
+export const RANKED_DIVISIONS = [];
+for (const el of ELEMENT_RANKS) {
+  if (el.apex) {
+    RANKED_DIVISIONS.push({
+      elemId: el.id, sym: el.sym, icon: el.icon, color: el.color, name: el.name,
+      tierId: el.poolTierId, div: null, minRp: el.minRp, nextRp: null,
+    });
+    continue;
+  }
+  for (let d = 1; d <= 4; d++) {
+    const start = el.minRp + (d - 1) * 50;
+    RANKED_DIVISIONS.push({
+      elemId: el.id, sym: el.sym, icon: el.icon, color: el.color, name: el.name,
+      tierId: el.poolTierId, div: d, minRp: start, nextRp: start + 50,
+    });
+  }
+}
+
+export function strHash32(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export function mulberry32(a) {
+  return function () {
+    let x = (a += 0x6D2B79F5);
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function gaussianRand(rand) {
+  let u = 0, v = 0;
+  while (u === 0) u = rand();
+  while (v === 0) v = rand();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function resolveLang(lang) {
+  return lang || (typeof document !== "undefined" && document.getElementById("langSelect") ? document.getElementById("langSelect").value : "ko");
+}
+
+export function getTierForRpValue(rpVal) {
+  const val = Math.max(0, Number(rpVal) || 0);
+  let found = RANKED_TIERS[0];
+  for (const tr of RANKED_TIERS) {
+    if (val >= tr.minRp) found = tr;
+  }
+  return found;
+}
+
+export function getDivisionForRpValue(rpVal) {
+  const val = Math.max(0, Number(rpVal) || 0);
+  let idx = 0;
+  for (let i = 0; i < RANKED_DIVISIONS.length; i++) {
+    if (val >= RANKED_DIVISIONS[i].minRp) idx = i;
+  }
+  const d = RANKED_DIVISIONS[idx];
+  const tier = TIER_MAP.get(d.tierId) || RANKED_TIERS[0];
+  const nextDiv = idx + 1 < RANKED_DIVISIONS.length ? RANKED_DIVISIONS[idx + 1] : null;
+  return { ...d, idx, tier, nextDiv };
+}
+
+export function getTierName(tierOrId, lang = null) {
+  const tr = typeof tierOrId === "string" ? (TIER_MAP.get(tierOrId) || RANKED_TIERS[0]) : (tierOrId || RANKED_TIERS[0]);
+  const l = resolveLang(lang);
+  return tr.name[l] || tr.name.en || tr.name.ko;
+}
+
+export function getElementName(divObj, lang = null) {
+  const l = resolveLang(lang);
+  return (divObj && divObj.name && (divObj.name[l] || divObj.name.en || divObj.name.ko)) || "";
+}
+
+function formatDateOffset(daysAgo = 0) {
+  const d = new Date(Date.now() - daysAgo * 86400000);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+// Meter roll cumulative thresholds by rank group (replaces nested if/else chains)
+const METER_PROBS = {
+  flat44:   [[1.00, "4/4"]],
+  early:    [[0.78, "4/4"], [1.00, "3/4"]],
+  mid:      [[0.70, "4/4"], [0.85, "3/4"], [1.00, "6/8"]],
+  high:     [[0.62, "4/4"], [0.76, "3/4"], [0.90, "6/8"], [1.00, "5/4"]],
+  apex:     [[0.56, "4/4"], [0.72, "6/8"], [0.86, "5/4"], [1.00, "3/4"]],
+};
+
+const RANK_METER_BUCKET = {
+  cu: "flat44", fe: "flat44",
+  ni: "early", co: "early", bronze: "early",
+  ti: "mid", ag: "mid", pd: "mid", au: "mid", silver: "mid", gold: "mid",
+  pt: "high", ir: "high", os: "high", platinum: "high",
+};
+
+function pickRankedMeter(rankId, roll) {
+  const table = METER_PROBS[RANK_METER_BUCKET[rankId] || "apex"];
+  for (const [cutoff, sig] of table) {
+    if (roll < cutoff) return sig;
+  }
+  return table[table.length - 1][1];
+}
+
+export function buildRankedChartSpecForKey(elemOrTierId, chartKey) {
+  const elem = ELEM_MAP.get(elemOrTierId) || null;
+  const fallbackTier = TIER_MAP.get(elemOrTierId) || RANKED_TIERS[0];
+  const base = elem ? elem.spec : fallbackTier.spec;
+  const rankId = elem ? elem.id : fallbackTier.id;
+  const h = strHash32(chartKey);
+  const seed = (h % 0xEFFFFFFF) + 1;
+  const r = mulberry32(h ^ 0x9E3779B9);
+  const bpmJitter = [-5, 0, +5][Math.floor(r() * 3)];
+  const bpm = Math.max(60, Math.min(160, base.bpm + bpmJitter));
+  const timeSig = pickRankedMeter(rankId, r());
+  const tripletMode = timeSig === "6/8" ? 0 : base.tripletMode;
+  return {
+    chartKey,
+    elemId: elem ? elem.id : null,
+    seed,
+    spec: { ...base, timeSig, bpm, tripletMode },
+  };
+}
+
+// 16-chart sliding daily pool per (league, element): 8 rolling days × 2 slots
+export function buildSlidingRankedPool(elemOrTierId, leagueId = "tap") {
+  const lg = leagueId === "inst" ? "inst" : "tap";
+  const pool = [];
+  for (let ago = 0; ago < SLIDING_POOL_DAYS; ago++) {
+    const dateStr = formatDateOffset(ago);
+    for (let slot = 0; slot < SLIDING_SLOTS_PER_DAY; slot++) {
+      const chartKey = `ranked:${lg}:${elemOrTierId}:${dateStr}:${slot}`;
+      pool.push(buildRankedChartSpecForKey(elemOrTierId, chartKey));
+    }
+  }
+  return pool;
+}
