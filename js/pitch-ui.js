@@ -60,6 +60,7 @@ let cbs = {
   updateMeta: () => {},
   setHitBadge: () => {},
   handleHit: () => {},
+  closeKeySustain: () => {},
   closeKeyStaccato: () => {},
   recordCalibrationTap: () => {},
   onPitchFreeEnabled: () => {},
@@ -211,9 +212,18 @@ export function releasePitchPianoKey(code, fromPointer = false) {
   stopPolyNote(voiceId);
   heldPianoLabels.delete(voiceId);
   setKeyPressedVisual(pianoKeyEls.get(code) || dockKeyEls.get(code), false);
-  if (fromPointer && app.activeKeyStac && app.activeKeyStac.code === code) {
+  if (fromPointer) {
+    app.heldKeyCodes.delete(code);
     const ctx = getAudioCtx();
-    if (ctx) cbs.closeKeyStaccato((ctx.currentTime - app.keyLatencyMs / 1000) - app.startAudioT);
+    if (ctx) {
+      const relElapsed = (ctx.currentTime - app.keyLatencyMs / 1000) - app.startAudioT;
+      if (app.activeKeySustain && app.activeKeySustain.code === code) {
+        cbs.closeKeySustain(relElapsed, false);
+      }
+      if (app.activeKeyStac && app.activeKeyStac.code === code) {
+        cbs.closeKeyStaccato(relElapsed);
+      }
+    }
   }
 }
 
@@ -337,8 +347,12 @@ function bindPianoKeyButton(btn, keySpec, isBlack = false) {
     e.preventDefault();
     if (isBlack) e.stopPropagation();
     activePointers.add(e.pointerId);
+    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
     const ctxNow = getAudioCtx();
     const hitT = ctxNow ? ctxNow.currentTime : null;
+    if (app.state === "COUNTIN" || app.state === "PLAY") {
+      app.heldKeyCodes.add(keySpec.code);
+    }
     triggerPitchPianoKey(keySpec, true, hitT);
   }, { passive: false });
   const releasePtr = (e) => {
@@ -348,8 +362,8 @@ function bindPianoKeyButton(btn, keySpec, isBlack = false) {
     }
   };
   btn.addEventListener("pointerup", releasePtr);
-  btn.addEventListener("pointerleave", releasePtr);
   btn.addEventListener("pointercancel", releasePtr);
+  btn.addEventListener("lostpointercapture", releasePtr);
 }
 
 function buildPitchPianoUi() {

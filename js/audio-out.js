@@ -125,52 +125,39 @@ export function startKeyHoldTone(code, freq = 146.83) {
   if (!ctx || ctx.state !== "running") return;
   if (app && (!app.hitSfxOn || app.audioOn || app.pitchMode)) return;
 
-  // Monophonic clean cut of any previous held key voice (snappy for alternating J/K patterns)
+  // Monophonic clean cut of any previous held key/pad voice (snappy for alternating J/K & TAP L/R patterns)
   stopAllKeyHoldTones();
 
-  const now = ctx.currentTime;
+  // 3ms quantum lookahead + zero-init gain prevents iOS WebKit onset clicks on rapid mobile taps
+  const t0 = ctx.currentTime + 0.003;
   const volScale = Math.max(0.25, Math.min(1.5, ((app && app.clickVol) || 100) / 100));
+  const mobileBoost = IS_MOBILE ? 1.2 : 1.0;
 
-  // Instant 1.5ms crisp transient snap (eliminates sluggish low-freq perception) + warm sustained body
   const osc = ctx.createOscillator();
-  const clickOsc = ctx.createOscillator();
-  const clickGain = ctx.createGain();
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
+  gain.gain.value = 0;
 
   osc.type = "triangle";
-  osc.frequency.setValueAtTime(freq * 2, now); // D4 (293.66Hz) crisp, clear pitch with zero low-end lag
-
-  clickOsc.type = "triangle";
-  clickOsc.frequency.setValueAtTime(760, now);
-  clickOsc.frequency.exponentialRampToValueAtTime(420, now + 0.022);
-  clickGain.gain.setValueAtTime(0.0001, now);
-  clickGain.gain.linearRampToValueAtTime(0.14 * volScale, now + 0.0012);
-  clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+  osc.frequency.setValueAtTime(freq * 2, t0); // D4 (293.66Hz) crisp, clear pitch audible on phone speakers
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(2200, now);
-  filter.frequency.exponentialRampToValueAtTime(620, now + 0.11);
-  filter.Q.setValueAtTime(0.7, now);
+  filter.frequency.setValueAtTime(2200, t0);
+  filter.frequency.exponentialRampToValueAtTime(640, t0 + 0.12);
+  filter.Q.value = 0.7;
 
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.20 * volScale, now + 0.002);
-  gain.gain.exponentialRampToValueAtTime(0.11 * volScale, now + 0.09);
+  const peakAmp = Math.min(0.42, 0.24 * volScale * mobileBoost);
+  const susAmp = Math.min(0.26, 0.13 * volScale * mobileBoost);
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(peakAmp, t0 + 0.006);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, susAmp), t0 + 0.10);
 
   osc.connect(filter);
   filter.connect(gain);
-  gain.connect(ctx.destination);
-  clickOsc.connect(clickGain);
-  clickGain.connect(ctx.destination);
+  gain.connect(getPolyMasterBus(ctx));
 
-  osc.start(now);
-  clickOsc.start(now);
-  clickOsc.stop(now + 0.028);
-  clickOsc.onended = () => {
-    try { clickOsc.disconnect(); clickGain.disconnect(); } catch (_) {}
-  };
-
-  activeKeyVoice = { code, osc, gain, filter };
+  osc.start(t0);
+  activeKeyVoice = { code, osc, gain, filter, startedAt: t0 };
 }
 
 function smoothFadeOutParam(gainParam, now, tauSec = 0.012) {
@@ -192,9 +179,9 @@ export function stopKeyHoldTone(code = null) {
   const ctx = audioCtx;
   if (!ctx) return;
   try {
-    const now = ctx.currentTime;
-    smoothFadeOutParam(v.gain.gain, now, 0.009);
-    v.osc.stop(now + 0.055);
+    const fadeStart = Math.max(ctx.currentTime + 0.002, (v.startedAt || 0) + 0.006);
+    smoothFadeOutParam(v.gain.gain, fadeStart, 0.009);
+    v.osc.stop(fadeStart + 0.075);
     v.osc.onended = () => {
       try { v.osc.disconnect(); v.filter.disconnect(); v.gain.disconnect(); } catch (_) {}
     };

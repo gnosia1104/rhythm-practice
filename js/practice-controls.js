@@ -1,7 +1,7 @@
 // Practice Toolbar, Settings Drawer Controls, Theme, Touch Pad Dock & Audio/MIDI Sliders
 import { t } from "./i18n.js";
 import { app, audioIn, edState, tripletsAllowed, deriveInputMode } from "./state.js";
-import { getAudioCtx, ensureAudioCtx, stopScheduledAudio } from "./audio-out.js";
+import { getAudioCtx, ensureAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone } from "./audio-out.js";
 import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261202t";
 import { midiIn, startMidiInput } from "./midi-in.js";
 import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261202g";
@@ -10,10 +10,10 @@ import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=2026
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261128as";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap } from "./calibration.js";
-import { syncPitchUi } from "./pitch-ui.js?v=20261202r";
+import { syncPitchUi } from "./pitch-ui.js?v=20261202u";
 import { renderLog, showResultCard } from "./results-ui.js?v=20261202e";
 import { renderHomeUi } from "./home-ui.js?v=20261202o";
-import { handleHit } from "./play-grading.js";
+import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
 
 const THEME_STORAGE_KEY = "rhythm_practice_theme_v1";
 
@@ -131,20 +131,79 @@ function bindBpmInput(el) {
 
 function bindTouchPad(padEl, hitKind = "NORMAL") {
   if (!padEl) return;
+  const padCode = padEl.id || (hitKind === "GHOST" ? "padGhost" : "padMain");
+  const activePointers = new Set();
+  let pressTimeMs = 0;
+  let clearTimerId = null;
+
+  const setPressed = (on) => {
+    if (clearTimerId) {
+      window.clearTimeout(clearTimerId);
+      clearTimerId = null;
+    }
+    if (on) {
+      pressTimeMs = performance.now();
+      padEl.classList.add("pressed");
+      return;
+    }
+    const remain = 70 - (performance.now() - pressTimeMs);
+    if (remain > 8) {
+      clearTimerId = window.setTimeout(() => {
+        clearTimerId = null;
+        padEl.classList.remove("pressed");
+      }, remain);
+    } else {
+      padEl.classList.remove("pressed");
+    }
+  };
+
   padEl.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
-    ensureAudioCtx();
-    padEl.classList.add("pressed");
-    window.setTimeout(() => padEl.classList.remove("pressed"), 90);
-    const ctx = getAudioCtx();
-    if (app.state === "CAL" && ctx) {
-      recordCalibrationTap(ctx.currentTime, "KEY");
+    const ctx = ensureAudioCtx();
+    const hitAudioT = ctx ? ctx.currentTime : null;
+    activePointers.add(e.pointerId);
+    try { padEl.setPointerCapture(e.pointerId); } catch (_) {}
+    setPressed(true);
+
+    if (app.state === "CAL" && hitAudioT !== null) {
+      recordCalibrationTap(hitAudioT, "KEY");
     } else if (app.state === "COUNTIN" || app.state === "PLAY") {
-      if (app.showTouchDock && ctx) handleHit(ctx.currentTime - app.keyLatencyMs / 1000, "PAD", hitKind, null);
+      if (app.showTouchDock && hitAudioT !== null) {
+        if (hitKind === "NORMAL") {
+          app.heldKeyCodes.add(padCode);
+          startKeyHoldTone(padCode);
+        }
+        handleHit(hitAudioT - app.keyLatencyMs / 1000, "PAD", hitKind, padCode);
+      }
     } else if (app.state === "READY" && !isRoomCountingDown()) {
       cbs.handleMainStartAction();
+    } else if (app.state === "DONE" && hitKind === "NORMAL") {
+      startKeyHoldTone(padCode);
     }
   }, { passive: false });
+
+  const releasePad = (e) => {
+    if (!activePointers.delete(e.pointerId)) return;
+    if (activePointers.size > 0) return;
+    setPressed(false);
+    app.heldKeyCodes.delete(padCode);
+    stopKeyHoldTone(padCode);
+    const ctx = getAudioCtx();
+    if (ctx) {
+      const relElapsed = (ctx.currentTime - app.keyLatencyMs / 1000) - app.startAudioT;
+      if (app.activeKeySustain && app.activeKeySustain.code === padCode) {
+        closeKeySustain(relElapsed, false);
+      }
+      if (app.activeKeyStac && app.activeKeyStac.code === padCode) {
+        closeKeyStaccato(relElapsed);
+      }
+    }
+  };
+
+  padEl.addEventListener("pointerup", releasePad);
+  padEl.addEventListener("pointercancel", releasePad);
+  padEl.addEventListener("lostpointercapture", releasePad);
 }
 
 export function initPracticeControls(callbacks = {}) {

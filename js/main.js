@@ -69,7 +69,7 @@ import {
 } from "./leaderboard.js?v=20261202t";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceMiss, animateScoreRollup, celebrateRankReveal,
-} from "./juice.js?v=20261128as";
+} from "./juice.js?v=20261202u";
 import {
   initDiagnostics, syncDiagnosticsLanguage, reloadDiagnosticsFromStorage,
 } from "./diagnostics.js?v=20261129zk";
@@ -88,7 +88,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261202r";
+} from "./pitch-ui.js?v=20261202u";
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
@@ -846,7 +846,7 @@ function frame() {
       if (app.state === "PLAY" && app.midiOn) {
         updateMidiSustainAndRests(elapsed);
       }
-      if (app.state === "PLAY" && app.keyOn) {
+      if (app.state === "PLAY" && (app.keyOn || app.showTouchDock)) {
         updateKeySustainAndRests(elapsed);
       }
       if (app.state === "PLAY" && rankedState.activeGhost) {
@@ -1119,6 +1119,7 @@ initPitchUi({
   updateMeta,
   setHitBadge,
   handleHit,
+  closeKeySustain,
   closeKeyStaccato,
   recordCalibrationTap,
   onEditorPitchKey: assignPitchToEditorNote,

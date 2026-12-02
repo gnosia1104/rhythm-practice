@@ -9,8 +9,8 @@ import { midiIn } from "./midi-in.js";
 import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261202g";
 import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261128aq";
 import { checkSuddenDeathProgress } from "./sudden-death.js?v=20261128as";
-import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261128as";
-import { getActivePitchKeyId, releaseMidiPolyNote } from "./pitch-ui.js?v=20261202r";
+import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261202u";
+import { getActivePitchKeyId, releaseMidiPolyNote } from "./pitch-ui.js?v=20261202u";
 
 let cbs = {
   setHitBadge: () => {},
@@ -95,11 +95,11 @@ export function closeKeySustain(releaseElapsed, stillHeld = false) {
 
 export function updateKeySustainAndRests(elapsed) {
   updateHeldSustainAndRests(elapsed, {
-    enabled: app.keyOn,
+    enabled: app.keyOn || app.showTouchDock,
     prop: "activeKeySustain",
     idKey: "code",
     heldSet: app.heldKeyCodes,
-    tag: "KEY",
+    tag: (app.showTouchDock && !app.keyOn) ? "PAD" : "KEY",
   });
 }
 
@@ -236,7 +236,7 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
         if (keyCode && app.heldKeyCodes.has(keyCode)) app.activeKeySustain = { tgt: best, code: keyCode };
         else if (keyCode) app.activeKeyStac = { tgt: best, code: keyCode };
         else { best.sustainStatus = "OK"; best.sustainRatio = 0.32; best.sustainDone = true; }
-      } else if (source === "KEY" && keyCode && app.heldKeyCodes.has(keyCode)) {
+      } else if ((source === "KEY" || source === "PAD") && keyCode && app.heldKeyCodes.has(keyCode)) {
         if (best.durSec >= 0.30 || (best.hasRestAfter && (best.restEndSec - best.endSec) >= 0.18)) {
           app.activeKeySustain = { tgt: best, code: keyCode };
         }
