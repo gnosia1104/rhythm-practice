@@ -6,25 +6,32 @@
 import { app } from "./state.js";
 import { t } from "./i18n.js";
 import { getTodayDateStr } from "./rhythm.js";
-import { computeChartMaxInfo, computeDetailedScore, computeAttackPrecision } from "./scoring.js";
+import { computeChartMaxInfo, computeDetailedScore } from "./scoring.js";
 import { copyToClipboard, flashBtnText, buildShareUrl } from "./share-card.js?v=20261202a";
 import { trackEvent } from "./analytics.js";
 import {
-  isSupabaseConfigured, getSupabaseClient, ensureSupabaseAuth,
+  isSupabaseConfigured, getSupabaseClient,
   getSignedInAccount, signInWithGoogleForRanked, signOutAccount,
   subscribeSupabaseAuth, hasStoredSupabaseAuthHint,
   loadSavedNickname, saveNickname, getPersistentClientId,
 } from "./supabase-client.js?v=20261129zf";
 import {
   RANKED_TIERS, TIER_MAP, ELEMENT_RANKS, ELEM_MAP, RANKED_DIVISIONS,
-  strHash32, mulberry32, gaussianRand,
   getTierForRpValue, getDivisionForRpValue, getTierName, getElementName,
   buildRankedChartSpecForKey, buildSlidingRankedPool,
 } from "./ranked-tiers.js";
+import {
+  bytesToBase64Url, encodeGhostReplayBytes, decodeGhostReplayBytes,
+  buildGhostTimeline, buildAiGhostForPhrase, parseFriendGhostParam,
+  fetchSupabaseGhostOpponent, fetchSupabaseGhostFromPool, submitGhostReplayOnline,
+} from "./ranked-ghost.js";
 
 export {
   RANKED_TIERS, TIER_MAP, ELEMENT_RANKS, ELEM_MAP, RANKED_DIVISIONS,
   getTierName, getElementName, buildRankedChartSpecForKey, buildSlidingRankedPool,
+  encodeGhostReplayBytes, decodeGhostReplayBytes,
+  buildGhostTimeline, buildAiGhostForPhrase, parseFriendGhostParam,
+  fetchSupabaseGhostOpponent, fetchSupabaseGhostFromPool,
 };
 
 export const RANKED_STORAGE_KEY = "rhythm_ranked_v1";
@@ -334,135 +341,6 @@ export function saveRankedState() {
   } catch (_) {}
 }
 
-// ---------------------------------------------------------------------------
-// Compact Base64URL Per-Note Timing Replay Codec (1 byte per note + 2 header)
-// ---------------------------------------------------------------------------
-function bytesToBase64Url(bytes) {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function base64UrlToBytes(b64) {
-  try {
-    const clean = String(b64 || "").trim().replace(/-/g, "+").replace(/_/g, "/");
-    if (!clean || !/^[A-Za-z0-9+/=]+$/.test(clean)) return null;
-    const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
-    const bin = atob(clean + pad);
-    const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  } catch (_) {
-    return null;
-  }
-}
-
-export function encodeGhostReplayBytes(targets, restErrs = 0, extraHits = 0) {
-  const tgts = Array.isArray(targets) ? targets : [];
-  const bytes = new Uint8Array(2 + tgts.length);
-  bytes[0] = Math.max(0, Math.min(250, Math.round(restErrs || 0)));
-  bytes[1] = Math.max(0, Math.min(250, Math.round(extraHits || 0)));
-  for (let i = 0; i < tgts.length; i++) {
-    const tg = tgts[i];
-    if (!tg || !tg.hit || tg.errMs === null || !Number.isFinite(tg.errMs)) {
-      bytes[2 + i] = 255;
-    } else {
-      const clamped = Math.max(-125, Math.min(125, Math.round(tg.errMs)));
-      bytes[2 + i] = clamped + 125;
-    }
-  }
-  return bytesToBase64Url(bytes);
-}
-
-export function decodeGhostReplayBytes(b64) {
-  const bytes = base64UrlToBytes(b64);
-  if (!bytes || bytes.length < 3) return null;
-  const restErrs = bytes[0];
-  const extraHits = bytes[1];
-  const noteErrs = [];
-  for (let i = 2; i < bytes.length; i++) {
-    noteErrs.push(bytes[i] === 255 ? null : (bytes[i] - 125));
-  }
-  return { restErrs, extraHits, noteErrs };
-}
-
-export function buildGhostTimeline(phrase, noteErrs, restErrs = 0, extraHits = 0, overrideFinalScore = null) {
-  const tgts = (phrase && phrase.targets) || [];
-  const maxInfo = computeChartMaxInfo(phrase);
-  const total = tgts.length;
-  const cumScores = [];
-  let hits = 0;
-  const hitErrs = [];
-  let runningNotePts = 0;
-
-  const simTargets = tgts.map((tg, i) => {
-    const e = i < noteErrs.length ? noteErrs[i] : null;
-    const isHit = e !== null && Number.isFinite(e);
-    if (isHit) {
-      hits += 1;
-      hitErrs.push(e);
-      const w = (maxInfo.weights && maxInfo.weights[i]) ? maxInfo.weights[i] : 1;
-      runningNotePts += w * maxInfo.attackUnitScale * computeAttackPrecision(Math.abs(e), app.bpm);
-    }
-    cumScores.push(Math.round(runningNotePts));
-    return { ...tg, hit: isHit, errMs: isHit ? e : null, missed: !isHit };
-  });
-
-  let sd = 0;
-  if (hitErrs.length > 1) {
-    const mean = hitErrs.reduce((a, b) => a + b, 0) / hitErrs.length;
-    sd = Math.sqrt(hitErrs.reduce((s, v) => s + (v - mean) ** 2, 0) / hitErrs.length);
-  }
-  const acc = total > 0 ? (hits / total) * 100 : 0;
-  const simPhrase = { ...phrase, targets: simTargets };
-  const simFinal = computeDetailedScore(simPhrase, hits, total, sd, extraHits, restErrs, 0, 0);
-  const finalScore = Number.isFinite(overrideFinalScore) && overrideFinalScore >= 0
-    ? Math.min(maxInfo.maxScore, Math.round(overrideFinalScore))
-    : simFinal.score;
-  const lastRaw = cumScores.length ? cumScores[cumScores.length - 1] : 0;
-  const scale = lastRaw > 0 ? (finalScore / lastRaw) : 1;
-  const scaledCum = cumScores.map((v, idx) => (
-    idx === cumScores.length - 1 ? finalScore : Math.min(finalScore, Math.round(v * scale))
-  ));
-
-  return { hits, total, acc, sd, finalScore, maxScore: maxInfo.maxScore, cumScores: scaledCum };
-}
-
-export function buildAiGhostForPhrase(phrase, elemOrTierId = "ni", seedSalt = 0) {
-  const elem = ELEM_MAP.get(elemOrTierId) || null;
-  const tier = elem ? (TIER_MAP.get(elem.poolTierId) || RANKED_TIERS[0]) : (TIER_MAP.get(elemOrTierId) || RANKED_TIERS[0]);
-  const aiCfg = elem ? elem.ai : tier.ai;
-  const baseRp = elem ? elem.minRp + 100 : tier.minRp + 150;
-  const tgts = (phrase && phrase.targets) || [];
-  const rand = mulberry32(strHash32(`AI:${elem ? elem.id : tier.id}:${phrase?.seed || 1}:${seedSalt}`));
-  const noteErrs = tgts.map(() => {
-    if (rand() > aiCfg.hitRate) return null;
-    const raw = aiCfg.biasMs + gaussianRand(rand) * aiCfg.sdMs;
-    return Math.max(-115, Math.min(115, Math.round(raw)));
-  });
-  const restCount = (phrase && phrase.rests) ? phrase.rests.length : 0;
-  let restErrs = 0;
-  for (let i = 0; i < restCount; i++) {
-    if (rand() < aiCfg.restErrProb) restErrs += 1;
-  }
-  const tl = buildGhostTimeline(phrase, noteErrs, restErrs, 0);
-  return {
-    source: "AI",
-    nickname: aiCfg.name,
-    tierId: tier.id,
-    rating: baseRp,
-    score: tl.finalScore,
-    maxScore: tl.maxScore,
-    acc: tl.acc,
-    sd: tl.sd,
-    noteErrs,
-    restErrs,
-    extraHits: 0,
-    cumScores: tl.cumScores,
-    poolSize: 0,
-  };
-}
-
 export function buildFriendGhostChallengeUrl() {
   const r = app.lastResult;
   if (!r || !app.phrase || !app.phrase.targets || !app.phrase.targets.length) return "";
@@ -470,7 +348,6 @@ export function buildFriendGhostChallengeUrl() {
   const prof = getLeagueProfile();
   const tier = getTierForRp(prof.rp);
   const restErrs = r.sustainStats ? (r.sustainStats.restErrs || 0) : 0;
-  const replayB64 = encodeGhostReplayBytes(app.phrase.targets, restErrs, r.extra || 0);
   const payload = {
     v: 1,
     n: nick,
@@ -479,43 +356,11 @@ export function buildFriendGhostChallengeUrl() {
     s: Math.round(r.score || 0),
     a: Math.round((r.total ? (r.hits / r.total) * 100 : 0) * 10) / 10,
     d: Math.round((r.sd || 0) * 10) / 10,
-    b: replayB64,
+    b: encodeGhostReplayBytes(app.phrase.targets, restErrs, r.extra || 0),
   };
-  const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
-  const token = `G1_${bytesToBase64Url(jsonBytes)}`;
+  const token = `G1_${bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)))}`;
   const baseUrl = buildShareUrl();
-  const sep = baseUrl.includes("?") ? "&" : "?";
-  return `${baseUrl}${sep}ghost=${encodeURIComponent(token)}`;
-}
-
-export function parseFriendGhostParam(rawToken) {
-  try {
-    const s = String(rawToken || "").trim();
-    if (!s.startsWith("G1_")) return null;
-    const bytes = base64UrlToBytes(s.slice(3));
-    if (!bytes) return null;
-    const obj = JSON.parse(new TextDecoder().decode(bytes));
-    if (!obj || obj.v !== 1 || typeof obj.b !== "string") return null;
-    const decoded = decodeGhostReplayBytes(obj.b);
-    if (!decoded || !decoded.noteErrs.length) return null;
-    const nick = String(obj.n || "Challenger").trim().replace(/\s+/g, " ").slice(0, 14) || "Challenger";
-    const tierId = TIER_MAP.has(obj.t) ? obj.t : "bronze";
-    return {
-      source: "FRIEND",
-      nickname: nick,
-      tierId,
-      rating: Math.max(0, Math.min(5000, Math.round(Number(obj.r) || 500))),
-      score: Math.max(0, Math.round(Number(obj.s) || 0)),
-      acc: Math.max(0, Math.min(100, Number(obj.a) || 0)),
-      sd: Math.max(0, Math.min(500, Number(obj.d) || 0)),
-      noteErrs: decoded.noteErrs,
-      restErrs: decoded.restErrs,
-      extraHits: decoded.extraHits,
-      poolSize: 1,
-    };
-  } catch (_) {
-    return null;
-  }
+  return `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}ghost=${encodeURIComponent(token)}`;
 }
 
 export function armFriendGhostFromParam(rawToken) {
@@ -545,114 +390,6 @@ export function getActiveGhostChartKey() {
   if (rankedState.isRankedMatch && rankedState.rankedChartKey) return rankedState.rankedChartKey;
   if (app.dailyDate) return `${app.dailyPlus ? "dailyplus" : "daily"}:${app.dailyDate}`;
   return "";
-}
-
-export async function fetchSupabaseGhostOpponent(chartKey, targetScore = 0, leagueId = "all") {
-  if (!chartKey || !isSupabaseConfigured()) return null;
-  try {
-    const queryPromise = (async () => {
-      const sb = await getSupabaseClient();
-      if (!sb) return null;
-      const { data, error } = await sb.rpc("get_ghost_opponent", {
-        p_chart_key: chartKey,
-        p_target_score: Math.max(0, Math.round(targetScore || 0)),
-        p_league: leagueId || "all",
-      });
-      if (error || !Array.isArray(data) || !data.length) return null;
-      return data[0];
-    })();
-    const timeoutPromise = new Promise((resolve) => window.setTimeout(() => resolve(null), 3000));
-    const row = await Promise.race([queryPromise, timeoutPromise]);
-    if (!row) return null;
-    const decoded = decodeGhostReplayBytes(row.replay_b64);
-    if (!decoded || !decoded.noteErrs.length) return null;
-    return {
-      source: "REAL",
-      nickname: String(row.nickname || "Rival").slice(0, 16),
-      tierId: TIER_MAP.has(row.tier_id) ? row.tier_id : "bronze",
-      rating: Math.max(0, Math.round(Number(row.rating) || 500)),
-      score: Math.max(0, Math.round(Number(row.score) || 0)),
-      acc: Number(row.acc) || 0,
-      sd: Number(row.sd_ms) || 0,
-      noteErrs: decoded.noteErrs,
-      restErrs: decoded.restErrs,
-      extraHits: decoded.extraHits,
-      poolSize: Math.max(1, Number(row.pool_size) || 1),
-    };
-  } catch (_) {
-    return null;
-  }
-}
-
-export async function fetchSupabaseGhostFromPool(chartKeys, targetScore = 0, leagueId = "all") {
-  if (!Array.isArray(chartKeys) || !chartKeys.length || !isSupabaseConfigured()) return null;
-  try {
-    const queryPromise = (async () => {
-      const sb = await getSupabaseClient();
-      if (!sb) return null;
-      const { data, error } = await sb.rpc("get_ghost_from_pool", {
-        p_chart_keys: chartKeys.slice(0, 48),
-        p_target_score: Math.max(0, Math.round(targetScore || 0)),
-        p_league: leagueId || "all",
-      });
-      if (error || !Array.isArray(data) || !data.length) return null;
-      return data[0];
-    })();
-    const timeoutPromise = new Promise((resolve) => window.setTimeout(() => resolve(null), 3000));
-    const row = await Promise.race([queryPromise, timeoutPromise]);
-    if (!row || !row.chart_key) return null;
-    const decoded = decodeGhostReplayBytes(row.replay_b64);
-    if (!decoded || !decoded.noteErrs.length) return null;
-    return {
-      chartKey: String(row.chart_key),
-      source: "REAL",
-      nickname: String(row.nickname || "Rival").slice(0, 16),
-      tierId: TIER_MAP.has(row.tier_id) ? row.tier_id : "bronze",
-      rating: Math.max(0, Math.round(Number(row.rating) || 500)),
-      score: Math.max(0, Math.round(Number(row.score) || 0)),
-      acc: Number(row.acc) || 0,
-      sd: Number(row.sd_ms) || 0,
-      noteErrs: decoded.noteErrs,
-      restErrs: decoded.restErrs,
-      extraHits: decoded.extraHits,
-      poolSize: Math.max(1, Number(row.pool_size) || 1),
-    };
-  } catch (_) {
-    return null;
-  }
-}
-
-async function submitGhostReplayOnline({ chartKey, leagueId, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits }) {
-  if (!chartKey || !isSupabaseConfigured() || !targets || !targets.length) return;
-  // Official ranked ghost pool requires a real signed-in account; Daily/Daily+ stay open to guests.
-  if (chartKey.startsWith("ranked:") && !isOfficialRankedSignedIn()) return;
-  try {
-    const user = chartKey.startsWith("ranked:")
-      ? await getSignedInAccount()
-      : await ensureSupabaseAuth();
-    if (!user) return;
-    const sb = await getSupabaseClient();
-    if (!sb) return;
-    const prof = getLeagueProfile(leagueId);
-    const tier = getTierForRp(prof.rp);
-    const nick = getRankedDisplayNickname();
-    const b64 = encodeGhostReplayBytes(targets, restErrs, extraHits);
-    await sb.rpc("submit_ghost_replay", {
-      p_chart_key: chartKey,
-      p_nickname: nick,
-      p_tier_id: tier.id,
-      p_rating: prof.rp,
-      p_score: Math.round(score || 0),
-      p_max_score: Math.round(maxScore || 0),
-      p_acc: Number((acc || 0).toFixed(1)),
-      p_sd_ms: Number((sd || 0).toFixed(1)),
-      p_bpm: Math.round(bpm || 80),
-      p_level: Math.round(level || 1),
-      p_input_mode: String(inputMode || "KEY").toUpperCase(),
-      p_replay_b64: b64,
-      p_note_count: targets.length,
-    });
-  } catch (_) {}
 }
 
 function resetLeaguesToFreshPreview() {
@@ -1280,7 +1017,14 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
     }
     // Daily/Daily+ replays upload for everyone; Ranked replays upload ONLY for official signed-in matches!
     if (!chartKey.startsWith("ranked:") || wasOfficialRanked) {
-      submitGhostReplayOnline({ chartKey, leagueId, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits });
+      const leagueProf = getLeagueProfile(leagueId);
+      submitGhostReplayOnline({
+        chartKey, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits,
+        tierId: getTierForRp(leagueProf.rp).id,
+        rating: leagueProf.rp,
+        nickname: getRankedDisplayNickname(),
+        isOfficial: isOfficialRankedSignedIn(),
+      });
     }
   }
 
@@ -1670,58 +1414,48 @@ export function initRanked(callbacks = {}) {
   cbs = { ...cbs, ...callbacks };
   loadRankedState();
 
-  const btnOpen = document.getElementById("btnRanked");
-  if (btnOpen) {
-    btnOpen.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      toggleRankedBar();
-    });
-  }
-  const btnClose = document.getElementById("btnRankedClose");
-  if (btnClose) btnClose.addEventListener("click", () => toggleRankedBar(false));
-
-  const btnGoogle = document.getElementById("btnRankedGoogleSignIn");
-  if (btnGoogle) {
-    btnGoogle.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      handleGoogleSignInClick();
-    });
-  }
-  const btnSignOut = document.getElementById("btnRankedSignOut");
-  if (btnSignOut) {
-    btnSignOut.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      handleGoogleSignOutClick();
-    });
-  }
-  const btnEditNick = document.getElementById("btnRankedEditNick");
   const nickInput = document.getElementById("rankedNickInput");
-  const btnSaveNick = document.getElementById("btnRankedSaveNick");
-  const btnCancelNick = document.getElementById("btnRankedCancelNick");
-  if (btnEditNick) {
-    btnEditNick.addEventListener("click", (e) => {
-      e.currentTarget.blur();
+  const clickBindings = [
+    ["btnRanked", () => toggleRankedBar()],
+    ["btnRankedClose", () => toggleRankedBar(false)],
+    ["btnRankedGoogleSignIn", () => handleGoogleSignInClick()],
+    ["btnRankedSignOut", () => handleGoogleSignOutClick()],
+    ["btnRankedEditNick", () => {
       rankedState.editingNick = true;
       renderRankedUi();
       if (nickInput) {
-        const cur = rankedState.serverNickname || loadSavedNickname() || "";
-        nickInput.value = cur;
+        nickInput.value = rankedState.serverNickname || loadSavedNickname() || "";
         nickInput.focus();
         nickInput.select();
       }
-    });
-  }
-  if (btnSaveNick) {
-    btnSaveNick.addEventListener("click", (e) => {
+    }],
+    ["btnRankedSaveNick", () => saveRankedNickname(nickInput ? nickInput.value : "")],
+    ["btnRankedCancelNick", () => { rankedState.editingNick = false; renderRankedUi(); }],
+    ["btnRankedMatch", () => startRankedMatch()],
+    ["btnRankedOpenLb", () => cbs.onOpenRankedLeaderboard(getActiveLeagueId())],
+    ["btnRankedTierGuide", () => { rankedState.guideOpen = !rankedState.guideOpen; renderRankedUi(); }],
+    ["btnRankedExitPractice", () => {
+      if (isRankedLocked()) return;
+      toggleRankedBar(false);
+      cbs.setHitBadge(t("rankedPracticeReturnBadge"), "tight");
+    }],
+    ["btnRankedDailyGhost", () => armDailyGhostBattle(false)],
+    ["btnRankedDailyPlusGhost", () => armDailyGhostBattle(true)],
+    ["btnGhostClear", () => { clearActiveGhost(); setRankedMsg(""); }],
+    ["btnGhostHudClose", () => clearActiveGhost()],
+    ["btnShareGhost", async (btn) => {
+      const url = buildFriendGhostChallengeUrl();
+      if (!url) return;
+      await copyToClipboard(url);
+      trackEvent("ghost_url_shared", { league: getActiveLeagueId(), tier: getTierForRp().id });
+      flashBtnText(btn, t("btnShareCopied"), () => t("ghostShareBtn"));
+      cbs.setHitBadge(t("ghostShareCopiedMsg"), "tight");
+    }],
+  ];
+  for (const [id, fn] of clickBindings) {
+    document.getElementById(id)?.addEventListener("click", (e) => {
       e.currentTarget.blur();
-      saveRankedNickname(nickInput ? nickInput.value : "");
-    });
-  }
-  if (btnCancelNick) {
-    btnCancelNick.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      rankedState.editingNick = false;
-      renderRankedUi();
+      fn(e.currentTarget);
     });
   }
   if (nickInput) {
@@ -1734,80 +1468,6 @@ export function initRanked(callbacks = {}) {
         rankedState.editingNick = false;
         renderRankedUi();
       }
-    });
-  }
-
-  const btnMatch = document.getElementById("btnRankedMatch");
-  if (btnMatch) {
-    btnMatch.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      startRankedMatch();
-    });
-  }
-  const btnOpenLb = document.getElementById("btnRankedOpenLb");
-  if (btnOpenLb) {
-    btnOpenLb.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      cbs.onOpenRankedLeaderboard(getActiveLeagueId());
-    });
-  }
-  const btnTierGuide = document.getElementById("btnRankedTierGuide");
-  if (btnTierGuide) {
-    btnTierGuide.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      rankedState.guideOpen = !rankedState.guideOpen;
-      renderRankedUi();
-    });
-  }
-  const btnExitPractice = document.getElementById("btnRankedExitPractice");
-  if (btnExitPractice) {
-    btnExitPractice.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      if (isRankedLocked()) return;
-      toggleRankedBar(false);
-      cbs.setHitBadge(t("rankedPracticeReturnBadge"), "tight");
-    });
-  }
-  const btnDailyGhost = document.getElementById("btnRankedDailyGhost");
-  if (btnDailyGhost) {
-    btnDailyGhost.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      armDailyGhostBattle(false);
-    });
-  }
-  const btnDailyPlusGhost = document.getElementById("btnRankedDailyPlusGhost");
-  if (btnDailyPlusGhost) {
-    btnDailyPlusGhost.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      armDailyGhostBattle(true);
-    });
-  }
-  const btnClear = document.getElementById("btnGhostClear");
-  if (btnClear) {
-    btnClear.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      clearActiveGhost();
-      setRankedMsg("");
-    });
-  }
-  const btnHudDismiss = document.getElementById("btnGhostHudClose");
-  if (btnHudDismiss) {
-    btnHudDismiss.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      clearActiveGhost();
-    });
-  }
-  const btnShareGhost = document.getElementById("btnShareGhost");
-  if (btnShareGhost) {
-    btnShareGhost.addEventListener("click", async (e) => {
-      const btn = e.currentTarget;
-      btn.blur();
-      const url = buildFriendGhostChallengeUrl();
-      if (!url) return;
-      await copyToClipboard(url);
-      trackEvent("ghost_url_shared", { league: getActiveLeagueId(), tier: getTierForRp().id });
-      flashBtnText(btn, t("btnShareCopied"), () => t("ghostShareBtn"));
-      cbs.setHitBadge(t("ghostShareCopiedMsg"), "tight");
     });
   }
 
