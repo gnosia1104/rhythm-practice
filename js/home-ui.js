@@ -4,7 +4,6 @@ import { t } from "./i18n.js";
 import { getDailyStreak, getTodayDateStr } from "./rhythm.js";
 
 const HOME_SEEN_KEY = "rhythm_practice_home_seen_v1";
-const HOME_ON_BOOT_KEY = "rhythm_practice_home_on_boot_v2";
 const CURR_STORAGE_KEY = "rhythm_practice_curriculum_v1";
 export const CURR_REQ_PER_LEVEL = 3;
 
@@ -12,8 +11,6 @@ let currState = {
   sCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
   totalRuns: 0,
 };
-
-let homeOnBoot = true;
 
 let cbs = {
   onBeforeLeavePractice: () => true,
@@ -78,12 +75,6 @@ function loadCurriculum() {
     }
     persistCurriculum();
   }
-
-  try {
-    const savedBoot = localStorage.getItem(HOME_ON_BOOT_KEY);
-    // Default ON: always start on Home Screen unless user explicitly switched to skip Home
-    homeOnBoot = savedBoot !== "0";
-  } catch (_) {}
 }
 
 function persistCurriculum() {
@@ -140,25 +131,6 @@ export function recordCurriculumRun(level, rankGrade) {
   };
 }
 
-export function isHomeOnBootEnabled() {
-  return homeOnBoot;
-}
-
-export function setHomeOnBootEnabled(on) {
-  homeOnBoot = Boolean(on);
-  try {
-    localStorage.setItem(HOME_ON_BOOT_KEY, homeOnBoot ? "1" : "0");
-  } catch (_) {}
-  syncHomeOnBootButton();
-}
-
-export function syncHomeOnBootButton() {
-  const btn = document.getElementById("btnHomeOnBootToggle");
-  if (!btn) return;
-  btn.textContent = homeOnBoot ? t("btnHomeOnBootOn") : t("btnHomeOnBootOff");
-  btn.classList.toggle("active", homeOnBoot);
-}
-
 export function hasSeenHome() {
   try {
     return localStorage.getItem(HOME_SEEN_KEY) === "1";
@@ -174,8 +146,7 @@ export function markHomeSeen() {
 }
 
 export function shouldStartOnHome(arrivedViaSharedLink) {
-  if (arrivedViaSharedLink) return false;
-  return Boolean(homeOnBoot);
+  return !arrivedViaSharedLink;
 }
 
 export function setAppView(mode) {
@@ -420,8 +391,6 @@ export function renderHomeUi() {
 
   const homeLangSel = document.getElementById("homeLangSelect");
   if (homeLangSel) homeLangSel.value = cbs.getCurLang();
-
-  syncHomeOnBootButton();
 }
 
 export function initHomeUi(callbacks = {}) {
@@ -583,10 +552,6 @@ export function initHomeUi(callbacks = {}) {
       e.target.blur();
     });
   }
-
-  onClick("btnHomeOnBootToggle", () => {
-    setHomeOnBootEnabled(!homeOnBoot);
-  });
 
   renderHomeUi();
 }

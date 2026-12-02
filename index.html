@@ -761,7 +761,10 @@
       <div class="sheet-footer-bar">
         <div id="tapHintBrief" class="tap-hint sc-chip-list">
           <span class="sc-chip"><kbd>Space</kbd><span class="sc-or">/</span><kbd>J</kbd><span class="sc-or">/</span><kbd>K</kbd> 입력</span>
-          <span class="sc-chip"><kbd>Enter</kbd><span class="sc-or">/</span><kbd>A</kbd> 시작</span>
+          <span class="sc-chip"><kbd>Enter</kbd><span class="sc-or">/</span><kbd>A</kbd> 시작·재시도</span>
+          <span class="sc-chip"><kbd>Esc</kbd> 정지</span>
+          <span class="sc-chip"><kbd>N</kbd> 새 악보</span>
+          <span class="sc-chip"><kbd>H</kbd> 정답 듣기</span>
         </div>
         <div class="sheet-footer-actions">
           <button id="btnSheetGuide" type="button" class="help-q-btn sheet-help-pill" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
@@ -1048,8 +1051,7 @@
           <button id="btnPrint" type="button" title="PDF 저장 / 인쇄">🖨 PDF</button>
           <button id="btnSettingsOpenLog" type="button">📋 최근 연습 기록</button>
           <button id="btnTopGuide" type="button" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
-          <button id="btnHomeOnBootToggle" type="button" title="재방문 시 홈 화면을 먼저 열지 바로 연습 화면으로 열지 선택">🏠 접속 시: 홈 화면</button>
-          <button id="btnFeedback" type="button" title="버그 제보 · 기능 제안 · 악기/오디오 피드백 보내기">💬 피드백</button>
+          <button id="btnFeedback" type="button" class="settings-span-2" title="버그 제보 · 기능 제안 · 악기/오디오 피드백 보내기">💬 피드백</button>
           <select id="langSelect" class="lang-select settings-span-2" title="Language / 언어 / 言語 / Idioma">
             <option value="ko">🌐 한국어</option>
             <option value="en">🌐 English</option>
@@ -1155,7 +1157,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261202n"></script>
+<script type="module" src="js/main.js?v=20261202o"></script>
 </body>
 </html>
 
