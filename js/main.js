@@ -51,7 +51,7 @@ import {
   evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements,
   evaluateSuddenDeathOutAchievements, evaluatePitchFreeAchievements, evaluateMiscAchievement,
   recordSettingTweak, recordHelpExplored,
-} from "./achievements.js?v=20261202ae";
+} from "./achievements.js?v=20261202af";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
 } from "./cloud-sync.js?v=20261202ab";

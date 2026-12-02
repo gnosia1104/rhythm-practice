@@ -10,7 +10,7 @@ import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ad";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202ae";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202af";
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202ab";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
@@ -227,6 +227,7 @@ export function finalizeRun() {
       pitchKey: resolvedPitchKey,
       pitchWrong,
       isNightTheme: document.documentElement.dataset.theme === "night",
+      targets: app.phrase.targets,
       inputMode: app.inputMode,
     });
     recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });

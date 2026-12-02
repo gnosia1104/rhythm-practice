@@ -411,6 +411,18 @@ export const ACHIEVEMENTS = [
     desc: { ko: "조표 5개 이상(5♭~7♭ 또는 5♯~7♯) 음정 악보 완주", en: "Finish a pitch score in a 5+ sharp/flat key signature", ja: "調号5個以上（5♭〜7♭または5♯〜7♯）の音程譜面を完走", es: "Completa una obra con 5+ sostenidos o bemoles en armadura" },
     title: { ko: "리얼북 생존자", en: "Real Book Survivor", ja: "リアルブック生還者", es: "Superviviente Real Book" },
   },
+  {
+    id: "hidden_clap_13", cat: "hidden", hidden: true, icon: "👏",
+    name: { ko: "1·3박 박수 관객", en: "Clapping on 1 & 3", ja: "1・3拍目で手拍子", es: "Aplauso en 1 y 3" },
+    desc: { ko: "4/4 악보에서 1·3박은 80%↑ 적중하고 2·4박(백비트)은 40% 이하로 망침", en: "Hit ≥80% on beats 1 & 3 but ≤40% on backbeats 2 & 4 in 4/4", ja: "4/4譜面で1・3拍目は80%以上的中しつつ2・4拍目を40%以下で外す", es: "Acierta ≥80% en tiempos 1 y 3 pero ≤40% en los contratiempos 2 y 4" },
+    title: { ko: "1·3박 박수러", en: "Claps on 1 & 3", ja: "1・3拍手拍子勢", es: "Aplaude en 1 y 3" },
+  },
+  {
+    id: "hidden_no_swing", cat: "hidden", hidden: true, icon: "🎷",
+    name: { ko: "스윙이 없잖아!", en: "Ain't Got That Swing", ja: "スウィングしてない！", es: "¡Falta ese Swing!" },
+    desc: { ko: "일반 박은 치면서 3연음(4노트 이상)만 절반 이하로 틀림", en: "Hit regular beats fine while missing half+ of triplet notes (4+ triplets)", ja: "通常の拍は叩きつつ3連符（4ノート以上）だけ半分以下で外す", es: "Toca bien los pulsos normales pero falla la mitad+ de los tresillos (4+)" },
+    title: { ko: "스윙 실종", en: "No Swing", ja: "スウィング行方不明", es: "Sin swing" },
+  },
 ];
 
 const ACH_MAP = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
@@ -582,7 +594,7 @@ export function evaluateStandardRunAchievements({
   extraHits = 0, soundOn = true, showCursor = false, blindGrade = false, customMode = false,
   isComeback = false, isDaily = false, timeSig = "", ghostOn = false, clickVol = 1,
   demoPlays = 0, pitchMode = false, pitchKey = "", pitchWrong = 0, isNightTheme = false,
-  inputMode = "", nowHour = null,
+  targets = null, inputMode = "", nowHour = null,
 }) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
@@ -629,6 +641,29 @@ export function evaluateStandardRunAchievements({
     toUnlock.push("hidden_whiplash");
   }
   if (soundOn && (clickVol || 0) >= 1.99 && hits >= 1) toUnlock.push("hidden_up_to_eleven");
+  if (Array.isArray(targets) && targets.length) {
+    if (timeSig === "4/4") {
+      const b13 = targets.filter((tg) => tg && (tg.beat === 0 || tg.beat === 2));
+      const b24 = targets.filter((tg) => tg && (tg.beat === 1 || tg.beat === 3));
+      if (b13.length >= 4 && b24.length >= 4) {
+        const b13Acc = b13.filter((tg) => tg.hit).length / b13.length;
+        const b24Acc = b24.filter((tg) => tg.hit).length / b24.length;
+        if (b13Acc >= 0.8 && b24Acc <= 0.4) toUnlock.push("hidden_clap_13");
+      }
+    }
+    const triTgts = targets.filter((tg) => {
+      if (!tg) return false;
+      if (tg.tuplet) return true;
+      const s = ((Number(tg.slotInBeat) || 0) % 12 + 12) % 12;
+      return s === 4 || s === 8;
+    });
+    if (triTgts.length >= 4) {
+      const triHits = triTgts.filter((tg) => tg.hit).length;
+      if ((triHits / triTgts.length) <= 0.5 && (hits - triHits) >= 2) {
+        toUnlock.push("hidden_no_swing");
+      }
+    }
+  }
 
   unlockIds(toUnlock);
   renderAchievementsUi();
