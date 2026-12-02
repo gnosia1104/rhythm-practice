@@ -551,7 +551,8 @@ body.has-dock {
   body.editing-score .app > * { order: 6; }
   body.editing-score .app > .top-bar { order: 1; }
   body.editing-score .app > .toolbar { order: 2; }
-  body.editing-score .app > .status-strip { order: 3; position: static; }
+  body.editing-score .app > .status-strip,
+  body.editing-score .practice-sticky-bar { order: 3; position: static; }
   body.editing-score .app > .sheet-paper {
     order: 4;
     position: sticky;

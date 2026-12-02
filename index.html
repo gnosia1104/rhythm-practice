@@ -77,12 +77,12 @@
 </script>
 <link rel="stylesheet" href="css/base.css?v=20261129zd" />
 <link rel="stylesheet" href="css/editor-audio.css?v=20261202e" />
-<link rel="stylesheet" href="css/sheet-dock.css?v=20261202n" />
+<link rel="stylesheet" href="css/sheet-dock.css?v=20261202q" />
 <link rel="stylesheet" href="css/drills-pitch.css?v=20261202n" />
 <link rel="stylesheet" href="css/modes.css?v=20261129zd" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zk" />
 <link rel="stylesheet" href="css/theme-night.css?v=20261202j" />
-<link rel="stylesheet" href="css/views.css?v=20261202m" />
+<link rel="stylesheet" href="css/views.css?v=20261202q" />
 <script src="js/theme-init.js"></script>
 <script src="js/umami-filter.js?v=20261202a"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false" data-before-send="umamiBeforeSend"></script>
@@ -700,6 +700,29 @@
     </div>
   </div>
 
+  <!-- Sticky Practice Transport + Metronome LED Bar (Always visible above the sheet when scrolling) -->
+  <div class="practice-sticky-bar">
+    <div class="practice-actions">
+      <button id="btnStart" class="primary practice-start-btn" title="Enter / A">▶ 시작 / 재시도</button>
+      <button id="btnStop" class="danger practice-stop-btn hidden" title="Esc" disabled>■ 정지</button>
+      <button id="btnDemo" class="practice-sec-btn" title="H">♪ 정답 듣기</button>
+      <button id="btnNew" class="practice-sec-btn" title="N">새 악보</button>
+    </div>
+    <div class="sheet-status-bar">
+      <div class="sheet-status-left">
+        <div class="led-ring led-ring-sm" aria-label="Metronome LED">
+          <div id="ledCore" class="led-core"></div>
+        </div>
+        <span id="statusMain" class="status-main">준비 완료</span>
+        <span id="statusSub" class="sr-only">1박 초록 · 나머지 박 노랑 · 커서 OFF</span>
+      </div>
+      <div class="status-badges">
+        <div id="comboBadge" class="combo-badge hidden">🔥 0 COMBO</div>
+        <div id="hitBadge" class="hit-badge">대기 중</div>
+      </div>
+    </div>
+  </div>
+
   <!-- PDF-Style Vector Sheet Music -->
   <div class="sheet-paper">
     <div id="ghostHud" class="ghost-hud hidden" aria-live="polite">
@@ -726,20 +749,6 @@
     <div id="focusDrillBanner" class="focus-drill-banner hidden" role="status">
       <span id="focusDrillText" class="focus-drill-text">🎯 약점 집중 드릴 활성</span>
       <button id="btnFocusDrillClear" type="button" class="focus-drill-clear">해제 ✕</button>
-    </div>
-    <!-- Slim Metronome LED & Live Status embedded right inside the Sheet Header -->
-    <div class="sheet-status-bar">
-      <div class="sheet-status-left">
-        <div class="led-ring led-ring-sm" aria-label="Metronome LED">
-          <div id="ledCore" class="led-core"></div>
-        </div>
-        <span id="statusMain" class="status-main">준비 완료</span>
-        <span id="statusSub" class="sr-only">1박 초록 · 나머지 박 노랑 · 커서 OFF</span>
-      </div>
-      <div class="status-badges">
-        <div id="comboBadge" class="combo-badge hidden">🔥 0 COMBO</div>
-        <div id="hitBadge" class="hit-badge">대기 중</div>
-      </div>
     </div>
     <div class="sheet-header">
       <div class="sheet-meta sheet-meta-left">
@@ -778,14 +787,6 @@
   <!-- Playable Pitch Sight-Reading Keyboard (Positioned naturally directly below the Sheet Music) -->
   <div id="pitchPianoBar" class="pitch-piano-bar hidden">
     <div id="pitchPiano" class="pitch-piano" role="group" aria-label="QWERTY Pitch Keyboard"></div>
-  </div>
-
-  <!-- Clean Practice Transport Dock (Directly below the Sheet Music — zero eye jump!) -->
-  <div class="practice-actions">
-    <button id="btnStart" class="primary practice-start-btn" title="Enter / A">▶ 시작 / 재시도</button>
-    <button id="btnStop" class="danger practice-stop-btn hidden" title="Esc" disabled>■ 정지</button>
-    <button id="btnNew" class="practice-sec-btn" title="N">새 악보</button>
-    <button id="btnDemo" class="practice-sec-btn" title="H">♪ 정답 듣기</button>
   </div>
 
   <!-- 3. Non-Blocking Post-Run Result Card (Hidden until run finishes — never covers the sheet music!) -->
@@ -1157,7 +1158,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261202p"></script>
+<script type="module" src="js/main.js?v=20261202q"></script>
 </body>
 </html>
 
