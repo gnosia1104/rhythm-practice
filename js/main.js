@@ -48,9 +48,10 @@ import {
 } from "./endless.js?v=20261202w";
 import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
-  evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements, evaluateSuddenDeathOutAchievements,
+  evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements,
+  evaluateSuddenDeathOutAchievements, evaluatePitchFreeAchievements, evaluateMiscAchievement,
   recordSettingTweak, recordHelpExplored,
-} from "./achievements.js?v=20261202ac";
+} from "./achievements.js?v=20261202ae";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
 } from "./cloud-sync.js?v=20261202ab";
@@ -219,6 +220,13 @@ function clearFocusDrill() {
 
 function newPhrase(forcedSeed = null, keepDaily = false, keepRanked = false) {
   hideResultCard();
+  app.demoPlaysOnPhrase = 0;
+  if (app.viewMode === "practice" && forcedSeed === null && !keepDaily && !keepRanked && !isRoomActive()) {
+    app.consecutiveNewSkips = (app.consecutiveNewSkips || 0) + 1;
+    if (app.consecutiveNewSkips >= 10) evaluateMiscAchievement("chart_shopper");
+  } else {
+    app.consecutiveNewSkips = 0;
+  }
   abortActiveRunTracking("new");
   cancelRushTimer(true);
   app.runSeq += 1;
@@ -281,6 +289,11 @@ function isPitchFreeActive() {
 
 async function startRun(demo = false, keepRushRound = false) {
   hideResultCard();
+  if (demo) {
+    app.demoPlaysOnPhrase = (app.demoPlaysOnPhrase || 0) + 1;
+  } else {
+    app.consecutiveNewSkips = 0;
+  }
   closeHelpPopover();
   if (document.activeElement && typeof document.activeElement.blur === "function") {
     document.activeElement.blur();
@@ -1183,6 +1196,17 @@ initPitchUi({
       durationSec: Math.max(1, app.numBars * 4),
       mode: "pitch_free",
       auth: isOfficialRankedSignedIn() ? "user" : "guest",
+    });
+    evaluatePitchFreeAchievements({
+      hits: pitchRes.firstTryOk,
+      total: pitchRes.pitchCount,
+      wrongCount: pitchRes.mistakes,
+      pitchKey: (app.phrase && app.phrase.pitchMeta && app.phrase.pitchMeta.key) || app.pitchKey || "",
+      inputMode: app.inputMode,
+      timeSig: app.timeSig,
+      isNightTheme: document.documentElement.dataset.theme === "night",
+      customMode: app.customMode,
+      demoPlays: app.demoPlaysOnPhrase || 0,
     });
     app.history.unshift({
       take: app.takeId++,

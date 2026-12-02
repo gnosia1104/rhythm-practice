@@ -10,7 +10,7 @@ import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ad";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202ac";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202ae";
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202ab";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
@@ -207,14 +207,26 @@ export function finalizeRun() {
       isRoom: isRoomActive(),
     });
     const activeMuteRests = (app.phrase.rests || []).filter((r) => r.isActiveMuteRest && r.prevTgt && r.prevTgt.hit).length;
+    const resolvedPitchKey = (app.phrase && app.phrase.pitchMeta && app.phrase.pitchMeta.key) || app.pitchKey || "";
+    const pitchWrong = scoreDetail.pitchCount > 0 ? Math.max(0, scoreDetail.pitchCount - scoreDetail.pitchHits) : 0;
     evaluateStandardRunAchievements({
       hits, total, acc, mean, sd, bpm: app.bpm, level: app.level, rank: rank.grade,
       restCount: activeMuteRests, totalRests: (app.phrase.rests || []).length, restErrs,
       extraHits: app.extraHits,
       soundOn: app.soundOn,
       showCursor: app.showCursor,
+      blindGrade: app.blindGrade,
       customMode: app.customMode,
       isComeback,
+      isDaily: Boolean(app.dailyDate),
+      timeSig: app.timeSig,
+      ghostOn: app.ghostOn,
+      clickVol: app.clickVol,
+      demoPlays: app.demoPlaysOnPhrase || 0,
+      pitchMode: app.pitchMode,
+      pitchKey: resolvedPitchKey,
+      pitchWrong,
+      isNightTheme: document.documentElement.dataset.theme === "night",
       inputMode: app.inputMode,
     });
     recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
@@ -445,7 +457,9 @@ export function finalizeEndlessGameOver(stats) {
     isRoom: isRoomActive(),
   });
   evaluateEndlessAchievements({
-    survivedBars: bars, hits: stats.hits, extraHits: stats.extra, isSd, mean, inputMode: app.inputMode,
+    survivedBars: bars, hits: stats.hits, extraHits: stats.extra, isSd, mean, sd,
+    inputMode: app.inputMode, timeSig: app.timeSig,
+    isNightTheme: document.documentElement.dataset.theme === "night",
   });
   if (bars > 0) {
     recordLeaderboardRun({

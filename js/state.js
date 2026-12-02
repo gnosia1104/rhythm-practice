@@ -49,6 +49,8 @@ export const app = {
   keyLatencyMs: 0,  // optional offset for KEY/Touch (e.g. Bluetooth headphones)
   state: "READY",   // READY | COUNTIN | PLAY | DEMO | CAL | DONE
   viewMode: "home", // "home" | "practice"
+  demoPlaysOnPhrase: 0,
+  consecutiveNewSkips: 0,
   takeId: 1,
   phrase: null,
   scoreLayout: null,

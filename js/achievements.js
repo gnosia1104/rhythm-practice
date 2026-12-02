@@ -61,6 +61,18 @@ export const ACHIEVEMENTS = [
     title: { ko: "불굴의 루틴러", en: "Unbreakable Routine", ja: "鉄のルーティン", es: "Rutina inquebrantable" },
   },
   {
+    id: "first_key_take", cat: "habit", icon: "⌨️",
+    name: { ko: "키보드 워리어", en: "Keyboard Warrior", ja: "キーボード戦士", es: "Guerrero del teclado" },
+    desc: { ko: "키보드(KEY) 입력으로 첫 완주", en: "Complete your first take with Keyboard (KEY) input", ja: "キーボード(KEY)入力で初完走", es: "Completa tu primera toma con teclado (KEY)" },
+    title: { ko: "타건 연주자", en: "Key Tapper", ja: "打鍵プレイヤー", es: "Teclista rítmico" },
+  },
+  {
+    id: "first_pad_take", cat: "habit", icon: "📱",
+    name: { ko: "손가락 탭퍼", en: "Touch Tapper", ja: "タッチタッパー", es: "Dedos ágiles" },
+    desc: { ko: "터치 패드(PAD) 입력으로 첫 완주", en: "Complete your first take with Touch Pad (PAD) input", ja: "タッチパッド(PAD)入力で初完走", es: "Completa tu primera toma con el panel táctil (PAD)" },
+    title: { ko: "모바일 탭퍼", en: "Pad Tapper", ja: "モバイルタッパー", es: "Tapper táctil" },
+  },
+  {
     id: "first_audio_take", cat: "habit", icon: "🎸",
     name: { ko: "앰프에 꽂았다", en: "Plugged In", ja: "アンプに接続！", es: "Enchufado" },
     desc: { ko: "실물 악기·마이크(AUDIO) 입력으로 첫 완주", en: "Complete your first take with real instrument/mic (AUDIO)", ja: "生楽器・マイク(AUDIO)入力で初完走", es: "Completa tu primera toma con instrumento/mic (AUDIO)" },
@@ -71,6 +83,18 @@ export const ACHIEVEMENTS = [
     name: { ko: "미디 연결 완료", en: "MIDI Connected", ja: "MIDI接続完了", es: "MIDI conectado" },
     desc: { ko: "USB MIDI 컨트롤러 입력으로 첫 완주", en: "Complete your first take with a USB MIDI controller", ja: "USB MIDIコントローラー入力で初完走", es: "Completa tu primera toma con controlador USB MIDI" },
     title: { ko: "미디 프로듀서", en: "MIDI Player", ja: "MIDIプレイヤー", es: "Músico MIDI" },
+  },
+  {
+    id: "daily_first_clear", cat: "habit", icon: "🗓️",
+    name: { ko: "오늘의 도전자", en: "Daily Challenger", ja: "デイリー挑戦者", es: "Retador diario" },
+    desc: { ko: "데일리 또는 데일리+ 챌린지 첫 완주", en: "Complete your first Daily or Daily+ Challenge", ja: "デイリーまたはデイリー+チャレンジを初完走", es: "Completa tu primer Desafío Diario o Diario+" },
+    title: { ko: "데일리 러너", en: "Daily Runner", ja: "デイリーランナー", es: "Retador diario" },
+  },
+  {
+    id: "pitch_first_clear", cat: "habit", icon: "🎼",
+    name: { ko: "음정 초견 데뷔", en: "Pitch Sight-Reader", ja: "音程初見デビュー", es: "Lectura de notas" },
+    desc: { ko: "음정 초견 모드 첫 완주 (정박·자유템포)", en: "Complete your first Pitch Sight-Reading take", ja: "音程初見モードを初完走（定拍・フリーテンポ）", es: "Completa tu primera toma en Lectura de Notas" },
+    title: { ko: "음표 독해자", en: "Note Reader", ja: "譜読みビギナー", es: "Lector melódico" },
   },
   // Skill & Mastery
   {
@@ -236,6 +260,18 @@ export const ACHIEVEMENTS = [
     desc: { ko: "실시간 방 대결(2인 이상)에서 1등 외 순위로 완주", en: "Finish a 2+ player live room round without taking 1st", ja: "2名以上のリアルタイム対戦で惜しくも敗北", es: "Termina una ronda en vivo (2+) sin quedar 1.º" },
     title: { ko: "아름다운 패배자", en: "Graceful Rival", ja: "潔きチャレンジャー", es: "Rival honorable" },
   },
+  {
+    id: "odd_meter_clear", cat: "fun", icon: "🧮",
+    name: { ko: "변박 입문", en: "Odd-Meter Explorer", ja: "変拍子デビュー", es: "Compás irregular" },
+    desc: { ko: "5/4 또는 6/8 변박 악보 첫 완주", en: "Complete a score in 5/4 or 6/8 time", ja: "5/4または6/8の変拍子譜面を初完走", es: "Completa una partitura en 5/4 o 6/8" },
+    title: { ko: "변박 애호가", en: "Prog Explorer", ja: "変拍子好き", es: "Alma prog" },
+  },
+  {
+    id: "funk_ghost_pocket", cat: "fun", icon: "🕺",
+    name: { ko: "펑크는 고스트지", en: "Ghost Notes Are Funk", ja: "ファンクはゴースト命", es: "El funk son fantasmas" },
+    desc: { ko: "Lv5~6(16분음표) + 고스트 노트 ON으로 완주", en: "Finish a Lv5–6 (16th-note) take with Ghost Notes ON", ja: "Lv5〜6（16分音符）＋ゴーストノートONで完走", es: "Completa Nv5–6 (semicorcheas) con notas fantasma" },
+    title: { ko: "펑크 그루브", en: "Funk Pocket", ja: "ファンクグルーヴ", es: "Groove funk" },
+  },
   // Hidden Missions (Concealed as ??? until unlocked)
   {
     id: "hidden_433", cat: "hidden", hidden: true, icon: "🕯️",
@@ -315,12 +351,74 @@ export const ACHIEVEMENTS = [
     desc: { ko: "대결방 채팅에서 욕설 필터(****)에 적발됨", en: "Trigger the profanity filter (****) in room chat", ja: "対戦ルームのチャットでNGワードフィルター(****)に引っかかる", es: "Activa el filtro de lenguaje (****) en el chat de sala" },
     title: { ko: "검열 대상자", en: "Censored", ja: "自主規制対象", es: "Censurado" },
   },
+  {
+    id: "all_four_inputs", cat: "hidden", hidden: true, icon: "🎛️",
+    name: { ko: "장비 풀세트", en: "Full Rig", ja: "機材フルセット", es: "Equipo completo" },
+    desc: { ko: "KEY·PAD·AUDIO·MIDI 4가지 입력 방식을 모두 완주", en: "Complete at least 1 take on all 4 inputs (KEY, PAD, AUDIO, MIDI)", ja: "KEY・PAD・AUDIO・MIDIの4入力すべてで完走", es: "Completa tomas con las 4 entradas (KEY, PAD, AUDIO, MIDI)" },
+    title: { ko: "장비 부자", en: "Gear Collector", ja: "機材マスター", es: "Coleccionista pro" },
+  },
+  {
+    id: "hidden_chart_shopper", cat: "hidden", hidden: true, icon: "🔄",
+    name: { ko: "쉬운 거 찾는 중", en: "Looking for an Easy One", ja: "簡単な譜面探し中", es: "Buscando una fácil" },
+    desc: { ko: "연주 없이 '새 악보'를 연속 10번 넘김", en: "Hit 'New Score' 10 times in a row without playing", ja: "演奏せず「新しい譜面」を10回連続でスキップ", es: "Pulsa 'Nueva partitura' 10 veces seguidas sin tocar" },
+    title: { ko: "악보 쇼퍼", en: "Chart Shopper", ja: "譜面ショッパー", es: "Selector exigente" },
+  },
+  {
+    id: "hidden_peek_demo", cat: "hidden", hidden: true, icon: "🎧",
+    name: { ko: "귀로 먼저 외움", en: "Learned by Ear", ja: "耳コピ先行派", es: "De oído primero" },
+    desc: { ko: "같은 악보에서 '♪ 듣기'를 3회 이상 재생 후 완주", en: "Play the Demo 3+ times on the same score before finishing", ja: "同じ譜面でデモ再生を3回以上聴いてから完走", es: "Escucha la demo 3+ veces en la misma obra antes de acabar" },
+    title: { ko: "카피 장인", en: "Ear Copier", ja: "耳コピ職人", es: "Oído absoluto" },
+  },
+  {
+    id: "hidden_slow_40", cat: "hidden", hidden: true, icon: "🐌",
+    name: { ko: "슬로우 모션", en: "Slow Motion", ja: "スローモーション", es: "Cámara lenta" },
+    desc: { ko: "최저 템포 BPM 40으로 악보 완주", en: "Finish a take at the slowest tempo (40 BPM)", ja: "最低テンポ BPM40で譜面を完走", es: "Completa una toma al tempo mínimo (40 BPM)" },
+    title: { ko: "거북이 그루브", en: "Glacial Groove", ja: "スローグルーヴ", es: "Groove glacial" },
+  },
+  {
+    id: "hidden_blind_a", cat: "hidden", hidden: true, icon: "🙈",
+    name: { ko: "눈 감고 치기", en: "Playing Blindfolded", ja: "目隠しプレイ", es: "A ciegas" },
+    desc: { ko: "블라인드 채점 ON + 커서 OFF로 A 등급 이상 달성", en: "Score A or higher with Blind Grading ON & Cursor OFF", ja: "ブラインド採点ON＋カーソルOFFでAランク以上", es: "Logra rango A+ con evaluación ciega ON y cursor OFF" },
+    title: { ko: "절대 감각", en: "Pure Instinct", ja: "絶対感覚", es: "Puro instinto" },
+  },
+  {
+    id: "hidden_night_theme", cat: "hidden", hidden: true, icon: "🌙",
+    name: { ko: "어둠의 연주자", en: "Dark Mode Devotee", ja: "闇の演奏者", es: "Amante del modo oscuro" },
+    desc: { ko: "스튜디오 나이트 모드(다크 테마)에서 첫 완주", en: "Complete a take in Studio Night Mode", ja: "スタジオナイトモード（ダークテーマ）で初完走", es: "Completa una toma en Modo Noche de estudio" },
+    title: { ko: "다크모드 신봉자", en: "Shadow Musician", ja: "ダークモード信者", es: "Músico nocturno" },
+  },
+  {
+    id: "hidden_whiplash", cat: "hidden", hidden: true, icon: "🎬",
+    name: { ko: "빠른 거야 느린 거야?", en: "Not Quite My Tempo", ja: "走ってる？モタってる？", es: "¿Aceleras o atrasas?" },
+    desc: { ko: "한 판 안에서 빨라짐과 밀림을 동시에 시전 (평균 ±15ms, SD 50ms↑)", en: "Rush AND drag in the same take (|mean| ≤ 15ms, SD ≥ 50ms)", ja: "1テイク内で走りとモタりを同時発動（平均±15ms・SD 50ms以上）", es: "Acelera y atrasa en la misma toma (|media| ≤ 15ms, SD ≥ 50ms)" },
+    title: { ko: "의자 날아옴", en: "Chair Dodger", ja: "椅子回避プロ", es: "Esquiva sillas" },
+  },
+  {
+    id: "hidden_its_jazz", cat: "hidden", hidden: true, icon: "🎷",
+    name: { ko: "틀린 게 아니라 재즈임", en: "It's Not Wrong, It's Jazz", ja: "間違いじゃない、ジャズだ", es: "No es error, es Jazz" },
+    desc: { ko: "음정 초견에서 음정 오답 5회 이상 내고 완주 (그건 텐션!)", en: "Finish Pitch Sight-Reading with 5+ wrong notes (bold jazz tension!)", ja: "音程初見で5回以上外して完走（それはテンション！）", es: "Termina Lectura de Notas con 5+ fallos (¡pura tensión jazz!)" },
+    title: { ko: "텐션 장인", en: "Jazz Tension", ja: "テンション職人", es: "Tensión Jazz" },
+  },
+  {
+    id: "hidden_up_to_eleven", cat: "hidden", hidden: true, icon: "🔊",
+    name: { ko: "볼륨 11까지 올려!", en: "Turn It Up to 11!", ja: "ボリューム11まで上げろ！", es: "¡Súbelo al 11!" },
+    desc: { ko: "메트로놈 볼륨 최대(200%)로 귀 찢어지게 완주", en: "Finish a take with metronome volume cranked to 200% MAX", ja: "メトロノーム音量MAX(200%)で爆音完走", es: "Termina una toma con el metrónomo al 200% MÁXIMO" },
+    title: { ko: "앰프 11", en: "Goes to Eleven", ja: "アンプ11", es: "Volumen al 11" },
+  },
+  {
+    id: "hidden_flat_hell", cat: "hidden", hidden: true, icon: "🎺",
+    name: { ko: "조표가 까맣다", en: "Too Many Accidentals", ja: "調号が真っ黒", es: "Demasiadas alteraciones" },
+    desc: { ko: "조표 5개 이상(5♭~7♭ 또는 5♯~7♯) 음정 악보 완주", en: "Finish a pitch score in a 5+ sharp/flat key signature", ja: "調号5個以上（5♭〜7♭または5♯〜7♯）の音程譜面を完走", es: "Completa una obra con 5+ sostenidos o bemoles en armadura" },
+    title: { ko: "리얼북 생존자", en: "Real Book Survivor", ja: "リアルブック生還者", es: "Superviviente Real Book" },
+  },
 ];
 
 const ACH_MAP = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
 const REQUIRED_HELP_KEYS = ["audio", "ranked", "shortcuts", "grading", "guide"];
 const REQUIRED_HELP_SET = new Set(REQUIRED_HELP_KEYS);
 const SETTING_TWEAK_TARGET = 15;
+const HEAVY_KEYSIG_KEYS = new Set(["Db", "Gb", "Cb", "B", "Fs", "Cs", "Bbm", "Ebm", "Abm", "Gsm", "Dsm", "Asm"]);
+const FOUR_INPUT_IDS = ["first_key_take", "first_pad_take", "first_audio_take", "first_midi_take"];
 
 let achCbs = {
   playUnlockChime: () => {},
@@ -458,7 +556,7 @@ function isLateNightHour(nowHour) {
   return hr >= 2 && hr < 5;
 }
 
-function collectCumulativeMilestones(toUnlock, inputMode, hits) {
+function collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig = "", isNightTheme = false) {
   if (achState.totalHits >= 100) toUnlock.push("notes_100");
   if (achState.totalHits >= 1000) toUnlock.push("notes_1000");
   if (achState.totalHits >= 5000) toUnlock.push("notes_5000");
@@ -467,13 +565,23 @@ function collectCumulativeMilestones(toUnlock, inputMode, hits) {
   if (achState.streak >= 7) toUnlock.push("streak_7");
   if (achState.streak >= 14) toUnlock.push("streak_14");
   if (achState.streak >= 30) toUnlock.push("streak_30");
-  if (hits >= 1 && inputMode === "AUDIO") toUnlock.push("first_audio_take");
-  if (hits >= 1 && inputMode === "MIDI") toUnlock.push("first_midi_take");
+  if (hits >= 1) {
+    if (inputMode === "KEY") toUnlock.push("first_key_take");
+    if (inputMode === "PAD") toUnlock.push("first_pad_take");
+    if (inputMode === "AUDIO") toUnlock.push("first_audio_take");
+    if (inputMode === "MIDI") toUnlock.push("first_midi_take");
+    if (timeSig === "5/4" || timeSig === "6/8") toUnlock.push("odd_meter_clear");
+    if (isNightTheme) toUnlock.push("hidden_night_theme");
+    const hasAllFour = FOUR_INPUT_IDS.every((id) => Boolean(achState.unlocked[id]) || toUnlock.includes(id));
+    if (hasAllFour) toUnlock.push("all_four_inputs");
+  }
 }
 
 export function evaluateStandardRunAchievements({
   hits, total, acc, mean = 0, sd, bpm, level, rank, restCount, totalRests = 0, restErrs,
-  extraHits = 0, soundOn = true, showCursor = false, customMode = false, isComeback = false,
+  extraHits = 0, soundOn = true, showCursor = false, blindGrade = false, customMode = false,
+  isComeback = false, isDaily = false, timeSig = "", ghostOn = false, clickVol = 1,
+  demoPlays = 0, pitchMode = false, pitchKey = "", pitchWrong = 0, isNightTheme = false,
   inputMode = "", nowHour = null,
 }) {
   achState.totalTakes += 1;
@@ -482,7 +590,13 @@ export function evaluateStandardRunAchievements({
   saveAchState();
 
   const toUnlock = ["first_take"];
-  collectCumulativeMilestones(toUnlock, inputMode, hits);
+  collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig, isNightTheme);
+  if (isDaily && hits >= 1) toUnlock.push("daily_first_clear");
+  if (pitchMode && hits >= 1) {
+    toUnlock.push("pitch_first_clear");
+    if (HEAVY_KEYSIG_KEYS.has(pitchKey)) toUnlock.push("hidden_flat_hell");
+    if ((pitchWrong || 0) >= 5) toUnlock.push("hidden_its_jazz");
+  }
   if (restCount > 0 && restErrs === 0 && acc >= 95) toUnlock.push("clean_rest");
   if (rank === "S+") toUnlock.push("s_plus");
   if (bpm >= 120 && total >= 6 && hits === total && sd <= 10) toUnlock.push("human_metro");
@@ -494,6 +608,7 @@ export function evaluateStandardRunAchievements({
   if (hits >= 4 && Number.isFinite(mean) && mean >= 30) toUnlock.push("chronic_dragger");
   if ((extraHits || 0) >= 10) toUnlock.push("extra_hit_storm");
   if (isComeback) toUnlock.push("comeback_kid");
+  if (level >= 5 && ghostOn && hits >= 4) toUnlock.push("funk_ghost_pocket");
 
   // Hidden missions
   if (total >= 4 && hits === 0 && (extraHits || 0) === 0) toUnlock.push("hidden_433");
@@ -501,17 +616,51 @@ export function evaluateStandardRunAchievements({
   if ((totalRests || 0) >= 4 && (restErrs || 0) >= totalRests) toUnlock.push("hidden_rest_destroyer");
   if (total >= 10 && hits === total - 1) toUnlock.push("hidden_one_miss");
   if (bpm >= 180 && hits >= 1) toUnlock.push("hidden_speed_demon");
+  if (bpm <= 40 && hits >= 1) toUnlock.push("hidden_slow_40");
   if (!soundOn && !showCursor && total >= 8 && (rank === "A" || rank === "S" || rank === "S+")) {
     toUnlock.push("hidden_inner_clock");
   }
+  if (blindGrade && !showCursor && total >= 8 && (rank === "A" || rank === "S" || rank === "S+")) {
+    toUnlock.push("hidden_blind_a");
+  }
   if (customMode && hits >= 1) toUnlock.push("hidden_composer");
+  if ((demoPlays || 0) >= 3 && hits >= 1) toUnlock.push("hidden_peek_demo");
+  if (hits >= 6 && Number.isFinite(sd) && sd >= 50 && Number.isFinite(mean) && Math.abs(mean) <= 15) {
+    toUnlock.push("hidden_whiplash");
+  }
+  if (soundOn && (clickVol || 0) >= 1.99 && hits >= 1) toUnlock.push("hidden_up_to_eleven");
 
   unlockIds(toUnlock);
   renderAchievementsUi();
 }
 
+export function evaluatePitchFreeAchievements({
+  hits = 0, total = 0, wrongCount = 0, pitchKey = "", inputMode = "", timeSig = "",
+  isNightTheme = false, customMode = false, demoPlays = 0, nowHour = null,
+}) {
+  achState.totalTakes += 1;
+  achState.totalHits += Math.max(0, Number(total) || Number(hits) || 0);
+  bumpStreak();
+  saveAchState();
+
+  const effectiveHits = Math.max(Number(hits) || 0, Number(total) || 0);
+  const toUnlock = ["first_take"];
+  collectCumulativeMilestones(toUnlock, inputMode, effectiveHits, timeSig, isNightTheme);
+  if (effectiveHits >= 1) {
+    toUnlock.push("pitch_first_clear");
+    if (HEAVY_KEYSIG_KEYS.has(pitchKey)) toUnlock.push("hidden_flat_hell");
+    if ((wrongCount || 0) >= 5) toUnlock.push("hidden_its_jazz");
+    if (customMode) toUnlock.push("hidden_composer");
+    if ((demoPlays || 0) >= 3) toUnlock.push("hidden_peek_demo");
+    if (isLateNightHour(nowHour)) toUnlock.push("hidden_night_owl");
+  }
+  unlockIds(toUnlock);
+  renderAchievementsUi();
+}
+
 export function evaluateEndlessAchievements({
-  survivedBars, hits, extraHits = 0, isSd = false, mean = 0, inputMode = "", nowHour = null,
+  survivedBars, hits, extraHits = 0, isSd = false, mean = 0, sd = 0,
+  inputMode = "", timeSig = "", isNightTheme = false, nowHour = null,
 }) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
@@ -519,17 +668,24 @@ export function evaluateEndlessAchievements({
   saveAchState();
 
   const toUnlock = ["first_take"];
-  collectCumulativeMilestones(toUnlock, inputMode, hits);
+  collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig, isNightTheme);
   if (survivedBars >= 20) toUnlock.push("endless_20");
   if (survivedBars >= 50) toUnlock.push("endless_50");
   if (isSd && survivedBars <= 2) toUnlock.push("sudden_death_quick");
   if ((extraHits || 0) >= 10) toUnlock.push("extra_hit_storm");
   if (hits >= 4 && Number.isFinite(mean) && mean <= -30) toUnlock.push("chronic_rusher");
   if (hits >= 4 && Number.isFinite(mean) && mean >= 30) toUnlock.push("chronic_dragger");
+  if (hits >= 6 && Number.isFinite(sd) && sd >= 50 && Number.isFinite(mean) && Math.abs(mean) <= 15) {
+    toUnlock.push("hidden_whiplash");
+  }
   if (hits >= 1 && isLateNightHour(nowHour)) toUnlock.push("hidden_night_owl");
 
   unlockIds(toUnlock);
   renderAchievementsUi();
+}
+
+export function evaluateMiscAchievement(eventType) {
+  if (eventType === "chart_shopper") unlockIds(["hidden_chart_shopper"]);
 }
 
 export function evaluateSuddenDeathOutAchievements({ survivedBars = 0, hits = 0, extraHits = 0, nowHour = null }) {
