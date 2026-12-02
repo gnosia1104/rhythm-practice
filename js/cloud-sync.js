@@ -13,7 +13,7 @@
 //    Google account on the same browser NEVER merges the previous user's local records into the new account!
 // 3. Strict schema sanitization on both upload & download (prototype-pollution & XSS safe).
 import { isSupabaseConfigured, getSupabaseClient } from "./supabase-client.js?v=20261129zf";
-import { ACHIEVEMENTS } from "./achievements.js?v=20261202aa";
+import { ACHIEVEMENTS } from "./achievements.js?v=20261202ab";
 
 const OWNER_UID_KEY = "rhythm_cloud_owner_uid_v1";
 const ACH_KEY = "rhythm_practice_achievements_v1";
@@ -63,6 +63,8 @@ function readJson(key) {
   }
 }
 
+const VALID_HELP_KEYS = new Set(["audio", "ranked", "shortcuts", "grading", "guide"]);
+
 export function sanitizeAchievementsData(raw) {
   const out = {
     unlocked: {},
@@ -71,6 +73,8 @@ export function sanitizeAchievementsData(raw) {
     totalTakes: 0,
     streak: 0,
     lastPlayDate: "",
+    settingTweaks: 0,
+    openedHelps: [],
   };
   if (!raw || typeof raw !== "object") return out;
   if (raw.unlocked && typeof raw.unlocked === "object") {
@@ -87,6 +91,10 @@ export function sanitizeAchievementsData(raw) {
   out.streak = Math.floor(clampNum(raw.streak, 0, 3650, 0));
   const lp = String(raw.lastPlayDate || "").trim();
   if (DATE_RE.test(lp)) out.lastPlayDate = lp;
+  out.settingTweaks = Math.floor(clampNum(raw.settingTweaks, 0, 9999, 0));
+  if (Array.isArray(raw.openedHelps)) {
+    out.openedHelps = [...new Set(raw.openedHelps.filter((k) => VALID_HELP_KEYS.has(k)))];
+  }
   return out;
 }
 
@@ -280,6 +288,8 @@ export function mergeCloudPayloads(localRaw, cloudRaw) {
     lastPlayDate: (loc.achievements.lastPlayDate >= cld.achievements.lastPlayDate)
       ? loc.achievements.lastPlayDate
       : cld.achievements.lastPlayDate,
+    settingTweaks: Math.max(loc.achievements.settingTweaks, cld.achievements.settingTweaks),
+    openedHelps: [...new Set([...loc.achievements.openedHelps, ...cld.achievements.openedHelps])],
   };
 
   // History: merge unique runs (dedup by signature), newest up to 20

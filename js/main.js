@@ -33,14 +33,14 @@ import {
 import {
   renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
-} from "./tour.js?v=20261202n";
+} from "./tour.js?v=20261202ab";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";
 import {
   initRoom, syncRoomLanguage, isRoomActive, isRoomGuest, isRoomSuddenDeath, isRoomPlaying, isRoomCountingDown, getRoomCountdownText,
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped, notifyRoomChartChanged, notifyRoomEndlessProgress,
-} from "./room.js?v=20261202g";
+} from "./room.js?v=20261202ab";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
@@ -48,11 +48,12 @@ import {
 } from "./endless.js?v=20261202w";
 import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
-  evaluateRoomWinAchievement, evaluateRankedGhostAchievements, evaluateSuddenDeathOutAchievements,
-} from "./achievements.js?v=20261202aa";
+  evaluateRoomFinishAchievements, evaluateRankedGhostAchievements, evaluateSuddenDeathOutAchievements,
+  recordSettingTweak, recordHelpExplored,
+} from "./achievements.js?v=20261202ab";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261202e";
+} from "./cloud-sync.js?v=20261202ab";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
@@ -1342,6 +1343,7 @@ initTour({
   applyLanguage,
   getTimingThresholds,
   onHelpPopoverChange: invalidateKbdCache,
+  onHelpExplored: (key) => recordHelpExplored(key),
   isBusy: () => {
     if (isSettingsDrawerOpen()) return true;
     if (isRoomActive() || isRoomPlaying()) return true;
@@ -1475,7 +1477,7 @@ initRoom({
       scheduleClick(ctx, ctx.currentTime + 0.01, sec === 1 ? 1046.5 : 659.25, 0.18);
     }
   },
-  onRoomWin: (playerCount) => evaluateRoomWinAchievement(playerCount),
+  onRoomFinish: (info) => evaluateRoomFinishAchievements(info),
   onRoomStateChange: () => {
     syncTransportButtons();
     renderSdLivesHud(false);
@@ -1550,6 +1552,21 @@ initAchievements({
   },
   onProgressChanged: () => scheduleCloudSavePush(1800),
 });
+// Track real user setting/audio/calibration adjustments for the hidden 'setting_tweaker' mission
+for (const panelId of ["settingsDrawer", "audioBar", "calBar"]) {
+  const panel = document.getElementById(panelId);
+  if (!panel) continue;
+  panel.addEventListener("change", (e) => {
+    if (e.isTrusted) recordSettingTweak();
+  });
+  panel.addEventListener("click", (e) => {
+    if (!e.isTrusted) return;
+    const btn = e.target.closest("button");
+    if (!btn || btn.id === "btnSettingsClose" || btn.classList.contains("help-q-btn")) return;
+    if (panelId === "settingsDrawer" && !btn.classList.contains("toggle-btn") && !btn.classList.contains("pill-toggle") && !btn.id.startsWith("btnBpm")) return;
+    recordSettingTweak();
+  });
+}
 initSuddenDeath({
   isSdEndless,
   getEndlessLives: () => ({ lives: endlessState.lives, maxLives: endlessState.maxLives }),

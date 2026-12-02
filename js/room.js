@@ -31,6 +31,7 @@ let cbs = {
   isAudioRunning: () => true,
   playCountdownBeep: () => {},
   onRoomWin: () => {},
+  onRoomFinish: () => {},
   onRoomStateChange: () => {},
   stopRun: () => {},
   newPhrase: () => {},
@@ -52,6 +53,7 @@ export const roomState = {
   rule: "score", // "score" (Score Attack) | "sd3" (Sudden Death: 3 misses) | "endless" (Endless Survival)
   phase: "LOBBY", // "LOBBY" | "COUNTDOWN" | "PLAYING" | "PODIUM"
   roundId: 0,
+  lastAchRoundId: -1,
   endlessSeed: null,
   chart: null, // { seedCode, customCode, bpm, label }
   players: new Map(), // id -> player state
@@ -693,6 +695,7 @@ function handleIncomingMessage(msg) {
   if (msg.type === "podium_show") {
     if (msg.roundId && msg.roundId !== roomState.roundId) return;
     roomState.phase = "PODIUM";
+    emitRoomPodiumAchievements();
     renderRoomUi();
   }
 }
@@ -1058,6 +1061,18 @@ function startBotSimulations(roundId) {
   }
 }
 
+function emitRoomPodiumAchievements() {
+  if (roomState.lastAchRoundId === roomState.roundId) return;
+  const all = [...roomState.players.values()];
+  if (all.length < 2) return;
+  const winner = sortedPlayers()[0];
+  if (!winner) return;
+  roomState.lastAchRoundId = roomState.roundId;
+  const won = winner.id === roomState.clientId;
+  if (won) cbs.onRoomWin(all.length);
+  cbs.onRoomFinish({ playerCount: all.length, won });
+}
+
 function checkRoundCompletion() {
   if (roomState.phase !== "PLAYING") return;
   const all = [...roomState.players.values()];
@@ -1077,7 +1092,7 @@ function checkRoundCompletion() {
       const winner = sortedPlayers()[0];
       if (winner) {
         appendChatMessage({ sys: true, text: t("roomSysSurvivor", winner.name, winner.survivedBars || 0) });
-        if (winner.id === roomState.clientId) cbs.onRoomWin(all.length);
+        emitRoomPodiumAchievements();
       }
       if (roomState.isHost) {
         sendMsg({ type: "podium_show", roundId: roomState.roundId });
@@ -1092,7 +1107,7 @@ function checkRoundCompletion() {
     const winner = sortedPlayers()[0];
     if (winner) {
       appendChatMessage({ sys: true, text: t("roomSysWinner", winner.name, winner.score) });
-      if (winner.id === roomState.clientId) cbs.onRoomWin(all.length);
+      emitRoomPodiumAchievements();
     }
     if (roomState.isHost) {
       sendMsg({ type: "podium_show", roundId: roomState.roundId });

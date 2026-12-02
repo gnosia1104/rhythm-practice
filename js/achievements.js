@@ -25,6 +25,18 @@ export const ACHIEVEMENTS = [
     title: { ko: "그루브 장인", en: "Groove Grinder", ja: "グルーヴ職人", es: "Artesano del Groove" },
   },
   {
+    id: "notes_5000", cat: "habit", requires: "notes_1000", icon: "⚡",
+    name: { ko: "5,000노트 돌파", en: "5,000-Note Veteran", ja: "5,000ノート突破", es: "5.000 notas" },
+    desc: { ko: "누적 적중 노트 5,000개 달성", en: "Hit 5,000 cumulative notes", ja: "累計5,000ノート的中", es: "Acierta 5.000 notas acumuladas" },
+    title: { ko: "리듬 머신", en: "Rhythm Machine", ja: "リズムマシン", es: "Máquina de ritmo" },
+  },
+  {
+    id: "notes_20000", cat: "habit", requires: "notes_5000", icon: "💎",
+    name: { ko: "20,000노트 전설", en: "20,000-Note Legend", ja: "20,000ノート伝説", es: "Leyenda de 20.000" },
+    desc: { ko: "누적 적중 노트 20,000개 달성", en: "Hit 20,000 cumulative notes", ja: "累計20,000ノート的中", es: "Acierta 20.000 notas acumuladas" },
+    title: { ko: "초견의 신", en: "Sight-Reading Legend", ja: "初見のレジェンド", es: "Leyenda de lectura" },
+  },
+  {
     id: "streak_3", cat: "habit", icon: "📅",
     name: { ko: "3일 연속 출석", en: "3-Day Streak", ja: "3日連続練習", es: "Racha de 3 días" },
     desc: { ko: "3일 연속으로 연습 완료", en: "Practice 3 days in a row", ja: "3日連続で演奏完了", es: "Practica 3 días seguidos" },
@@ -35,6 +47,30 @@ export const ACHIEVEMENTS = [
     name: { ko: "7일 연속 출석", en: "7-Day Streak", ja: "7日連続練習", es: "Racha de 7 días" },
     desc: { ko: "7일 연속으로 연습 완료", en: "Practice 7 days in a row", ja: "7日連続で演奏完了", es: "Practica 7 días seguidos" },
     title: { ko: "매일 초견러", en: "Daily Sight-Reader", ja: "毎日初見マスター", es: "Lector diario" },
+  },
+  {
+    id: "streak_14", cat: "habit", requires: "streak_7", icon: "🗓️",
+    name: { ko: "14일 연속 출석", en: "14-Day Streak", ja: "14日連続練習", es: "Racha de 14 días" },
+    desc: { ko: "2주(14일) 연속으로 연습 완료", en: "Practice 14 days in a row", ja: "2週間(14日)連続で演奏完了", es: "Practica 14 días seguidos" },
+    title: { ko: "성실한 뮤지션", en: "Dedicated Musician", ja: "継続の達人", es: "Músico dedicado" },
+  },
+  {
+    id: "streak_30", cat: "habit", requires: "streak_14", icon: "🏆",
+    name: { ko: "30일 연속 출석", en: "30-Day Streak", ja: "30日連続練習", es: "Racha de 30 días" },
+    desc: { ko: "한 달(30일) 연속으로 연습 완료", en: "Practice 30 days in a row", ja: "1ヶ月(30日)連続で演奏完了", es: "Practica 30 días seguidos" },
+    title: { ko: "불굴의 루틴러", en: "Unbreakable Routine", ja: "鉄のルーティン", es: "Rutina inquebrantable" },
+  },
+  {
+    id: "first_audio_take", cat: "habit", icon: "🎸",
+    name: { ko: "앰프에 꽂았다", en: "Plugged In", ja: "アンプに接続！", es: "Enchufado" },
+    desc: { ko: "실물 악기·마이크(AUDIO) 입력으로 첫 완주", en: "Complete your first take with real instrument/mic (AUDIO)", ja: "生楽器・マイク(AUDIO)入力で初完走", es: "Completa tu primera toma con instrumento/mic (AUDIO)" },
+    title: { ko: "실전 연주자", en: "Live Player", ja: "ライブ奏者", es: "Músico en vivo" },
+  },
+  {
+    id: "first_midi_take", cat: "habit", icon: "🎹",
+    name: { ko: "미디 연결 완료", en: "MIDI Connected", ja: "MIDI接続完了", es: "MIDI conectado" },
+    desc: { ko: "USB MIDI 컨트롤러 입력으로 첫 완주", en: "Complete your first take with a USB MIDI controller", ja: "USB MIDIコントローラー入力で初完走", es: "Completa tu primera toma con controlador USB MIDI" },
+    title: { ko: "미디 프로듀서", en: "MIDI Player", ja: "MIDIプレイヤー", es: "Músico MIDI" },
   },
   // Skill & Mastery
   {
@@ -188,6 +224,18 @@ export const ACHIEVEMENTS = [
     desc: { ko: "같은 악보에 재도전해 이전 기록보다 점수 경신", en: "Replay the same score and beat your previous take", ja: "同じ譜面に再挑戦して前回のスコアを更新", es: "Repite la misma partitura y supera tu toma anterior" },
     title: { ko: "오뚜기", en: "Bounce Back", ja: "不屈のリベンジャー", es: "Incombustible" },
   },
+  {
+    id: "room_play", cat: "fun", icon: "🎉",
+    name: { ko: "같이 쳐야 제맛", en: "Jam Session", ja: "みんなでセッション", es: "Sesión en grupo" },
+    desc: { ko: "실시간 방 대결(2인 이상) 첫 완주", en: "Finish a 2+ player live multiplayer room round", ja: "2名以上のリアルタイム対戦を初完走", es: "Completa una ronda multijugador en vivo (2+)" },
+    title: { ko: "합주 메이트", en: "Jam Buddy", ja: "セッション仲間", es: "Compañero de jam" },
+  },
+  {
+    id: "room_loss", cat: "fun", icon: "🫡",
+    name: { ko: "졌지만 잘 쳤다", en: "Good Game!", ja: "負けてもナイスプレイ", es: "¡Buena partida!" },
+    desc: { ko: "실시간 방 대결(2인 이상)에서 1등 외 순위로 완주", en: "Finish a 2+ player live room round without taking 1st", ja: "2名以上のリアルタイム対戦で惜しくも敗北", es: "Termina una ronda en vivo (2+) sin quedar 1.º" },
+    title: { ko: "아름다운 패배자", en: "Graceful Rival", ja: "潔きチャレンジャー", es: "Rival honorable" },
+  },
   // Hidden Missions (Concealed as ??? until unlocked)
   {
     id: "hidden_433", cat: "hidden", hidden: true, icon: "🕯️",
@@ -231,9 +279,24 @@ export const ACHIEVEMENTS = [
     desc: { ko: "커스텀 에디터로 만든 악보 연주 완주", en: "Complete a run on your own Custom Editor score", ja: "カスタムエディタで作った譜面を完走", es: "Completa tu propia partitura del Editor personalizado" },
     title: { ko: "방구석 작곡가", en: "Indie Composer", ja: "自室コンポーザー", es: "Compositor indie" },
   },
+  {
+    id: "setting_tweaker", cat: "hidden", hidden: true, icon: "🎛️",
+    name: { ko: "예민보스", en: "Tone Tweaker", ja: "こだわり職人", es: "Ajuste milimétrico" },
+    desc: { ko: "설정·오디오·보정 옵션을 15회 이상 꼼꼼히 조정", en: "Fine-tune settings, audio, or calibration 15+ times", ja: "設定・オーディオ・遅延補正を15回以上細かく調整", es: "Ajusta configuración, audio o calibración 15+ veces" },
+    title: { ko: "예민보스", en: "Perfectionist", ja: "セッティング沼", es: "Perfeccionista" },
+  },
+  {
+    id: "read_the_manual", cat: "hidden", hidden: true, icon: "📚",
+    name: { ko: "설명서 정독러", en: "Read the Manual", ja: "説明書ガチ勢", es: "Leyó el manual" },
+    desc: { ko: "모든 '?' 도움말(4종)과 가이드를 빠짐없이 열람", en: "Open every '?' help popover (4) and the Guide", ja: "すべての「?」ヘルプ(4種)とガイドを完全閲覧", es: "Abre las 4 ayudas '?' y la Guía completa" },
+    title: { ko: "RTFM 마스터", en: "RTFM Master", ja: "マニュアル博士", es: "Maestro del manual" },
+  },
 ];
 
 const ACH_MAP = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
+const REQUIRED_HELP_KEYS = ["audio", "ranked", "shortcuts", "grading", "guide"];
+const REQUIRED_HELP_SET = new Set(REQUIRED_HELP_KEYS);
+const SETTING_TWEAK_TARGET = 15;
 
 let achCbs = {
   playUnlockChime: () => {},
@@ -248,7 +311,13 @@ export const achState = {
   totalTakes: 0,
   streak: 0,
   lastPlayDate: "",
+  settingTweaks: 0,
+  openedHelps: [],
 };
+
+function getVisibleAchievements() {
+  return ACHIEVEMENTS.filter((a) => !a.requires || Boolean(achState.unlocked[a.requires]) || Boolean(achState.unlocked[a.id]));
+}
 
 function loc(obj) {
   if (!obj) return "";
@@ -268,6 +337,10 @@ function loadAchState() {
       achState.totalTakes = Number(parsed.totalTakes) || 0;
       achState.streak = Number(parsed.streak) || 0;
       achState.lastPlayDate = typeof parsed.lastPlayDate === "string" ? parsed.lastPlayDate : "";
+      achState.settingTweaks = Math.max(0, Number(parsed.settingTweaks) || 0);
+      achState.openedHelps = Array.isArray(parsed.openedHelps)
+        ? [...new Set(parsed.openedHelps.filter((k) => REQUIRED_HELP_SET.has(k)))]
+        : [];
     }
   } catch (_) {}
 }
@@ -279,11 +352,13 @@ export function reloadAchievementsFromStorage() {
   achState.totalTakes = 0;
   achState.streak = 0;
   achState.lastPlayDate = "";
+  achState.settingTweaks = 0;
+  achState.openedHelps = [];
   loadAchState();
   renderAchievementsUi();
 }
 
-function saveAchState() {
+function saveAchState(notifyCloud = true) {
   try {
     localStorage.setItem(ACH_STORAGE_KEY, JSON.stringify({
       unlocked: achState.unlocked,
@@ -292,9 +367,11 @@ function saveAchState() {
       totalTakes: achState.totalTakes,
       streak: achState.streak,
       lastPlayDate: achState.lastPlayDate,
+      settingTweaks: achState.settingTweaks,
+      openedHelps: achState.openedHelps,
     }));
   } catch (_) {}
-  achCbs.onProgressChanged();
+  if (notifyCloud) achCbs.onProgressChanged();
 }
 
 function diffDays(prevStr, curStr) {
@@ -357,9 +434,23 @@ function isLateNightHour(nowHour) {
   return hr >= 2 && hr < 5;
 }
 
+function collectCumulativeMilestones(toUnlock, inputMode, hits) {
+  if (achState.totalHits >= 100) toUnlock.push("notes_100");
+  if (achState.totalHits >= 1000) toUnlock.push("notes_1000");
+  if (achState.totalHits >= 5000) toUnlock.push("notes_5000");
+  if (achState.totalHits >= 20000) toUnlock.push("notes_20000");
+  if (achState.streak >= 3) toUnlock.push("streak_3");
+  if (achState.streak >= 7) toUnlock.push("streak_7");
+  if (achState.streak >= 14) toUnlock.push("streak_14");
+  if (achState.streak >= 30) toUnlock.push("streak_30");
+  if (hits >= 1 && inputMode === "AUDIO") toUnlock.push("first_audio_take");
+  if (hits >= 1 && inputMode === "MIDI") toUnlock.push("first_midi_take");
+}
+
 export function evaluateStandardRunAchievements({
   hits, total, acc, mean = 0, sd, bpm, level, rank, restCount, totalRests = 0, restErrs,
-  extraHits = 0, soundOn = true, showCursor = false, customMode = false, isComeback = false, nowHour = null,
+  extraHits = 0, soundOn = true, showCursor = false, customMode = false, isComeback = false,
+  inputMode = "", nowHour = null,
 }) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
@@ -367,10 +458,7 @@ export function evaluateStandardRunAchievements({
   saveAchState();
 
   const toUnlock = ["first_take"];
-  if (achState.totalHits >= 100) toUnlock.push("notes_100");
-  if (achState.totalHits >= 1000) toUnlock.push("notes_1000");
-  if (achState.streak >= 3) toUnlock.push("streak_3");
-  if (achState.streak >= 7) toUnlock.push("streak_7");
+  collectCumulativeMilestones(toUnlock, inputMode, hits);
   if (restCount > 0 && restErrs === 0 && acc >= 95) toUnlock.push("clean_rest");
   if (rank === "S+") toUnlock.push("s_plus");
   if (bpm >= 120 && total >= 6 && hits === total && sd <= 10) toUnlock.push("human_metro");
@@ -399,7 +487,7 @@ export function evaluateStandardRunAchievements({
 }
 
 export function evaluateEndlessAchievements({
-  survivedBars, hits, extraHits = 0, isSd = false, mean = 0, nowHour = null,
+  survivedBars, hits, extraHits = 0, isSd = false, mean = 0, inputMode = "", nowHour = null,
 }) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
@@ -407,10 +495,7 @@ export function evaluateEndlessAchievements({
   saveAchState();
 
   const toUnlock = ["first_take"];
-  if (achState.totalHits >= 100) toUnlock.push("notes_100");
-  if (achState.totalHits >= 1000) toUnlock.push("notes_1000");
-  if (achState.streak >= 3) toUnlock.push("streak_3");
-  if (achState.streak >= 7) toUnlock.push("streak_7");
+  collectCumulativeMilestones(toUnlock, inputMode, hits);
   if (survivedBars >= 20) toUnlock.push("endless_20");
   if (survivedBars >= 50) toUnlock.push("endless_50");
   if (isSd && survivedBars <= 2) toUnlock.push("sudden_death_quick");
@@ -434,10 +519,40 @@ export function evaluateSuddenDeathOutAchievements({ survivedBars = 0, hits = 0,
   }
 }
 
-export function evaluateRoomWinAchievement(playerCount) {
-  if ((playerCount || 0) >= 2) {
-    unlockIds(["room_win"]);
+export function recordSettingTweak() {
+  if (achState.unlocked.setting_tweaker) return;
+  achState.settingTweaks = Math.min(9999, (Number(achState.settingTweaks) || 0) + 1);
+  if (achState.settingTweaks >= SETTING_TWEAK_TARGET) {
+    unlockIds(["setting_tweaker"]);
+  } else {
+    saveAchState(false);
   }
+}
+
+export function recordHelpExplored(key) {
+  if (achState.unlocked.read_the_manual) return;
+  const norm = REQUIRED_HELP_SET.has(key) ? key : "";
+  if (!norm) return;
+  if (!achState.openedHelps.includes(norm)) {
+    achState.openedHelps.push(norm);
+    if (REQUIRED_HELP_KEYS.every((k) => achState.openedHelps.includes(k))) {
+      unlockIds(["read_the_manual"]);
+    } else {
+      saveAchState(false);
+    }
+  }
+}
+
+export function evaluateRoomFinishAchievements({ playerCount = 0, won = false }) {
+  if ((playerCount || 0) < 2) return;
+  const toUnlock = ["room_play"];
+  if (won) toUnlock.push("room_win");
+  else toUnlock.push("room_loss");
+  unlockIds(toUnlock);
+}
+
+export function evaluateRoomWinAchievement(playerCount) {
+  evaluateRoomFinishAchievements({ playerCount, won: true });
 }
 
 export function evaluateRankedGhostAchievements({
@@ -495,6 +610,7 @@ export function formatLocalizedTitle(raw) {
 }
 
 export function getEquippedTitleAndBadges() {
+  const visibleList = getVisibleAchievements();
   const unlockedList = ACHIEVEMENTS.filter((a) => Boolean(achState.unlocked[a.id]));
   const eq = achState.equippedTitleId && achState.unlocked[achState.equippedTitleId]
     ? ACH_MAP.get(achState.equippedTitleId)
@@ -504,13 +620,14 @@ export function getEquippedTitleAndBadges() {
     title: eq ? `${eq.icon} ${loc(eq.title)}` : "",
     badges: unlockedList.slice(-6).map((a) => a.icon),
     unlockedCount: unlockedList.length,
-    totalCount: ACHIEVEMENTS.length,
+    totalCount: visibleList.length,
   };
 }
 
 export function renderAchievementsUi() {
-  const unlockedCnt = Object.keys(achState.unlocked).filter((id) => ACH_MAP.has(id)).length;
-  const totalCnt = ACHIEVEMENTS.length;
+  const visibleList = getVisibleAchievements();
+  const unlockedCnt = visibleList.filter((a) => Boolean(achState.unlocked[a.id])).length;
+  const totalCnt = visibleList.length;
   const badgeEl = document.getElementById("achCountBadge");
   if (badgeEl) badgeEl.textContent = `${unlockedCnt}/${totalCnt}`;
 
@@ -538,7 +655,7 @@ export function renderAchievementsUi() {
     fun: "achCatFun",
     hidden: "achCatHidden",
   };
-  grid.innerHTML = ACHIEVEMENTS.map((a) => {
+  grid.innerHTML = visibleList.map((a) => {
     const date = achState.unlocked[a.id];
     const isOpen = Boolean(date);
     const isConcealed = Boolean(a.hidden && !isOpen);

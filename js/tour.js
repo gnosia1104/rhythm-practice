@@ -38,6 +38,7 @@ const tourCbs = {
   isBusy: () => false,
   getTimingThresholds: null,
   onHelpPopoverChange: () => {},
+  onHelpExplored: () => {},
 };
 
 let tourRepositionTimers = [];
@@ -274,7 +275,7 @@ export function renderTourStep(shouldScroll = true) {
   });
 }
 
-export function openTour(startIdx = 0, mode = "tour") {
+export function openTour(startIdx = 0, mode = "tour", isAuto = false) {
   closeHelpPopover();
   if (app.state === "COUNTIN" || app.state === "PLAY" || app.state === "DEMO") {
     tourCbs.stopRun();
@@ -284,6 +285,7 @@ export function openTour(startIdx = 0, mode = "tour") {
   tourState.idx = startIdx;
   document.getElementById("tourOverlay").classList.remove("hidden");
   renderTourStep(true);
+  if (!isAuto) tourCbs.onHelpExplored("guide");
 }
 
 export function maybeOpenContextTour(ctx) {
@@ -298,7 +300,7 @@ export function maybeOpenContextTour(ctx) {
   if (!steps.length) return false;
   // Require first step's target (if specified) to be visibly mounted before showing contextual mini-tour
   if (steps[0].target && !resolveVisibleTarget(steps[0].target)) return false;
-  openTour(0, deck);
+  openTour(0, deck, true);
   return true;
 }
 
@@ -439,6 +441,7 @@ export function openHelpPopover(key, anchorEl) {
   anchorEl.classList.add("active");
   pop.classList.remove("hidden");
   requestAnimationFrame(positionHelpPopover);
+  tourCbs.onHelpExplored(key);
 }
 
 export function initHelpPopovers() {
@@ -508,6 +511,7 @@ export function initTour(cbs) {
       tourState.mode = nextMode;
       tourState.idx = 0;
       renderTourStep(true);
+      tourCbs.onHelpExplored("guide");
     });
   });
 

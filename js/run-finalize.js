@@ -7,11 +7,11 @@ import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
 import { closeSustainTarget } from "./audio-in.js?v=20261202w";
 import { midiIn } from "./midi-in.js";
 import { buildShareUrl } from "./share-card.js?v=20261202a";
-import { maybeOpenContextTour } from "./tour.js?v=20261202n";
+import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
-import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202g";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202aa";
-import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202e";
+import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ab";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202ab";
+import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202ab";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
 } from "./ranked.js?v=20261202t";
@@ -215,6 +215,7 @@ export function finalizeRun() {
       showCursor: app.showCursor,
       customMode: app.customMode,
       isComeback,
+      inputMode: app.inputMode,
     });
     recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
 
@@ -444,7 +445,7 @@ export function finalizeEndlessGameOver(stats) {
     isRoom: isRoomActive(),
   });
   evaluateEndlessAchievements({
-    survivedBars: bars, hits: stats.hits, extraHits: stats.extra, isSd, mean,
+    survivedBars: bars, hits: stats.hits, extraHits: stats.extra, isSd, mean, inputMode: app.inputMode,
   });
   if (bars > 0) {
     recordLeaderboardRun({
