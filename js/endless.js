@@ -4,7 +4,7 @@
 import { t } from "./i18n.js";
 import { TIME_SIGS, generatePhrase } from "./rhythm.js";
 import { app, getTimeSig, isGapBar } from "./state.js";
-import { getTimingThresholds } from "./scoring.js";
+import { getTimingThresholds, linkRestNeighbors } from "./scoring.js";
 import { assignPitchesToPhrase } from "./pitch-gen.js";
 import { ensureAudioCtx, getAudioCtx, scheduleClick, scheduleBarGroove } from "./audio-out.js";
 
@@ -244,6 +244,7 @@ export function buildEndlessPreviewPhrase() {
     endlessFreshSlot: -1,
     endlessSlotStarts: [1, slotBars + 1],
   };
+  linkRestNeighbors(app.phrase.targets, app.phrase.rests);
   app.dirtyScore = true;
   renderEndlessHud();
 }
@@ -316,6 +317,7 @@ function swapSlot(slotToReplace) {
   const otherRests = (app.phrase.rests || []).filter((r) => r.slotIdx !== slotToReplace);
   app.phrase.targets = [...otherTargets, ...chunk.targets].sort((a, b) => a.timeSec - b.timeSec);
   app.phrase.rests = [...otherRests, ...chunk.rests].sort((a, b) => a.timeSec - b.timeSec);
+  linkRestNeighbors(app.phrase.targets, app.phrase.rests);
 
   endlessState.slotLineNum[slotToReplace] = lineIndex;
   endlessState.slotStarts[slotToReplace] = startG + 1;

@@ -2,9 +2,9 @@
 import { t } from "./i18n.js";
 import { getDailyStreak, saveDailyBest, generatePhrase } from "./rhythm.js";
 import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode } from "./state.js";
-import { GRADING_ENGINE_VERSION, formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank } from "./scoring.js";
+import { GRADING_ENGINE_VERSION, formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank, evaluateRestCompletion } from "./scoring.js";
 import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
-import { closeSustainTarget } from "./audio-in.js?v=20261202v";
+import { closeSustainTarget } from "./audio-in.js?v=20261202w";
 import { midiIn } from "./midi-in.js";
 import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202n";
@@ -78,7 +78,8 @@ export function finalizeRun() {
   }
   app.heldKeyCodes.clear();
   for (const rst of (app.phrase.rests || [])) {
-    if (!rst.error) rst.passed = true;
+    rst.checked = true;
+    rst.passed = evaluateRestCompletion(rst);
   }
   stopScheduledAudio();
   app.state = "DONE";
@@ -200,9 +201,10 @@ export function finalizeRun() {
       isTrialRanked: rankedState.isTrialRankedMatch,
       isRoom: isRoomActive(),
     });
+    const activeMuteRests = (app.phrase.rests || []).filter((r) => r.isActiveMuteRest && r.prevTgt && r.prevTgt.hit).length;
     evaluateStandardRunAchievements({
       hits, total, acc, sd, bpm: app.bpm, level: app.level, rank: rank.grade,
-      restCount: (app.phrase.rests || []).length, restErrs,
+      restCount: activeMuteRests, restErrs,
     });
     recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
 

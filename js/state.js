@@ -102,6 +102,7 @@ export const audioIn = {
   calibrating: false,
   calMaxLevel: 0,
   deviceLabel: "",
+  lastDetectedMidi: null,
   debugInjected: false,
   debugMonitorGain: null,
 };

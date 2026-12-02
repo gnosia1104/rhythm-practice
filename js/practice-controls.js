@@ -2,11 +2,11 @@
 import { t } from "./i18n.js";
 import { app, audioIn, edState, tripletsAllowed, deriveInputMode } from "./state.js";
 import { getAudioCtx, ensureAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone } from "./audio-out.js";
-import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261202v";
+import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261202w";
 import { midiIn, startMidiInput } from "./midi-in.js";
 import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261202g";
 import { isRoomCountingDown } from "./room.js?v=20261202g";
-import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=20261128aq";
+import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=20261202w";
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261128as";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap } from "./calibration.js";

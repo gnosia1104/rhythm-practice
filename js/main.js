@@ -11,6 +11,7 @@ import {
 } from "./state.js";
 import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
+  linkRestNeighbors, evaluateRestCompletion,
 } from "./scoring.js";
 import { renderScore } from "./engraver.js?v=20261128af";
 import {
@@ -19,7 +20,7 @@ import {
 } from "./audio-out.js";
 import {
   registerAudioInCallbacks, populateAudioDevices, populateChannelSelect, startAudioInput, stopAudioInput,
-} from "./audio-in.js?v=20261202v";
+} from "./audio-in.js?v=20261202w";
 import { JAZZ_KEYS } from "./pitch-gen.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
@@ -44,7 +45,7 @@ import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
   onEndlessMiss, onEndlessRestPassed, onEndlessRestError, saveEndlessBest, reloadEndlessBestFromStorage,
-} from "./endless.js?v=20261128aq";
+} from "./endless.js?v=20261202w";
 import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
   evaluateRoomWinAchievement, evaluateRankedGhostAchievements,
@@ -161,6 +162,7 @@ function resetTargets() {
     rst.errorKind = null;
     rst.ringFrames = 0;
   }
+  linkRestNeighbors(targets, app.phrase.rests || []);
   app.activeSustainTgt = null;
   app.activeKeyStac = null;
   app.activeKeySustain = null;
@@ -833,10 +835,13 @@ function frame() {
           rst.hpCounted = true;
           onEndlessRestError();
         }
-        if (!rst.error && !rst.passed && elapsed >= rst.endSec) {
-          rst.passed = true;
-          changed = true;
-          onEndlessRestPassed();
+        if (!rst.error && !rst.checked && elapsed >= rst.endSec) {
+          rst.checked = true;
+          if (evaluateRestCompletion(rst)) {
+            rst.passed = true;
+            changed = true;
+            onEndlessRestPassed();
+          }
         }
       }
       if (changed) {
@@ -1368,7 +1373,7 @@ const bootParams = new URLSearchParams(location.search || "");
 const enableAudioDebug = bootParams.get("debugAudio") === "1"
   || ["localhost", "127.0.0.1", ""].includes(location.hostname);
 if (enableAudioDebug) {
-  import("./audio-debug.js?v=20261202v").then((mod) => {
+  import("./audio-debug.js?v=20261202w").then((mod) => {
     debugRunFinalizedHook = mod.onDebugRunFinalized;
     mod.initAudioDebug({
       prepareAudioModeForDebug: () => {

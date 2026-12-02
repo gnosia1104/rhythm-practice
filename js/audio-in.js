@@ -1,6 +1,7 @@
 // Multi-Channel (4-16ch) Discrete Web Audio Input & Sustain/Rest Detection Engine
 import { app, audioIn, IS_MOBILE } from "./state.js";
 import { t } from "./i18n.js";
+import { getRestMuteGraceSec, isRestOwnedByEarlyNextNote } from "./scoring.js";
 import { getAudioCtx, ensureAudioCtx, resetAudioCtxIfIdle, setAudioSessionType } from "./audio-out.js";
 import { detectBassPitchMultiRes, comparePitchClass } from "./pitch-detect.js?v=20261202v";
 
@@ -12,6 +13,9 @@ let freeQuietFrames = 10;
 let freeSustainPeak = 0;
 
 function updateLivePitchReadout(det) {
+  if (det && Number.isFinite(det.midi)) {
+    audioIn.lastDetectedMidi = det.midi;
+  }
   const el = document.getElementById("audioPitchReadout");
   if (!el) return;
   if (det) {
@@ -753,10 +757,18 @@ export function checkAudioRestViolation(hitAudioT, level) {
   const restNoiseThr = Math.max(audioIn.threshold * 0.70, 0.02);
   for (const rst of rests) {
     if (rst.error) continue;
-    // Forward-only check inside the rest [timeSec + brief release grace, endSec]
+    // Never double-penalize a rest when sound at the tail belongs to an already-matched Early next note
+    if (isRestOwnedByEarlyNextNote(rst, elapsed)) {
+      rst.ringFrames = 0;
+      continue;
+    }
+    // Forward-only check inside the rest [timeSec + pitch-aware mute grace, endSec]
     const restDur = rst.endSec - rst.timeSec;
     if (restDur < 0.14) continue;
-    const graceStart = rst.timeSec + Math.min(0.10, restDur * 0.30);
+    const graceSec = rst.isActiveMuteRest
+      ? getRestMuteGraceSec(restDur, rst.prevTgt, audioIn.lastDetectedMidi)
+      : Math.min(0.06, restDur * 0.20); // Tighter false-start guard on leading / consecutive rests
+    const graceStart = rst.timeSec + graceSec;
     if (elapsed >= graceStart && elapsed <= rst.endSec) {
       if (level >= restNoiseThr) {
         rst.ringFrames += 1;
@@ -764,6 +776,7 @@ export function checkAudioRestViolation(hitAudioT, level) {
           rst.error = true;
           rst.passed = false;
           rst.errorKind = "RING";
+          rst.ringErrorAtSec = elapsed;
           if (!app.blindGrade) {
             audioInCbs.setHitBadge("[AUD] REST ERR !", "err");
             app.dirtyScore = true;
@@ -785,7 +798,7 @@ export function closeSustainTarget(tgt, endSec, stillRingingAtEnd) {
   tgt.sustainRatio = ratio;
 
   const restDurSec = Math.max(0, tgt.restEndSec - tgt.endSec);
-  const muteGraceSec = Math.min(0.16, Math.max(0.095, restDurSec * 0.35));
+  const muteGraceSec = getRestMuteGraceSec(restDurSec, tgt, audioIn.lastDetectedMidi);
   const checkHold = expectedSec >= 0.30;
   const checkBleed = tgt.hasRestAfter && restDurSec >= 0.18;
 

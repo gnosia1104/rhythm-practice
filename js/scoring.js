@@ -2,7 +2,72 @@
 import { app } from "./state.js";
 
 // Bump whenever audio/grading detection rules change so A/B benchmarks & logs stay traceable.
-export const GRADING_ENGINE_VERSION = "1.2.0";
+export const GRADING_ENGINE_VERSION = "2.0.0";
+
+/**
+ * Pitch-register differentiated bass decay bleed tolerance (seconds).
+ * Low 5-string B0/E1 strings carry higher physical mass and damp ~25-45ms slower than upper notes.
+ */
+export function getRestMuteGraceSec(restDurSec, prevTgt = null, fallbackMidi = null) {
+  const safeDur = Math.max(0, Number(restDurSec) || 0);
+  const base = Math.min(0.15, Math.max(0.085, safeDur * 0.30));
+  const midi = (prevTgt && prevTgt.pitch && Number.isFinite(prevTgt.pitch.midi))
+    ? prevTgt.pitch.midi
+    : (Number.isFinite(fallbackMidi) ? fallbackMidi : null);
+  let bonus = 0.015; // default moderate bass allowance in non-pitch rhythm mode
+  if (midi !== null) {
+    if (midi <= 31) bonus = 0.045;      // 5-string B0..G1 (31-49Hz)
+    else if (midi <= 38) bonus = 0.025; // Ab1..D2 (52-73Hz)
+    else if (midi <= 45) bonus = 0.012; // Eb2..A2 (78-110Hz)
+    else bonus = 0;                     // upper bass / treble
+  }
+  const upperCap = Math.min(0.21, Math.max(0.085, safeDur * 0.55));
+  return Math.min(upperCap, base + bonus);
+}
+
+/**
+ * Link each rest to its immediately preceding & following notes:
+ * - isActiveMuteRest = true ONLY when a playable note ends right where the rest starts (within 25ms).
+ *   Leading rests & consecutive follow-up rests are excluded from accuracy/pass credit (penalty-only on violation).
+ * - nextTgt links the note starting right when the rest ends so legal Early hits never trigger double rest penalties.
+ */
+export function linkRestNeighbors(targets = [], rests = []) {
+  for (const rst of rests) {
+    let prevTgt = null;
+    let nextTgt = null;
+    for (const tg of targets) {
+      if (Math.abs((tg.endSec || 0) - rst.timeSec) <= 0.025) {
+        prevTgt = tg;
+      }
+      if (!nextTgt && Math.abs((tg.timeSec || 0) - rst.endSec) <= 0.025) {
+        nextTgt = tg;
+      }
+    }
+    rst.prevTgt = prevTgt;
+    rst.nextTgt = nextTgt;
+    rst.isActiveMuteRest = Boolean(prevTgt);
+    rst.checked = false;
+    rst.ringErrorAtSec = null;
+  }
+}
+
+/**
+ * Returns true if audio/hold activity at `elapsed` inside a rest belongs to an already-matched Early next note.
+ */
+export function isRestOwnedByEarlyNextNote(rst, elapsed) {
+  const nxt = rst && rst.nextTgt;
+  return Boolean(nxt && nxt.hit && Number.isFinite(nxt.hitTimeSec) && elapsed >= nxt.hitTimeSec - 0.015);
+}
+
+/**
+ * Active-mute rest credit: a rest earns `passed = true` ONLY if it immediately follows a note that was actually played
+ * (prevents AFK auto-passes, Leading Rest credit inflation, and consecutive rest double-counting).
+ */
+export function evaluateRestCompletion(rst) {
+  if (!rst || rst.error) return false;
+  if (!rst.isActiveMuteRest) return false;
+  return Boolean(rst.prevTgt && rst.prevTgt.hit);
+}
 
 export function formatPlayMods(soundOn, showBeatNums, showCursor, blindGrade, inputMode, gapClick = app.gapClick, fadeBeats = app.fadeBeats, rushOn = app.rushOn) {
   const parts = [inputMode === "AUDIO" ? "AUD" : inputMode];

@@ -1,13 +1,13 @@
 // Live Hit Matching, Unified KEY/MIDI Sustain & Rest-Mute Grading, and Room Progress Push
 import { app, audioIn, getTimeSig, hitWindowSec } from "./state.js";
-import { getTimingThresholds, computeDetailedScore } from "./scoring.js";
+import { getTimingThresholds, computeDetailedScore, isRestOwnedByEarlyNextNote } from "./scoring.js";
 import { getAudioCtx } from "./audio-out.js";
-import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261202v";
+import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261202w";
 import { getRelativeDegreeName } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { midiIn } from "./midi-in.js";
 import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261202g";
-import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261128aq";
+import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261202w";
 import { checkSuddenDeathProgress } from "./sudden-death.js?v=20261128as";
 import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261202u";
 import { getActivePitchKeyId, releaseMidiPolyNote, clearAllPitchPianoVoices } from "./pitch-ui.js?v=20261202v";
@@ -50,6 +50,7 @@ function updateHeldSustainAndRests(elapsed, { enabled, prop, idKey, heldSet, tag
   if (heldSet.size > 0) {
     for (const rst of (app.phrase.rests || [])) {
       if (rst.error) continue;
+      if (isRestOwnedByEarlyNextNote(rst, elapsed)) continue;
       const restDur = rst.endSec - rst.timeSec;
       if (restDur < 0.14) continue;
       const graceStart = rst.timeSec + Math.min(0.10, restDur * 0.30);
@@ -57,6 +58,7 @@ function updateHeldSustainAndRests(elapsed, { enabled, prop, idKey, heldSet, tag
         rst.error = true;
         rst.passed = false;
         rst.errorKind = "RING";
+        rst.ringErrorAtSec = elapsed;
         if (!app.blindGrade) {
           cbs.setHitBadge(`[${tag}] REST ERR !`, "err");
           app.dirtyScore = true;
@@ -214,6 +216,22 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
     best.hitSource = source;
     best.hitTimeSec = elapsed;
     best.errMs = (elapsed - best.timeSec) * 1000;
+
+    // Prevent double-penalizing an Early note right after a rest: if an immediately preceding rest
+    // was prematurely flagged RING inside this note's legal early hit window, clear that RING alarm.
+    if (elapsed < best.timeSec) {
+      for (const rst of (app.phrase.rests || [])) {
+        if (rst.nextTgt === best && rst.error && rst.errorKind === "RING") {
+          const flaggedAt = Number.isFinite(rst.ringErrorAtSec) ? rst.ringErrorAtSec : elapsed;
+          if (flaggedAt >= best.timeSec - win - 0.02) {
+            rst.error = false;
+            rst.errorKind = null;
+            rst.ringFrames = 0;
+            rst.ringErrorAtSec = null;
+          }
+        }
+      }
+    }
 
     let artBadgeOverride = null;
     if (source === "AUDIO") {
