@@ -31,7 +31,7 @@ import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
 import {
   makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
-} from "./editor.js?v=20261202e";
+} from "./editor.js?v=20261202g";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
