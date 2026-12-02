@@ -354,47 +354,88 @@ export const es = {
   helpPopovers: {
     grading: {
       title: "🎯 Símbolos y criterios de evaluación",
-      items: [
-        "<strong style=\"color:var(--green)\">★ TIGHT</strong>: Dentro de ±35ms del pulso · Silencio limpio",
-        "<strong style=\"color:var(--amber)\">− / +</strong>: Adelantado (−) o atrasado (+) hasta ±80ms",
-        "<strong style=\"color:var(--red)\">&lt; / &gt; · ×</strong>: Más de 80ms · Nota perdida o invasión de silencio",
-        "<strong>Sustain</strong>: <strong style=\"color:var(--green)\">▬ OK</strong> / <strong style=\"color:var(--amber)\">▬ Corto (&lt;62%)</strong> / <strong style=\"color:var(--red)\">▬ Desborde</strong>",
-        "<strong>Staccato (•)</strong>: Sostener ~50% y cortar · <strong>Fantasma (×)</strong>: Golpe muteado (<kbd>F</kbd>/<kbd>D</kbd>)",
+      rows: [
+        { badge: "★ TIGHT", tone: "green", text: "Dentro de ±35ms del pulso · Silencio limpio" },
+        { badge: "− / +", tone: "amber", text: "Adelantado (−) o atrasado (+) hasta ±80ms" },
+        { badge: "< > · ×", tone: "red", text: "Más de 80ms · Nota perdida o invasión de silencio" },
+        { badge: "▬ Sustain", tone: "blue", text: "<strong style=\"color:var(--green)\">OK</strong> · <strong style=\"color:var(--amber)\">Corto (&lt;62%)</strong> · <strong style=\"color:var(--red)\">Desborde</strong>" },
+        { badge: "• / ×", text: "Staccato corte al ~50% · Fantasma muteado (<kbd>F</kbd>/<kbd>D</kbd>)" },
       ],
       cta: "🎯 Ver guía de criterios →",
       tourMode: "grading",
     },
     audio: {
       title: "🎤 Ayuda del panel de audio",
-      items: [
-        "<strong>🔇 Ruido</strong>: Mide 0.6s en silencio para fijar el umbral automáticamente.",
-        "<strong>Ganancia</strong>: Amplifica señales suaves de DI/micrófono; bájala si satura.",
-        "<strong>Umbral</strong>: Línea roja — superarla dispara un ataque (línea azul = suelo de sustain).",
-        "<strong>Latencia</strong>: Compensa retrasos de interfaz o Bluetooth; sube ms o usa ⏱ Sincro.",
-        "<strong>macOS</strong>: Mantén el micrófono naranja en modo <strong>Estándar</strong> para no cortar graves.",
+      rows: [
+        { badge: "🔇 Ruido", tone: "blue", text: "Mide 0.6s en silencio para fijar el umbral automáticamente." },
+        { badge: "Ganancia", text: "Amplifica señales suaves de DI/micrófono; bájala si satura." },
+        { badge: "Umbral", tone: "red", text: "Línea roja — superarla dispara un ataque (azul = suelo de sustain)." },
+        { badge: "Latencia", tone: "amber", text: "Compensa retrasos de interfaz o Bluetooth; sube ms o usa ⏱ Sincro." },
+        { badge: "macOS", tone: "green", text: "Mantén el micrófono naranja en modo <strong>Estándar</strong> para no cortar graves." },
       ],
       cta: "📖 Guía de audio →",
       tourMode: "guide",
     },
     ranked: {
       title: "🏆 Ligas Ranked, rangos y RP",
-      items: [
-        "<strong>Ligas separadas</strong>: ⌨️ Tap (KEY/PAD) y 🎸 Instrumento (AUDIO/MIDI) tienen RP independiente.",
-        "<strong>45 rangos</strong>: Cobre (Cu) → Osmio (Os), 11 metales × 4 div. (50 RP) → 2,200+ RP 👑 Pocket Master.",
-        "<strong>Cálculo de RP</strong>: Depende de la diferencia contra el fantasma, precisión y rachas.",
-        "<strong>Prueba vs Oficial</strong>: Sin sesión es 🧪 Prueba (sin guardar); Google guarda tu RP oficial.",
+      rows: [
+        { badge: "2 Ligas", tone: "blue", text: "⌨️ Tap (KEY/PAD) y 🎸 Instrumento (AUDIO/MIDI) tienen RP independiente." },
+        { badge: "45 Rangos", tone: "amber", text: "Cobre (Cu) → Osmio (Os), 11 metales × 4 div. (50 RP) → 2,200+ 👑 Master." },
+        { badge: "RP", tone: "green", text: "Depende de la diferencia contra el fantasma, precisión y rachas." },
+        { badge: "Prueba", text: "Sin sesión es 🧪 Prueba (sin guardar); Google guarda tu RP oficial." },
       ],
       cta: "📖 Guía Ranked →",
       tourMode: "guide",
     },
     shortcuts: {
       title: "⌨️ Atajos de teclado",
-      items: [
-        "<strong>Tocar</strong>: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> Golpe (mantener = sustain) · <kbd>F</kbd>/<kbd>D</kbd> Fantasma",
-        "<strong>Control</strong>: <kbd>Enter</kbd>/<kbd>A</kbd> Iniciar · <kbd>Esc</kbd> Parar · <kbd>N</kbd> Nueva · <kbd>H</kbd> Guía",
-        "<strong>Partitura</strong>: <kbd>↑</kbd><kbd>↓</kbd> Nivel · <kbd>+</kbd><kbd>−</kbd> BPM ±5 · <kbd>S</kbd> Compás · <kbd>L</kbd> Compases",
-        "<strong>Opciones</strong>: <kbd>Z</kbd> Tresillos · <kbd>X</kbd> Fantasma · <kbd>C</kbd> Staccato · <kbd>V</kbd> Cursor · <kbd>B</kbd> Pulsos · <kbd>M</kbd> Clic · <kbd>G</kbd> Nota",
-        "<strong>Entrada</strong>: <kbd>/</kbd> Modo · <kbd>[</kbd><kbd>]</kbd> Umbral · <kbd>,</kbd><kbd>.</kbd> Latencia · <kbd>Q</kbd>–<kbd>P</kbd> Piano",
+      groups: [
+        {
+          label: "Tocar",
+          chips: [
+            "<kbd>Space</kbd><kbd>J</kbd><kbd>K</kbd> Golpe (mantener=sustain)",
+            "<kbd>F</kbd><kbd>D</kbd> Fantasma",
+          ],
+        },
+        {
+          label: "Control",
+          chips: [
+            "<kbd>Enter</kbd><kbd>A</kbd> Iniciar",
+            "<kbd>Esc</kbd> Parar",
+            "<kbd>N</kbd> Nueva",
+            "<kbd>H</kbd> Guía",
+          ],
+        },
+        {
+          label: "Partitura",
+          chips: [
+            "<kbd>↑</kbd><kbd>↓</kbd> Nivel",
+            "<kbd>+</kbd><kbd>−</kbd> BPM ±5",
+            "<kbd>S</kbd> Compás",
+            "<kbd>L</kbd> Compases",
+          ],
+        },
+        {
+          label: "Opciones",
+          chips: [
+            "<kbd>Z</kbd> Tresillos",
+            "<kbd>X</kbd> Fantasma",
+            "<kbd>C</kbd> Staccato",
+            "<kbd>V</kbd> Cursor",
+            "<kbd>B</kbd> Pulsos",
+            "<kbd>M</kbd> Clic",
+            "<kbd>G</kbd> Nota",
+          ],
+        },
+        {
+          label: "Entrada y notas",
+          chips: [
+            "<kbd>/</kbd> Modo",
+            "<kbd>[</kbd><kbd>]</kbd> Umbral",
+            "<kbd>,</kbd><kbd>.</kbd> Latencia",
+            "<kbd>Q</kbd>–<kbd>P</kbd> Piano",
+          ],
+        },
       ],
       cta: "⌨️ Tour de atajos →",
       tourMode: "shortcuts",

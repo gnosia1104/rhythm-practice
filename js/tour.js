@@ -351,6 +351,12 @@ function positionHelpPopover() {
   pop.style.top = `${Math.round(top)}px`;
 }
 
+function applyDynamicMs(str) {
+  if (typeof tourCbs.getTimingThresholds !== "function") return str;
+  const tw = tourCbs.getTimingThresholds(app.bpm);
+  return String(str).replace(/35ms/g, `${tw.tight}ms`).replace(/80ms/g, `${tw.ok}ms`);
+}
+
 function renderHelpPopoverBody(key) {
   const pop = document.getElementById("helpPopover");
   const titleEl = document.getElementById("helpPopTitle");
@@ -363,13 +369,23 @@ function renderHelpPopoverBody(key) {
   if (!data) return false;
 
   titleEl.textContent = data.title || "";
+  pop.classList.toggle("help-pop-wide", Boolean(data.groups));
+
   let html = "";
-  if (Array.isArray(data.items)) {
-    let items = data.items;
-    if (key === "grading" && typeof tourCbs.getTimingThresholds === "function") {
-      const tw = tourCbs.getTimingThresholds(app.bpm);
-      items = items.map((s) => s.replace(/35ms/g, `${tw.tight}ms`).replace(/80ms/g, `${tw.ok}ms`));
-    }
+  if (Array.isArray(data.groups)) {
+    html = `<div class="help-sc-groups">${data.groups.map((grp) => `
+      <div class="help-sc-group">
+        <div class="help-sc-cat">${grp.label}</div>
+        <div class="help-sc-chips">${grp.chips.map((ch) => `<span class="help-sc-chip">${ch}</span>`).join("")}</div>
+      </div>`).join("")}</div>`;
+  } else if (Array.isArray(data.rows)) {
+    html = `<div class="help-kv-list">${data.rows.map((row) => {
+      const tone = row.tone ? ` tone-${row.tone}` : "";
+      const txt = key === "grading" ? applyDynamicMs(row.text) : row.text;
+      return `<div class="help-kv-row"><span class="help-kv-badge${tone}">${row.badge}</span><span class="help-kv-text">${txt}</span></div>`;
+    }).join("")}</div>`;
+  } else if (Array.isArray(data.items)) {
+    const items = key === "grading" ? data.items.map(applyDynamicMs) : data.items;
     html = `<ul class="help-pop-list">${items.map((line) => `<li>${line}</li>`).join("")}</ul>`;
   }
   bodyEl.innerHTML = html;

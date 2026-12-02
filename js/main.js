@@ -35,7 +35,7 @@ import {
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
-} from "./tour.js?v=20261202h";
+} from "./tour.js?v=20261202j";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";

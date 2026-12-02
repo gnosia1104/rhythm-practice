@@ -354,47 +354,88 @@ export const ko = {
   helpPopovers: {
     grading: {
       title: "🎯 채점 기호 & 판정 기준",
-      items: [
-        "<strong style=\"color:var(--green)\">★ TIGHT</strong>: 정박 ±35ms 이내 적중 · 쉼표 깔끔히 통과",
-        "<strong style=\"color:var(--amber)\">− / +</strong>: ±80ms 이내 빠름(−) / 느림(+)",
-        "<strong style=\"color:var(--red)\">&lt; / &gt; · ×</strong>: &gt;80ms 크게 벗어남 · 미스 또는 쉼표 침범",
-        "<strong>서스테인 바</strong>: <strong style=\"color:var(--green)\">▬ 양호</strong> / <strong style=\"color:var(--amber)\">▬ 짧음(&lt;62%)</strong> / <strong style=\"color:var(--red)\">▬ 쉼표 침범</strong>",
-        "<strong>스타카토(•)</strong>: 표기 길이의 ~50% 유지 후 컷 · <strong>고스트(×)</strong>: 퍼커시브 뮤트(<kbd>F</kbd>/<kbd>D</kbd>)",
+      rows: [
+        { badge: "★ TIGHT", tone: "green", text: "정박 ±35ms 이내 적중 · 쉼표 깔끔히 통과" },
+        { badge: "− / +", tone: "amber", text: "±80ms 이내 빠름(−) / 느림(+)" },
+        { badge: "< > · ×", tone: "red", text: "&gt;80ms 크게 벗어남 · 미스 또는 쉼표 침범" },
+        { badge: "▬ 서스테인", tone: "blue", text: "<strong style=\"color:var(--green)\">양호</strong> · <strong style=\"color:var(--amber)\">짧음(&lt;62%)</strong> · <strong style=\"color:var(--red)\">쉼표 침범</strong>" },
+        { badge: "• / ×", text: "스타카토 ~50% 유지 후 컷 · 고스트 퍼커시브 뮤트(<kbd>F</kbd>/<kbd>D</kbd>)" },
       ],
       cta: "🎯 상세 판정 투어 →",
       tourMode: "grading",
     },
     audio: {
       title: "🎤 오디오 패널 설정 도움말",
-      items: [
-        "<strong>🔇 노이즈 보정</strong>: 연주하지 않은 상태에서 0.6초간 바닥 잡음을 측정해 임계값을 자동 설정합니다.",
-        "<strong>게인 (Gain)</strong>: 입력 신호 증폭 배율. 소리가 너무 작으면 올리고, 붉게 찌그러지면 내리세요.",
-        "<strong>임계값 (Threshold)</strong>: 빨간 세로선. 이 선을 넘는 순간을 음표 어택으로 인식합니다(파란선은 서스테인 유지선).",
-        "<strong>지연보정 (Latency)</strong>: 오디오 인터페이스·블루투스 입력이 일정하게 늦게 찍히면 ms를 올리거나 ⏱ 16박 보정을 쓰세요.",
-        "<strong>macOS 팁</strong>: 메뉴바 주황 마이크 아이콘을 <strong>표준 모드</strong>로 두어야 저음 베이스가 잘리지 않습니다.",
+      rows: [
+        { badge: "🔇 노이즈", tone: "blue", text: "연주하지 않은 상태에서 0.6초간 바닥 잡음을 측정해 임계값을 자동 설정합니다." },
+        { badge: "게인", text: "입력 신호 증폭 배율. 소리가 너무 작으면 올리고, 붉게 찌그러지면 내리세요." },
+        { badge: "임계값", tone: "red", text: "빨간 세로선. 이 선을 넘는 순간을 어택으로 인식합니다(파란선=서스테인)." },
+        { badge: "지연보정", tone: "amber", text: "오인페·블루투스 입력이 일정하게 늦으면 ms를 올리거나 ⏱ 16박 보정을 쓰세요." },
+        { badge: "macOS", tone: "green", text: "상단 주황 마이크 아이콘을 <strong>표준 모드</strong>로 두어야 저음 베이스가 안 잘립니다." },
       ],
       cta: "📖 오디오 가이드 보기 →",
       tourMode: "guide",
     },
     ranked: {
       title: "🏆 랭크 리그 · 티어 & RP 기준",
-      items: [
-        "<strong>듀얼 리그</strong>: ⌨️ 탭(KEY/PAD)과 🎸 악기(AUDIO/MIDI) 리그의 RP와 티어가 별도 집계됩니다.",
-        "<strong>45단계 원소 티어</strong>: 구리(Cu)→오스뮴(Os) 11개 금속 × 4단계(단계당 50 RP) → 2,200+ RP 👑 포켓 마스터.",
-        "<strong>RP 산정</strong>: 상대 고스트와의 점수 차·정확도·연승 보너스에 따라 승리 시 RP 상승, 패배 시 소폭 하락합니다.",
-        "<strong>체험 vs 공식</strong>: 비로그인은 🧪 체험 모드(RP 미저장), Google 로그인 시 공식 RP가 클라우드에 저장됩니다.",
+      rows: [
+        { badge: "듀얼 리그", tone: "blue", text: "⌨️ 탭(KEY/PAD)과 🎸 악기(AUDIO/MIDI) 리그의 RP·티어가 별도 집계됩니다." },
+        { badge: "45단계", tone: "amber", text: "구리(Cu)→오스뮴(Os) 11개 금속 × 4단계(50 RP) → 2,200+ RP 👑 포켓 마스터." },
+        { badge: "RP 산정", tone: "green", text: "상대 고스트와의 점수 차·정확도·연승 보너스에 따라 RP가 증감합니다." },
+        { badge: "체험/공식", text: "비로그인은 🧪 체험(미저장), Google 로그인 시 공식 RP가 클라우드에 저장됩니다." },
       ],
       cta: "📖 랭크 가이드 보기 →",
       tourMode: "guide",
     },
     shortcuts: {
-      title: "⌨️ 키보드 단축키 요약",
-      items: [
-        "<strong>연주</strong>: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> 리듬(누름 유지=서스테인) · <kbd>F</kbd>/<kbd>D</kbd> 고스트",
-        "<strong>재생</strong>: <kbd>Enter</kbd>/<kbd>A</kbd> 시작·재시도 · <kbd>Esc</kbd> 정지 · <kbd>N</kbd> 새 악보 · <kbd>H</kbd> 정답 듣기",
-        "<strong>악보</strong>: <kbd>↑</kbd><kbd>↓</kbd> 난이도 · <kbd>+</kbd><kbd>−</kbd> BPM ±5 · <kbd>S</kbd> 박자 · <kbd>L</kbd> 마디",
-        "<strong>옵션</strong>: <kbd>Z</kbd> 3연음 · <kbd>X</kbd> 고스트 · <kbd>C</kbd> 스타카토 · <kbd>V</kbd> 커서 · <kbd>B</kbd> 박자표기 · <kbd>M</kbd> 메트로놈 · <kbd>G</kbd> 채점시점",
-        "<strong>입력</strong>: <kbd>/</kbd> 입력 전환 · <kbd>[</kbd><kbd>]</kbd> 오디오 임계값 · <kbd>,</kbd><kbd>.</kbd> 지연 ±5ms · <kbd>Q</kbd>~<kbd>P</kbd> 음정 건반",
+      title: "⌨️ 키보드 단축키",
+      groups: [
+        {
+          label: "연주",
+          chips: [
+            "<kbd>Space</kbd><kbd>J</kbd><kbd>K</kbd> 리듬 (누름=서스테인)",
+            "<kbd>F</kbd><kbd>D</kbd> 고스트 뮤트",
+          ],
+        },
+        {
+          label: "재생",
+          chips: [
+            "<kbd>Enter</kbd><kbd>A</kbd> 시작·재시도",
+            "<kbd>Esc</kbd> 정지",
+            "<kbd>N</kbd> 새 악보",
+            "<kbd>H</kbd> 정답 듣기",
+          ],
+        },
+        {
+          label: "악보",
+          chips: [
+            "<kbd>↑</kbd><kbd>↓</kbd> 난이도",
+            "<kbd>+</kbd><kbd>−</kbd> BPM ±5",
+            "<kbd>S</kbd> 박자표",
+            "<kbd>L</kbd> 마디수",
+          ],
+        },
+        {
+          label: "옵션",
+          chips: [
+            "<kbd>Z</kbd> 3연음",
+            "<kbd>X</kbd> 고스트",
+            "<kbd>C</kbd> 스타카토",
+            "<kbd>V</kbd> 커서",
+            "<kbd>B</kbd> 박자표기",
+            "<kbd>M</kbd> 메트로놈",
+            "<kbd>G</kbd> 채점시점",
+          ],
+        },
+        {
+          label: "입력 · 음정",
+          chips: [
+            "<kbd>/</kbd> 입력 전환",
+            "<kbd>[</kbd><kbd>]</kbd> 임계값",
+            "<kbd>,</kbd><kbd>.</kbd> 지연 ±5ms",
+            "<kbd>Q</kbd>–<kbd>P</kbd> 음정 건반",
+          ],
+        },
       ],
       cta: "⌨️ 단축키 투어 →",
       tourMode: "shortcuts",

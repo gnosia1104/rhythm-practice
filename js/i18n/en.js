@@ -354,47 +354,88 @@ export const en = {
   helpPopovers: {
     grading: {
       title: "🎯 Grading Symbols & Rules",
-      items: [
-        "<strong style=\"color:var(--green)\">★ TIGHT</strong>: Within ±35ms of the beat · Clean silent rest",
-        "<strong style=\"color:var(--amber)\">− / +</strong>: Early (−) or Late (+) within ±80ms",
-        "<strong style=\"color:var(--red)\">&lt; / &gt; · ×</strong>: Beyond 80ms · Missed note or rest violation",
-        "<strong>Sustain Bar</strong>: <strong style=\"color:var(--green)\">▬ OK</strong> / <strong style=\"color:var(--amber)\">▬ Short (&lt;62%)</strong> / <strong style=\"color:var(--red)\">▬ Rest Bleed</strong>",
-        "<strong>Staccato (•)</strong>: Hold ~50% then cut · <strong>Ghost (×)</strong>: Percussive mute (<kbd>F</kbd>/<kbd>D</kbd>)",
+      rows: [
+        { badge: "★ TIGHT", tone: "green", text: "Within ±35ms of the beat · Clean silent rest" },
+        { badge: "− / +", tone: "amber", text: "Early (−) or Late (+) within ±80ms" },
+        { badge: "< > · ×", tone: "red", text: "Beyond 80ms · Missed note or rest violation" },
+        { badge: "▬ Sustain", tone: "blue", text: "<strong style=\"color:var(--green)\">OK</strong> · <strong style=\"color:var(--amber)\">Short (&lt;62%)</strong> · <strong style=\"color:var(--red)\">Rest Bleed</strong>" },
+        { badge: "• / ×", text: "Staccato ~50% cut · Ghost percussive mute (<kbd>F</kbd>/<kbd>D</kbd>)" },
       ],
       cta: "🎯 Full Grading Tour →",
       tourMode: "grading",
     },
     audio: {
       title: "🎤 Audio Panel Help",
-      items: [
-        "<strong>🔇 Noise Cal</strong>: Samples 0.6s of silence to set your attack threshold automatically.",
-        "<strong>Gain</strong>: Boosts quiet DI/mic signals; lower if the meter clips constantly.",
-        "<strong>Threshold</strong>: Red marker — signal peaks crossing it trigger note attacks (blue line = sustain floor).",
-        "<strong>Latency</strong>: Compensates for interface/Bluetooth delay; raise ms or run ⏱ 16-beat Sync Cal.",
-        "<strong>macOS Tip</strong>: Keep the orange menu-bar Mic Mode on <strong>Standard</strong> so low bass notes aren't filtered out.",
+      rows: [
+        { badge: "🔇 Noise", tone: "blue", text: "Samples 0.6s of silence to set your attack threshold automatically." },
+        { badge: "Gain", text: "Boosts quiet DI/mic signals; lower if the meter clips constantly." },
+        { badge: "Thresh", tone: "red", text: "Red line — signal peaks crossing it trigger note attacks (blue = sustain floor)." },
+        { badge: "Latency", tone: "amber", text: "Compensates interface/Bluetooth delay; raise ms or run ⏱ 16-beat Sync Cal." },
+        { badge: "macOS", tone: "green", text: "Keep the orange menu-bar Mic Mode on <strong>Standard</strong> so bass isn't filtered out." },
       ],
       cta: "📖 Audio Guide →",
       tourMode: "guide",
     },
     ranked: {
       title: "🏆 Ranked Leagues, Tiers & RP",
-      items: [
-        "<strong>Dual Leagues</strong>: ⌨️ Tap (KEY/PAD) and 🎸 Instrument (AUDIO/MIDI) keep separate RP & ranks.",
-        "<strong>45 Element Steps</strong>: Copper (Cu) → Osmium (Os) across 11 metals × 4 divs (50 RP each) → 2,200+ RP 👑 Pocket Master.",
-        "<strong>RP Gain/Loss</strong>: Based on score margin vs. ghost opponent, accuracy, and win streaks.",
-        "<strong>Trial vs Official</strong>: Guests play 🧪 Trial (unrated); Google sign-in saves official RP to the cloud.",
+      rows: [
+        { badge: "Dual League", tone: "blue", text: "⌨️ Tap (KEY/PAD) and 🎸 Instrument (AUDIO/MIDI) track separate RP & tiers." },
+        { badge: "45 Steps", tone: "amber", text: "Copper (Cu) → Osmium (Os), 11 metals × 4 divs (50 RP) → 2,200+ 👑 Master." },
+        { badge: "RP Calc", tone: "green", text: "Based on score margin vs. ghost opponent, accuracy, and win streaks." },
+        { badge: "Trial/Auth", text: "Guests play 🧪 Trial (unrated); Google sign-in saves official RP to cloud." },
       ],
       cta: "📖 Ranked Guide →",
       tourMode: "guide",
     },
     shortcuts: {
       title: "⌨️ Keyboard Shortcuts",
-      items: [
-        "<strong>Play</strong>: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> Tap (hold = sustain) · <kbd>F</kbd>/<kbd>D</kbd> Ghost",
-        "<strong>Transport</strong>: <kbd>Enter</kbd>/<kbd>A</kbd> Start·Retry · <kbd>Esc</kbd> Stop · <kbd>N</kbd> New · <kbd>H</kbd> Demo",
-        "<strong>Chart</strong>: <kbd>↑</kbd><kbd>↓</kbd> Level · <kbd>+</kbd><kbd>−</kbd> BPM ±5 · <kbd>S</kbd> Meter · <kbd>L</kbd> Bars",
-        "<strong>Toggles</strong>: <kbd>Z</kbd> Triplets · <kbd>X</kbd> Ghost · <kbd>C</kbd> Staccato · <kbd>V</kbd> Cursor · <kbd>B</kbd> Beats · <kbd>M</kbd> Click · <kbd>G</kbd> Grade Mode",
-        "<strong>Input</strong>: <kbd>/</kbd> Cycle Input · <kbd>[</kbd><kbd>]</kbd> Thresh · <kbd>,</kbd><kbd>.</kbd> Latency · <kbd>Q</kbd>–<kbd>P</kbd> Pitch Piano",
+      groups: [
+        {
+          label: "Play",
+          chips: [
+            "<kbd>Space</kbd><kbd>J</kbd><kbd>K</kbd> Tap (hold=sustain)",
+            "<kbd>F</kbd><kbd>D</kbd> Ghost",
+          ],
+        },
+        {
+          label: "Transport",
+          chips: [
+            "<kbd>Enter</kbd><kbd>A</kbd> Start·Retry",
+            "<kbd>Esc</kbd> Stop",
+            "<kbd>N</kbd> New",
+            "<kbd>H</kbd> Demo",
+          ],
+        },
+        {
+          label: "Chart",
+          chips: [
+            "<kbd>↑</kbd><kbd>↓</kbd> Level",
+            "<kbd>+</kbd><kbd>−</kbd> BPM ±5",
+            "<kbd>S</kbd> Meter",
+            "<kbd>L</kbd> Bars",
+          ],
+        },
+        {
+          label: "Toggles",
+          chips: [
+            "<kbd>Z</kbd> Triplets",
+            "<kbd>X</kbd> Ghost",
+            "<kbd>C</kbd> Staccato",
+            "<kbd>V</kbd> Cursor",
+            "<kbd>B</kbd> Beats",
+            "<kbd>M</kbd> Click",
+            "<kbd>G</kbd> Grade Mode",
+          ],
+        },
+        {
+          label: "Input & Pitch",
+          chips: [
+            "<kbd>/</kbd> Cycle Input",
+            "<kbd>[</kbd><kbd>]</kbd> Thresh",
+            "<kbd>,</kbd><kbd>.</kbd> Latency",
+            "<kbd>Q</kbd>–<kbd>P</kbd> Pitch Piano",
+          ],
+        },
       ],
       cta: "⌨️ Shortcut Tour →",
       tourMode: "shortcuts",

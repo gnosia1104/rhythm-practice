@@ -619,10 +619,44 @@ html[data-theme="night"] .help-pop-title {
 html[data-theme="night"] .help-pop-body {
   color: #cbd5e1;
 }
+html[data-theme="night"] .help-sc-cat {
+  color: #94a3b8;
+}
+html[data-theme="night"] .help-sc-chip,
+html[data-theme="night"] .help-kv-row {
+  background: #1b212e;
+  border-color: #283142;
+  color: #e2e8f0;
+}
+html[data-theme="night"] .help-kv-text {
+  color: #cbd5e1;
+}
+html[data-theme="night"] .help-kv-badge {
+  background: #283142;
+  color: #e2e8f0;
+}
+html[data-theme="night"] .help-kv-badge.tone-green {
+  background: rgba(22, 163, 74, 0.2);
+  color: #86efac;
+}
+html[data-theme="night"] .help-kv-badge.tone-amber {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+html[data-theme="night"] .help-kv-badge.tone-red {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+html[data-theme="night"] .help-kv-badge.tone-blue {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+html[data-theme="night"] .help-sc-chip kbd,
+html[data-theme="night"] .help-kv-text kbd,
 html[data-theme="night"] .help-pop-list kbd {
-  background: #1e2533;
+  background: #111620;
   border-color: #364156;
-  color: #f1f5f9;
+  color: #f8fafc;
 }
 html[data-theme="night"] .help-pop-cta {
   background: rgba(59, 130, 246, 0.18);

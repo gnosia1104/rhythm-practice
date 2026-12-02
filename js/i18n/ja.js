@@ -354,47 +354,88 @@ export const ja = {
   helpPopovers: {
     grading: {
       title: "🎯 採点記号＆判定基準",
-      items: [
-        "<strong style=\"color:var(--green)\">★ TIGHT</strong>: ジャスト拍±35ms以内・休符を静かにクリア",
-        "<strong style=\"color:var(--amber)\">− / +</strong>: ±80ms以内の早い(−) / 遅い(+)",
-        "<strong style=\"color:var(--red)\">&lt; / &gt; · ×</strong>: &gt;80ms の大きなズレ・ミスまたは休符エラー",
-        "<strong>サステインバー</strong>: <strong style=\"color:var(--green)\">▬ 良好</strong> / <strong style=\"color:var(--amber)\">▬ 短い(&lt;62%)</strong> / <strong style=\"color:var(--red)\">▬ はみ出し</strong>",
-        "<strong>スタッカート(•)</strong>: 約50%伸ばしてカット・<strong>ゴースト(×)</strong>: ミュート打音（<kbd>F</kbd>/<kbd>D</kbd>）",
+      rows: [
+        { badge: "★ TIGHT", tone: "green", text: "ジャスト拍±35ms以内・休符を静かにクリア" },
+        { badge: "− / +", tone: "amber", text: "±80ms以内の早い(−) / 遅い(+)" },
+        { badge: "< > · ×", tone: "red", text: "&gt;80ms の大きなズレ・ミスまたは休符エラー" },
+        { badge: "▬ サステイン", tone: "blue", text: "<strong style=\"color:var(--green)\">良好</strong> · <strong style=\"color:var(--amber)\">短い(&lt;62%)</strong> · <strong style=\"color:var(--red)\">はみ出し</strong>" },
+        { badge: "• / ×", text: "スタッカート約50%カット・ゴースト打音(<kbd>F</kbd>/<kbd>D</kbd>)" },
       ],
       cta: "🎯 詳細判定ツアー →",
       tourMode: "grading",
     },
     audio: {
       title: "🎤 オーディオパネル設定ヘルプ",
-      items: [
-        "<strong>🔇 ノイズ補正</strong>: 無音状態を0.6秒測定し、しきい値を自動調整します。",
-        "<strong>ゲイン (Gain)</strong>: 入力増幅倍率。信号が小さければ上げ、歪む場合は下げてください。",
-        "<strong>しきい値 (Threshold)</strong>: 赤線を超えた瞬間をアタックとして検知します（青線はサステイン維持線）。",
-        "<strong>遅延補正 (Latency)</strong>: I/FやBluetoothの一定遅延をmsで補正します（⏱ 16拍測定も便利）。",
-        "<strong>macOSコツ</strong>: 上部オレンジのマイクアイコンを<strong>標準モード</strong>にすると低音ベースが切れません。",
+      rows: [
+        { badge: "🔇 ノイズ", tone: "blue", text: "無音状態を0.6秒測定し、しきい値を自動調整します。" },
+        { badge: "ゲイン", text: "入力増幅倍率。信号が小さければ上げ、歪む場合は下げてください。" },
+        { badge: "しきい値", tone: "red", text: "赤線を超えた瞬間をアタック検知（青線＝サステイン維持線）。" },
+        { badge: "遅延補正", tone: "amber", text: "I/FやBluetoothの一定遅延をms補正（⏱ 16拍測定も便利）。" },
+        { badge: "macOS", tone: "green", text: "上部オレンジのマイクを<strong>標準モード</strong>にすると低音ベースが切れません。" },
       ],
       cta: "📖 オーディオガイド →",
       tourMode: "guide",
     },
     ranked: {
       title: "🏆 ランクリーグ・ティア＆RP基準",
-      items: [
-        "<strong>デュアルリーグ</strong>: ⌨️ タップ（KEY/PAD）と 🎸 楽器（AUDIO/MIDI）は別々にRP集計されます。",
-        "<strong>全45段階</strong>: 銅(Cu)→オスミウム(Os) 11金属×4段階（各50 RP）→ 2,200+ RP 👑 ポケットマスター。",
-        "<strong>RP増減</strong>: 相手ゴーストとのスコア差・的中率・連勝ボーナスで増減します。",
-        "<strong>体験 vs 公式</strong>: 未ログインは 🧪 体験（未保存）、Googleログインで公式RPが保存されます。",
+      rows: [
+        { badge: "別リーグ", tone: "blue", text: "⌨️ タップ（KEY/PAD）と 🎸 楽器（AUDIO/MIDI）は別々にRP集計されます。" },
+        { badge: "全45段階", tone: "amber", text: "銅(Cu)→オスミウム(Os) 11金属×4段階(50 RP) → 2,200+ 👑 マスター。" },
+        { badge: "RP増減", tone: "green", text: "相手ゴーストとのスコア差・的中率・連勝ボーナスで増減します。" },
+        { badge: "体験/公式", text: "未ログインは 🧪 体験（未保存）、Googleログインで公式RP保存。" },
       ],
       cta: "📖 ランクガイド →",
       tourMode: "guide",
     },
     shortcuts: {
       title: "⌨️ キーボードショートカット",
-      items: [
-        "<strong>演奏</strong>: <kbd>Space</kbd> / <kbd>J</kbd> / <kbd>K</kbd> 入力（長押し=サステイン）・<kbd>F</kbd>/<kbd>D</kbd> ゴースト",
-        "<strong>操作</strong>: <kbd>Enter</kbd>/<kbd>A</kbd> 開始・<kbd>Esc</kbd> 停止・<kbd>N</kbd> 新規・<kbd>H</kbd> お手本",
-        "<strong>譜面</strong>: <kbd>↑</kbd><kbd>↓</kbd> 難易度・<kbd>+</kbd><kbd>−</kbd> BPM ±5・<kbd>S</kbd> 拍子・<kbd>L</kbd> 小節数",
-        "<strong>切替</strong>: <kbd>Z</kbd> 3連符・<kbd>X</kbd> ゴースト・<kbd>C</kbd> スタッカート・<kbd>V</kbd> カーソル・<kbd>B</kbd> 拍番号・<kbd>M</kbd> クリック・<kbd>G</kbd> 採点",
-        "<strong>入力</strong>: <kbd>/</kbd> 入力切替・<kbd>[</kbd><kbd>]</kbd> しきい値・<kbd>,</kbd><kbd>.</kbd> 遅延・<kbd>Q</kbd>〜<kbd>P</kbd> 音程鍵盤",
+      groups: [
+        {
+          label: "演奏",
+          chips: [
+            "<kbd>Space</kbd><kbd>J</kbd><kbd>K</kbd> 入力 (長押し=伸び)",
+            "<kbd>F</kbd><kbd>D</kbd> ゴースト",
+          ],
+        },
+        {
+          label: "操作",
+          chips: [
+            "<kbd>Enter</kbd><kbd>A</kbd> 開始",
+            "<kbd>Esc</kbd> 停止",
+            "<kbd>N</kbd> 新規",
+            "<kbd>H</kbd> お手本",
+          ],
+        },
+        {
+          label: "譜面",
+          chips: [
+            "<kbd>↑</kbd><kbd>↓</kbd> 難易度",
+            "<kbd>+</kbd><kbd>−</kbd> BPM ±5",
+            "<kbd>S</kbd> 拍子",
+            "<kbd>L</kbd> 小節数",
+          ],
+        },
+        {
+          label: "切替",
+          chips: [
+            "<kbd>Z</kbd> 3連符",
+            "<kbd>X</kbd> ゴースト",
+            "<kbd>C</kbd> スタッカート",
+            "<kbd>V</kbd> カーソル",
+            "<kbd>B</kbd> 拍番号",
+            "<kbd>M</kbd> クリック",
+            "<kbd>G</kbd> 採点",
+          ],
+        },
+        {
+          label: "入力・音程",
+          chips: [
+            "<kbd>/</kbd> 入力切替",
+            "<kbd>[</kbd><kbd>]</kbd> しきい値",
+            "<kbd>,</kbd><kbd>.</kbd> 遅延",
+            "<kbd>Q</kbd>–<kbd>P</kbd> 音程鍵盤",
+          ],
+        },
       ],
       cta: "⌨️ ショートカットツアー →",
       tourMode: "shortcuts",
