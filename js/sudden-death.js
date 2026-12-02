@@ -2,9 +2,9 @@
 // Manages live 3-hearts HUD (#metaSdLives), miss tracking, KO sound effect, and fixed-bar elimination.
 // Composes cleanly with both regular fixed-bar practice and Endless 2-line survival mode.
 import { t } from "./i18n.js";
-import { app, currentFullSeedCode, tripletsAllowed } from "./state.js";
+import { app, currentFullSeedCode, getTimeSig, tripletsAllowed } from "./state.js";
 import { computeDetailedScore, getTimingThresholds } from "./scoring.js";
-import { ensureAudioCtx, scheduleBassNote, stopScheduledAudio } from "./audio-out.js";
+import { ensureAudioCtx, getAudioCtx, scheduleBassNote, stopScheduledAudio } from "./audio-out.js";
 
 let lastSdMisses = 0;
 
@@ -21,6 +21,7 @@ let cbs = {
   renderLog: () => {},
   setHitBadge: () => {},
   syncTransportButtons: () => {},
+  onSuddenDeathOut: () => {},
 };
 
 export function initSuddenDeath(callbacks = {}) {
@@ -88,6 +89,12 @@ export function playSuddenDeathFailSfx() {
 
 export function triggerSoloSuddenDeathOut() {
   if (app.suddenDeathOut || cbs.isRoomPlaying()) return;
+  const ctxBeforeStop = getAudioCtx();
+  const ts = getTimeSig();
+  const barSec = ts.clicksPerBar * ts.clickSec(app.bpm);
+  const survivedBars = (ctxBeforeStop && app.startAudioT > 0 && barSec > 0)
+    ? Math.max(0, Math.floor((ctxBeforeStop.currentTime - app.startAudioT) / barSec))
+    : 0;
   app.suddenDeathOut = true;
   cbs.cancelRushTimer(true);
   stopScheduledAudio();
@@ -159,6 +166,7 @@ export function triggerSoloSuddenDeathOut() {
     scoreEl.classList.remove("hidden");
   }
   cbs.renderLog();
+  cbs.onSuddenDeathOut({ survivedBars, hits, extraHits: app.extraHits });
   cbs.setHitBadge(t("sdOutBadge"), "err");
   cbs.syncTransportButtons();
   app.dirtyScore = true;

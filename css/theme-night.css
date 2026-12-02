@@ -364,6 +364,12 @@ html[data-theme="night"] .room-leaderboard {
   border-color: #252b37;
   color: var(--ink);
 }
+html[data-theme="night"] .ach-card.locked.secret {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.14) 0%, #191d26 100%);
+  border-color: #4c3575;
+}
+html[data-theme="night"] .ach-cat-tag.fun { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+html[data-theme="night"] .ach-cat-tag.hidden { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
 html[data-theme="night"] .rl-card {
   background: #141820;
   border-color: #242a36;

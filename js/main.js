@@ -48,8 +48,8 @@ import {
 } from "./endless.js?v=20261202w";
 import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
-  evaluateRoomWinAchievement, evaluateRankedGhostAchievements,
-} from "./achievements.js?v=20261129zg";
+  evaluateRoomWinAchievement, evaluateRankedGhostAchievements, evaluateSuddenDeathOutAchievements,
+} from "./achievements.js?v=20261202aa";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
 } from "./cloud-sync.js?v=20261202e";
@@ -64,7 +64,7 @@ import {
 } from "./ranked.js?v=20261202t";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
-} from "./sudden-death.js?v=20261128as";
+} from "./sudden-death.js?v=20261202aa";
 import {
   initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
 } from "./leaderboard.js?v=20261202t";
@@ -1563,6 +1563,12 @@ initSuddenDeath({
   renderLog,
   setHitBadge,
   syncTransportButtons,
+  onSuddenDeathOut: ({ survivedBars, hits, extraHits }) => {
+    if (!audioIn.debugInjected) {
+      evaluateSuddenDeathOutAchievements({ survivedBars, hits, extraHits });
+      scheduleCloudSavePush(1400);
+    }
+  },
 });
 initLeaderboard({
   onUiChange: () => syncToolsMenuBadge(),

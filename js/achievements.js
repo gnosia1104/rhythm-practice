@@ -151,6 +151,86 @@ export const ACHIEVEMENTS = [
     desc: { ko: "랭크 매치 최상위 포켓 마스터(2,200 RP) 달성", en: "Reach Pocket Master tier (2,200 RP) in Ranked Match", ja: "ランクマッチ最高位ポケットマスター(2,200 RP)に到達", es: "Alcanza la cima Pocket Master (2,200 RP)" },
     title: { ko: "포켓 마스터", en: "Pocket Master", ja: "ポケットマスター", es: "Pocket Master" },
   },
+  // Fun & Casual (Unlockable even on rough takes)
+  {
+    id: "first_d_rank", cat: "fun", icon: "💀",
+    name: { ko: "바닥을 찍다", en: "Rock Bottom", ja: "どん底からスタート", es: "Tocar fondo" },
+    desc: { ko: "1노트 이상 치고 첫 D 등급 달성", en: "Finish with a D rank (at least 1 hit)", ja: "1ノート以上叩いてDランク達成", es: "Termina con rango D (al menos 1 acierto)" },
+    title: { ko: "성장할 일만 남음", en: "Only Way Is Up", ja: "伸びしろ無限大", es: "Solo queda subir" },
+  },
+  {
+    id: "chronic_rusher", cat: "fun", icon: "🏃",
+    name: { ko: "마음이 급해요", en: "Need for Speed", ja: "気持ちが先走る", es: "Demasiada prisa" },
+    desc: { ko: "4노트 이상 치고 평균 타이밍 -30ms 이하(빨라짐) 완주", en: "Finish with mean timing ≤ -30ms (rushing, 4+ hits)", ja: "4ノート以上的中＆平均タイミング -30ms以下（走り気味）で完走", es: "Termina con media ≤ -30ms (acelerando, 4+ aciertos)" },
+    title: { ko: "급발진 연주자", en: "Chronically Early", ja: "フライング常習犯", es: "Siempre adelantado" },
+  },
+  {
+    id: "chronic_dragger", cat: "fun", icon: "🐢",
+    name: { ko: "여유가 넘쳐요", en: "Too Laid-Back", ja: "余裕たっぷり", es: "Pura calma" },
+    desc: { ko: "4노트 이상 치고 평균 타이밍 +30ms 이상(밀림) 완주", en: "Finish with mean timing ≥ +30ms (dragging, 4+ hits)", ja: "4ノート以上的中＆平均タイミング +30ms以上（もたり気味）で完走", es: "Termina con media ≥ +30ms (atrasando, 4+ aciertos)" },
+    title: { ko: "레이드백 철학자", en: "Laid-Back Philosopher", ja: "レイドバック哲学者", es: "Filósofo del swing" },
+  },
+  {
+    id: "extra_hit_storm", cat: "fun", icon: "💥",
+    name: { ko: "손이 먼저 나감", en: "Trigger Happy", ja: "手が先に出た", es: "Gatillo fácil" },
+    desc: { ko: "한 판에서 Extra Hit(헛손질) 10회 이상 기록", en: "Rack up 10+ extra hits in a single take", ja: "1テイクで余分な入力(Extra)を10回以上記録", es: "Acumula 10+ golpes extra en una toma" },
+    title: { ko: "열정 과다", en: "Overenthusiastic", ja: "情熱過多", es: "Puro entusiasmo" },
+  },
+  {
+    id: "sudden_death_quick", cat: "fun", icon: "🪦",
+    name: { ko: "빛의 속도 퇴근", en: "Speedrun Exit", ja: "光速リタイア", es: "Salida exprés" },
+    desc: { ko: "서든데스(3미스)에서 2마디 안에 탈락", en: "Get eliminated within 2 bars in Sudden Death", ja: "サドンデス(3ミス)で2小節以内に脱落", es: "Eliminado en 2 compases o menos en Muerte Súbita" },
+    title: { ko: "3초 컷", en: "3-Second KO", ja: "3秒カット", es: "KO en 3 segundos" },
+  },
+  {
+    id: "comeback_kid", cat: "fun", icon: "🔁",
+    name: { ko: "칠전팔기", en: "Comeback Kid", ja: "七転び八起き", es: "Nunca rendirse" },
+    desc: { ko: "같은 악보에 재도전해 이전 기록보다 점수 경신", en: "Replay the same score and beat your previous take", ja: "同じ譜面に再挑戦して前回のスコアを更新", es: "Repite la misma partitura y supera tu toma anterior" },
+    title: { ko: "오뚜기", en: "Bounce Back", ja: "不屈のリベンジャー", es: "Incombustible" },
+  },
+  // Hidden Missions (Concealed as ??? until unlocked)
+  {
+    id: "hidden_433", cat: "hidden", hidden: true, icon: "🕯️",
+    name: { ko: "4분 33초", en: "4'33\"", ja: "4分33秒", es: "4'33\"" },
+    desc: { ko: "단 한 번도 입력하지 않고 악보 끝까지 완주", en: "Finish a full score without a single input", ja: "一度も入力せず譜面の最後まで完走", es: "Termina toda una partitura sin tocar ni una nota" },
+    title: { ko: "존 케이지의 후예", en: "Heir of John Cage", ja: "ジョン・ケージの末裔", es: "Heredero de John Cage" },
+  },
+  {
+    id: "hidden_night_owl", cat: "hidden", hidden: true, icon: "🦉",
+    name: { ko: "새벽 감성", en: "Late-Night Woodshed", ja: "深夜の個人練", es: "Sesión de madrugada" },
+    desc: { ko: "새벽 2시~5시 사이에 한 판 완주", en: "Complete a take between 2 AM and 5 AM", ja: "深夜2時〜5時の間に1テイク完走", es: "Completa una toma entre las 2 y las 5 AM" },
+    title: { ko: "올빼미 뮤지션", en: "Night Owl", ja: "夜更かしミュージシャン", es: "Búho nocturno" },
+  },
+  {
+    id: "hidden_rest_destroyer", cat: "hidden", hidden: true, icon: "😈",
+    name: { ko: "침묵은 못 참지", en: "Allergic to Silence", ja: "沈黙は許さない", es: "Alergia al silencio" },
+    desc: { ko: "쉼표 4개 이상 악보에서 모든 쉼표를 침범", en: "Trigger an error on every rest (4+ rests)", ja: "休符4個以上の譜面ですべての休符を踏む", es: "Falla todos los silencios en una obra (4+ silencios)" },
+    title: { ko: "쉼표 파괴자", en: "Rest Destroyer", ja: "休符クラッシャー", es: "Destructor de silencios" },
+  },
+  {
+    id: "hidden_one_miss", cat: "hidden", hidden: true, icon: "😱",
+    name: { ko: "아 딱 한 개!", en: "Just One Away!", ja: "あと1個だったのに！", es: "¡Por una sola nota!" },
+    desc: { ko: "10노트 이상 악보에서 정확히 1개만 놓치고 완주", en: "Miss exactly 1 note on a 10+ note score", ja: "10ノート以上の譜面でちょうど1ミスで完走", es: "Falla exactamente 1 nota en una partitura de 10+" },
+    title: { ko: "한 끗 차이", en: "One Note Short", ja: "紙一重", es: "A un pelo" },
+  },
+  {
+    id: "hidden_speed_demon", cat: "hidden", hidden: true, icon: "🚀",
+    name: { ko: "광속 챌린저", en: "Warp Speed", ja: "光速チャレンジャー", es: "Velocidad luz" },
+    desc: { ko: "BPM 180 이상에서 악보 완주 (등급 무관)", en: "Finish a take at 180+ BPM (any rank)", ja: "BPM180以上で譜面を完走（ランク不問）", es: "Completa una toma a 180+ BPM (cualquier rango)" },
+    title: { ko: "BPM 폭주족", en: "BPM Speed Demon", ja: "BPM暴走族", es: "Demonio del BPM" },
+  },
+  {
+    id: "hidden_inner_clock", cat: "hidden", hidden: true, icon: "🔇",
+    name: { ko: "내장 메트로놈", en: "Internal Clock", ja: "内蔵メトロノーム", es: "Reloj interno" },
+    desc: { ko: "메트로놈 OFF + 커서 OFF로 A 등급 이상 달성", en: "Score A or higher with Metronome OFF & Cursor OFF", ja: "メトロノームOFF＋カーソルOFFでAランク以上", es: "Logra rango A+ con metrónomo y cursor apagados" },
+    title: { ko: "인간 클럭", en: "Inner Metronome", ja: "人間クロック", es: "Pulso interior" },
+  },
+  {
+    id: "hidden_composer", cat: "hidden", hidden: true, icon: "🎼",
+    name: { ko: "자작곡 데뷔", en: "Bedroom Composer", ja: "自作譜面デビュー", es: "Debut de compositor" },
+    desc: { ko: "커스텀 에디터로 만든 악보 연주 완주", en: "Complete a run on your own Custom Editor score", ja: "カスタムエディタで作った譜面を完走", es: "Completa tu propia partitura del Editor personalizado" },
+    title: { ko: "방구석 작곡가", en: "Indie Composer", ja: "自室コンポーザー", es: "Compositor indie" },
+  },
 ];
 
 const ACH_MAP = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
@@ -237,10 +317,11 @@ function showUnlockToast(ach) {
   const stack = document.getElementById("achToastStack");
   if (!stack || !ach) return;
   const el = document.createElement("div");
-  el.className = "ach-toast";
+  el.className = `ach-toast${ach.hidden ? " hidden-unlock" : ""}`;
+  const kicker = ach.hidden ? t("achToastHiddenKicker") : t("achToastKicker");
   el.innerHTML = `<div class="ach-toast-icon">${ach.icon}</div>
     <div class="ach-toast-body">
-      <div class="ach-toast-kicker">${t("achToastKicker")}</div>
+      <div class="ach-toast-kicker">${kicker}</div>
       <div class="ach-toast-title">${loc(ach.name)}</div>
       <div class="ach-toast-desc">${loc(ach.desc)}</div>
     </div>`;
@@ -271,7 +352,15 @@ function unlockIds(ids) {
   }
 }
 
-export function evaluateStandardRunAchievements({ hits, total, acc, sd, bpm, level, rank, restCount, restErrs }) {
+function isLateNightHour(nowHour) {
+  const hr = Number.isInteger(nowHour) ? nowHour : new Date().getHours();
+  return hr >= 2 && hr < 5;
+}
+
+export function evaluateStandardRunAchievements({
+  hits, total, acc, mean = 0, sd, bpm, level, rank, restCount, totalRests = 0, restErrs,
+  extraHits = 0, soundOn = true, showCursor = false, customMode = false, isComeback = false, nowHour = null,
+}) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
   bumpStreak();
@@ -287,11 +376,31 @@ export function evaluateStandardRunAchievements({ hits, total, acc, sd, bpm, lev
   if (bpm >= 120 && total >= 6 && hits === total && sd <= 10) toUnlock.push("human_metro");
   if (level >= 5 && total >= 8 && hits === total && restErrs === 0) toUnlock.push("syncopation_16");
 
+  // Fun / Casual achievements
+  if (rank === "D" && hits >= 1) toUnlock.push("first_d_rank");
+  if (hits >= 4 && Number.isFinite(mean) && mean <= -30) toUnlock.push("chronic_rusher");
+  if (hits >= 4 && Number.isFinite(mean) && mean >= 30) toUnlock.push("chronic_dragger");
+  if ((extraHits || 0) >= 10) toUnlock.push("extra_hit_storm");
+  if (isComeback) toUnlock.push("comeback_kid");
+
+  // Hidden missions
+  if (total >= 4 && hits === 0 && (extraHits || 0) === 0) toUnlock.push("hidden_433");
+  if (hits >= 1 && isLateNightHour(nowHour)) toUnlock.push("hidden_night_owl");
+  if ((totalRests || 0) >= 4 && (restErrs || 0) >= totalRests) toUnlock.push("hidden_rest_destroyer");
+  if (total >= 10 && hits === total - 1) toUnlock.push("hidden_one_miss");
+  if (bpm >= 180 && hits >= 1) toUnlock.push("hidden_speed_demon");
+  if (!soundOn && !showCursor && total >= 8 && (rank === "A" || rank === "S" || rank === "S+")) {
+    toUnlock.push("hidden_inner_clock");
+  }
+  if (customMode && hits >= 1) toUnlock.push("hidden_composer");
+
   unlockIds(toUnlock);
   renderAchievementsUi();
 }
 
-export function evaluateEndlessAchievements({ survivedBars, hits }) {
+export function evaluateEndlessAchievements({
+  survivedBars, hits, extraHits = 0, isSd = false, mean = 0, nowHour = null,
+}) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
   bumpStreak();
@@ -304,9 +413,25 @@ export function evaluateEndlessAchievements({ survivedBars, hits }) {
   if (achState.streak >= 7) toUnlock.push("streak_7");
   if (survivedBars >= 20) toUnlock.push("endless_20");
   if (survivedBars >= 50) toUnlock.push("endless_50");
+  if (isSd && survivedBars <= 2) toUnlock.push("sudden_death_quick");
+  if ((extraHits || 0) >= 10) toUnlock.push("extra_hit_storm");
+  if (hits >= 4 && Number.isFinite(mean) && mean <= -30) toUnlock.push("chronic_rusher");
+  if (hits >= 4 && Number.isFinite(mean) && mean >= 30) toUnlock.push("chronic_dragger");
+  if (hits >= 1 && isLateNightHour(nowHour)) toUnlock.push("hidden_night_owl");
 
   unlockIds(toUnlock);
   renderAchievementsUi();
+}
+
+export function evaluateSuddenDeathOutAchievements({ survivedBars = 0, hits = 0, extraHits = 0, nowHour = null }) {
+  const toUnlock = [];
+  if (survivedBars <= 2) toUnlock.push("sudden_death_quick");
+  if ((extraHits || 0) >= 10) toUnlock.push("extra_hit_storm");
+  if (hits >= 1 && isLateNightHour(nowHour)) toUnlock.push("hidden_night_owl");
+  if (toUnlock.length) {
+    unlockIds(toUnlock);
+    renderAchievementsUi();
+  }
 }
 
 export function evaluateRoomWinAchievement(playerCount) {
@@ -407,18 +532,28 @@ export function renderAchievementsUi() {
 
   const grid = document.getElementById("achGrid");
   if (!grid) return;
+  const CAT_LABEL_KEYS = {
+    habit: "achCatHabit",
+    skill: "achCatSkill",
+    fun: "achCatFun",
+    hidden: "achCatHidden",
+  };
   grid.innerHTML = ACHIEVEMENTS.map((a) => {
     const date = achState.unlocked[a.id];
     const isOpen = Boolean(date);
-    const catLbl = a.cat === "skill" ? t("achCatSkill") : t("achCatHabit");
-    return `<div class="ach-card${isOpen ? " unlocked" : " locked"}">
-      <div class="ach-card-icon">${isOpen ? a.icon : "🔒"}</div>
+    const isConcealed = Boolean(a.hidden && !isOpen);
+    const catLbl = t(CAT_LABEL_KEYS[a.cat] || "achCatHabit");
+    const iconTxt = isOpen ? a.icon : (isConcealed ? "❓" : "🔒");
+    const nameTxt = isConcealed ? "???" : loc(a.name);
+    const descTxt = isConcealed ? t("achHiddenDesc") : loc(a.desc);
+    return `<div class="ach-card${isOpen ? " unlocked" : " locked"}${isConcealed ? " secret" : ""}">
+      <div class="ach-card-icon">${iconTxt}</div>
       <div class="ach-card-body">
         <div class="ach-card-top">
-          <span class="ach-card-name">${loc(a.name)}</span>
+          <span class="ach-card-name">${nameTxt}</span>
           <span class="ach-cat-tag ${a.cat}">${catLbl}</span>
         </div>
-        <div class="ach-card-desc">${loc(a.desc)}</div>
+        <div class="ach-card-desc">${descTxt}</div>
         <div class="ach-card-meta">${isOpen ? `✓ ${date} · 🏷️ ${loc(a.title)}` : t("achLockedHint")}</div>
       </div>
     </div>`;

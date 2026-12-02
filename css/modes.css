@@ -639,6 +639,11 @@
   padding-right: 2px;
 }
 
+.stats-panel .ach-grid {
+  max-height: none;
+  overflow-y: visible;
+}
+
 .ach-card {
   display: flex;
   align-items: flex-start;
@@ -654,6 +659,12 @@
 }
 .ach-card.locked {
   opacity: 0.65;
+}
+.ach-card.locked.secret {
+  opacity: 0.78;
+  background: linear-gradient(135deg, #f5f3ff 0%, #fafafa 100%);
+  border-style: dashed;
+  border-color: #c4b5fd;
 }
 
 .ach-card-icon {
@@ -692,6 +703,8 @@
 }
 .ach-cat-tag.habit { background: #e0f2fe; color: #0369a1; }
 .ach-cat-tag.skill { background: #fef3c7; color: #b45309; }
+.ach-cat-tag.fun { background: #fce7f3; color: #be185d; }
+.ach-cat-tag.hidden { background: #ede9fe; color: #6d28d9; }
 
 .ach-card-desc {
   font-size: 11.5px;
@@ -742,6 +755,13 @@ body.has-dock .ach-toast-stack {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
   animation: achToastIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.ach-toast.hidden-unlock {
+  background: linear-gradient(135deg, #1e1433 0%, #2b1d47 100%);
+  border-color: #a78bfa;
+}
+.ach-toast.hidden-unlock .ach-toast-kicker {
+  color: #c4b5fd;
 }
 
 .ach-toast.fade-out {

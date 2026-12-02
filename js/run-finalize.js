@@ -10,12 +10,12 @@ import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202n";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202g";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261129zg";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202aa";
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202e";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
 } from "./ranked.js?v=20261202t";
-import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261128as";
+import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261202aa";
 import { recordLeaderboardRun } from "./leaderboard.js?v=20261202t";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun } from "./diagnostics.js?v=20261202y";
@@ -108,6 +108,11 @@ export function finalizeRun() {
   });
 
   const isDebugRun = Boolean(audioIn.debugInjected);
+  const curFullSeed = app.customMode ? (app.phrase.customCode || "Custom") : currentFullSeedCode();
+  const prevSameSeed = (!isDebugRun && curFullSeed)
+    ? app.history.find((h) => h && !h.endless && h.fullSeed === curFullSeed && Number.isFinite(h.score))
+    : null;
+  const isComeback = Boolean(prevSameSeed && scoreDetail.score > prevSameSeed.score && hits >= 1);
 
   if (!isDebugRun) {
     pushHistoryRecord({
@@ -115,7 +120,7 @@ export function finalizeRun() {
       tsIso: new Date().toISOString(),
       engineVer: GRADING_ENGINE_VERSION,
       seed: app.phrase.seed.toString(16).toUpperCase().padStart(4, "0"),
-      fullSeed: app.customMode ? (app.phrase.customCode || "Custom") : currentFullSeedCode(),
+      fullSeed: curFullSeed,
       bpm: app.bpm,
       bars: app.numBars,
       lv: app.level,
@@ -203,8 +208,13 @@ export function finalizeRun() {
     });
     const activeMuteRests = (app.phrase.rests || []).filter((r) => r.isActiveMuteRest && r.prevTgt && r.prevTgt.hit).length;
     evaluateStandardRunAchievements({
-      hits, total, acc, sd, bpm: app.bpm, level: app.level, rank: rank.grade,
-      restCount: activeMuteRests, restErrs,
+      hits, total, acc, mean, sd, bpm: app.bpm, level: app.level, rank: rank.grade,
+      restCount: activeMuteRests, totalRests: (app.phrase.rests || []).length, restErrs,
+      extraHits: app.extraHits,
+      soundOn: app.soundOn,
+      showCursor: app.showCursor,
+      customMode: app.customMode,
+      isComeback,
     });
     recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
 
@@ -433,7 +443,9 @@ export function finalizeEndlessGameOver(stats) {
     auth: isOfficialRankedSignedIn() ? "user" : "guest",
     isRoom: isRoomActive(),
   });
-  evaluateEndlessAchievements({ survivedBars: bars, hits: stats.hits });
+  evaluateEndlessAchievements({
+    survivedBars: bars, hits: stats.hits, extraHits: stats.extra, isSd, mean,
+  });
   if (bars > 0) {
     recordLeaderboardRun({
       tab: isSd ? "endless_sd3" : "endless",

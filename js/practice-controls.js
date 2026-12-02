@@ -7,7 +7,7 @@ import { midiIn, startMidiInput } from "./midi-in.js";
 import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261202x";
 import { isRoomCountingDown } from "./room.js?v=20261202g";
 import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=20261202w";
-import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261128as";
+import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261202aa";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap } from "./calibration.js";
 import { syncPitchUi } from "./pitch-ui.js?v=20261202z";

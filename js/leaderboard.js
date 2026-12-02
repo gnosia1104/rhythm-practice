@@ -10,7 +10,7 @@
 // never exposes user_id/client_id in queries, and gracefully falls back to local personal bests.
 import { t } from "./i18n.js";
 import { getTodayDateStr } from "./rhythm.js";
-import { getEquippedTitleAndBadges, formatLocalizedTitle } from "./achievements.js?v=20261129zg";
+import { getEquippedTitleAndBadges, formatLocalizedTitle } from "./achievements.js?v=20261202aa";
 import { trackEvent } from "./analytics.js";
 import {
   isSupabaseConfigured, getSupabaseClient, getExistingSupabaseUser, ensureSupabaseAuth,
