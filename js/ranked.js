@@ -25,6 +25,9 @@ import {
   buildGhostTimeline, buildAiGhostForPhrase, parseFriendGhostParam,
   fetchSupabaseGhostOpponent, fetchSupabaseGhostFromPool, submitGhostReplayOnline,
 } from "./ranked-ghost.js";
+import {
+  setRankedMsg, renderGhostHudView, renderRankedUiView, syncRankedStaticTexts,
+} from "./ranked-ui.js";
 
 export {
   RANKED_TIERS, TIER_MAP, ELEMENT_RANKS, ELEM_MAP, RANKED_DIVISIONS,
@@ -930,64 +933,16 @@ export function updateLiveGhostHud(elapsedSec) {
 }
 
 export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resultInfo = null) {
-  const hud = document.getElementById("ghostHud");
-  if (!hud) return;
-  const g = rankedState.activeGhost;
-  if (!g || mode === "HIDDEN") {
-    hud.classList.add("hidden");
-    return;
-  }
-  hud.classList.remove("hidden");
-
-  const maxScore = Math.max(1, g.maxScore || 1000);
-  const myPct = Math.max(0, Math.min(100, (myScore / maxScore) * 100));
-  const ghShownScore = mode === "READY" ? g.score : ghostScore;
-  const ghPct = Math.max(0, Math.min(100, (ghShownScore / maxScore) * 100));
-
-  const srcBadge = g.source === "REAL"
-    ? t("ghostSrcReal")
-    : (g.source === "FRIEND" ? t("ghostSrcFriend") : (g.source === "PB" ? t("ghostSrcPb") : t("ghostSrcAi")));
-  const oppRp = g.rating ?? (TIER_MAP.get(g.tierId)?.minRp ?? 500);
-  const oppShort = getDivisionShortTag(oppRp);
-
-  const myEl = document.getElementById("ghostHudMyScore");
-  const oppNameEl = document.getElementById("ghostHudOppName");
-  const oppScoreEl = document.getElementById("ghostHudOppScore");
-  const srcEl = document.getElementById("ghostHudSrc");
-  const deltaEl = document.getElementById("ghostHudDelta");
-  const myBar = document.getElementById("ghostHudMyBar");
-  const oppBar = document.getElementById("ghostHudOppBar");
-
-  if (myEl) myEl.textContent = mode === "READY" ? t("ghostReadyYou") : `${Math.round(myScore).toLocaleString()} pts`;
-  if (oppNameEl) oppNameEl.textContent = `👻 ${g.nickname} (${oppShort})`;
-  if (oppScoreEl) oppScoreEl.textContent = `${Math.round(ghShownScore).toLocaleString()} pts`;
-  if (srcEl) {
-    srcEl.textContent = srcBadge;
-    srcEl.className = `ghost-src-pill src-${g.source.toLowerCase()}`;
-  }
-  if (myBar) myBar.style.width = `${myPct.toFixed(1)}%`;
-  if (oppBar) oppBar.style.width = `${ghPct.toFixed(1)}%`;
-
-  if (deltaEl) {
-    if (mode === "DONE" && resultInfo) {
-      const rpTxt = resultInfo.isTrial
-        ? ` (${t("ghostTrialTagShort")})`
-        : (resultInfo.rpDelta !== null
-          ? ` (${resultInfo.rpDelta >= 0 ? "+" : ""}${resultInfo.rpDelta} RP)`
-          : "");
-      deltaEl.textContent = `${resultInfo.outcomeLabel}${rpTxt}`;
-      deltaEl.className = `ghost-delta-pill ${resultInfo.outcome === "WIN" ? "win" : (resultInfo.outcome === "LOSE" ? "lose" : "draw")}`;
-    } else if (mode === "READY") {
-      deltaEl.textContent = rankedState.isRankedMatch
-        ? (rankedState.isTrialRankedMatch ? t("ghostTrialTag") : t("ghostRankedTag"))
-        : "VS";
-      deltaEl.className = "ghost-delta-pill ready";
-    } else {
-      const diff = Math.round(myScore - ghostScore);
-      deltaEl.textContent = diff === 0 ? "EVEN" : `${diff > 0 ? "+" : ""}${diff.toLocaleString()}`;
-      deltaEl.className = `ghost-delta-pill ${diff > 0 ? "win" : (diff < 0 ? "lose" : "draw")}`;
-    }
-  }
+  renderGhostHudView({
+    activeGhost: rankedState.activeGhost,
+    isRankedMatch: rankedState.isRankedMatch,
+    isTrialRankedMatch: rankedState.isTrialRankedMatch,
+    getDivisionShortTag,
+    myScore,
+    ghostScore,
+    mode,
+    resultInfo,
+  });
 }
 
 export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits }) {
@@ -1157,15 +1112,6 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
   return { outcome, rpDelta, promoted, isTrial: wasRankedMatch && !wasOfficialRanked, tier: curTier, leagueId, ghost: g };
 }
 
-function setRankedMsg(text, color = "var(--muted)") {
-  const el = document.getElementById("rankedMsg");
-  if (!el) return;
-  const trimmed = String(text || "").trim();
-  el.classList.toggle("hidden", !trimmed);
-  el.style.color = color;
-  el.textContent = trimmed;
-}
-
 export function getRankedSummaryForCard() {
   const official = isOfficialRankedSignedIn();
   const leagueId = getActiveLeagueId();
@@ -1193,182 +1139,22 @@ export function renderRankedUi() {
   const leagueId = getActiveLeagueId();
   const otherId = leagueId === "inst" ? "tap" : "inst";
   const prof = getLeagueProfile(leagueId);
-  const otherProf = getLeagueProfile(otherId);
   const shownRp = official ? prof.rp : 500;
-  const divInfo = getDivisionForRp(shownRp);
-  const tier = divInfo.tier;
-  const nextRp = divInfo.nextRp;
-  const pct = nextRp
-    ? Math.max(0, Math.min(100, ((shownRp - divInfo.minRp) / Math.max(1, nextRp - divInfo.minRp)) * 100))
-    : 100;
-
-  // Auth / Guest Trial strip + Custom Nickname Editor (never exposes Google real name)
-  const authBadge = document.getElementById("rankedAuthBadge");
-  const btnEditNick = document.getElementById("btnRankedEditNick");
-  const nickEditor = document.getElementById("rankedNickEditor");
-  const nickInput = document.getElementById("rankedNickInput");
-  const btnSaveNick = document.getElementById("btnRankedSaveNick");
-  const btnCancelNick = document.getElementById("btnRankedCancelNick");
-  const btnSignIn = document.getElementById("btnRankedGoogleSignIn");
-  const btnSignOut = document.getElementById("btnRankedSignOut");
-  if (authBadge) {
-    authBadge.classList.toggle("hidden", !official);
-    if (official) {
-      authBadge.textContent = t("rankedAccountSignedIn", getRankedDisplayNickname());
-      authBadge.className = "ranked-auth-badge signed-in";
-    } else {
-      authBadge.textContent = "";
-    }
-  }
-  if (btnEditNick) {
-    btnEditNick.classList.toggle("hidden", !official || rankedState.editingNick);
-    btnEditNick.disabled = isRankedLocked();
-    btnEditNick.textContent = t("rankedEditNickBtn");
-  }
-  if (nickEditor) {
-    nickEditor.classList.toggle("hidden", !official || !rankedState.editingNick);
-  }
-  if (nickInput) {
-    nickInput.placeholder = t("rankedNickPlaceholder");
-  }
-  if (btnSaveNick) btnSaveNick.textContent = t("rankedSaveNickBtn");
-  if (btnCancelNick) btnCancelNick.textContent = t("rankedCancelNickBtn");
-  if (btnSignIn) {
-    btnSignIn.classList.toggle("hidden", official);
-    btnSignIn.disabled = rankedState.authBusy;
-    btnSignIn.textContent = rankedState.authBusy ? t("rankedSigningInBtn") : t("rankedGoogleSignInBtn");
-  }
-  if (btnSignOut) {
-    btnSignOut.classList.toggle("hidden", !official);
-    btnSignOut.disabled = rankedState.authBusy || isRankedLocked();
-    btnSignOut.textContent = t("rankedSignOutBtn");
-  }
-
-  const leaguePill = document.getElementById("rankedLeaguePill");
-  if (leaguePill) {
-    leaguePill.textContent = leagueId === "inst" ? t("rankedLeagueInst") : t("rankedLeagueTap");
-    leaguePill.className = `ranked-league-pill league-${leagueId}`;
-  }
-  const otherEl = document.getElementById("rankedOtherLeague");
-  if (otherEl) {
-    if (official) {
-      const otherShort = otherId === "inst" ? t("rankedLeagueInstShort") : t("rankedLeagueTapShort");
-      otherEl.textContent = `${otherShort} ${getDivisionShortTag(otherProf.rp)} (${otherProf.rp})`;
-      otherEl.classList.remove("hidden");
-    } else {
-      otherEl.classList.add("hidden");
-    }
-  }
-
-  const pill = document.getElementById("rankedTierPill");
-  if (pill) {
-    pill.textContent = official
-      ? `${divInfo.icon} ${getDivisionLabel(shownRp)} · ${shownRp} RP`
-      : `${divInfo.icon} ${getDivisionLabel(shownRp)} · ${t("ghostTrialTagShort")}`;
-    pill.style.borderColor = divInfo.color;
-  }
-  const badgeBtn = document.getElementById("rankedMenuBadge");
-  if (badgeBtn) {
-    badgeBtn.textContent = official
-      ? `${leagueId === "inst" ? "🎸" : "⌨️"}${getDivisionShortTag(shownRp)} ${shownRp}`
-      : `🧪 ${t("ghostTrialTagShort")}`;
-  }
-
-  const progRow = document.getElementById("rankedProgressRow");
-  if (progRow) progRow.classList.toggle("hidden", !official);
-  const fill = document.getElementById("rankedProgressFill");
-  if (fill) {
-    fill.style.width = `${pct.toFixed(1)}%`;
-    fill.style.background = official ? divInfo.color : "#94a3b8";
-  }
-  const nextLbl = document.getElementById("rankedNextLbl");
-  if (nextLbl) {
-    if (!official) {
-      nextLbl.textContent = t("rankedTrialNextHint");
-    } else {
-      const nextDivName = divInfo.nextDiv
-        ? (divInfo.nextDiv.div ? `${getElementName(divInfo.nextDiv)}(${divInfo.nextDiv.sym}) ${divInfo.nextDiv.div}` : getElementName(divInfo.nextDiv))
-        : "";
-      nextLbl.textContent = (nextRp && divInfo.nextDiv)
-        ? t("rankedNextTier", nextRp - shownRp, nextDivName)
-        : t("rankedTopTier");
-    }
-  }
-  const statsEl = document.getElementById("rankedStatsText");
-  if (statsEl) {
-    statsEl.textContent = official
-      ? t("rankedRecordStats", prof.wins, prof.losses, prof.draws, prof.bestStreak, rankedState.ghostWins)
-      : t("rankedTrialNextHint");
-  }
-  const specEl = document.getElementById("rankedSpecText");
-  if (specEl) {
-    const elObj = ELEM_MAP.get(divInfo.elemId);
-    const sp = elObj ? elObj.spec : tier.spec;
-    const modTag = `${sp.tripletMode ? "T1" : ""}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
-    specEl.textContent = `Lv${sp.level}${modTag} · ${sp.bpm} BPM · ${sp.numBars}B`;
-  }
-  const matchBtn = document.getElementById("btnRankedMatch");
-  if (matchBtn) {
-    matchBtn.disabled = rankedState.matching || isRankedCountdown();
-    matchBtn.textContent = rankedState.matching
-      ? t("rankedMatchingBtn")
-      : (isRankedCountdown()
-        ? `⏳ ${rankedState.countdownSec}s...`
-        : (official ? t("rankedMatchBtn") : t("rankedTrialMatchBtn")));
-  }
-  const clearBtn = document.getElementById("btnGhostClear");
-  if (clearBtn) clearBtn.classList.toggle("hidden", !rankedState.activeGhost);
-
-  const guideBtn = document.getElementById("btnRankedTierGuide");
-  if (guideBtn) {
-    guideBtn.classList.toggle("active", rankedState.guideOpen);
-    guideBtn.textContent = t("btnRankedTierGuide");
-  }
-  const exitBtn = document.getElementById("btnRankedExitPractice");
-  if (exitBtn) {
-    exitBtn.disabled = isRankedLocked();
-    exitBtn.textContent = t("btnRankedExitPractice");
-  }
-  renderRankedTierGuide(divInfo.elemId);
-}
-
-function renderRankedTierGuide(activeElemId = "ni") {
-  const box = document.getElementById("rankedGuideBox");
-  if (!box) return;
-  box.classList.toggle("hidden", !rankedState.guideOpen);
-  if (!rankedState.guideOpen) return;
-
-  const titleEl = document.getElementById("lblRankedGuideTitle");
-  if (titleEl) titleEl.textContent = t("rankedGuideTitle");
-  const subEl = document.getElementById("rankedGuideSub");
-  if (subEl) subEl.textContent = t("rankedGuideSub");
-
-  const grid = document.getElementById("rankedLadderGrid");
-  if (grid) {
-    grid.innerHTML = ELEMENT_RANKS.map((el) => {
-      const isCur = el.id === activeElemId;
-      const nm = getElementName(el);
-      const sp = el.spec;
-      const modTag = `${sp.tripletMode ? "T1" : ""}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
-      const rpRange = el.apex ? `${el.minRp.toLocaleString()}+ RP` : `${el.minRp.toLocaleString()}–${(el.minRp + 199).toLocaleString()} RP`;
-      const symLabel = el.apex ? `${el.icon} ${nm}` : `${el.icon} ${nm}(${el.sym})`;
-      const curTag = isCur ? `<span class="rl-cur-tag">${t("rankedGuideCurTag")}</span>` : "";
-      return `<div class="rl-card${isCur ? " is-cur" : ""}${el.apex ? " is-apex" : ""}" style="--el-c:${el.color}">
-        <div class="rl-top">
-          <span class="rl-name">${symLabel}</span>
-          ${curTag}
-        </div>
-        <div class="rl-rp">${rpRange}</div>
-        <div class="rl-spec">Lv${sp.level}${modTag} · ${sp.bpm} BPM · ${sp.numBars}B</div>
-      </div>`;
-    }).join("");
-  }
-
-  const rulesEl = document.getElementById("rankedGuideRules");
-  if (rulesEl) {
-    const items = t("rankedGuideRules") || [];
-    rulesEl.innerHTML = items.map((line) => `<li>${line}</li>`).join("");
-  }
+  renderRankedUiView({
+    state: rankedState,
+    official,
+    leagueId,
+    otherId,
+    prof,
+    otherProf: getLeagueProfile(otherId),
+    shownRp,
+    divInfo: getDivisionForRp(shownRp),
+    locked: isRankedLocked(),
+    countdown: isRankedCountdown(),
+    nickname: getRankedDisplayNickname(),
+    getDivisionLabel,
+    getDivisionShortTag,
+  });
 }
 
 export function toggleRankedBar(forceOpen = null) {
@@ -1388,24 +1174,9 @@ export function toggleRankedBar(forceOpen = null) {
   cbs.onStateChange();
 }
 
-const RANKED_TXT_BINDINGS = [
-  ["btnRankedText", "btnRanked"],
-  ["lblRankedTitle", "rankedTitle"],
-  ["btnRankedOpenLb", "btnRankedOpenLb"],
-  ["btnRankedDailyGhost", "rankedDailyGhostBtn"],
-  ["btnRankedDailyPlusGhost", "rankedDailyPlusGhostBtn"],
-  ["btnGhostClear", "ghostClearBtn"],
-  ["btnShareGhost", "ghostShareBtn"],
-];
-
 export function syncRankedLanguage() {
-  for (const [id, key] of RANKED_TXT_BINDINGS) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = t(key);
-  }
-  if (!rankedState.activeGhost) {
-    setRankedMsg("");
-  }
+  syncRankedStaticTexts();
+  if (!rankedState.activeGhost) setRankedMsg("");
   renderRankedUi();
   if (rankedState.activeGhost) renderGhostHud(0, rankedState.activeGhost.score, "READY");
 }
