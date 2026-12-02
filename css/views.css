@@ -583,12 +583,18 @@ html[data-theme="night"] .home-stat-chip.done {
   font-size: 14px;
 }
 .settings-body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding: 14px 16px 28px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px 16px calc(36px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+.settings-body > * {
+  flex-shrink: 0;
 }
 .settings-section {
   display: flex;
