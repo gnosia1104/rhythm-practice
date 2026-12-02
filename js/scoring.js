@@ -283,7 +283,7 @@ export function computeDetailedScore(phrase, hits, total, sd, extraHits, restErr
 }
 
 export function computeScoreRank(r) {
-  if (!r || !r.total) return { grade: "C", cls: "rank-c", color: "#ef4444" };
+  if (!r || !r.total || !r.hits) return { grade: "D", cls: "rank-d", color: "#dc2626" };
   const acc = (r.hits / r.total) * 100;
   const restErrs = r.sustainStats ? (r.sustainStats.restErrs || 0) : 0;
   const kExt = Number.isFinite(r.keyExtra) ? r.keyExtra : (r.inputMode === "AUDIO" ? 0 : (Number(r.extra) || 0));
@@ -295,9 +295,10 @@ export function computeScoreRank(r) {
     { grade: "S",  cls: "rank-s",  color: "#22c55e" },
     { grade: "A",  cls: "rank-a",  color: "#3b82f6" },
     { grade: "B",  cls: "rank-b",  color: "#94a3b8" },
-    { grade: "C",  cls: "rank-c",  color: "#ef4444" },
+    { grade: "C",  cls: "rank-c",  color: "#f97316" },
+    { grade: "D",  cls: "rank-d",  color: "#dc2626" },
   ];
-  let idx = 4; // C
+  let idx = 5; // D
   // Generous accuracy-led Rank (keeps practice encouraging while Score stays strict for leaderboard)
   if (r.maxScore > 0 && Number.isFinite(r.score)) {
     const scorePct = (r.score / r.maxScore) * 100;
@@ -305,7 +306,8 @@ export function computeScoreRank(r) {
     else if (acc >= 99.9 || (acc >= 90 && scorePct >= 75)) idx = 1;     // S : no-miss OR 90%+ hits & 75%+ score
     else if (acc >= 85 || (acc >= 80 && scorePct >= 60)) idx = 2;       // A : 85%+ hits OR 80%+ hits & 60%+ score
     else if (acc >= 65 || scorePct >= 45) idx = 3;                      // B : 65%+ hits OR 45%+ score
-    else idx = 4;                                                        // C : below B
+    else if (acc >= 40 || scorePct >= 25) idx = 4;                      // C : 40%+ hits OR 25%+ score
+    else idx = 5;                                                        // D : below C (or 0 hits / 0 score)
   } else {
     // Fallback for legacy persisted Practice Log rows without maxScore
     const tightPct = (r.tight / r.total) * 100;
@@ -313,10 +315,12 @@ export function computeScoreRank(r) {
     else if (acc >= 90) idx = 1;
     else if (acc >= 80) idx = 2;
     else if (acc >= 65) idx = 3;
-    else idx = 4;
+    else if (acc >= 40) idx = 4;
+    else idx = 5;
   }
   // Anti-mashing caps only for clear spam (never punish 1–2 accidental extra taps)
-  if (kExtraRatio >= 0.50) idx = Math.max(idx, 4);
+  if (kExtraRatio >= 0.75) idx = Math.max(idx, 5);
+  else if (kExtraRatio >= 0.50) idx = Math.max(idx, 4);
   else if (kExtraRatio >= 0.35) idx = Math.max(idx, 3);
   else if (kExtraRatio >= 0.25) idx = Math.max(idx, 2);
   if (aExtraRatio >= 0.85 && restErrs >= 2) idx = Math.max(idx, 3);

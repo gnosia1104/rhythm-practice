@@ -40,6 +40,9 @@ function buildCoachingInsight({ hits, total, mean, sd, tight, sustainStats, pitc
   if (!total) return "";
   const acc = (hits / total) * 100;
   const restErrs = (sustainStats && sustainStats.restErrs) || 0;
+  if (hits === 0 || acc < 40) {
+    return { text: t("resInsightLow"), tone: "warn" };
+  }
   if (pitchStats && pitchStats.total > 0 && (pitchStats.hits / pitchStats.total) < 0.8) {
     return { text: t("resInsightPitch", pitchStats.hits, pitchStats.total), tone: "warn" };
   }
@@ -248,7 +251,7 @@ export function renderLog() {
     const scoreCell = Number.isFinite(h.score)
       ? `<td class="log-score" title="${h.score.toLocaleString()} / ${(h.maxScore || 0).toLocaleString()} pts">${h.score.toLocaleString()}</td>`
       : `<td class="log-score">—</td>`;
-    const safeRankCls = ["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c"].includes(rk.cls) ? rk.cls : "rank-b";
+    const safeRankCls = ["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c", "rank-d"].includes(rk.cls) ? rk.cls : "rank-b";
     const timingStr = h.hits ? `${mStr} (±${sStr})` : "—";
     const rowDetailTip = `Opt:${modStr} | Tight:${Number(h.tight) || 0} | Sus:${susStr} | Timing:${timingStr} | Ext:${extStr}`;
     return `<tr title="${escapeHtml(rowDetailTip)}">

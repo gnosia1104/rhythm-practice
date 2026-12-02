@@ -255,7 +255,7 @@ async function submitEntryToSupabase(entry) {
     if (!user || !user.id) {
       return { ok: false, reason: "auth_required" };
     }
-    const { data, error } = await sb.rpc("submit_leaderboard_score", {
+    const payload = {
       p_board_key: entry.board_key,
       p_nickname: entry.nickname,
       p_title: entry.title || "",
@@ -264,11 +264,16 @@ async function submitEntryToSupabase(entry) {
       p_bars: Math.max(0, Math.round(entry.bars || 0)),
       p_acc: Number((entry.acc || 0).toFixed(1)),
       p_sd_ms: Number((entry.sd_ms || 0).toFixed(1)),
-      p_rank_grade: ["S+", "S", "A", "B", "C"].includes(entry.rank_grade) ? entry.rank_grade : "C",
+      p_rank_grade: ["S+", "S", "A", "B", "C", "D"].includes(entry.rank_grade) ? entry.rank_grade : "D",
       p_bpm: Math.max(40, Math.min(180, Math.round(entry.bpm || 60))),
       p_level: Math.max(1, Math.min(6, Math.round(entry.level || 1))),
       p_input_mode: ["KEY", "AUDIO", "MIDI", "PAD", "BOTH"].includes(entry.input_mode) ? entry.input_mode : "KEY",
-    });
+    };
+    let { data, error } = await sb.rpc("submit_leaderboard_score", payload);
+    // Backward-compatible fallback if live Supabase DB constraint hasn't been migrated to allow 'D' yet
+    if (error && payload.p_rank_grade === "D" && String(error.message || "").includes("invalid_rank_grade")) {
+      ({ data, error } = await sb.rpc("submit_leaderboard_score", { ...payload, p_rank_grade: "C" }));
+    }
     if (!error) {
       lbState.mode = "online";
       lbState.lastSubmittedByBoard.set(entry.board_key, Date.now());
@@ -294,7 +299,7 @@ export async function recordLeaderboardRun({
   bars = 0,
   acc = 0,
   sd = 0,
-  rank = "C",
+  rank = "D",
   bpm = 60,
   level = 1,
   inputMode = "KEY",
@@ -317,9 +322,9 @@ export async function recordLeaderboardRun({
   const cleanMode = ["KEY", "AUDIO", "MIDI", "PAD", "BOTH"].includes(String(inputMode || "").toUpperCase())
     ? String(inputMode).toUpperCase()
     : "KEY";
-  const cleanRank = ["S+", "S", "A", "B", "C"].includes(String(rank || "").toUpperCase())
+  const cleanRank = ["S+", "S", "A", "B", "C", "D"].includes(String(rank || "").toUpperCase())
     ? String(rank).toUpperCase()
-    : "C";
+    : "D";
 
   const entry = {
     board_key: boardKey,

@@ -1,7 +1,7 @@
 // Custom Rhythm Score Editor & Serverless Seed/URL Loader
 import { TIME_SIGS, BAR_OPTIONS, encodeCustomScore, decodeCustomScore, decodeFullSeedCode, buildPhraseFromBars } from "./rhythm.js";
 import { app, edState, getTimeSig, currentFullSeedCode } from "./state.js";
-import { t } from "./i18n.js";
+import { t, getCurLang } from "./i18n.js";
 import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engraver.js?v=20261128af";
 import { ensureAudioCtx, scheduleBassNote, stopScheduledAudio } from "./audio-out.js";
 import { spellBassMidi, midiToFreq } from "./pitch-gen.js";
@@ -86,6 +86,36 @@ export function duplicateSelectedBar() {
     msgEl.style.color = "var(--green)";
     msgEl.textContent = t("edDupDone", srcIdx + 1, dstIdx + 1);
   }
+}
+
+const STAMP_LABELS = {
+  "4박":      { ko: "4박",      en: "4 Beats",  ja: "全音符",     es: "4 tiempos" },
+  "3박":      { ko: "3박",      en: "3 Beats",  ja: "付点2分",    es: "3 tiempos" },
+  "2박":      { ko: "2박",      en: "2 Beats",  ja: "2分音符",    es: "2 tiempos" },
+  "2박쉼":    { ko: "2박쉼",    en: "2B Rest",  ja: "2分休符",    es: "Sil. 2t" },
+  "1박":      { ko: "1박",      en: "1 Beat",   ja: "4分音符",    es: "1 tiempo" },
+  "1박쉼":    { ko: "1박쉼",    en: "1B Rest",  ja: "4分休符",    es: "Sil. 1t" },
+  "쉼-8":     { ko: "쉼-8",     en: "Rest-8",   ja: "休-8",      es: "Sil-8" },
+  "8-쉼":     { ko: "8-쉼",     en: "8-Rest",   ja: "8-休",      es: "8-Sil" },
+  "점4+8":    { ko: "점4+8",    en: "Dot4+8",   ja: "付4+8",     es: "4.+8" },
+  "점8+16":   { ko: "점8+16",   en: "Dot8+16",  ja: "付8+16",    es: "8.+16" },
+  "쉼-16×3":  { ko: "쉼-16×3",  en: "R-16×3",   ja: "休-16×3",   es: "S-16×3" },
+  "8분 3연":  { ko: "8분 3연",  en: "8th Trip", ja: "8分3連",    es: "Tres. 8" },
+  "셔플 2:1": { ko: "셔플 2:1", en: "Shuffle",  ja: "シャッフル", es: "Shuffle" },
+  "쉼-8-8":   { ko: "쉼-8-8",   en: "R-8-8",    ja: "休-8-8",    es: "S-8-8" },
+  "2박 3연":  { ko: "2박 3연",  en: "2B Trip",  ja: "2拍3連",    es: "Tres. 2t" },
+  "2박(점2)": { ko: "2박(점2)", en: "Dot Half", ja: "付点2分",    es: "Blanca." },
+  "점4분":    { ko: "점4분",    en: "Dot Qtr",  ja: "付点4分",    es: "Negra." },
+  "점4쉼":    { ko: "점4쉼",    en: "Dot Rest", ja: "付点4休",    es: "Sil. 4." },
+  "8-쉼-8":   { ko: "8-쉼-8",   en: "8-R-8",    ja: "8-休-8",    es: "8-S-8" },
+  "점8-16-8": { ko: "점8-16-8", en: "8.-16-8",  ja: "付8-16-8",  es: "8.-16-8" },
+};
+
+function getStampLabel(rawLbl) {
+  const entry = STAMP_LABELS[rawLbl];
+  if (!entry) return rawLbl;
+  const lang = getCurLang();
+  return entry[lang] || entry.en || rawLbl;
 }
 
 export const ED_SIMPLE_GROUPS = [
@@ -602,7 +632,7 @@ export function renderEditorUi() {
       btn.appendChild(createMiniStampSvg(st.cells, ts.beatTicks));
       const cap = document.createElement("span");
       cap.className = "ed-stamp-lbl";
-      cap.textContent = st.lbl;
+      cap.textContent = getStampLabel(st.lbl);
       btn.appendChild(cap);
       btn.addEventListener("click", (e) => {
         e.currentTarget.blur();

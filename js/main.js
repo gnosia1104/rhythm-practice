@@ -30,7 +30,7 @@ import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
 import {
   makeDefaultBar, applyCustomToApp, renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, pushEdUndo, assignPitchToEditorNote,
-} from "./editor.js?v=20261129zn";
+} from "./editor.js?v=20261202e";
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
@@ -43,7 +43,7 @@ import {
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped,
   notifyRoomChartChanged, notifyRoomLiveProgress, notifyRoomFinish,
   notifyRoomEndlessProgress, notifyRoomEndlessOut,
-} from "./room.js?v=20261202a";
+} from "./room.js?v=20261202e";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
@@ -57,7 +57,7 @@ import {
 } from "./achievements.js?v=20261129zg";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261129zk";
+} from "./cloud-sync.js?v=20261202e";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, handleRankedAndGhostFinish,
@@ -73,7 +73,7 @@ import {
 } from "./sudden-death.js?v=20261128as";
 import {
   initLeaderboard, syncLeaderboardLanguage, recordLeaderboardRun, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261129zg";
+} from "./leaderboard.js?v=20261202e";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceHit, onJuiceMiss, onJuiceExtraHit,
   animateScoreRollup, celebrateRankReveal,
@@ -100,7 +100,7 @@ import {
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
-} from "./results-ui.js?v=20261129zg";
+} from "./results-ui.js?v=20261202e";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
@@ -1137,7 +1137,8 @@ function finalizeEndlessGameOver(stats) {
   const rk = bars >= 50 ? { grade: "S+", cls: "rank-sp" }
     : (bars >= 30 ? { grade: "S", cls: "rank-s" }
       : (bars >= 16 ? { grade: "A", cls: "rank-a" }
-        : (bars >= 8 ? { grade: "B", cls: "rank-b" } : { grade: isSd ? "💀 OUT" : "C", cls: "rank-c" })));
+        : (bars >= 8 ? { grade: "B", cls: "rank-b" }
+          : (bars >= 4 ? { grade: isSd ? "💀 OUT" : "C", cls: "rank-c" } : { grade: isSd ? "💀 OUT" : "D", cls: "rank-d" }))));
 
   app.history.unshift({
     take: app.takeId++,

@@ -25,8 +25,8 @@ const DIAG_KEY = "rhythm_diag_v1";
 
 const VALID_ACH_IDS = new Set(ACHIEVEMENTS.map((a) => a.id));
 const VALID_TS = new Set(["4/4", "3/4", "2/4", "5/4", "6/8"]);
-const VALID_RANKS = new Set(["S+", "S", "A", "B", "C"]);
-const VALID_RANK_CLS = new Set(["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c"]);
+const VALID_RANKS = new Set(["S+", "S", "A", "B", "C", "D"]);
+const VALID_RANK_CLS = new Set(["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c", "rank-d"]);
 const VALID_MODES = new Set(["KEY", "AUDIO", "MIDI", "PAD", "BOTH"]);
 const SUB_KEYS = ["beat", "e", "and", "a", "tri"];
 const BEAT_KEYS = ["b1", "b2", "b3", "b4", "b5"];

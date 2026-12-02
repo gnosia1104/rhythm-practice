@@ -305,7 +305,8 @@
 .log-rank.rank-s  { background: #dcfce7; color: #15803d; border: 1px solid #4ade80; }
 .log-rank.rank-a  { background: #dbeafe; color: #1d4ed8; border: 1px solid #60a5fa; }
 .log-rank.rank-b  { background: #f3f4f6; color: #374151; border: 1px solid #cbd5e1; }
-.log-rank.rank-c  { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.log-rank.rank-c  { background: #ffedd5; color: #c2410c; border: 1px solid #fb923c; }
+.log-rank.rank-d  { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
 
 .log-table {
   width: 100%;

@@ -43,7 +43,7 @@ create table if not exists public.leaderboard_scores (
   constraint chk_lb_sd         check (sd_ms >= 0 and sd_ms <= 500),
   constraint chk_lb_bpm        check (bpm >= 40 and bpm <= 180),
   constraint chk_lb_level      check (level >= 1 and level <= 6),
-  constraint chk_lb_rank       check (rank_grade in ('S+', 'S', 'A', 'B', 'C')),
+  constraint chk_lb_rank       check (rank_grade in ('S+', 'S', 'A', 'B', 'C', 'D')),
   constraint chk_lb_input_mode check (input_mode in ('KEY', 'AUDIO', 'MIDI', 'PAD', 'BOTH'))
 );
 
@@ -295,7 +295,7 @@ begin
 
   -- Strict whitelists & numeric bounds (reject tampered values instead of silently clamping)
   v_rank := upper(btrim(coalesce(p_rank_grade, '')));
-  if v_rank not in ('S+', 'S', 'A', 'B', 'C') then
+  if v_rank not in ('S+', 'S', 'A', 'B', 'C', 'D') then
     raise exception 'invalid_rank_grade';
   end if;
 

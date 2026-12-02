@@ -2,7 +2,7 @@
 import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
 import { initAchievements, syncAchievementsLanguage, renderAchievementsUi } from "./achievements.js?v=20261129zg";
 import { initDiagnostics, syncDiagnosticsLanguage, renderDiagnosticsUi } from "./diagnostics.js?v=20261129zk";
-import { initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar } from "./leaderboard.js?v=20261129zg";
+import { initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar } from "./leaderboard.js?v=20261202e";
 import {
   loadRankedState, getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,

@@ -367,7 +367,7 @@ function findFretPositions(midi) {
   for (const s of BASS_STRINGS) {
     const fret = midi - s.midi;
     if (fret >= 0 && fret <= 12) {
-      res.push({ str: s, fret, label: `${s.short}현 ${fret}프렛` });
+      res.push({ str: s, fret, label: `${s.short} / ${fret}F` });
     }
   }
   return res;
