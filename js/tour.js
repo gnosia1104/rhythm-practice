@@ -467,32 +467,15 @@ export function initHelpPopovers() {
 export function initTour(cbs) {
   Object.assign(tourCbs, cbs);
   initHelpPopovers();
-  const btnTour = document.getElementById("btnTour");
-  if (btnTour) {
-    btnTour.addEventListener("click", (e) => {
+  for (const [id, mode] of [
+    ["btnTour", "tour"],
+    ["btnGuide", "guide"],
+    ["btnTopGuide", "guide"],
+    ["btnFooterShortcutTour", "shortcuts"],
+  ]) {
+    document.getElementById(id)?.addEventListener("click", (e) => {
       e.currentTarget.blur();
-      openTour(0, "tour");
-    });
-  }
-  const btnGuide = document.getElementById("btnGuide");
-  if (btnGuide) {
-    btnGuide.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      openTour(0, "guide");
-    });
-  }
-  const btnTopGuide = document.getElementById("btnTopGuide");
-  if (btnTopGuide) {
-    btnTopGuide.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      openTour(0, "guide");
-    });
-  }
-  const btnFooterSc = document.getElementById("btnFooterShortcutTour");
-  if (btnFooterSc) {
-    btnFooterSc.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      openTour(0, "shortcuts");
+      openTour(0, mode);
     });
   }
 

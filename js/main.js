@@ -35,7 +35,7 @@ import {
 import {
   hasSeenTour, renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
-} from "./tour.js?v=20261202c";
+} from "./tour.js?v=20261202h";
 import {
   trackCleanPageView, trackPracticeStart, trackPracticeComplete, trackPracticeStop, trackRefVisit,
 } from "./analytics.js";
@@ -105,7 +105,7 @@ import {
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
-} from "./toolbar-menus.js?v=20261202b";
+} from "./toolbar-menus.js?v=20261202h";
 import { initKeyboard, syncKeyCheckLanguage } from "./keyboard.js?v=20261129zn";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, recordCurriculumRun, getCurriculumStatus,
@@ -1136,11 +1136,16 @@ function finalizeEndlessGameOver(stats) {
     sd = Math.sqrt(stats.errs.reduce((s, e) => s + (e - mean) ** 2, 0) / stats.errs.length);
   }
   const bars = stats.survivedBars;
-  const rk = bars >= 50 ? { grade: "S+", cls: "rank-sp" }
-    : (bars >= 30 ? { grade: "S", cls: "rank-s" }
-      : (bars >= 16 ? { grade: "A", cls: "rank-a" }
-        : (bars >= 8 ? { grade: "B", cls: "rank-b" }
-          : (bars >= 4 ? { grade: isSd ? "💀 OUT" : "C", cls: "rank-c" } : { grade: isSd ? "💀 OUT" : "D", cls: "rank-d" }))));
+  const ENDLESS_RANKS = [
+    [50, "S+", "rank-sp"],
+    [30, "S", "rank-s"],
+    [16, "A", "rank-a"],
+    [8, "B", "rank-b"],
+    [4, isSd ? "💀 OUT" : "C", "rank-c"],
+    [0, isSd ? "💀 OUT" : "D", "rank-d"],
+  ];
+  const [, rkGrade, rkCls] = ENDLESS_RANKS.find(([minB]) => bars >= minB);
+  const rk = { grade: rkGrade, cls: rkCls };
 
   app.history.unshift({
     take: app.takeId++,
@@ -1332,57 +1337,49 @@ function updateMeta() {
   }
   const btnTriplets = document.getElementById("btnTriplets");
   btnTriplets.disabled = !allowTri;
-  btnTriplets.textContent = effTri === 2 ? t("triplets2b") : (effTri === 1 ? t("triplets8") : t("tripletsOff"));
+  btnTriplets.textContent = t(["tripletsOff", "triplets8", "triplets2b"][effTri] || "tripletsOff");
   btnTriplets.classList.toggle("active", effTri > 0);
 
-  const btnStaccato = document.getElementById("btnStaccato");
-  btnStaccato.textContent = app.staccatoOn ? t("staccatoOn") : t("staccatoOff");
-  btnStaccato.classList.toggle("active", app.staccatoOn);
-
-  const btnGhost = document.getElementById("btnGhost");
-  btnGhost.textContent = app.ghostOn ? t("ghostOn") : t("ghostOff");
-  btnGhost.classList.toggle("active", app.ghostOn);
+  for (const [id, active, onKey, offKey] of [
+    ["btnStaccato", app.staccatoOn, "staccatoOn", "staccatoOff"],
+    ["btnGhost", app.ghostOn, "ghostOn", "ghostOff"],
+    ["btnSound", app.soundOn, "metroOn", "metroOff"],
+    ["btnBeatNums", app.showBeatNums, "beatsOn", "beatsOff"],
+    ["btnCursor", app.showCursor, "cursorOn", "cursorOff"],
+    ["btnBlindGrade", app.blindGrade, "gradeEnd", "gradeLive"],
+  ]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.textContent = t(active ? onKey : offKey);
+    el.classList.toggle("active", Boolean(active));
+  }
   document.getElementById("padGhost").classList.toggle("hidden", !app.ghostOn);
   document.getElementById("dockPads").classList.toggle("with-ghost", app.ghostOn);
-  const btnSound = document.getElementById("btnSound");
-  btnSound.textContent = app.soundOn ? t("metroOn") : t("metroOff");
-  btnSound.classList.toggle("active", app.soundOn);
-
-  const btnBeatNums = document.getElementById("btnBeatNums");
-  btnBeatNums.textContent = app.showBeatNums ? t("beatsOn") : t("beatsOff");
-  btnBeatNums.classList.toggle("active", app.showBeatNums);
-
-  const btnCursor = document.getElementById("btnCursor");
-  btnCursor.textContent = app.showCursor ? t("cursorOn") : t("cursorOff");
-  btnCursor.classList.toggle("active", app.showCursor);
   const statusSubEl = document.getElementById("statusSub");
   if (statusSubEl) statusSubEl.textContent = t("statusSub", app.showCursor);
 
-  const btnBlind = document.getElementById("btnBlindGrade");
-  btnBlind.textContent = app.blindGrade ? t("gradeEnd") : t("gradeLive");
-  btnBlind.classList.toggle("active", app.blindGrade);
   const btnSd = document.getElementById("btnSuddenDeath");
   if (btnSd) {
     const sdOn = Boolean(app.suddenDeath);
-    const sdTxt = document.getElementById("btnSuddenDeathText");
-    if (sdTxt) sdTxt.textContent = sdOn ? t("sdOn") : t("sdOff");
-    else btnSd.textContent = sdOn ? t("sdOn") : t("sdOff");
+    const sdTarget = document.getElementById("btnSuddenDeathText") || btnSd;
+    sdTarget.textContent = t(sdOn ? "sdOn" : "sdOff");
     btnSd.classList.toggle("active", sdOn);
   }
   if (typeof syncAllDropdownBadges === "function") syncAllDropdownBadges();
   renderSdLivesHud(false);
   if (app.endlessMode) renderEndlessHud();
 
-  const setInRadio = (id, on) => {
+  for (const [id, on] of [
+    ["btnInKey", app.keyOn],
+    ["btnInAudio", app.audioOn],
+    ["btnInMidi", app.midiOn],
+    ["btnTouchPad", app.showTouchDock],
+  ]) {
     const el = document.getElementById(id);
-    if (!el) return;
+    if (!el) continue;
     el.classList.toggle("active", Boolean(on));
     el.setAttribute("aria-checked", on ? "true" : "false");
-  };
-  setInRadio("btnInKey", app.keyOn);
-  setInRadio("btnInAudio", app.audioOn);
-  setInRadio("btnInMidi", app.midiOn);
-  setInRadio("btnTouchPad", app.showTouchDock);
+  }
   document.getElementById("audioBar").classList.toggle("hidden", !app.audioOn);
 
   syncJuiceUi();
