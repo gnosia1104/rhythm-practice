@@ -291,6 +291,30 @@ export const ACHIEVEMENTS = [
     desc: { ko: "모든 '?' 도움말(4종)과 가이드를 빠짐없이 열람", en: "Open every '?' help popover (4) and the Guide", ja: "すべての「?」ヘルプ(4種)とガイドを完全閲覧", es: "Abre las 4 ayudas '?' y la Guía completa" },
     title: { ko: "RTFM 마스터", en: "RTFM Master", ja: "マニュアル博士", es: "Maestro del manual" },
   },
+  {
+    id: "room_silent_wolf", cat: "hidden", hidden: true, icon: "🤐",
+    name: { ko: "말없이 실력으로", en: "Actions Speak Louder", ja: "背中で語る", es: "Sin palabras" },
+    desc: { ko: "2인 이상 방 대결에서 채팅 한 마디 없이 라운드 완주", en: "Finish a 2+ player room round without sending a single chat", ja: "2名以上の対戦ルームで一言もチャットせずラウンド完走", es: "Completa una ronda en sala (2+) sin escribir en el chat" },
+    title: { ko: "과묵한 고수", en: "Silent Wolf", ja: "無口な職人", es: "Lobo silencioso" },
+  },
+  {
+    id: "room_chatterbox", cat: "hidden", hidden: true, icon: "🗣️",
+    name: { ko: "수다쟁이", en: "Chatterbox", ja: "おしゃべり番長", es: "Charlatán" },
+    desc: { ko: "대결방에서 채팅·리액션 10회 이상 전송", en: "Send 10+ chat messages or reactions in a room", ja: "対戦ルームでチャット・リアクションを10回以上送信", es: "Envía 10+ mensajes o reacciones en una sala" },
+    title: { ko: "분위기 메이커", en: "Life of the Party", ja: "ムードメーカー", es: "Alma de la fiesta" },
+  },
+  {
+    id: "room_procrastinator", cat: "hidden", hidden: true, icon: "⏳",
+    name: { ko: "방장님 시작 좀요", en: "Ready... Eventually", ja: "ホストさん早く！", es: "¿Empezamos o qué?" },
+    desc: { ko: "방장 상태로 로비에서 3분 동안 시작 안 누르고 대기", en: "Stay in the lobby as room host for 3 minutes without starting", ja: "ホストのままロビーで3分間スタートせずに待機", es: "Espera 3 minutos en el lobby como anfitrión sin iniciar" },
+    title: { ko: "잠수 방장", en: "AFK Host", ja: "放置ホスト", es: "Host distraído" },
+  },
+  {
+    id: "room_soap_mouth", cat: "hidden", hidden: true, icon: "🧼",
+    name: { ko: "비누로 입 닦기", en: "Watch Your Language!", ja: "お口を洗って出直し", es: "¡Esa boca!" },
+    desc: { ko: "대결방 채팅에서 욕설 필터(****)에 적발됨", en: "Trigger the profanity filter (****) in room chat", ja: "対戦ルームのチャットでNGワードフィルター(****)に引っかかる", es: "Activa el filtro de lenguaje (****) en el chat de sala" },
+    title: { ko: "검열 대상자", en: "Censored", ja: "自主規制対象", es: "Censurado" },
+  },
 ];
 
 const ACH_MAP = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
@@ -543,12 +567,24 @@ export function recordHelpExplored(key) {
   }
 }
 
-export function evaluateRoomFinishAchievements({ playerCount = 0, won = false }) {
+export function evaluateRoomFinishAchievements({ playerCount = 0, won = false, myChatCount = null }) {
   if ((playerCount || 0) < 2) return;
   const toUnlock = ["room_play"];
   if (won) toUnlock.push("room_win");
   else toUnlock.push("room_loss");
+  if (myChatCount === 0) toUnlock.push("room_silent_wolf");
   unlockIds(toUnlock);
+}
+
+const ROOM_EVENT_ACH_MAP = {
+  chatterbox: "room_chatterbox",
+  host_idle: "room_procrastinator",
+  soap_mouth: "room_soap_mouth",
+};
+
+export function evaluateRoomEventAchievement(eventType) {
+  const id = ROOM_EVENT_ACH_MAP[eventType];
+  if (id) unlockIds([id]);
 }
 
 export function evaluateRoomWinAchievement(playerCount) {

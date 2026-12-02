@@ -32,6 +32,7 @@ let cbs = {
   playCountdownBeep: () => {},
   onRoomWin: () => {},
   onRoomFinish: () => {},
+  onRoomEvent: () => {},
   onRoomStateChange: () => {},
   stopRun: () => {},
   newPhrase: () => {},
@@ -64,6 +65,8 @@ export const roomState = {
   countdownTickTimers: [],
   countdownSec: 0,
   chatLog: [], // { sys, id, name, text }
+  myChatCount: 0,
+  hostIdleTimerId: null,
   chatMuted: false,
   blockedIds: new Set(),
   lastChatBySender: new Map(),
@@ -266,11 +269,18 @@ function clearRoundTimers() {
 }
 
 const CHAT_URL_SCAM_RE = /(?:https?:\/\/\S+|www\.\S+|(?:bit\.ly|tinyurl\.com|t\.me|discord\.gg|open\.kakao\.com|line\.me|youtu\.be)\/\S+|\b[a-z0-9-]{2,}\.(?:com|net|org|kr|jp|io|gg|xyz|co|me|tv|app|top|click|ru|cn)(?:\/\S*)?)/gi;
+const CHAT_PROFANITY_RE = /(?:\b(?:fuck(?:ing|er|ed|s)?|shit(?:ty|s)?|bitch(?:es)?|asshole|bastard|dickhead|motherfucker|cunt|stfu|wtf|puta|mierda|pendejo|cabron|joder|coño)\b|씨발|시발|시팔|씨팔|개새끼|새끼|병신|ㅂㅅ|ㅅㅂ|ㅆㅂ|지랄|ㅈㄹ|좆|존나|닥쳐|꺼져|미친놈|미친년|느금마|애미|くそ|クソ|死ね|しね|ボケ|アホ|ふざけんな|ざけんな|うざい|きもい)/gi;
 
-function sanitizeChatText(raw, isSys = false) {
+export function hasChatProfanity(raw) {
+  CHAT_PROFANITY_RE.lastIndex = 0;
+  return CHAT_PROFANITY_RE.test(String(raw || ""));
+}
+
+export function sanitizeChatText(raw, isSys = false) {
   let s = String(raw || "").trim().slice(0, 120);
   if (!s || isSys) return s;
   s = s.replace(CHAT_URL_SCAM_RE, "[link blocked]");
+  s = s.replace(CHAT_PROFANITY_RE, "****");
   return s;
 }
 
@@ -315,13 +325,41 @@ function sendChatMessage(rawText) {
   const prev = roomState.lastChatBySender.get(roomState.clientId) || 0;
   if (now - prev < 500) return;
   roomState.lastChatBySender.set(roomState.clientId, now);
-  appendChatMessage({ sys: false, id: roomState.clientId, name: roomState.name, text: clean });
+  const hitProfanity = hasChatProfanity(clean);
+  const masked = sanitizeChatText(clean, false);
+  roomState.myChatCount += 1;
+  appendChatMessage({ sys: false, id: roomState.clientId, name: roomState.name, text: masked });
   sendMsg({
     type: "chat",
     id: roomState.clientId,
     name: roomState.name,
-    text: clean,
+    text: masked,
   });
+  if (hitProfanity) cbs.onRoomEvent("soap_mouth");
+  if (roomState.myChatCount >= 10) cbs.onRoomEvent("chatterbox");
+}
+
+function clearHostIdleTimer() {
+  if (roomState.hostIdleTimerId) {
+    window.clearTimeout(roomState.hostIdleTimerId);
+    roomState.hostIdleTimerId = null;
+  }
+}
+
+function syncHostIdleTimer() {
+  const shouldArm = Boolean(roomState.joined && roomState.isHost && roomState.phase === "LOBBY");
+  if (!shouldArm) {
+    clearHostIdleTimer();
+    return;
+  }
+  if (!roomState.hostIdleTimerId) {
+    roomState.hostIdleTimerId = window.setTimeout(() => {
+      roomState.hostIdleTimerId = null;
+      if (roomState.joined && roomState.isHost && roomState.phase === "LOBBY") {
+        cbs.onRoomEvent("host_idle");
+      }
+    }, 180000);
+  }
 }
 
 function syncChatMuteUi() {
@@ -1070,7 +1108,7 @@ function emitRoomPodiumAchievements() {
   roomState.lastAchRoundId = roomState.roundId;
   const won = winner.id === roomState.clientId;
   if (won) cbs.onRoomWin(all.length);
-  cbs.onRoomFinish({ playerCount: all.length, won });
+  cbs.onRoomFinish({ playerCount: all.length, won, myChatCount: roomState.myChatCount });
 }
 
 function checkRoundCompletion() {
@@ -1405,6 +1443,8 @@ async function connectRoom({ code, name, createAsHost = false, restoreHost = nul
   roomState.name = cleanNick;
   roomState.bots = [];
   roomState.chatLog = [];
+  roomState.myChatCount = 0;
+  clearHostIdleTimer();
   roomState.players.clear();
   roomState.phase = "LOBBY";
 
@@ -1488,6 +1528,8 @@ async function connectRoom({ code, name, createAsHost = false, restoreHost = nul
 export async function leaveRoom(clearUrl = true) {
   const wasActiveRound = roomState.joined && (roomState.phase === "COUNTDOWN" || roomState.phase === "PLAYING");
   clearRoundTimers();
+  clearHostIdleTimer();
+  roomState.myChatCount = 0;
   if (roomState.hostCheckTimerId) {
     window.clearTimeout(roomState.hostCheckTimerId);
     roomState.hostCheckTimerId = null;
@@ -1601,6 +1643,7 @@ function sortedPlayers() {
 }
 
 export function renderRoomUi() {
+  syncHostIdleTimer();
   const bar = document.getElementById("roomBar");
   const btnRoom = document.getElementById("btnRoom");
   if (!bar) return;

@@ -40,7 +40,7 @@ import {
 import {
   initRoom, syncRoomLanguage, isRoomActive, isRoomGuest, isRoomSuddenDeath, isRoomPlaying, isRoomCountingDown, getRoomCountdownText,
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped, notifyRoomChartChanged, notifyRoomEndlessProgress,
-} from "./room.js?v=20261202ab";
+} from "./room.js?v=20261202ac";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
@@ -48,9 +48,9 @@ import {
 } from "./endless.js?v=20261202w";
 import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
-  evaluateRoomFinishAchievements, evaluateRankedGhostAchievements, evaluateSuddenDeathOutAchievements,
+  evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements, evaluateSuddenDeathOutAchievements,
   recordSettingTweak, recordHelpExplored,
-} from "./achievements.js?v=20261202ab";
+} from "./achievements.js?v=20261202ac";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
 } from "./cloud-sync.js?v=20261202ab";
@@ -1478,6 +1478,7 @@ initRoom({
     }
   },
   onRoomFinish: (info) => evaluateRoomFinishAchievements(info),
+  onRoomEvent: (ev) => evaluateRoomEventAchievement(ev),
   onRoomStateChange: () => {
     syncTransportButtons();
     renderSdLivesHud(false);
