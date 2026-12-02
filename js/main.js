@@ -19,7 +19,7 @@ import {
 } from "./audio-out.js";
 import {
   registerAudioInCallbacks, populateAudioDevices, populateChannelSelect, startAudioInput, stopAudioInput,
-} from "./audio-in.js?v=20261202t";
+} from "./audio-in.js?v=20261202v";
 import { JAZZ_KEYS } from "./pitch-gen.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
@@ -88,7 +88,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261202u";
+} from "./pitch-ui.js?v=20261202v";
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
@@ -102,7 +102,7 @@ import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
 } from "./home-ui.js?v=20261202o";
 import {
-  initPlayGrading, handleMidiNoteOff, updateMidiSustainAndRests,
+  initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
 import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js";
@@ -1307,6 +1307,7 @@ registerAudioInCallbacks({ handleHit, handlePitchFreeStep, recordCalibrationTap,
 registerMidiCallbacks({
   onNoteOn: handleMidiNoteOn,
   onNoteOff: handleMidiNoteOff,
+  onAllNotesOff: handleMidiAllNotesOff,
   onStatusChange: (devices) => {
     const btn = document.getElementById("btnInMidi");
     if (btn) {
@@ -1367,7 +1368,7 @@ const bootParams = new URLSearchParams(location.search || "");
 const enableAudioDebug = bootParams.get("debugAudio") === "1"
   || ["localhost", "127.0.0.1", ""].includes(location.hostname);
 if (enableAudioDebug) {
-  import("./audio-debug.js?v=20261202t").then((mod) => {
+  import("./audio-debug.js?v=20261202v").then((mod) => {
     debugRunFinalizedHook = mod.onDebugRunFinalized;
     mod.initAudioDebug({
       prepareAudioModeForDebug: () => {

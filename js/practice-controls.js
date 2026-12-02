@@ -2,7 +2,7 @@
 import { t } from "./i18n.js";
 import { app, audioIn, edState, tripletsAllowed, deriveInputMode } from "./state.js";
 import { getAudioCtx, ensureAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone } from "./audio-out.js";
-import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261202t";
+import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261202v";
 import { midiIn, startMidiInput } from "./midi-in.js";
 import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261202g";
 import { isRoomCountingDown } from "./room.js?v=20261202g";
@@ -10,7 +10,7 @@ import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=2026
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261128as";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap } from "./calibration.js";
-import { syncPitchUi } from "./pitch-ui.js?v=20261202u";
+import { syncPitchUi } from "./pitch-ui.js?v=20261202v";
 import { renderLog, showResultCard } from "./results-ui.js?v=20261202e";
 import { renderHomeUi } from "./home-ui.js?v=20261202o";
 import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";

@@ -2,15 +2,15 @@
 import { app, audioIn, getTimeSig, hitWindowSec } from "./state.js";
 import { getTimingThresholds, computeDetailedScore } from "./scoring.js";
 import { getAudioCtx } from "./audio-out.js";
-import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261202t";
+import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261202v";
 import { getRelativeDegreeName } from "./pitch-gen.js";
-import { comparePitchClass } from "./pitch-detect.js?v=20261129zp";
+import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { midiIn } from "./midi-in.js";
 import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261202g";
 import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261128aq";
 import { checkSuddenDeathProgress } from "./sudden-death.js?v=20261128as";
 import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261202u";
-import { getActivePitchKeyId, releaseMidiPolyNote } from "./pitch-ui.js?v=20261202u";
+import { getActivePitchKeyId, releaseMidiPolyNote, clearAllPitchPianoVoices } from "./pitch-ui.js?v=20261202v";
 
 let cbs = {
   setHitBadge: () => {},
@@ -75,6 +75,15 @@ export function handleMidiNoteOff(midiNote) {
   const ctx = getAudioCtx();
   if (!ctx || (app.state !== "COUNTIN" && app.state !== "PLAY")) return;
   if (app.activeMidiSustain && app.activeMidiSustain.note === midiNote) {
+    closeMidiSustain(ctx.currentTime - app.startAudioT, false);
+  }
+}
+
+export function handleMidiAllNotesOff() {
+  clearAllPitchPianoVoices();
+  const ctx = getAudioCtx();
+  if (!ctx || (app.state !== "COUNTIN" && app.state !== "PLAY")) return;
+  if (app.activeMidiSustain) {
     closeMidiSustain(ctx.currentTime - app.startAudioT, false);
   }
 }

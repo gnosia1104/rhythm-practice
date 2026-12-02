@@ -136,7 +136,8 @@ export function detectBassPitch(rawBuf, sampleRate) {
   // Sub-harmonic Octave Rescue: ONLY drop an octave when the 2*tau dip is genuinely cleaner
   // than bestTau (proving bestTau was a strong 2nd harmonic, NOT a clean fundamental whose 2*T alias also dips!)
   const estFreq = fs / bestTau;
-  if (bestTau * 2 <= tauMax && estFreq > 60 && estFreq < 260 && yinDiff[bestTau] > 0.03) {
+  const isWideWindow = n >= fs * 0.115;
+  if (bestTau * 2 <= tauMax && estFreq > 56 && estFreq < 260 && yinDiff[bestTau] > 0.03) {
     const subCenter = bestTau * 2;
     let subTau = subCenter;
     let subMin = yinDiff[subCenter];
@@ -146,7 +147,9 @@ export function detectBassPitch(rawBuf, sampleRate) {
         subTau = t;
       }
     }
-    if (subMin < 0.22 && subMin < yinDiff[bestTau] * 0.82) {
+    const maxSubDip = isWideWindow ? 0.24 : 0.22;
+    const dipRatio = isWideWindow ? 0.85 : 0.82;
+    if (subMin < maxSubDip && subMin < yinDiff[bestTau] * dipRatio) {
       bestTau = subTau;
     }
   }
@@ -184,6 +187,48 @@ export function detectBassPitch(rawBuf, sampleRate) {
     fullName: `${FLAT_PC_NAMES[pc]}${oct}`,
     clarity,
   };
+}
+
+/**
+ * Multi-Resolution Ring-Buffer Pitch Detector (5-String Low B0 30.87Hz + Fast E1->F1 Transitions).
+ * - Strictly slices ONLY post-onset samples via TypedArray.subarray() (ZERO zero-padding — preserves YIN CMNDF).
+ * - Pass 1: Fast latest 85ms window (prevents previous-note bleed on rapid 8th/16th passages).
+ * - Pass 2: Same-frame immediate fallback to up to 170ms window when Pass 1 fails or low-bass (<46Hz) clarity is shaky
+ *           and at least 120ms of post-onset samples are available (0ms extra wait!).
+ * - Respects per-note window mode locking ("fast" | "wide") across retries.
+ */
+export function detectBassPitchMultiRes(ringBuf, sampleRate, postOnsetSamples = null, lockedMode = null) {
+  if (!ringBuf || ringBuf.length < 1024 || !sampleRate) return null;
+  const bufLen = ringBuf.length;
+  const avail = Number.isFinite(postOnsetSamples)
+    ? Math.min(bufLen, Math.max(1024, Math.floor(postOnsetSamples)))
+    : bufLen;
+
+  const minWideSamples = Math.floor(sampleRate * 0.120);
+  const canUseWide = avail >= minWideSamples;
+
+  if (lockedMode === "wide" && canUseWide) {
+    const wideSlice = ringBuf.subarray(bufLen - avail);
+    const detWide = detectBassPitch(wideSlice, sampleRate);
+    return detWide ? { ...detWide, windowMode: "wide" } : null;
+  }
+
+  const fastLen = Math.min(avail, Math.max(1024, Math.floor(sampleRate * 0.085)));
+  const fastSlice = ringBuf.subarray(bufLen - fastLen);
+  const detFast = detectBassPitch(fastSlice, sampleRate);
+
+  const fastConfident = Boolean(detFast && (detFast.freq >= 46 || detFast.clarity >= 0.86));
+  if (fastConfident || !canUseWide) {
+    return detFast ? { ...detFast, windowMode: "fast" } : null;
+  }
+
+  // Same-frame immediate fallback to post-onset wide window (up to 170ms -> 5+ full cycles of Low B0 30.87Hz)
+  const wideSlice = ringBuf.subarray(bufLen - avail);
+  const detWide = detectBassPitch(wideSlice, sampleRate);
+  if (detWide && (!detFast || detWide.clarity >= detFast.clarity - 0.04 || detWide.freq < 46)) {
+    return { ...detWide, windowMode: "wide" };
+  }
+  return detFast ? { ...detFast, windowMode: "fast" } : null;
 }
 
 /**

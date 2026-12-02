@@ -6,7 +6,7 @@ import {
   JAZZ_KEYS, DEGREE_NAMES, getRelativeDegreeName, getPcNameForKey, isSharpKey, midiToFreq,
   assignPitchesToPhrase, applyCustomPitchesToPhrase, clearPitchesFromPhrase,
 } from "./pitch-gen.js";
-import { comparePitchClass } from "./pitch-detect.js?v=20261129zp";
+import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { computePitchFreeScore } from "./scoring.js";
 import { getAudioCtx, ensureAudioCtx, startPolyNote, stopPolyNote, stopAllPolyNotes } from "./audio-out.js";
 

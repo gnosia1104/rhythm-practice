@@ -2,7 +2,7 @@
 import { app, audioIn, getTimeSig } from "./state.js";
 import { GRADING_ENGINE_VERSION } from "./scoring.js";
 import { ensureAudioCtx, ensureAudioCtxReady } from "./audio-out.js";
-import { startDebugAudioBuffer, stopDebugAudioBuffer } from "./audio-in.js?v=20261202t";
+import { startDebugAudioBuffer, stopDebugAudioBuffer } from "./audio-in.js?v=20261202v";
 
 const BASELINE_STORAGE_KEY = "rhythm_debug_ab_baseline_v1";
 

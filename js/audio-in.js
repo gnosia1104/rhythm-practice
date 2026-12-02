@@ -2,7 +2,7 @@
 import { app, audioIn, IS_MOBILE } from "./state.js";
 import { t } from "./i18n.js";
 import { getAudioCtx, ensureAudioCtx, resetAudioCtxIfIdle, setAudioSessionType } from "./audio-out.js";
-import { detectBassPitch, comparePitchClass } from "./pitch-detect.js?v=20261129zp";
+import { detectBassPitchMultiRes, comparePitchClass } from "./pitch-detect.js?v=20261202v";
 
 let lastLivePitchMs = 0;
 let lastLivePitchValidMs = 0;
@@ -136,7 +136,8 @@ function attachSourceToAudioIn(ctx, source, chCount, { stream = null, isDebug = 
   const filters = [];
   const analysers = [];
   const pitchAnalysers = [];
-  const panFftSize = (ctx.sampleRate && ctx.sampleRate > 55000) ? 8192 : 4096;
+  // 170ms multi-res pitch ring buffer (8192@48kHz / 16384@96kHz) -> 5+ full cycles of 5-string Low B0 (30.87Hz)
+  const panFftSize = (ctx.sampleRate && ctx.sampleRate > 55000) ? 16384 : 8192;
   for (let c = 0; c < safeCh; c++) {
     const hp = ctx.createBiquadFilter();
     hp.type = "highpass";
@@ -553,9 +554,11 @@ export function pollAudioInput() {
           audioIn.pendingPitchChecks.push({
             tgt: null,
             ch: bestCh,
+            onsetAudioT: now,
             checkAt: now + 0.085,
             isReadyPreview: true,
             fromSustain: freeFromSustain,
+            windowMode: null,
             retriesLeft: 1,
           });
         } else {
@@ -577,7 +580,9 @@ export function pollAudioInput() {
       lastLivePitchMs = perfNow;
       if (level >= Math.max(0.03, thr * 0.40)) {
         audioIn.pitchAnalysers[bestCh].getFloatTimeDomainData(audioIn.pitchBuf);
-        const liveDet = detectBassPitch(audioIn.pitchBuf, ctx.sampleRate);
+        const sinceOnset = audioIn.lastOnset > 0 ? Math.max(0.06, now - audioIn.lastOnset) : 0.17;
+        const postSamples = Math.floor(sinceOnset * ctx.sampleRate);
+        const liveDet = detectBassPitchMultiRes(audioIn.pitchBuf, ctx.sampleRate, postSamples, null);
         updateLivePitchReadout(liveDet);
       } else {
         updateLivePitchReadout(null);
@@ -603,14 +608,16 @@ export function schedulePitchCheck(tgt, onsetAudioT) {
   if (!app.pitchMode || !tgt || !tgt.pitch || tgt.art === "ghost") return;
   if (!audioIn.active || !audioIn.pitchAnalysers.length) return;
   const ch = Math.min(audioIn.pitchAnalysers.length - 1, Math.max(0, audioIn.hotChannel || 0));
-  // Check ~80ms after onset so low bass notes (E1/A1/Bb1) pass pick transient & fill the steady window
+  // Check ~82ms after onset with fast 85ms post-onset slice; retry at +45ms unlocks full 170ms wide B0 fallback
   const delaySec = Math.min(0.082, Math.max(0.048, (tgt.durSec || 0.25) * 0.55));
   audioIn.pendingPitchChecks.push({
     tgt,
     ch,
+    onsetAudioT,
     checkAt: onsetAudioT + delaySec,
     isReadyPreview: false,
-    retriesLeft: (tgt.durSec || 0.25) >= 0.16 ? 1 : 0,
+    windowMode: null,
+    retriesLeft: (tgt.durSec || 0.25) >= 0.14 ? 1 : 0,
   });
 }
 
@@ -624,12 +631,21 @@ function processPendingPitchChecks(ctx, now) {
     const pan = audioIn.pitchAnalysers[item.ch];
     if (!pan) continue;
     pan.getFloatTimeDomainData(audioIn.pitchBuf);
-    const det = detectBassPitch(audioIn.pitchBuf, ctx.sampleRate);
+    // Slice strictly post-onset samples (skipping initial 8ms pick transient when possible; NEVER zero-pad!)
+    const sinceOnset = Number.isFinite(item.onsetAudioT) ? Math.max(0.045, now - item.onsetAudioT) : 0.17;
+    const postAttackSec = sinceOnset > 0.058 ? (sinceOnset - 0.008) : sinceOnset;
+    const postOnsetSamples = Math.floor(postAttackSec * ctx.sampleRate);
+    const det = detectBassPitchMultiRes(audioIn.pitchBuf, ctx.sampleRate, postOnsetSamples, item.windowMode);
 
-    if (!det && (item.retriesLeft || 0) > 0) {
+    // Retry once if detection failed OR very low bass (<46Hz, e.g. 5-string B0..F1) hasn't yet accumulated 120ms for wide fallback
+    const needsWideRetry = Boolean(
+      det && det.freq < 46 && det.clarity < 0.86 && det.windowMode === "fast" && postAttackSec < 0.125
+    );
+    if ((!det || needsWideRetry) && (item.retriesLeft || 0) > 0) {
       remaining.push({
         ...item,
-        checkAt: now + (item.isReadyPreview ? 0.065 : 0.045),
+        checkAt: now + (item.isReadyPreview ? 0.060 : 0.048),
+        windowMode: "wide",
         retriesLeft: item.retriesLeft - 1,
       });
       continue;
