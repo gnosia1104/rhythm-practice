@@ -89,7 +89,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261202v";
+} from "./pitch-ui.js?v=20261202z";
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,

@@ -463,46 +463,28 @@
             <option value="RND_FLAT">🎲 랜덤 플랫 (0♭~7♭)</option>
             <option value="RND_SHARP">🎲 랜덤 샵 (1♯~7♯)</option>
           </optgroup>
-          <optgroup label="Major · Flat (0♭–7♭)">
-            <option value="C">C Maj (0)</option>
-            <option value="F">F Maj (1♭)</option>
-            <option value="Bb" selected>B♭ Maj (2♭)</option>
-            <option value="Eb">E♭ Maj (3♭)</option>
-            <option value="Ab">A♭ Maj (4♭)</option>
-            <option value="Db">D♭ Maj (5♭)</option>
-            <option value="Gb">G♭ Maj (6♭)</option>
-            <option value="Cb">C♭ Maj (7♭)</option>
+          <optgroup label="Flat (0♭–7♭)">
+            <option value="C">0 · C / Am</option>
+            <option value="F">1♭ · F / Dm</option>
+            <option value="Bb" selected>2♭ · B♭ / Gm</option>
+            <option value="Eb">3♭ · E♭ / Cm</option>
+            <option value="Ab">4♭ · A♭ / Fm</option>
+            <option value="Db">5♭ · D♭ / B♭m</option>
+            <option value="Gb">6♭ · G♭ / E♭m</option>
+            <option value="Cb">7♭ · C♭ / A♭m</option>
           </optgroup>
-          <optgroup label="Major · Sharp (1♯–7♯)">
-            <option value="G">G Maj (1♯)</option>
-            <option value="D">D Maj (2♯)</option>
-            <option value="A">A Maj (3♯)</option>
-            <option value="E">E Maj (4♯)</option>
-            <option value="B">B Maj (5♯)</option>
-            <option value="Fs">F♯ Maj (6♯)</option>
-            <option value="Cs">C♯ Maj (7♯)</option>
-          </optgroup>
-          <optgroup label="Minor · Flat (1♭–7♭)">
-            <option value="Dm">D min (1♭)</option>
-            <option value="Gm">G min (2♭)</option>
-            <option value="Cm">C min (3♭)</option>
-            <option value="Fm">F min (4♭)</option>
-            <option value="Bbm">B♭ min (5♭)</option>
-            <option value="Ebm">E♭ min (6♭)</option>
-            <option value="Abm">A♭ min (7♭)</option>
-          </optgroup>
-          <optgroup label="Minor · Sharp (0–7♯)">
-            <option value="Am">A min (0)</option>
-            <option value="Em">E min (1♯)</option>
-            <option value="Bm">B min (2♯)</option>
-            <option value="Fsm">F♯ min (3♯)</option>
-            <option value="Csm">C♯ min (4♯)</option>
-            <option value="Gsm">G♯ min (5♯)</option>
-            <option value="Dsm">D♯ min (6♯)</option>
-            <option value="Asm">A♯ min (7♯)</option>
+          <optgroup label="Sharp (1♯–7♯)">
+            <option value="G">1♯ · G / Em</option>
+            <option value="D">2♯ · D / Bm</option>
+            <option value="A">3♯ · A / F♯m</option>
+            <option value="E">4♯ · E / C♯m</option>
+            <option value="B">5♯ · B / G♯m</option>
+            <option value="Fs">6♯ · F♯ / D♯m</option>
+            <option value="Cs">7♯ · C♯ / A♯m</option>
           </optgroup>
         </select>
       </label>
+      <button id="btnPitchQuality" type="button" title="같은 조표의 나란한조 전환 (Major ↔ Minor 화성·으뜸음)">Major</button>
       <label class="group">
         <span id="lblPitchProg" class="sr-only">코드 진행</span>
         <select id="pitchProgSelect" title="재즈 화성 진행 스타일 선택">
@@ -1157,7 +1139,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261202y"></script>
+<script type="module" src="js/main.js?v=20261202z"></script>
 </body>
 </html>
 

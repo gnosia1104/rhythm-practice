@@ -54,6 +54,28 @@ const DOCK_BLACK_KEYS = [
   { code: "DockBb", midi: 46, note: "B♭", leftPct: 70.7 },
 ];
 
+// Relative Major <-> Minor pairs for each of the 15 key signatures (0..7b / 1#..7#)
+const RELATIVE_KEY_PAIRS = [
+  ["C", "Am"], ["F", "Dm"], ["Bb", "Gm"], ["Eb", "Cm"], ["Ab", "Fm"], ["Db", "Bbm"], ["Gb", "Ebm"], ["Cb", "Abm"],
+  ["G", "Em"], ["D", "Bm"], ["A", "Fsm"], ["E", "Csm"], ["B", "Gsm"], ["Fs", "Dsm"], ["Cs", "Asm"],
+];
+const MAJ_TO_MIN = new Map(RELATIVE_KEY_PAIRS);
+const MIN_TO_MAJ = new Map(RELATIVE_KEY_PAIRS.map(([maj, min]) => [min, maj]));
+
+function isMinorPitchKey(keyId) {
+  return MIN_TO_MAJ.has(keyId);
+}
+
+function toKeySigSlot(keyId) {
+  if (!keyId || String(keyId).startsWith("RND")) return keyId || "Bb";
+  return MIN_TO_MAJ.get(keyId) || keyId;
+}
+
+function applyQualityToSlot(slot, wantMinor) {
+  if (!slot || String(slot).startsWith("RND")) return slot || "Bb";
+  return wantMinor ? (MAJ_TO_MIN.get(slot) || slot) : (MIN_TO_MAJ.get(slot) || slot);
+}
+
 let cbs = {
   resetTargets: () => {},
   stopRun: () => {},
@@ -441,7 +463,18 @@ export function syncPitchUi() {
   relBtn.textContent = app.pitchRelative ? t("pitchRel") : t("pitchAbs");
   relBtn.classList.toggle("active", app.pitchRelative);
   document.getElementById("pitchClefSelect").value = app.pitchClef;
-  document.getElementById("pitchKeySelect").value = app.pitchKey;
+  const isRndKey = String(app.pitchKey || "").startsWith("RND");
+  const isMinKey = isMinorPitchKey(app.pitchKey);
+  document.getElementById("pitchKeySelect").value = toKeySigSlot(app.pitchKey);
+  const qualBtn = document.getElementById("btnPitchQuality");
+  if (qualBtn) {
+    qualBtn.disabled = isRndKey;
+    qualBtn.classList.toggle("active", !isRndKey && isMinKey);
+    qualBtn.textContent = isRndKey
+      ? (t("pitchQualityRnd") || "Maj/min")
+      : (isMinKey ? (t("pitchQualityMin") || "Minor") : (t("pitchQualityMaj") || "Major"));
+    qualBtn.title = t("pitchQualityTitle") || "Major ↔ Minor";
+  }
   document.getElementById("pitchProgSelect").value = app.pitchProg;
   const hintBtn = document.getElementById("btnPitchHints");
   hintBtn.textContent = app.pitchShowHints ? t("pitchHintsOn") : t("pitchHintsOff");
@@ -533,8 +566,21 @@ export function initPitchUi(callbacks = {}) {
     syncPitchUi();
   });
   document.getElementById("pitchKeySelect").addEventListener("change", (e) => {
-    app.pitchKey = e.target.value;
+    const slot = e.target.value;
+    const keepMinor = isMinorPitchKey(app.pitchKey);
+    app.pitchKey = String(slot).startsWith("RND") ? slot : applyQualityToSlot(slot, keepMinor);
     e.target.blur();
+    if (!app.pitchMode) app.pitchMode = true;
+    applyPitchToCurrentPhrase();
+    cbs.resetTargets();
+    cbs.updateMeta();
+    syncPitchUi();
+  });
+  document.getElementById("btnPitchQuality")?.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    if (String(app.pitchKey || "").startsWith("RND")) return;
+    const slot = toKeySigSlot(app.pitchKey);
+    app.pitchKey = applyQualityToSlot(slot, !isMinorPitchKey(app.pitchKey));
     if (!app.pitchMode) app.pitchMode = true;
     applyPitchToCurrentPhrase();
     cbs.resetTargets();

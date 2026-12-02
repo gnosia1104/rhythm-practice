@@ -10,7 +10,7 @@ import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=2026
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261128as";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap } from "./calibration.js";
-import { syncPitchUi } from "./pitch-ui.js?v=20261202v";
+import { syncPitchUi } from "./pitch-ui.js?v=20261202z";
 import { renderLog, showResultCard } from "./results-ui.js?v=20261202e";
 import { renderHomeUi } from "./home-ui.js?v=20261202o";
 import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
