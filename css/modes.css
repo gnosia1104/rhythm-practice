@@ -799,6 +799,44 @@ body.has-dock .ach-toast-stack {
   color: #d4d4d8;
 }
 
+.bt-toast {
+  pointer-events: auto;
+  border-color: #f59e0b;
+}
+.bt-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+}
+.bt-toast-cal-btn {
+  background: #f59e0b;
+  color: #18181b;
+  border: none;
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.bt-toast-cal-btn:hover {
+  background: #fbbf24;
+}
+.bt-toast-close-btn {
+  background: transparent;
+  color: #a1a1aa;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  margin-left: auto;
+}
+.bt-toast-close-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
 /* Responsive Toolbar & Panel Polish for Narrow / Split-Screen Windows */
 .toolbar-row.primary-row {
   justify-content: space-between;

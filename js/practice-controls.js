@@ -9,13 +9,70 @@ import { isRoomCountingDown } from "./room.js?v=20261202ad";
 import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=20261202w";
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261202aa";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
-import { recordCalibrationTap } from "./calibration.js";
+import { recordCalibrationTap, toggleCalBar } from "./calibration.js";
 import { syncPitchUi } from "./pitch-ui.js?v=20261202z";
 import { renderLog, showResultCard } from "./results-ui.js?v=20261202e";
-import { renderHomeUi } from "./home-ui.js?v=20261202o";
+import { renderHomeUi, setAppView } from "./home-ui.js?v=20261202o";
 import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
 
 const THEME_STORAGE_KEY = "rhythm_practice_theme_v1";
+const BT_OUTPUT_RE = /(?:bluetooth|airpods|galaxy\s?buds|pixel\s?buds|earbuds|beats|wh-1000|wf-1000|bose\s?qc|jabra|btooth|hands-free|a2dp)/i;
+let btHintShown = false;
+
+export function detectBluetoothOutputLabel(devices) {
+  if (!Array.isArray(devices)) return "";
+  for (const d of devices) {
+    if (!d || d.kind !== "audiooutput") continue;
+    const lbl = String(d.label || "").trim();
+    if (lbl && BT_OUTPUT_RE.test(lbl)) return lbl;
+  }
+  return "";
+}
+
+function showBluetoothLatencyToast() {
+  const stack = document.getElementById("achToastStack");
+  if (!stack || document.getElementById("btLatencyToast")) return;
+  const el = document.createElement("div");
+  el.id = "btLatencyToast";
+  el.className = "ach-toast bt-toast";
+  el.innerHTML = `<div class="ach-toast-body">
+      <div class="ach-toast-title">${t("btToastTitle")}</div>
+      <div class="ach-toast-desc">${t("btToastDesc")}</div>
+      <div class="bt-toast-actions">
+        <button type="button" class="bt-toast-cal-btn">${t("btToastCalBtn")}</button>
+        <button type="button" class="bt-toast-close-btn" aria-label="Close">✕</button>
+      </div>
+    </div>`;
+  const removeToast = () => {
+    if (el.parentNode) el.parentNode.removeChild(el);
+  };
+  el.querySelector(".bt-toast-cal-btn")?.addEventListener("click", () => {
+    removeToast();
+    if (app.viewMode !== "practice") setAppView("practice");
+    toggleCalBar(true);
+    document.getElementById("calBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  el.querySelector(".bt-toast-close-btn")?.addEventListener("click", removeToast);
+  stack.appendChild(el);
+  window.setTimeout(() => {
+    el.classList.add("fade-out");
+    window.setTimeout(removeToast, 450);
+  }, 12000);
+}
+
+async function checkBluetoothOutputHint() {
+  if (btHintShown) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  if (app.state === "COUNTIN" || app.state === "PLAY" || app.state === "DEMO" || app.state === "CAL") return;
+  if (!app.soundOn || (app.keyLatencyMs || 0) > 0) return;
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const btLbl = detectBluetoothOutputLabel(devs);
+    if (!btLbl) return;
+    btHintShown = true;
+    showBluetoothLatencyToast();
+  } catch (_) {}
+}
 
 let cbs = {
   handleMainStartAction: () => {},
@@ -372,8 +429,10 @@ export function initPracticeControls(callbacks = {}) {
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
     navigator.mediaDevices.addEventListener("devicechange", () => {
       if (audioIn.active) populateAudioDevices(audioIn.deviceId);
+      checkBluetoothOutputHint();
     });
   }
+  window.setTimeout(() => checkBluetoothOutputHint(), 2200);
 
   for (const id of ["gainSlider", "drawerGainSlider"]) {
     document.getElementById(id)?.addEventListener("input", (e) => syncGain(Number(e.target.value)));
