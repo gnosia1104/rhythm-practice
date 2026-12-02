@@ -1,7 +1,6 @@
 // Real-Time Multiplayer Room Engine (Gartic Phone / Kahoot style)
 // Supports Supabase Realtime (Broadcast + Presence) when SUPABASE_URL & SUPABASE_ANON_KEY are set,
 // and seamlessly falls back to Local Multi-Tab Mode (BroadcastChannel) for instant zero-config testing!
-import { SITE_URL } from "./site-config.js";
 import { t } from "./i18n.js";
 import { app, currentFullSeedCode, hitWindowSec, tripletsAllowed, getTimeSig } from "./state.js";
 import { computeDetailedScore, computeScoreRank, getTimingThresholds } from "./scoring.js";
@@ -9,28 +8,20 @@ import { copyToClipboard, flashBtnText } from "./share-card.js?v=20261202a";
 import { trackEvent } from "./analytics.js";
 import {
   SUPABASE_URL, SUPABASE_ANON_KEY, NICK_STORAGE_KEY,
-  isSupabaseConfigured, getSupabaseClient,
+  isSupabaseConfigured,
 } from "./supabase-client.js?v=20261129zf";
+import {
+  BOT_PROFILES, gaussianRand, randomId, generateRoomCode,
+  sanitizeRoomCode, parseStrictRoomCode, sanitizeNick, escapeHtml,
+  buildRoomInviteUrl, createLocalTransport, createSupabaseTransport,
+} from "./room-transport.js";
 
 export { SUPABASE_URL, SUPABASE_ANON_KEY };
 
-const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes confusing I/O/0/1
 export const MAX_ROOM_PLAYERS = 10; // Total room capacity including bots
 const CHAT_MUTE_STORAGE_KEY = "rhythm_room_chat_muted_v1";
 const HOST_SESSION_PREFIX = "rhythm_room_host_";
 const LAST_ROOM_SESSION_KEY = "rhythm_room_last_v1";
-const BOT_PROFILES = [
-  { name: "ChillRookie", skill: 0.80, restErrProb: 0.12, meanBias: 14,  sd: 44 }, // Easy (C~B) — fun warm-up opponent
-  { name: "GrooveCat",   skill: 0.88, restErrProb: 0.07, meanBias: -10, sd: 32 }, // Normal (B~A) — balanced rival
-  { name: "PocketFox",   skill: 0.93, restErrProb: 0.03, meanBias: 5,   sd: 22 }, // Hard (A~S) — beatable boss
-];
-
-function gaussianRand() {
-  let u = 0, v = 0;
-  while (u === 0) u = Math.random();
-  while (v === 0) v = Math.random();
-  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-}
 
 let cbs = {
   applyRoomChart: () => {},
@@ -46,45 +37,6 @@ let cbs = {
   setHitBadge: () => {},
   updateMeta: () => {},
 };
-
-function randomId(len = 10) {
-  let out = "";
-  for (let i = 0; i < len; i++) {
-    out += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
-  }
-  return out;
-}
-
-function generateRoomCode() {
-  let code = "";
-  for (let i = 0; i < 4; i++) {
-    code += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
-  }
-  return code;
-}
-
-function sanitizeRoomCode(raw) {
-  return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-}
-
-function parseStrictRoomCode(raw) {
-  const trimmed = String(raw || "").trim();
-  if (!/^#?[A-Za-z0-9]{3,6}$/.test(trimmed)) return "";
-  return trimmed.replace(/^#/, "").toUpperCase();
-}
-
-function sanitizeNick(raw) {
-  const clean = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 16);
-  return clean || `Player-${randomId(3)}`;
-}
-
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 export const roomState = {
   open: false,
@@ -267,112 +219,13 @@ function syncRoomUrlParam(code) {
   } catch (_) {}
 }
 
-function buildRoomInviteUrl(code) {
-  const base = location.protocol === "file:"
-    ? SITE_URL
-    : `${location.origin}${location.pathname}`;
-  return `${base}?room=${encodeURIComponent(code)}`;
-}
-
-// =========================================================================
-// Transport Layer: Supabase Realtime OR Local BroadcastChannel
-// =========================================================================
-function createLocalTransport(code, onMessage) {
-  const chName = `rhythm_room_ch_${code}`;
-  const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(chName) : null;
-  if (bc) {
-    bc.onmessage = (ev) => {
-      const msg = ev.data;
-      if (!msg || msg.senderId === roomState.clientId) return;
-      onMessage(msg);
-    };
-  }
+function getMyPresenceMeta() {
   return {
-    mode: "local",
-    send(payload) {
-      if (!bc) return;
-      try {
-        bc.postMessage({ ...payload, senderId: roomState.clientId });
-      } catch (_) {}
-    },
-    close() {
-      try { if (bc) bc.close(); } catch (_) {}
-    },
-  };
-}
-
-async function createSupabaseTransport(code, onMessage, onPresenceSync) {
-  const sb = await getSupabaseClient();
-  const channel = sb.channel(`rhythm-room-${code}`, {
-    config: {
-      broadcast: { self: false },
-      presence: { key: roomState.clientId },
-    },
-  });
-
-  channel.on("broadcast", { event: "room_msg" }, ({ payload }) => {
-    if (!payload || payload.senderId === roomState.clientId) return;
-    onMessage(payload);
-  });
-
-  channel.on("presence", { event: "sync" }, () => {
-    const state = channel.presenceState();
-    onPresenceSync(state);
-  });
-
-  await new Promise((resolve, reject) => {
-    let settled = false;
-    const timer = window.setTimeout(() => {
-      if (!settled) { settled = true; reject(new Error("Supabase Realtime timeout")); }
-    }, 8000);
-    channel.subscribe(async (status) => {
-      if (status === "SUBSCRIBED" && !settled) {
-        settled = true;
-        window.clearTimeout(timer);
-        try {
-          await channel.track({
-            id: roomState.clientId,
-            name: roomState.name,
-            isHost: roomState.isHost,
-            hostSince: roomState.isHost ? (roomState.hostSince || Date.now()) : 0,
-            joinedAt: roomState.joinedAt || Date.now(),
-          });
-        } catch (_) {}
-        resolve();
-      } else if ((status === "CHANNEL_ERROR" || status === "TIMED_OUT") && !settled) {
-        settled = true;
-        window.clearTimeout(timer);
-        reject(new Error(`Realtime ${status}`));
-      }
-    });
-  });
-
-  return {
-    mode: "supabase",
-    send(payload) {
-      try {
-        return channel.send({
-          type: "broadcast",
-          event: "room_msg",
-          payload: { ...payload, senderId: roomState.clientId },
-        });
-      } catch (_) {}
-    },
-    updatePresence() {
-      try {
-        return channel.track({
-          id: roomState.clientId,
-          name: roomState.name,
-          isHost: roomState.isHost,
-          hostSince: roomState.isHost ? (roomState.hostSince || Date.now()) : 0,
-          joinedAt: roomState.joinedAt || Date.now(),
-        });
-      } catch (_) {}
-    },
-    async close() {
-      try { await channel.untrack(); } catch (_) {}
-      try { await sb.removeChannel(channel); } catch (_) {}
-    },
+    id: roomState.clientId,
+    name: roomState.name,
+    isHost: roomState.isHost,
+    hostSince: roomState.isHost ? (roomState.hostSince || Date.now()) : 0,
+    joinedAt: roomState.joinedAt || Date.now(),
   };
 }
 
@@ -1571,13 +1424,13 @@ async function connectRoom({ code, name, createAsHost = false, restoreHost = nul
   let transport = null;
   if (isSupabaseConfigured()) {
     try {
-      transport = await createSupabaseTransport(cleanCode, handleIncomingMessage, handleRemotePresenceSync);
+      transport = await createSupabaseTransport(cleanCode, roomState.clientId, getMyPresenceMeta, handleIncomingMessage, handleRemotePresenceSync);
     } catch (err) {
       setRoomStatusMsg(t("roomFallbackLocal", err.message || "network"), "var(--amber)");
-      transport = createLocalTransport(cleanCode, handleIncomingMessage);
+      transport = createLocalTransport(cleanCode, roomState.clientId, handleIncomingMessage);
     }
   } else {
-    transport = createLocalTransport(cleanCode, handleIncomingMessage);
+    transport = createLocalTransport(cleanCode, roomState.clientId, handleIncomingMessage);
   }
 
   roomState.transport = transport;
@@ -1886,29 +1739,36 @@ export function renderRoomUi() {
   }).join("");
 }
 
+const ROOM_TXT_BINDINGS = [
+  ["lblRoomTitle", "roomTitle"],
+  ["btnRoomCreate", "roomCreateBtn"],
+  ["btnRoomJoin", "roomJoinBtn"],
+  ["btnRoomCopyLink", "roomCopyInvite"],
+  ["btnRoomLeave", "roomLeaveBtn"],
+  ["btnRoomNewScore", "roomNextScore"],
+  ["btnRoomEndNow", "roomEndNow"],
+  ["btnRoomChatSend", "roomChatSend"],
+  ["lblRoomChatTitle", "roomChatTitle"],
+];
+
+const ROOM_PLACEHOLDER_BINDINGS = [
+  ["roomNickInput", "roomNickPlaceholder"],
+  ["roomCodeInput", "roomCodePlaceholder"],
+  ["roomChatInput", "roomChatPlaceholder"],
+];
+
 export function syncRoomLanguage() {
-  const setTxt = (id, key) => {
+  for (const [id, key] of ROOM_TXT_BINDINGS) {
     const el = document.getElementById(id);
     if (el) el.textContent = t(key);
-  };
-  setTxt("lblRoomTitle", "roomTitle");
-  setTxt("btnRoomCreate", "roomCreateBtn");
-  setTxt("btnRoomJoin", "roomJoinBtn");
-  setTxt("btnRoomCopyLink", "roomCopyInvite");
-  setTxt("btnRoomLeave", "roomLeaveBtn");
-  setTxt("btnRoomNewScore", "roomNextScore");
-  setTxt("btnRoomEndNow", "roomEndNow");
-  setTxt("btnRoomChatSend", "roomChatSend");
-  setTxt("lblRoomChatTitle", "roomChatTitle");
+  }
   syncChatMuteUi();
   renderChatLog();
 
-  const nickIn = document.getElementById("roomNickInput");
-  if (nickIn) nickIn.placeholder = t("roomNickPlaceholder");
-  const codeIn = document.getElementById("roomCodeInput");
-  if (codeIn) codeIn.placeholder = t("roomCodePlaceholder");
-  const chatIn = document.getElementById("roomChatInput");
-  if (chatIn) chatIn.placeholder = t("roomChatPlaceholder");
+  for (const [id, key] of ROOM_PLACEHOLDER_BINDINGS) {
+    const el = document.getElementById(id);
+    if (el) el.placeholder = t(key);
+  }
 
   const ruleSel = document.getElementById("roomRuleSelect");
   const ruleOpts = t("roomRuleOpts") || [];
@@ -2037,22 +1897,17 @@ export function initRoom(callbacks) {
     renderRoomUi();
   });
 
-  document.getElementById("btnRoomAddBot").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    hostAddBot();
-  });
-  document.getElementById("btnRoomNewScore").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    hostNextScore();
-  });
-  document.getElementById("btnRoomStart").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    hostStartRound();
-  });
-  document.getElementById("btnRoomEndNow").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    hostForcePodium();
-  });
+  for (const [id, fn] of [
+    ["btnRoomAddBot", hostAddBot],
+    ["btnRoomNewScore", hostNextScore],
+    ["btnRoomStart", hostStartRound],
+    ["btnRoomEndNow", hostForcePodium],
+  ]) {
+    document.getElementById(id)?.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      fn();
+    });
+  }
 
   const chatInput = document.getElementById("roomChatInput");
   const doSendChat = () => {
