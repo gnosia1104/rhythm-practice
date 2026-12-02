@@ -14,19 +14,19 @@
 }
 .home-top {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+}
+.home-top-bar {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: nowrap;
-}
-.home-top .brand-head {
-  flex: 1 1 0;
-  min-width: 0;
 }
 .home-sub {
   font-size: 12.5px;
   color: var(--muted);
-  margin: 3px 0 0;
+  margin: 0;
   line-height: 1.4;
   word-break: keep-all;
 }
@@ -1158,6 +1158,9 @@ html[data-theme="night"] .settings-body .settings-signout-btn {
     gap: 12px;
   }
   .home-top {
+    gap: 6px;
+  }
+  .home-top-bar {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
