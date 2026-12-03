@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/ https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://fdpnrxkohvfrcesoxpwo.supabase.co wss://fdpnrxkohvfrcesoxpwo.supabase.co https://cdn.jsdelivr.net/npm/ https://*.umami.is https://*.umami.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Global Leaderboard, Timing Analytics &amp; Achievements — Rhythm Sight-Reader</title>
-<meta name="description" content="Explore Rhythm Sight-Reader global leaderboards (Daily, Endless, 1v1 Ranked), 6-panel personal timing weakness analytics, and 69 achievements including tiered &amp; hidden missions (EN/KO/JA/ES)." />
+<meta name="description" content="Explore Rhythm Sight-Reader global leaderboards (Daily, Endless, 1v1 Ranked), 6-panel personal timing weakness analytics, and 72 achievements including growth, tiered &amp; hidden missions (EN/KO/JA/ES)." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/stats.html" />
 <link rel="alternate" hreflang="en" href="https://gnosia1104.github.io/rhythm-practice/stats.html?lang=en" />
@@ -18,13 +18,13 @@
 <meta property="og:site_name" content="Rhythm Sight-Reader" />
 <meta property="og:url" content="https://gnosia1104.github.io/rhythm-practice/stats.html" />
 <meta property="og:title" content="Global Leaderboard, Timing Analytics &amp; Achievements — Rhythm Sight-Reader" />
-<meta property="og:description" content="Check 1v1 Ranked standings, Daily &amp; Endless leaderboards, personal rhythm weakness diagnostics, and 69 achievements including tiered &amp; hidden missions." />
+<meta property="og:description" content="Check 1v1 Ranked standings, Daily &amp; Endless leaderboards, personal rhythm weakness diagnostics, and 72 achievements including growth, tiered &amp; hidden missions." />
 <meta property="og:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=3" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171717'/%3E%3Cellipse cx='26' cy='44' rx='10' ry='7.2' transform='rotate(-22 26 44)' fill='%23ffffff'/%3E%3Crect x='33' y='14' width='4.2' height='29' rx='2' fill='%23ffffff'/%3E%3Cpath d='M35 14 C44 16 49 21 47 30 C45 24 41 21 35 20 Z' fill='%2322c55e'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="css/base.css?v=20261129zd" />
-<link rel="stylesheet" href="css/modes.css?v=20261202aa" />
+<link rel="stylesheet" href="css/modes.css?v=20261203a" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zk" />
-<link rel="stylesheet" href="css/theme-night.css?v=20261202aa" />
+<link rel="stylesheet" href="css/theme-night.css?v=20261203a" />
 <link rel="stylesheet" href="css/views.css?v=20261129zs" />
 <script src="js/theme-init.js"></script>
 <script src="js/umami-filter.js?v=20261202a"></script>
@@ -59,7 +59,7 @@
     </button>
     <button type="button" class="stats-tab-btn" data-stats-tab="achievements" role="tab" aria-selected="false">
       <span id="btnAchText">🏅 도전과제</span>
-      <span id="achCountBadge" class="tools-badge">0/65</span>
+      <span id="achCountBadge" class="tools-badge">0/68</span>
     </button>
   </nav>
 
@@ -173,7 +173,7 @@
     <div class="ach-head">
       <div class="group">
         <strong id="lblAchTitle">🏅 도전과제 &amp; 칭호</strong>
-        <span id="achSummaryStats" class="ach-summary">해금 0/65 · 누적 0노트 · 스트릭 0일</span>
+        <span id="achSummaryStats" class="ach-summary">해금 0/68 · 누적 0노트 · 스트릭 0일</span>
       </div>
       <div class="group">
         <label class="group">
@@ -184,11 +184,22 @@
         </label>
       </div>
     </div>
-    <div id="achGrid" class="ach-grid"></div>
+    <div id="achNextBox" class="ach-next-box">
+      <div class="ach-next-head">
+        <strong id="lblAchNextTitle" class="ach-next-title">🎯 다음에 딸 수 있는 도전과제</strong>
+        <span id="lblAchNextSub" class="ach-next-sub">지금 상태에서 가장 가까운 목표 3개</span>
+      </div>
+      <div id="achNextGrid" class="ach-next-grid"></div>
+    </div>
+    <div class="ach-all-bar">
+      <button id="btnAchToggleAll" type="button" class="ach-all-toggle" aria-expanded="false">📋 전체 도전과제 보기 (0/68) ▾</button>
+      <div id="achCatFilters" class="ach-cat-filters hidden" role="tablist" aria-label="Achievement categories"></div>
+    </div>
+    <div id="achGrid" class="ach-grid hidden"></div>
     <span id="achMsg" class="ach-msg"></span>
   </section>
 </div>
 
-<script type="module" src="js/stats-page.js?v=20261202ag"></script>
+<script type="module" src="js/stats-page.js?v=20261203a"></script>
 </body>
 </html>

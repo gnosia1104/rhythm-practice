@@ -51,10 +51,10 @@ import {
   evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements,
   evaluateSuddenDeathOutAchievements, evaluatePitchFreeAchievements, evaluateMiscAchievement,
   recordSettingTweak, recordHelpExplored,
-} from "./achievements.js?v=20261202af";
+} from "./achievements.js?v=20261203a";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261202ab";
+} from "./cloud-sync.js?v=20261203a";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
@@ -75,7 +75,7 @@ import {
 } from "./juice.js?v=20261202u";
 import {
   initDiagnostics, syncDiagnosticsLanguage, reloadDiagnosticsFromStorage,
-} from "./diagnostics.js?v=20261202y";
+} from "./diagnostics.js?v=20261203a";
 import { initFeedback, syncFeedbackLanguage } from "./feedback.js?v=20261129zf";
 import {
   initAudioWizard, onAudioBarShown, syncAudioWizardLanguage,
@@ -99,16 +99,16 @@ import {
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
-} from "./toolbar-menus.js?v=20261202h";
+} from "./toolbar-menus.js?v=20261203a";
 import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261202r";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
-} from "./home-ui.js?v=20261202o";
+} from "./home-ui.js?v=20261203a";
 import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261203a";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus,
@@ -1660,6 +1660,19 @@ initDiagnostics({
     app.customMode = false;
     app.level = Math.max(1, Math.min(6, weak.drill.level || app.level));
     app.tripletMode = weak.drill.tripletMode || 0;
+    if (weak.drill.focusBars && BAR_OPTIONS.includes(weak.drill.focusBars)) {
+      app.numBars = weak.drill.focusBars;
+    }
+    if (weak.drill.focusBpm && weak.drill.focusBpm >= 40 && weak.drill.focusBpm <= 180) {
+      app.bpm = Math.round(weak.drill.focusBpm);
+    }
+    app.focusDrill = {
+      target: weak.drill.focusTarget || null,
+      beat: Number.isInteger(weak.drill.focusBeat) ? weak.drill.focusBeat : null,
+      bar4: Number.isInteger(weak.drill.focusBar4) ? weak.drill.focusBar4 : null,
+      label: (Array.isArray(weak.drill.tags) && weak.drill.tags.length) ? weak.drill.tags.join(" · ") : (weak.label || `Lv${app.level}`),
+    };
+    renderFocusDrillBanner();
     newPhrase();
     setHitBadge(t("diagDrillApplied", weak.label, app.level), "tight");
   },
@@ -1942,7 +1955,7 @@ initHomeUi({
   },
   getAchCountSummary: () => {
     const b = document.getElementById("achCountBadge");
-    return (b && b.textContent) ? b.textContent.trim() : "0/24";
+    return (b && b.textContent) ? b.textContent.trim() : "0/68";
   },
   isNightTheme,
   getCurLang,

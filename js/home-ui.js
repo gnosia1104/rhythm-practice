@@ -39,7 +39,7 @@ let cbs = {
   getAuthStatus: () => ({ signedIn: false, nickname: "" }),
   getPracticeSummary: () => ({ totalHits: 0, totalTakes: 0, streak: 0 }),
   getRankedCardSummary: () => "",
-  getAchCountSummary: () => "0/65",
+  getAchCountSummary: () => "0/68",
   isNightTheme: () => false,
   getCurLang: () => "ko",
 };

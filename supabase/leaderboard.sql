@@ -296,12 +296,13 @@ begin
     v_nick := 'Player-' || upper(left(replace(v_uid::text, '-', ''), 4));
   end if;
 
-  -- Title whitelist: only accept official achievement IDs (69 total) so viewers see titles in their own language (KO/EN/JA/ES)
+  -- Title whitelist: only accept official achievement IDs (72 total) so viewers see titles in their own language (KO/EN/JA/ES)
   v_title := left(btrim(coalesce(p_title, '')), 32);
   if v_title not in (
     'first_take', 'notes_100', 'notes_1000', 'notes_5000', 'notes_20000', 'streak_3',
     'streak_7', 'streak_14', 'streak_30', 'first_key_take', 'first_pad_take', 'first_audio_take',
-    'first_midi_take', 'daily_first_clear', 'pitch_first_clear', 'clean_rest', 's_plus', 'human_metro',
+    'first_midi_take', 'daily_first_clear', 'pitch_first_clear', 'weak_drill_clear', 'weak_beat_overcome', 'bias_halved',
+    'clean_rest', 's_plus', 'human_metro',
     'syncopation_16', 'endless_20', 'endless_50', 'room_win', 'ghost_first_win', 'ghost_real_win',
     'ranked_first_win', 'ranked_streak_3', 'ranked_streak_5', 'ranked_dual_league', 'tier_cobalt', 'tier_silver',
     'tier_gold', 'tier_platinum', 'tier_osmium', 'tier_master', 'first_d_rank', 'chronic_rusher',

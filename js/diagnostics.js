@@ -331,6 +331,42 @@ function analyzeWeakBpmBand(st) {
   return null;
 }
 
+export function getDiagnosticsGrowthSnapshot() {
+  const st = diagState.store;
+  const weakBeatKeys = [];
+  const beatAccMap = {};
+  for (const k of BEAT_KEYS) {
+    const s = bucketStats(st.beats[k]);
+    if (s.total >= 4 && s.acc !== null) {
+      beatAccMap[k] = { total: s.total, acc: s.acc };
+      if (s.acc < 85) weakBeatKeys.push(k);
+    }
+  }
+  for (const k of SUB_KEYS) {
+    const s = bucketStats(st.subs[k]);
+    const key = `sub:${k}`;
+    if (s.total >= 4 && s.acc !== null) {
+      beatAccMap[key] = { total: s.total, acc: s.acc };
+      if (s.acc < 85) weakBeatKeys.push(key);
+    }
+  }
+  let maxPriorBiasMs = 0;
+  if (Array.isArray(st.trend)) {
+    for (const pt of st.trend) {
+      if (pt && Number.isFinite(Number(pt.mean))) {
+        const absM = Math.abs(Number(pt.mean));
+        if (absM >= 16 && absM > maxPriorBiasMs) maxPriorBiasMs = Number(absM.toFixed(1));
+      }
+    }
+  }
+  return {
+    weakBeatKeys,
+    beatAccMap,
+    maxPriorBiasMs,
+    totalNotes: Number(st.totalNotes) || 0,
+  };
+}
+
 export function detectWeakness() {
   const st = diagState.store;
   if (st.totalNotes < 5) return null;

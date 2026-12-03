@@ -96,6 +96,25 @@ export const ACHIEVEMENTS = [
     desc: { ko: "음정 초견 모드 첫 완주 (정박·자유템포)", en: "Complete your first Pitch Sight-Reading take", ja: "音程初見モードを初完走（定拍・フリーテンポ）", es: "Completa tu primera toma en Lectura de Notas" },
     title: { ko: "음표 독해자", en: "Note Reader", ja: "譜読みビギナー", es: "Lector melódico" },
   },
+  // Growth & Improvement (Weakness Drills & Timing Calibration)
+  {
+    id: "weak_drill_clear", cat: "growth", icon: "🎯",
+    name: { ko: "약점 정면 돌파", en: "Weakness Drill Debut", ja: "弱点ドリル初完走", es: "Primer drill enfocado" },
+    desc: { ko: "연주 분석의 약점 집중 드릴 첫 완주", en: "Complete your first Weakness Focus Drill from Analytics", ja: "演奏分析の弱点集中ドリルを初完走", es: "Completa tu primer ejercicio enfocado desde Análisis" },
+    title: { ko: "약점 공략가", en: "Drill Seeker", ja: "弱点攻略家", es: "Enfoque total" },
+  },
+  {
+    id: "weak_beat_overcome", cat: "growth", icon: "📈",
+    name: { ko: "약점 박 정복", en: "Weak Beat Mastered", ja: "弱点拍を克服", es: "Pulso débil superado" },
+    desc: { ko: "약했던 박(<85%)의 정확도를 90% 이상으로 끌어올리기", en: "Raise a previously weak beat/subdivision (<85%) to ≥90% accuracy", ja: "苦手だった拍(<85%)の正確度を90%以上に引き上げる", es: "Sube un pulso o subdivisión débil (<85%) a ≥90% de precisión" },
+    title: { ko: "약점 극복자", en: "Beat Transformer", ja: "弱点克服者", es: "Maestro del progreso" },
+  },
+  {
+    id: "bias_halved", cat: "growth", icon: "⚖️",
+    name: { ko: "쏠림 반토막", en: "Half the Drift", ja: "ズレ半減", es: "Desfase a la mitad" },
+    desc: { ko: "평균 타이밍 쏠림(±ms)을 이전(16ms↑)보다 절반 이하로 줄이기", en: "Cut your average timing bias (|ms|) to half or less of a prior ≥16ms run", ja: "平均タイミングのズレ(±ms)を以前(16ms以上)の半分以下に改善", es: "Reduce tu desfase medio (|ms|) a la mitad o menos frente a una toma previa ≥16ms" },
+    title: { ko: "포켓 교정가", en: "Pocket Tuner", ja: "ポケット調律師", es: "Ajustador de pulso" },
+  },
   // Skill & Mastery
   {
     id: "clean_rest", cat: "skill", icon: "🤫",
@@ -243,7 +262,7 @@ export const ACHIEVEMENTS = [
     title: { ko: "3초 컷", en: "3-Second KO", ja: "3秒カット", es: "KO en 3 segundos" },
   },
   {
-    id: "comeback_kid", cat: "fun", icon: "🔁",
+    id: "comeback_kid", cat: "growth", icon: "🔁",
     name: { ko: "칠전팔기", en: "Comeback Kid", ja: "七転び八起き", es: "Nunca rendirse" },
     desc: { ko: "같은 악보에 재도전해 이전 기록보다 점수 경신", en: "Replay the same score and beat your previous take", ja: "同じ譜面に再挑戦して前回のスコアを更新", es: "Repite la misma partitura y supera tu toma anterior" },
     title: { ko: "오뚜기", en: "Bounce Back", ja: "不屈のリベンジャー", es: "Incombustible" },
@@ -431,6 +450,62 @@ const REQUIRED_HELP_SET = new Set(REQUIRED_HELP_KEYS);
 const SETTING_TWEAK_TARGET = 15;
 const HEAVY_KEYSIG_KEYS = new Set(["Db", "Gb", "Cb", "B", "Fs", "Cs", "Bbm", "Ebm", "Abm", "Gsm", "Dsm", "Asm"]);
 const FOUR_INPUT_IDS = ["first_key_take", "first_pad_take", "first_audio_take", "first_midi_take"];
+const BEAT_KEYS = ["b1", "b2", "b3", "b4", "b5"];
+const SUB_KEYS = ["beat", "e", "and", "a", "tri"];
+const VALID_WEAK_BEAT_SET = new Set([...BEAT_KEYS, ...SUB_KEYS.map((k) => `sub:${k}`)]);
+const DIAG_STORAGE_KEY = "rhythm_diag_v1";
+
+const NEGATIVE_FUN_IDS = new Set([
+  "first_d_rank", "chronic_rusher", "chronic_dragger",
+  "extra_hit_storm", "sudden_death_quick", "room_loss",
+]);
+
+const NEXT_BASE_PRIORITY = {
+  first_take: 100,
+  first_key_take: 95,
+  notes_100: 92,
+  daily_first_clear: 89,
+  weak_drill_clear: 86,
+  comeback_kid: 84,
+  streak_3: 82,
+  clean_rest: 80,
+  weak_beat_overcome: 78,
+  bias_halved: 76,
+  s_plus: 74,
+  odd_meter_clear: 72,
+  pitch_first_clear: 70,
+  ghost_first_win: 66,
+  endless_20: 64,
+  room_play: 62,
+  funk_ghost_pocket: 60,
+  notes_1000: 58,
+  streak_7: 56,
+  ranked_first_win: 54,
+  syncopation_16: 52,
+  first_pad_take: 48,
+  first_audio_take: 47,
+  first_midi_take: 46,
+  ghost_real_win: 44,
+  room_win: 42,
+  tier_cobalt: 40,
+  ranked_streak_3: 38,
+  notes_5000: 36,
+  streak_14: 34,
+  human_metro: 32,
+  endless_50: 30,
+  tier_silver: 28,
+  ranked_dual_league: 26,
+  ranked_streak_5: 24,
+  tier_gold: 22,
+  tier_platinum: 20,
+  streak_30: 18,
+  notes_20000: 16,
+  tier_osmium: 14,
+  tier_master: 12,
+};
+
+let achAllExpanded = false;
+let achActiveCat = "all";
 
 let achCbs = {
   playUnlockChime: () => {},
@@ -447,6 +522,8 @@ export const achState = {
   lastPlayDate: "",
   settingTweaks: 0,
   openedHelps: [],
+  weakBeatsSeen: [],
+  baselineBiasMs: 0,
 };
 
 function getVisibleAchievements() {
@@ -475,6 +552,10 @@ function loadAchState() {
       achState.openedHelps = Array.isArray(parsed.openedHelps)
         ? [...new Set(parsed.openedHelps.filter((k) => REQUIRED_HELP_SET.has(k)))]
         : [];
+      achState.weakBeatsSeen = Array.isArray(parsed.weakBeatsSeen)
+        ? [...new Set(parsed.weakBeatsSeen.filter((k) => VALID_WEAK_BEAT_SET.has(k)))]
+        : [];
+      achState.baselineBiasMs = Math.max(0, Math.min(500, Number(parsed.baselineBiasMs) || 0));
     }
   } catch (_) {}
 }
@@ -488,6 +569,8 @@ export function reloadAchievementsFromStorage() {
   achState.lastPlayDate = "";
   achState.settingTweaks = 0;
   achState.openedHelps = [];
+  achState.weakBeatsSeen = [];
+  achState.baselineBiasMs = 0;
   loadAchState();
   renderAchievementsUi();
 }
@@ -503,6 +586,8 @@ function saveAchState(notifyCloud = true) {
       lastPlayDate: achState.lastPlayDate,
       settingTweaks: achState.settingTweaks,
       openedHelps: achState.openedHelps,
+      weakBeatsSeen: achState.weakBeatsSeen,
+      baselineBiasMs: achState.baselineBiasMs,
     }));
   } catch (_) {}
   if (notifyCloud) achCbs.onProgressChanged();
@@ -589,17 +674,63 @@ function collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig = "", is
   }
 }
 
+function classifyTargetSub(tgt) {
+  if (!tgt) return "beat";
+  if (tgt.tuplet) return "tri";
+  const s = ((Number(tgt.slotInBeat) || 0) % 12 + 12) % 12;
+  if (s === 0) return "beat";
+  if (s === 6) return "and";
+  if (s === 3) return "e";
+  if (s === 9) return "a";
+  if (s === 4 || s === 8) return "tri";
+  return "beat";
+}
+
+function addWeakBeatsSeen(keys) {
+  if (!Array.isArray(keys) || !keys.length) return false;
+  let changed = false;
+  for (const k of keys) {
+    if (VALID_WEAK_BEAT_SET.has(k) && !achState.weakBeatsSeen.includes(k)) {
+      achState.weakBeatsSeen.push(k);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 export function evaluateStandardRunAchievements({
   hits, total, acc, mean = 0, sd, bpm, level, rank, restCount, totalRests = 0, restErrs,
   extraHits = 0, soundOn = true, showCursor = false, blindGrade = false, customMode = false,
-  isComeback = false, isDaily = false, timeSig = "", ghostOn = false, clickVol = 1,
+  isComeback = false, isFocusDrill = false, focusDrill = null, preDiagSnap = null, postDiagSnap = null,
+  isDaily = false, timeSig = "", ghostOn = false, clickVol = 1,
   demoPlays = 0, pitchMode = false, pitchKey = "", pitchWrong = 0, isNightTheme = false,
   targets = null, inputMode = "", nowHour = null,
 }) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
   bumpStreak();
-  saveAchState();
+
+  // Seed pre-run weak beats & timing-bias baseline before evaluating growth milestones
+  const preWeakKeys = new Set(achState.weakBeatsSeen);
+  if (preDiagSnap && Array.isArray(preDiagSnap.weakBeatKeys)) {
+    for (const k of preDiagSnap.weakBeatKeys) {
+      if (VALID_WEAK_BEAT_SET.has(k)) preWeakKeys.add(k);
+    }
+  }
+  if (isFocusDrill && focusDrill) {
+    if (Number.isInteger(focusDrill.beat) && BEAT_KEYS[focusDrill.beat]) {
+      preWeakKeys.add(BEAT_KEYS[focusDrill.beat]);
+    }
+    if (focusDrill.target && SUB_KEYS.includes(focusDrill.target)) {
+      preWeakKeys.add(`sub:${focusDrill.target}`);
+    }
+  }
+  addWeakBeatsSeen([...preWeakKeys]);
+
+  const effectiveBaselineBias = Math.max(
+    Number(achState.baselineBiasMs) || 0,
+    (preDiagSnap && Number(preDiagSnap.maxPriorBiasMs)) || 0,
+  );
 
   const toUnlock = ["first_take"];
   collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig, isNightTheme);
@@ -614,12 +745,70 @@ export function evaluateStandardRunAchievements({
   if (bpm >= 120 && total >= 6 && hits === total && sd <= 10) toUnlock.push("human_metro");
   if (level >= 5 && total >= 8 && hits === total && restErrs === 0) toUnlock.push("syncopation_16");
 
+  // Growth & Improvement achievements
+  if (isFocusDrill && hits >= 1) toUnlock.push("weak_drill_clear");
+  if (isComeback) toUnlock.push("comeback_kid");
+
+  // 1) Overcome a previously weak beat/subdivision (<85%) to >=90% accuracy (either in this take or cumulative)
+  if (!achState.unlocked.weak_beat_overcome && preWeakKeys.size > 0) {
+    let overcame = false;
+    if (Array.isArray(targets) && targets.length) {
+      for (const wk of preWeakKeys) {
+        let matched = null;
+        if (wk.startsWith("sub:")) {
+          const subK = wk.slice(4);
+          matched = targets.filter((tg) => tg && (tg.hit || tg.missed) && classifyTargetSub(tg) === subK);
+        } else {
+          const bIdx = BEAT_KEYS.indexOf(wk);
+          if (bIdx >= 0) {
+            matched = targets.filter((tg) => tg && (tg.hit || tg.missed) && Math.floor(Number(tg.beat) || 0) === bIdx);
+          }
+        }
+        if (matched && matched.length >= 3) {
+          const runAcc = (matched.filter((tg) => tg.hit).length / matched.length) * 100;
+          if (runAcc >= 90) {
+            overcame = true;
+            break;
+          }
+        }
+      }
+    }
+    if (!overcame && postDiagSnap && postDiagSnap.beatAccMap) {
+      for (const wk of preWeakKeys) {
+        const cur = postDiagSnap.beatAccMap[wk];
+        if (cur && cur.total >= 4 && cur.acc >= 90) {
+          overcame = true;
+          break;
+        }
+      }
+    }
+    if (overcame) toUnlock.push("weak_beat_overcome");
+  }
+
+  // 2) Cut average timing bias (|mean|) to half or less of a prior >=16ms run
+  const curAbsMean = Number.isFinite(mean) ? Math.abs(mean) : NaN;
+  if (hits >= 4 && acc >= 70 && effectiveBaselineBias >= 16 && Number.isFinite(curAbsMean) && curAbsMean <= effectiveBaselineBias / 2) {
+    toUnlock.push("bias_halved");
+  }
+
+  // Record post-run weak beats & timing bias baseline for future runs & Next-3 goal hints
+  if (postDiagSnap && Array.isArray(postDiagSnap.weakBeatKeys)) {
+    addWeakBeatsSeen(postDiagSnap.weakBeatKeys);
+  }
+  let nextBias = effectiveBaselineBias;
+  if (hits >= 4 && Number.isFinite(curAbsMean) && curAbsMean >= 16) {
+    nextBias = Math.max(nextBias, Number(curAbsMean.toFixed(1)));
+  }
+  if (nextBias > (Number(achState.baselineBiasMs) || 0)) {
+    achState.baselineBiasMs = Number(nextBias.toFixed(1));
+  }
+  saveAchState();
+
   // Fun / Casual achievements
   if (rank === "D" && hits >= 1) toUnlock.push("first_d_rank");
   if (hits >= 4 && Number.isFinite(mean) && mean <= -30) toUnlock.push("chronic_rusher");
   if (hits >= 4 && Number.isFinite(mean) && mean >= 30) toUnlock.push("chronic_dragger");
   if ((extraHits || 0) >= 10) toUnlock.push("extra_hit_storm");
-  if (isComeback) toUnlock.push("comeback_kid");
   if (level >= 5 && ghostOn && hits >= 4) toUnlock.push("funk_ghost_pocket");
 
   // Hidden missions
@@ -851,6 +1040,141 @@ export function getEquippedTitleAndBadges() {
   };
 }
 
+function readDiagPreview() {
+  const out = { totalNotes: 0, accMap: {}, weakKeys: [], maxTrendBias: 0 };
+  try {
+    const raw = localStorage.getItem(DIAG_STORAGE_KEY);
+    if (!raw) return out;
+    const st = JSON.parse(raw);
+    if (!st || typeof st !== "object") return out;
+    out.totalNotes = Number(st.totalNotes) || 0;
+    const scanBuckets = (src, keys, prefix = "") => {
+      if (!src || typeof src !== "object") return;
+      for (const k of keys) {
+        const b = src[k];
+        if (!b) continue;
+        const tot = (Number(b.hits) || 0) + (Number(b.misses) || 0);
+        if (tot >= 4) {
+          const acc = ((Number(b.hits) || 0) / tot) * 100;
+          const fullKey = prefix ? `${prefix}${k}` : k;
+          out.accMap[fullKey] = { total: tot, acc };
+          if (acc < 85) out.weakKeys.push(fullKey);
+        }
+      }
+    };
+    scanBuckets(st.beats, BEAT_KEYS, "");
+    scanBuckets(st.subs, SUB_KEYS, "sub:");
+    if (Array.isArray(st.trend)) {
+      for (const pt of st.trend) {
+        if (pt && Number.isFinite(Number(pt.mean))) {
+          const a = Math.abs(Number(pt.mean));
+          if (a >= 16 && a > out.maxTrendBias) out.maxTrendBias = a;
+        }
+      }
+    }
+  } catch (_) {}
+  return out;
+}
+
+function formatWeakKeyLabel(key) {
+  if (!key) return "";
+  if (key.startsWith("sub:")) {
+    const subLabels = t("diagSubLabels") || {};
+    const sk = key.slice(4);
+    return subLabels[sk] || sk;
+  }
+  const beatLabels = t("diagBeatLabels") || {};
+  return beatLabels[key] || key;
+}
+
+function getNextAchievementProgress(ach, diag) {
+  const id = ach.id;
+  if (id === "notes_100" || id === "notes_1000" || id === "notes_5000" || id === "notes_20000") {
+    const target = Number(id.split("_")[1]) || 100;
+    const cur = Math.min(target, achState.totalHits);
+    const ratio = Math.max(0, Math.min(0.99, cur / target));
+    return {
+      ratio,
+      label: t("achNextProgNotes", cur, target) || `${cur.toLocaleString()} / ${target.toLocaleString()}`,
+      boost: cur > 0 ? ratio * 45 : 0,
+    };
+  }
+  if (id === "streak_3" || id === "streak_7" || id === "streak_14" || id === "streak_30") {
+    const target = Number(id.split("_")[1]) || 3;
+    const cur = Math.min(target, achState.streak);
+    const ratio = Math.max(0, Math.min(0.99, cur / target));
+    return {
+      ratio,
+      label: t("achNextProgStreak", cur, target) || `${cur} / ${target}`,
+      boost: cur > 0 ? ratio * 40 : 0,
+    };
+  }
+  if (id === "weak_drill_clear") {
+    if (diag.totalNotes >= 5) {
+      return { ratio: 0.5, label: t("achNextProgReady") || "Ready to try now", boost: 44 };
+    }
+    return null;
+  }
+  if (id === "weak_beat_overcome") {
+    const candidates = [...new Set([...achState.weakBeatsSeen, ...diag.weakKeys])];
+    if (candidates.length) {
+      let bestKey = candidates[0];
+      let bestAcc = 0;
+      for (const k of candidates) {
+        const info = diag.accMap[k];
+        const a = info ? info.acc : 0;
+        if (a >= bestAcc) { bestAcc = a; bestKey = k; }
+      }
+      const ratio = Math.max(0.08, Math.min(0.99, bestAcc / 90));
+      const lbl = formatWeakKeyLabel(bestKey);
+      return {
+        ratio,
+        label: t("achNextProgWeakBeat", lbl, Math.round(bestAcc)) || `${lbl} ${Math.round(bestAcc)}% → 90%+`,
+        boost: 38 + ratio * 22,
+      };
+    }
+    return null;
+  }
+  if (id === "bias_halved") {
+    const base = Math.max(Number(achState.baselineBiasMs) || 0, diag.maxTrendBias || 0);
+    if (base >= 16) {
+      const targetMs = Math.floor(base / 2);
+      return {
+        ratio: 0.4,
+        label: t("achNextProgBias", Math.round(base), targetMs) || `${Math.round(base)}ms → ≤${targetMs}ms`,
+        boost: 46,
+      };
+    }
+    return null;
+  }
+  return null;
+}
+
+export function pickNextAchievements(visibleList, limit = 3) {
+  const diag = readDiagPreview();
+  const lockedPublic = visibleList.filter((a) => !achState.unlocked[a.id] && !a.hidden);
+  const preferred = lockedPublic.filter((a) => !NEGATIVE_FUN_IDS.has(a.id));
+  const pool = preferred.length >= limit ? preferred : lockedPublic;
+  const scored = pool.map((a, idx) => {
+    const prog = getNextAchievementProgress(a, diag);
+    const base = NEXT_BASE_PRIORITY[a.id] ?? 30;
+    const score = base + (prog ? prog.boost : 0);
+    return { ach: a, prog, score, idx };
+  });
+  scored.sort((x, y) => (y.score - x.score) || (x.idx - y.idx));
+  return scored.slice(0, limit);
+}
+
+const CAT_LABEL_KEYS = {
+  growth: "achCatGrowth",
+  habit: "achCatHabit",
+  skill: "achCatSkill",
+  fun: "achCatFun",
+  hidden: "achCatHidden",
+};
+
+const CAT_FILTER_ORDER = ["all", "growth", "habit", "skill", "fun", "hidden"];
+
 export function renderAchievementsUi() {
   const visibleList = getVisibleAchievements();
   const unlockedCnt = visibleList.filter((a) => Boolean(achState.unlocked[a.id])).length;
@@ -874,15 +1198,73 @@ export function renderAchievementsUi() {
     sel.innerHTML = opts.join("");
   }
 
+  // 1. Render "Next 3 Achievable Goals" spotlight section
+  const nextTitleEl = document.getElementById("lblAchNextTitle");
+  const nextSubEl = document.getElementById("lblAchNextSub");
+  const nextGrid = document.getElementById("achNextGrid");
+  if (nextTitleEl) nextTitleEl.textContent = t("achNextTitle") || "🎯 Next Achievable Goals";
+  if (nextSubEl) nextSubEl.textContent = t("achNextSub") || "Top 3 closest milestones from where you are";
+  if (nextGrid) {
+    const nextItems = pickNextAchievements(visibleList, 3);
+    if (!nextItems.length) {
+      nextGrid.innerHTML = `<div class="ach-next-done">${t("achNextAllDone") || "🎉 You've unlocked every public achievement!"}</div>`;
+    } else {
+      nextGrid.innerHTML = nextItems.map(({ ach, prog }) => {
+        const catLbl = t(CAT_LABEL_KEYS[ach.cat] || "achCatHabit");
+        const pct = prog ? Math.round(prog.ratio * 100) : 0;
+        const progHtml = prog
+          ? `<div class="ach-next-prog-wrap">
+              <div class="ach-next-prog-track"><div class="ach-next-prog-fill" style="width:${pct}%"></div></div>
+              <span class="ach-next-prog-lbl">${prog.label}</span>
+            </div>`
+          : `<div class="ach-next-prog-hint">${t("achNextProgReady") || "Ready to try now"}</div>`;
+        return `<div class="ach-card ach-next-card">
+          <div class="ach-card-icon">${ach.icon}</div>
+          <div class="ach-card-body">
+            <div class="ach-card-top">
+              <span class="ach-card-name">${loc(ach.name)}</span>
+              <span class="ach-cat-tag ${ach.cat}">${catLbl}</span>
+            </div>
+            <div class="ach-card-desc">${loc(ach.desc)}</div>
+            ${progHtml}
+          </div>
+        </div>`;
+      }).join("");
+    }
+  }
+
+  // 2. Render collapsible full-list toggle & category filters
+  const toggleBtn = document.getElementById("btnAchToggleAll");
+  const filtersEl = document.getElementById("achCatFilters");
+  const hasCollapsible = Boolean(toggleBtn);
+  if (toggleBtn) {
+    toggleBtn.textContent = t(achAllExpanded ? "achAllToggleClose" : "achAllToggleOpen", unlockedCnt, totalCnt)
+      || (achAllExpanded ? `📋 Hide All (${unlockedCnt}/${totalCnt}) ▴` : `📋 View All (${unlockedCnt}/${totalCnt}) ▾`);
+    toggleBtn.setAttribute("aria-expanded", achAllExpanded ? "true" : "false");
+  }
+  if (filtersEl) {
+    filtersEl.classList.toggle("hidden", !achAllExpanded);
+    if (achAllExpanded) {
+      filtersEl.innerHTML = CAT_FILTER_ORDER.map((cat) => {
+        const cnt = cat === "all" ? visibleList.length : visibleList.filter((a) => a.cat === cat).length;
+        const lbl = cat === "all" ? (t("achFilterAll") || "All") : t(CAT_LABEL_KEYS[cat]);
+        const active = achActiveCat === cat ? " active" : "";
+        return `<button type="button" class="ach-cat-filter-btn${active}" data-ach-cat="${cat}" role="tab" aria-selected="${achActiveCat === cat ? "true" : "false"}">${lbl} (${cnt})</button>`;
+      }).join("");
+    }
+  }
+
   const grid = document.getElementById("achGrid");
   if (!grid) return;
-  const CAT_LABEL_KEYS = {
-    habit: "achCatHabit",
-    skill: "achCatSkill",
-    fun: "achCatFun",
-    hidden: "achCatHidden",
-  };
-  grid.innerHTML = visibleList.map((a) => {
+  if (hasCollapsible) {
+    grid.classList.toggle("hidden", !achAllExpanded);
+    if (!achAllExpanded) return;
+  }
+  const filteredList = (hasCollapsible && achActiveCat !== "all")
+    ? visibleList.filter((a) => a.cat === achActiveCat)
+    : visibleList;
+
+  grid.innerHTML = filteredList.map((a) => {
     const date = achState.unlocked[a.id];
     const isOpen = Boolean(date);
     const isConcealed = Boolean(a.hidden && !isOpen);
@@ -949,6 +1331,29 @@ export function initAchievements(callbacks = {}) {
       achState.equippedTitleId = e.target.value;
       saveAchState();
       e.target.blur();
+    });
+  }
+
+  const toggleAllBtn = document.getElementById("btnAchToggleAll");
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      achAllExpanded = !achAllExpanded;
+      renderAchievementsUi();
+    });
+  }
+
+  const filtersEl = document.getElementById("achCatFilters");
+  if (filtersEl) {
+    filtersEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-ach-cat]");
+      if (!btn) return;
+      btn.blur();
+      const nextCat = btn.dataset.achCat || "all";
+      if (CAT_FILTER_ORDER.includes(nextCat)) {
+        achActiveCat = nextCat;
+        renderAchievementsUi();
+      }
     });
   }
 

@@ -12,7 +12,7 @@ import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap, toggleCalBar } from "./calibration.js";
 import { syncPitchUi } from "./pitch-ui.js?v=20261202z";
 import { renderLog, showResultCard } from "./results-ui.js?v=20261202e";
-import { renderHomeUi, setAppView } from "./home-ui.js?v=20261202o";
+import { renderHomeUi, setAppView } from "./home-ui.js?v=20261203a";
 import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
 
 const THEME_STORAGE_KEY = "rhythm_practice_theme_v1";

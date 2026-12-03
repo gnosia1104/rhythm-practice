@@ -368,8 +368,48 @@ html[data-theme="night"] .ach-card.locked.secret {
   background: linear-gradient(135deg, rgba(109, 40, 217, 0.14) 0%, #191d26 100%);
   border-color: #4c3575;
 }
+html[data-theme="night"] .ach-cat-tag.growth { background: rgba(34, 197, 94, 0.2); color: #86efac; }
 html[data-theme="night"] .ach-cat-tag.fun { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
 html[data-theme="night"] .ach-cat-tag.hidden { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+html[data-theme="night"] .ach-next-box {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+  border-color: rgba(251, 191, 36, 0.28);
+}
+html[data-theme="night"] .ach-next-card {
+  background: #191d26;
+  border-color: #29303e;
+  box-shadow: none;
+}
+html[data-theme="night"] .ach-next-prog-track {
+  background: #252b37;
+}
+html[data-theme="night"] .ach-next-prog-lbl {
+  color: #86efac;
+}
+html[data-theme="night"] .ach-next-prog-hint {
+  color: #fcd34d;
+}
+html[data-theme="night"] .ach-next-done {
+  background: #191d26;
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #86efac;
+}
+html[data-theme="night"] .ach-all-toggle,
+html[data-theme="night"] .ach-cat-filter-btn {
+  background: #191d26;
+  border-color: #262d3a;
+  color: #9ba4b3;
+}
+html[data-theme="night"] .ach-all-toggle:hover,
+html[data-theme="night"] .ach-cat-filter-btn:hover {
+  background: #222836;
+  color: #e2e8f0;
+}
+html[data-theme="night"] .ach-cat-filter-btn.active {
+  background: #2b3446;
+  color: #e2e8f0;
+  border-color: #465470;
+}
 html[data-theme="night"] .rl-card {
   background: #141820;
   border-color: #242a36;

@@ -13,7 +13,7 @@
 //    Google account on the same browser NEVER merges the previous user's local records into the new account!
 // 3. Strict schema sanitization on both upload & download (prototype-pollution & XSS safe).
 import { isSupabaseConfigured, getSupabaseClient } from "./supabase-client.js?v=20261129zf";
-import { ACHIEVEMENTS } from "./achievements.js?v=20261202af";
+import { ACHIEVEMENTS } from "./achievements.js?v=20261203a";
 
 const OWNER_UID_KEY = "rhythm_cloud_owner_uid_v1";
 const ACH_KEY = "rhythm_practice_achievements_v1";
@@ -64,6 +64,7 @@ function readJson(key) {
 }
 
 const VALID_HELP_KEYS = new Set(["audio", "ranked", "shortcuts", "grading", "guide"]);
+const VALID_WEAK_BEAT_KEYS = new Set(["b1", "b2", "b3", "b4", "b5", "sub:beat", "sub:e", "sub:and", "sub:a", "sub:tri"]);
 
 export function sanitizeAchievementsData(raw) {
   const out = {
@@ -75,6 +76,8 @@ export function sanitizeAchievementsData(raw) {
     lastPlayDate: "",
     settingTweaks: 0,
     openedHelps: [],
+    weakBeatsSeen: [],
+    baselineBiasMs: 0,
   };
   if (!raw || typeof raw !== "object") return out;
   if (raw.unlocked && typeof raw.unlocked === "object") {
@@ -95,6 +98,10 @@ export function sanitizeAchievementsData(raw) {
   if (Array.isArray(raw.openedHelps)) {
     out.openedHelps = [...new Set(raw.openedHelps.filter((k) => VALID_HELP_KEYS.has(k)))];
   }
+  if (Array.isArray(raw.weakBeatsSeen)) {
+    out.weakBeatsSeen = [...new Set(raw.weakBeatsSeen.filter((k) => VALID_WEAK_BEAT_KEYS.has(k)))];
+  }
+  out.baselineBiasMs = Number(clampNum(raw.baselineBiasMs, 0, 500, 0).toFixed(1));
   return out;
 }
 
@@ -290,6 +297,8 @@ export function mergeCloudPayloads(localRaw, cloudRaw) {
       : cld.achievements.lastPlayDate,
     settingTweaks: Math.max(loc.achievements.settingTweaks, cld.achievements.settingTweaks),
     openedHelps: [...new Set([...loc.achievements.openedHelps, ...cld.achievements.openedHelps])],
+    weakBeatsSeen: [...new Set([...loc.achievements.weakBeatsSeen, ...cld.achievements.weakBeatsSeen])],
+    baselineBiasMs: Math.max(loc.achievements.baselineBiasMs, cld.achievements.baselineBiasMs),
   };
 
   // History: merge unique runs (dedup by signature), newest up to 20

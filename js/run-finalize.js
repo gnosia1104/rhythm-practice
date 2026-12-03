@@ -10,19 +10,19 @@ import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ad";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261202af";
-import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261202ab";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261203a";
+import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261203a";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
 } from "./ranked.js?v=20261202ag";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261202aa";
 import { recordLeaderboardRun } from "./leaderboard.js?v=20261202ag";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
-import { recordDiagnosticsRun } from "./diagnostics.js?v=20261202y";
+import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261203a";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
 import { setPitchMsg } from "./pitch-ui.js?v=20261202z";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge } from "./results-ui.js?v=20261202e";
-import { recordCurriculumRun } from "./home-ui.js?v=20261202o";
+import { recordCurriculumRun } from "./home-ui.js?v=20261203a";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
 import { maybeHintBluetoothLagAfterRun } from "./practice-controls.js";
 
@@ -210,6 +210,11 @@ export function finalizeRun() {
     const activeMuteRests = (app.phrase.rests || []).filter((r) => r.isActiveMuteRest && r.prevTgt && r.prevTgt.hit).length;
     const resolvedPitchKey = (app.phrase && app.phrase.pitchMeta && app.phrase.pitchMeta.key) || app.pitchKey || "";
     const pitchWrong = scoreDetail.pitchCount > 0 ? Math.max(0, scoreDetail.pitchCount - scoreDetail.pitchHits) : 0;
+    const isFocusDrill = Boolean(app.focusDrill && !app.dailyDate && !app.customMode && !app.endlessMode);
+    const focusDrillSnap = isFocusDrill ? { ...app.focusDrill } : null;
+    const preDiagSnap = getDiagnosticsGrowthSnapshot();
+    recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
+    const postDiagSnap = getDiagnosticsGrowthSnapshot();
     evaluateStandardRunAchievements({
       hits, total, acc, mean, sd, bpm: app.bpm, level: app.level, rank: rank.grade,
       restCount: activeMuteRests, totalRests: (app.phrase.rests || []).length, restErrs,
@@ -219,6 +224,10 @@ export function finalizeRun() {
       blindGrade: app.blindGrade,
       customMode: app.customMode,
       isComeback,
+      isFocusDrill,
+      focusDrill: focusDrillSnap,
+      preDiagSnap,
+      postDiagSnap,
       isDaily: Boolean(app.dailyDate),
       timeSig: app.timeSig,
       ghostOn: app.ghostOn,
@@ -231,7 +240,6 @@ export function finalizeRun() {
       targets: app.phrase.targets,
       inputMode: app.inputMode,
     });
-    recordDiagnosticsRun({ phrase: app.phrase, bpm: app.bpm, level: app.level, acc, sd, mean });
 
     if (app.dailyDate && !isRoomPlaying()) {
       recordLeaderboardRun({
