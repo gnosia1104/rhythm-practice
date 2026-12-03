@@ -108,7 +108,7 @@ function buildLineChunk(slotIdx, startGlobalBar, startSec, bpmForLine, effLevel)
     : ((Math.floor(Math.random() * 0xEFFF) + 0x1000) & 0xFFFF);
   const chunk = generatePhrase(slotBars, effLevel, app.tripletMode, app.timeSig, seed, app.staccatoOn, app.ghostOn, app.pitchMode);
   if (app.pitchMode) {
-    assignPitchesToPhrase(chunk, app.pitchKey, app.pitchProg, app.pitchClef);
+    assignPitchesToPhrase(chunk, app.pitchKey, app.pitchProg, app.pitchClef, app.pitchRange);
   }
 
   const baseBarOffset = slotIdx * slotBars;

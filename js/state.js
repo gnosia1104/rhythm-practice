@@ -35,6 +35,7 @@ export const app = {
   pitchMode: false,     // Pitch Sight-Reading BETA (flat-key jazz 5-line bass/treble clef)
   pitchClef: "bass",    // "bass" (F-clef) | "treble" (G-clef)
   pitchKey: "Bb",       // "RND" | C | F | Bb | Eb | Ab | Db | Dm | Gm | Cm
+  pitchRange: "std",    // bass: std | fret_0_5 | fret_5_12 | bass_5str · treble: std | staff_only | low_mid | high
   pitchProg: "auto",    // auto | ii-V-I | tritone | backdoor | I-vi-ii-V | blues | modal
   pitchRelative: false, // false = Fixed/Absolute pitch | true = Relative/Movable-Do (Keyboard/MIDI only; Audio stays Absolute)
   pitchShowHints: false,// optional note-name or degree labels for learning clef reading

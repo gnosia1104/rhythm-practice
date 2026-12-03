@@ -486,6 +486,15 @@
       </label>
       <button id="btnPitchQuality" type="button" title="같은 조표의 나란한조 전환 (Major ↔ Minor 화성·으뜸음)">Major</button>
       <label class="group">
+        <span id="lblPitchRange" class="sr-only">음역대 · 프렛 범위</span>
+        <select id="pitchRangeSelect" title="출제 음역대 · 프렛 범위 선택">
+          <option value="std" selected>🎸 기본 (E1–D3)</option>
+          <option value="fret_0_5">🎸 4현 0–5프렛 (E1–C3)</option>
+          <option value="fret_5_12">🎸 4현 5–12프렛 (A1–G3)</option>
+          <option value="bass_5str">🎸 5현 Low B0 (B0–D3)</option>
+        </select>
+      </label>
+      <label class="group">
         <span id="lblPitchProg" class="sr-only">코드 진행</span>
         <select id="pitchProgSelect" title="재즈 화성 진행 스타일 선택">
           <option value="auto">Auto (재즈 화성 블록)</option>
@@ -1139,7 +1148,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261203b"></script>
+<script type="module" src="js/main.js?v=20261203c"></script>
 </body>
 </html>
 

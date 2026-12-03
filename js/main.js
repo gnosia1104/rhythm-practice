@@ -45,7 +45,7 @@ import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
   onEndlessMiss, onEndlessRestPassed, onEndlessRestError, saveEndlessBest, reloadEndlessBestFromStorage,
-} from "./endless.js?v=20261202w";
+} from "./endless.js?v=20261203c";
 import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
   evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements,
@@ -91,7 +91,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261202z";
+} from "./pitch-ui.js?v=20261203c";
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
@@ -108,7 +108,7 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261203b";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261203c";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus,

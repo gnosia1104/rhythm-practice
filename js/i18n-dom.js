@@ -53,6 +53,7 @@ const TEXT_BINDINGS = [
   ["btnPitchText", "btnPitch"],
   ["lblPitchTitle", "pitchTitle"],
   ["lblPitchKey", "pitchKeyLbl"],
+  ["lblPitchRange", "pitchRangeLbl"],
   ["lblPitchProg", "pitchProgLbl"],
   ["btnShareUrl", "btnShareUrl"],
   ["btnShareResult", "btnShareResult"],

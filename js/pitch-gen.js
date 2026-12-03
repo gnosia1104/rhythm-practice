@@ -517,12 +517,32 @@ export function generateChordProgression(numBars, keyId, progType, rand) {
   return chords;
 }
 
-// Playable 4-string electric bass sight-reading range: E1 (28) .. D3 (50)
+// Playable electric bass & treble clef sight-reading range presets
 const MIN_BASS_MIDI = 28;
 const MAX_BASS_MIDI = 50;
 
-function weightedPick(scored, rand, temp = 0.80) {
-  if (!scored.length) return 38;
+export const PITCH_RANGE_PRESETS = {
+  bass: [
+    { id: "std",       min: 28, max: 50, sweetLo: 31, sweetHi: 45, center: 38 }, // E1..D3 (4-string standard)
+    { id: "fret_0_5",  min: 28, max: 48, sweetLo: 28, sweetHi: 46, center: 38 }, // E1..C3 (4-string 0–5th fret)
+    { id: "fret_5_12", min: 33, max: 55, sweetLo: 36, sweetHi: 52, center: 44 }, // A1..G3 (4-string 5–12th fret)
+    { id: "bass_5str", min: 23, max: 50, sweetLo: 25, sweetHi: 43, center: 33 }, // B0..D3 (5-string Low B0)
+  ],
+  treble: [
+    { id: "std",        min: 60, max: 81, sweetLo: 64, sweetHi: 77, center: 70 }, // C4..A5 (Standard treble)
+    { id: "staff_only", min: 64, max: 77, sweetLo: 65, sweetHi: 76, center: 70 }, // E4..F5 (Inside staff, no ledgers)
+    { id: "low_mid",    min: 55, max: 72, sweetLo: 57, sweetHi: 69, center: 64 }, // G3..C5 (Low–Mid / Guitar 0–5f)
+    { id: "high",       min: 72, max: 84, sweetLo: 74, sweetHi: 81, center: 77 }, // C5..C6 (Upper register)
+  ],
+};
+
+export function getPitchRangeSpec(clef = "bass", rangeId = "std") {
+  const list = clef === "treble" ? PITCH_RANGE_PRESETS.treble : PITCH_RANGE_PRESETS.bass;
+  return list.find((r) => r.id === rangeId) || list[0];
+}
+
+function weightedPick(scored, rand, temp = 0.80, fallbackMidi = 38) {
+  if (!scored.length) return fallbackMidi;
   scored.sort((a, b) => b.score - a.score);
   const top = scored.slice(0, Math.min(4, scored.length));
   const maxS = top[0].score;
@@ -540,19 +560,21 @@ function weightedPick(scored, rand, temp = 0.80) {
   return top[0].midi;
 }
 
-// 2. Contour-Guided Jazz Line Assignment (supports Bass E1..D3 & Treble C4..A5, plus "RND" key)
-export function assignPitchesToPhrase(phrase, keySetting = "Bb", progType = "auto", clef = "bass") {
+// 2. Contour-Guided Jazz Line Assignment (supports Bass E1..D3 / Fret & 5-string B0 presets & Treble presets, plus "RND" key)
+export function assignPitchesToPhrase(phrase, keySetting = "Bb", progType = "auto", clef = "bass", rangeId = "std") {
   if (!phrase || !phrase.bars || !phrase.bars.length) return phrase;
   const keyId = resolvePitchKey(keySetting, phrase.seed);
   const ts = TIME_SIGS[phrase.timeSig || "4/4"] || TIME_SIGS["4/4"];
   const numBars = phrase.bars.length;
   const isTreble = clef === "treble";
-  const minMidi = isTreble ? 60 : MIN_BASS_MIDI; // Treble: C4 (middle C, 1 ledger below) .. A5 (1 ledger above)
-  const maxMidi = isTreble ? 81 : MAX_BASS_MIDI;
-  const sweetLo = isTreble ? 64 : 31;            // E4..F5 (inside treble staff) or G1..A2 (inside bass staff)
-  const sweetHi = isTreble ? 77 : 45;
-  const centerMidi = isTreble ? 70 : 38;
-  const seedBase = ((phrase.seed || 1) ^ strHash(`${keyId}:${progType}:${clef}`)) >>> 0;
+  const rangeSpec = getPitchRangeSpec(isTreble ? "treble" : "bass", rangeId);
+  const minMidi = rangeSpec.min;
+  const maxMidi = rangeSpec.max;
+  const sweetLo = rangeSpec.sweetLo;
+  const sweetHi = rangeSpec.sweetHi;
+  const centerMidi = rangeSpec.center;
+  const rangeHashSuffix = rangeSpec.id !== "std" ? `:${rangeSpec.id}` : "";
+  const seedBase = ((phrase.seed || 1) ^ strHash(`${keyId}:${progType}:${clef}${rangeHashSuffix}`)) >>> 0;
   const rand = mulberry32(seedBase);
 
   const barChords = generateChordProgression(numBars, keyId, progType, rand);
@@ -563,6 +585,7 @@ export function assignPitchesToPhrase(phrase, keySetting = "Bb", progType = "aut
     randomKey: String(keySetting || "").startsWith("RND"),
     prog: progType,
     clef: isTreble ? "treble" : "bass",
+    range: rangeSpec.id,
     flats: keyMeta.flats || 0,
     sharps: keyMeta.sharps || 0,
     chords: barChords,
@@ -890,7 +913,7 @@ export function assignPitchesToPhrase(phrase, keySetting = "Bb", progType = "aut
     }
 
     const pickTemp = isDownbeat ? 0.50 : (isOnBeat || isLongNote ? 0.65 : (recallStrength > 0 ? 0.70 : 0.82));
-    const chosenMidi = weightedPick(candidates, rand, pickTemp);
+    const chosenMidi = weightedPick(candidates, rand, pickTemp, centerMidi);
     tgt.pitch = spellBassMidi(chosenMidi, keyId, clef);
 
     // Record per-bar interval sequence for motific repetition & variation

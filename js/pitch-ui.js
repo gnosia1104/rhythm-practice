@@ -3,7 +3,7 @@ import { app, edState } from "./state.js";
 import { t } from "./i18n.js";
 import { generatePhrase } from "./rhythm.js";
 import {
-  JAZZ_KEYS, DEGREE_NAMES, getRelativeDegreeName, getPcNameForKey, isSharpKey, midiToFreq,
+  JAZZ_KEYS, PITCH_RANGE_PRESETS, getPitchRangeSpec, DEGREE_NAMES, getRelativeDegreeName, getPcNameForKey, isSharpKey, midiToFreq,
   assignPitchesToPhrase, applyCustomPitchesToPhrase, clearPitchesFromPhrase,
 } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
@@ -101,7 +101,7 @@ export function applyPitchToCurrentPhrase(rebuildRhythm = false) {
     if (hasCustomMidi) {
       applyCustomPitchesToPhrase(app.phrase, app.pitchKey, app.pitchClef);
     } else {
-      assignPitchesToPhrase(app.phrase, app.pitchKey, app.pitchProg, app.pitchClef);
+      assignPitchesToPhrase(app.phrase, app.pitchKey, app.pitchProg, app.pitchClef, app.pitchRange);
     }
   } else {
     clearPitchesFromPhrase(app.phrase);
@@ -476,6 +476,19 @@ export function syncPitchUi() {
     qualBtn.title = t("pitchQualityTitle") || "Major ↔ Minor";
   }
   document.getElementById("pitchProgSelect").value = app.pitchProg;
+  const rangeSel = document.getElementById("pitchRangeSelect");
+  if (rangeSel) {
+    const isTreble = app.pitchClef === "treble";
+    const presets = isTreble ? PITCH_RANGE_PRESETS.treble : PITCH_RANGE_PRESETS.bass;
+    const labels = (isTreble ? t("pitchRangeTrebleOpts") : t("pitchRangeBassOpts")) || {};
+    const resolved = getPitchRangeSpec(app.pitchClef, app.pitchRange);
+    app.pitchRange = resolved.id;
+    rangeSel.innerHTML = presets
+      .map((p) => `<option value="${p.id}">${labels[p.id] || p.id}</option>`)
+      .join("");
+    rangeSel.value = app.pitchRange;
+    rangeSel.title = t("pitchRangeTitle") || "Filter generated note range or bass fret position";
+  }
   const hintBtn = document.getElementById("btnPitchHints");
   hintBtn.textContent = app.pitchShowHints ? t("pitchHintsOn") : t("pitchHintsOff");
   hintBtn.classList.toggle("active", app.pitchShowHints);
@@ -558,6 +571,16 @@ export function initPitchUi(callbacks = {}) {
   });
   document.getElementById("pitchClefSelect").addEventListener("change", (e) => {
     app.pitchClef = e.target.value === "treble" ? "treble" : "bass";
+    app.pitchRange = getPitchRangeSpec(app.pitchClef, app.pitchRange).id;
+    e.target.blur();
+    if (!app.pitchMode) app.pitchMode = true;
+    applyPitchToCurrentPhrase();
+    cbs.resetTargets();
+    cbs.updateMeta();
+    syncPitchUi();
+  });
+  document.getElementById("pitchRangeSelect")?.addEventListener("change", (e) => {
+    app.pitchRange = getPitchRangeSpec(app.pitchClef, e.target.value).id;
     e.target.blur();
     if (!app.pitchMode) app.pitchMode = true;
     applyPitchToCurrentPhrase();

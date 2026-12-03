@@ -20,7 +20,7 @@ import { recordLeaderboardRun } from "./leaderboard.js?v=20261202ag";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261203a";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
-import { setPitchMsg } from "./pitch-ui.js?v=20261202z";
+import { setPitchMsg } from "./pitch-ui.js?v=20261203c";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge } from "./results-ui.js?v=20261202e";
 import { recordCurriculumRun } from "./home-ui.js?v=20261203a";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
