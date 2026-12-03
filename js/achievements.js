@@ -1198,12 +1198,14 @@ export function renderAchievementsUi() {
     sel.innerHTML = opts.join("");
   }
 
-  // 1. Render "Next 3 Achievable Goals" spotlight section
+  // 1. Render "Easy / Next 3 Goals" spotlight section
   const nextTitleEl = document.getElementById("lblAchNextTitle");
   const nextSubEl = document.getElementById("lblAchNextSub");
+  const nextNoteEl = document.getElementById("achNextNote");
   const nextGrid = document.getElementById("achNextGrid");
-  if (nextTitleEl) nextTitleEl.textContent = t("achNextTitle") || "🎯 Next Achievable Goals";
-  if (nextSubEl) nextSubEl.textContent = t("achNextSub") || "Top 3 closest milestones from where you are";
+  if (nextTitleEl) nextTitleEl.textContent = t("achNextTitle") || "🎯 Easy Goals to Try Next";
+  if (nextSubEl) nextSubEl.textContent = t("achNextSub") || "Showing 3 closest milestones";
+  if (nextNoteEl) nextNoteEl.textContent = t("achNextOtherNote") || "💡 Other achievements not listed here still unlock automatically whenever you meet their conditions.";
   if (nextGrid) {
     const nextItems = pickNextAchievements(visibleList, 3);
     if (!nextItems.length) {
@@ -1230,6 +1232,39 @@ export function renderAchievementsUi() {
           </div>
         </div>`;
       }).join("");
+    }
+  }
+
+  // 2. Render Unlocked Achievements trophy shelf (only earned badges — no locked spam!)
+  const unlockedBox = document.getElementById("achUnlockedBox");
+  const unlockedTitleEl = document.getElementById("lblAchUnlockedTitle");
+  const unlockedGrid = document.getElementById("achUnlockedGrid");
+  if (unlockedBox && unlockedGrid) {
+    const earnedList = ACHIEVEMENTS
+      .filter((a) => Boolean(achState.unlocked[a.id]))
+      .sort((a, b) => String(achState.unlocked[b.id] || "").localeCompare(String(achState.unlocked[a.id] || "")));
+    unlockedBox.classList.toggle("hidden", earnedList.length === 0);
+    if (unlockedTitleEl) {
+      unlockedTitleEl.textContent = t("achUnlockedTitle", earnedList.length) || `✨ Unlocked Achievements (${earnedList.length})`;
+    }
+    if (earnedList.length > 0) {
+      unlockedGrid.innerHTML = earnedList.map((a) => {
+        const date = achState.unlocked[a.id];
+        const catLbl = t(CAT_LABEL_KEYS[a.cat] || "achCatHabit");
+        return `<div class="ach-card unlocked">
+          <div class="ach-card-icon">${a.icon}</div>
+          <div class="ach-card-body">
+            <div class="ach-card-top">
+              <span class="ach-card-name">${loc(a.name)}</span>
+              <span class="ach-cat-tag ${a.cat}">${catLbl}</span>
+            </div>
+            <div class="ach-card-desc">${loc(a.desc)}</div>
+            <div class="ach-card-meta">✓ ${date} · 🏷️ ${loc(a.title)}</div>
+          </div>
+        </div>`;
+      }).join("");
+    } else {
+      unlockedGrid.innerHTML = "";
     }
   }
 

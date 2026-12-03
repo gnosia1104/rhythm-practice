@@ -10,7 +10,7 @@ import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ad";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261203a";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261203b";
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261203a";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
