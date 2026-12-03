@@ -87,8 +87,8 @@ export const ACHIEVEMENTS = [
   {
     id: "daily_first_clear", cat: "habit", icon: "🗓️",
     name: { ko: "오늘의 도전자", en: "Daily Challenger", ja: "デイリー挑戦者", es: "Retador diario" },
-    desc: { ko: "데일리 또는 데일리+ 챌린지 첫 완주", en: "Complete your first Daily or Daily+ Challenge", ja: "デイリーまたはデイリー+チャレンジを初完走", es: "Completa tu primer Desafío Diario o Diario+" },
-    title: { ko: "데일리 러너", en: "Daily Runner", ja: "デイリーランナー", es: "Retador diario" },
+    desc: { ko: "오늘의 초견 또는 초견+ 챌린지 첫 완주", en: "Complete your first Daily or Daily+ Challenge", ja: "デイリーまたはデイリー+チャレンジを初完走", es: "Completa tu primer Desafío Diario o Diario+" },
+    title: { ko: "매일 초견 도전자", en: "Daily Runner", ja: "デイリーランナー", es: "Retador diario" },
   },
   {
     id: "pitch_first_clear", cat: "habit", icon: "🎼",
