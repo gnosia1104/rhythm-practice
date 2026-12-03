@@ -81,11 +81,11 @@ export function syncAllDropdownBadges() {
     const roomOpen = !document.getElementById("roomBar")?.classList.contains("hidden");
     const rankedOpen = !document.getElementById("rankedBar")?.classList.contains("hidden");
     const modeMatch = [
-      [roomOpen, () => t("btnRoom") || "⚔️ 방 대결", "mode-room"],
-      [rankedOpen, () => t("btnRanked") || "🏆 랭크", "mode-ranked"],
-      [Boolean(app.dailyDate), () => app.dailyPlus ? (t("btnDailyPlus") || "🔥 데일리+") : (t("btnDaily") || "🏆 데일리"), "mode-daily"],
+      [roomOpen, () => t("btnRoom") || "⚔️ Room", "mode-room"],
+      [rankedOpen, () => t("btnRanked") || "🏆 Ranked", "mode-ranked"],
+      [Boolean(app.dailyDate), () => app.dailyPlus ? (t("btnDailyPlus") || "🔥 Daily+") : (t("btnDaily") || "🏆 Daily"), "mode-daily"],
       [app.endlessMode, () => app.suddenDeath ? "💀 SD3" : "♾️ Endless", "mode-endless"],
-      [app.pitchMode, () => t("btnPitch") || "🎼 음정", "mode-pitch"],
+      [app.pitchMode, () => t("btnPitch") || "🎼 Pitch", "mode-pitch"],
       [app.customMode, () => "✏️ Custom", "mode-custom"],
     ].find(([cond]) => cond);
     const tagText = modeMatch ? modeMatch[1]() : "";
@@ -164,7 +164,7 @@ export function syncGuideUi() {
   const guideToggleHint = document.getElementById("guideToggleHint");
   if (!guideCard || !guideToggleHint) return;
   const opened = guideCard.open;
-  guideToggleHint.textContent = opened ? t("guideClose") : t("guideOpen");
+  guideToggleHint.textContent = opened ? (t("guideClose") || "Hide ▴") : (t("guideOpen") || "Show ▾");
 }
 
 export function initToolbarMenus() {

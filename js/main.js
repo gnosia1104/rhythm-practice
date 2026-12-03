@@ -1938,7 +1938,7 @@ initHomeUi({
   getRankedCardSummary: () => {
     const pill = document.getElementById("rankedTierPill");
     if (pill && pill.textContent) return pill.textContent.trim();
-    return t("rankedTrialBadge");
+    return t("rankedAccountGuest") || "🧪 Trial Mode";
   },
   getAchCountSummary: () => {
     const b = document.getElementById("achCountBadge");

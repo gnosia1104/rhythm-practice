@@ -39,7 +39,7 @@ let cbs = {
   getAuthStatus: () => ({ signedIn: false, nickname: "" }),
   getPracticeSummary: () => ({ totalHits: 0, totalTakes: 0, streak: 0 }),
   getRankedCardSummary: () => "",
-  getAchCountSummary: () => "0/24",
+  getAchCountSummary: () => "0/65",
   isNightTheme: () => false,
   getCurLang: () => "ko",
 };
@@ -202,11 +202,11 @@ function renderProfileModalContent() {
   const saveBtn = document.getElementById("btnProfileNickSave");
   const statsLnk = document.getElementById("lnkProfileStats");
   const outBtn = document.getElementById("btnProfileSignOut");
-  if (titleEl) titleEl.textContent = t("profileModalTitle") || "👤 내 프로필 · 닉네임";
-  if (lblEl) lblEl.textContent = t("profileNickLabel") || "공개 닉네임 (실명 비공개)";
-  if (saveBtn) saveBtn.textContent = t("profileNickSave") || "저장";
-  if (statsLnk) statsLnk.textContent = t("profileStatsLink") || "🏆 랭킹 · 통계 허브 ↗";
-  if (outBtn) outBtn.textContent = t("homeAuthSignOutBtn") || "🚪 로그아웃";
+  if (titleEl) titleEl.textContent = t("profileModalTitle") || "👤 Profile & Nickname";
+  if (lblEl) lblEl.textContent = t("profileNickLabel") || "Public Nickname (real name stays private)";
+  if (saveBtn) saveBtn.textContent = t("profileNickSave") || "Save";
+  if (statsLnk) statsLnk.textContent = t("profileStatsLink") || "🏆 Rankings & Stats Hub ↗";
+  if (outBtn) outBtn.textContent = t("homeAuthSignOutBtn") || "🚪 Sign Out";
 
   const inp = document.getElementById("profileNickInput");
   if (inp && snap) inp.value = snap.nickname || "";
@@ -214,8 +214,8 @@ function renderProfileModalContent() {
   const grid = document.getElementById("profileLeaguesGrid");
   if (grid && snap) {
     const leagues = [
-      { title: t("rankedLeagueTap") || "⌨️ 탭 리그 (KEY/PAD)", data: snap.tap },
-      { title: t("rankedLeagueInst") || "🎸 악기 리그 (AUDIO/MIDI)", data: snap.inst },
+      { title: t("rankedLeagueTap") || "⌨️ Tap League (KEY/PAD)", data: snap.tap },
+      { title: t("rankedLeagueInst") || "🎸 Instrument League (AUDIO/MIDI)", data: snap.inst },
     ];
     grid.innerHTML = leagues.map(({ title, data }) => {
       if (!data) return "";
@@ -319,7 +319,7 @@ export function renderHomeUi() {
   setTxt("homeDailyPlusChip", t("homeCardDailyPlusBtn"));
 
   setTxt("homeRankedTitle", t("homeCardRanked"));
-  setTxt("homeRankedSub", cbs.getRankedCardSummary() || t("rankedTrialBadge"));
+  setTxt("homeRankedSub", cbs.getRankedCardSummary() || t("rankedAccountGuest") || "🧪 Trial Mode");
 
   setTxt("homeRoomTitle", t("homeCardRoom"));
   setTxt("homeRoomSub", t("homeCardRoomSub"));
@@ -332,9 +332,9 @@ export function renderHomeUi() {
   setTxt("homeQuickEndless", t("homeQuickEndless"));
   setTxt("homeQuickDrill", t("homeQuickDrill"));
 
-  setTxt("homeFootLb", t("btnLbText") || "🏆 리더보드");
-  setTxt("homeFootDiag", t("btnDiag") || "📊 연주 분석");
-  setTxt("homeFootAch", `${t("btnAch") || "🏅 도전과제"} (${cbs.getAchCountSummary()})`);
+  setTxt("homeFootLb", t("btnLeaderboard") || "🏆 Leaderboard");
+  setTxt("homeFootDiag", t("btnDiagnostics") || "📊 Analytics");
+  setTxt("homeFootAch", `${t("btnAch") || "🏅 Achievements"} (${cbs.getAchCountSummary()})`);
   setTxt("homeFootLearn", t("btnLearnPage"));
 
   const themeBtn = document.getElementById("btnHomeTheme");
@@ -349,8 +349,8 @@ export function renderHomeUi() {
   const auth = cbs.getAuthStatus ? cbs.getAuthStatus() : { signedIn: false, nickname: "" };
   const isSignedIn = Boolean(auth && auth.signedIn);
   const displayNick = (auth && auth.nickname) || "Profile";
-  const signOutLabel = t("homeAuthSignOutBtn") || `🚪 ${t("rankedSignOutBtn") || "로그아웃"}`;
-  const signInLabel = t("homeLoginBtn") || "🔐 로그인";
+  const signOutLabel = t("homeAuthSignOutBtn") || `🚪 ${t("rankedSignOutBtn") || "Sign Out"}`;
+  const signInLabel = t("homeLoginBtn") || "🔐 Sign in";
 
   const authBtn = document.getElementById("btnHomeAuth");
   if (authBtn) {
@@ -367,7 +367,7 @@ export function renderHomeUi() {
 
   setTxt("homeAuthMenuName", displayNick);
   setTxt("homeAuthMenuSub", t("homeAuthSignedInSub") || "Google");
-  setTxt("btnHomeAuthProfile", t("homeAuthProfileBtn") || "🏆 랭크 프로필 · 닉네임");
+  setTxt("btnHomeAuthProfile", t("homeAuthProfileBtn") || "👤 Profile & Nickname");
   setTxt("btnHomeAuthSignOut", signOutLabel);
 
   // Sync Settings Drawer account row (Practice view)

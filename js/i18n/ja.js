@@ -970,6 +970,8 @@ export const ja = {
   resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt}回`,
   resultsToggleOpen: "開く ▾",
   resultsToggleClose: "閉じる ▴",
+  guideOpen: "開く ▾",
+  guideClose: "閉じる ▴",
   logSummaryTitle: "📋 最近の練習履歴",
   logCountFmt: (cnt) => `${cnt}回`,
   logDetailsOff: "詳細数値 ▾",

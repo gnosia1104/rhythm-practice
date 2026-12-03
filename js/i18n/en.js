@@ -970,6 +970,8 @@ export const en = {
   resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt} runs`,
   resultsToggleOpen: "Show ▾",
   resultsToggleClose: "Hide ▴",
+  guideOpen: "Show ▾",
+  guideClose: "Hide ▴",
   logSummaryTitle: "📋 Recent Practice Log",
   logCountFmt: (cnt) => `${cnt} runs`,
   logDetailsOff: "Details ▾",

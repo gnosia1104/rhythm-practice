@@ -970,6 +970,8 @@ export const ko = {
   resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt}회`,
   resultsToggleOpen: "펼치기 ▾",
   resultsToggleClose: "접기 ▴",
+  guideOpen: "펼치기 ▾",
+  guideClose: "접기 ▴",
   logSummaryTitle: "📋 최근 연습 로그",
   logCountFmt: (cnt) => `${cnt}회`,
   logDetailsOff: "세부 수치 ▾",

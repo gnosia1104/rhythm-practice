@@ -970,6 +970,8 @@ export const es = {
   resultsSummaryPillFmt: (rk, acc, cnt) => `${rk}${acc ? ` · ${acc}` : ""} · ${cnt} tomas`,
   resultsToggleOpen: "Ver ▾",
   resultsToggleClose: "Ocultar ▴",
+  guideOpen: "Ver ▾",
+  guideClose: "Ocultar ▴",
   logSummaryTitle: "📋 Historial Reciente",
   logCountFmt: (cnt) => `${cnt} tomas`,
   logDetailsOff: "Detalles ▾",
