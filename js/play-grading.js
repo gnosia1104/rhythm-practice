@@ -10,7 +10,7 @@ import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261202ad";
 import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261203c";
 import { checkSuddenDeathProgress } from "./sudden-death.js?v=20261202aa";
 import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261202u";
-import { getActivePitchKeyId, releaseMidiPolyNote, clearAllPitchPianoVoices } from "./pitch-ui.js?v=20261203c";
+import { getActivePitchKeyId, releaseMidiPolyNote, clearAllPitchPianoVoices } from "./pitch-ui.js?v=20261204b";
 
 let cbs = {
   setHitBadge: () => {},

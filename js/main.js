@@ -91,7 +91,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261203c";
+} from "./pitch-ui.js?v=20261204b";
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
@@ -108,11 +108,11 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204a";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204b";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
-  syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus,
-} from "./practice-controls.js";
+  syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
+} from "./practice-controls.js?v=20261204b";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -169,6 +169,7 @@ function resetTargets() {
   app.activeKeyStac = null;
   app.activeKeySustain = null;
   app.heldKeyCodes.clear();
+  releaseAllTouchPads(false);
   app.activeMidiSustain = null;
   app.extraHits = 0;
   app.keyExtraHits = 0;
@@ -396,6 +397,7 @@ function stopRun(fromRoom = false) {
   if (audioIn.debugInjected) stopAudioInput();
   app.activeKeySustain = null;
   app.heldKeyCodes.clear();
+  releaseAllTouchPads(false);
   if (app.endlessMode) {
     if (endlessState.survivedBars > 0) saveEndlessBest(endlessState.survivedBars);
     buildEndlessPreviewPhrase();

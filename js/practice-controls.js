@@ -10,7 +10,7 @@ import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=2026
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261202aa";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap, toggleCalBar } from "./calibration.js";
-import { syncPitchUi } from "./pitch-ui.js?v=20261203c";
+import { syncPitchUi } from "./pitch-ui.js?v=20261204b";
 import { renderLog, showResultCard } from "./results-ui.js?v=20261202e";
 import { renderHomeUi, setAppView } from "./home-ui.js?v=20261204a";
 import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
@@ -207,6 +207,14 @@ function bindBpmInput(el) {
   });
 }
 
+const padForceReleasers = [];
+let padGlobalGuardsBound = false;
+let lastPadTouchMs = 0;
+
+export function releaseAllTouchPads(emitSustainClose = false) {
+  for (const fn of padForceReleasers) fn(emitSustainClose);
+}
+
 function bindTouchPad(padEl, hitKind = "NORMAL") {
   if (!padEl) return;
   const padCode = padEl.id || (hitKind === "GHOST" ? "padGhost" : "padMain");
@@ -214,7 +222,7 @@ function bindTouchPad(padEl, hitKind = "NORMAL") {
   let pressTimeMs = 0;
   let clearTimerId = null;
 
-  const setPressed = (on) => {
+  const setPressed = (on, immediate = false) => {
     if (clearTimerId) {
       window.clearTimeout(clearTimerId);
       clearTimerId = null;
@@ -224,19 +232,57 @@ function bindTouchPad(padEl, hitKind = "NORMAL") {
       padEl.classList.add("pressed");
       return;
     }
+    if (immediate) {
+      padEl.classList.remove("pressed");
+      return;
+    }
     const remain = 70 - (performance.now() - pressTimeMs);
     if (remain > 8) {
       clearTimerId = window.setTimeout(() => {
         clearTimerId = null;
-        padEl.classList.remove("pressed");
+        if (activePointers.size === 0) padEl.classList.remove("pressed");
       }, remain);
     } else {
       padEl.classList.remove("pressed");
     }
   };
 
+  const finishRelease = (emitSustainClose = true, immediateVisual = false) => {
+    const hadActive = activePointers.size > 0 || app.heldKeyCodes.has(padCode) || padEl.classList.contains("pressed");
+    activePointers.clear();
+    if (!hadActive) return;
+    setPressed(false, immediateVisual);
+    app.heldKeyCodes.delete(padCode);
+    stopKeyHoldTone(padCode);
+    if (!emitSustainClose) return;
+    const ctx = getAudioCtx();
+    if (ctx) {
+      const relElapsed = (ctx.currentTime - app.keyLatencyMs / 1000) - app.startAudioT;
+      if (app.activeKeySustain && app.activeKeySustain.code === padCode) {
+        closeKeySustain(relElapsed, false);
+      }
+      if (app.activeKeyStac && app.activeKeyStac.code === padCode) {
+        closeKeyStaccato(relElapsed);
+      }
+    }
+  };
+  padForceReleasers.push((emitClose) => finishRelease(emitClose, !emitClose));
+
+  // Prevent iOS/Android long-press callout, text selection & delayed compatibility mouse events
+  padEl.addEventListener("contextmenu", (e) => e.preventDefault());
+  padEl.addEventListener("touchstart", (e) => {
+    lastPadTouchMs = performance.now();
+    e.preventDefault();
+  }, { passive: false });
+
   padEl.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.pointerType === "mouse") {
+      if (e.button !== 0) return;
+      if ((performance.now() - lastPadTouchMs) < 750) return;
+    } else if (e.pointerType === "touch") {
+      lastPadTouchMs = performance.now();
+    }
+    if (activePointers.has(e.pointerId)) return;
     e.preventDefault();
     const ctx = ensureAudioCtx();
     const hitAudioT = ctx ? ctx.currentTime : null;
@@ -264,24 +310,15 @@ function bindTouchPad(padEl, hitKind = "NORMAL") {
   const releasePad = (e) => {
     if (!activePointers.delete(e.pointerId)) return;
     if (activePointers.size > 0) return;
-    setPressed(false);
-    app.heldKeyCodes.delete(padCode);
-    stopKeyHoldTone(padCode);
-    const ctx = getAudioCtx();
-    if (ctx) {
-      const relElapsed = (ctx.currentTime - app.keyLatencyMs / 1000) - app.startAudioT;
-      if (app.activeKeySustain && app.activeKeySustain.code === padCode) {
-        closeKeySustain(relElapsed, false);
-      }
-      if (app.activeKeyStac && app.activeKeyStac.code === padCode) {
-        closeKeyStaccato(relElapsed);
-      }
-    }
+    finishRelease(true, false);
   };
 
   padEl.addEventListener("pointerup", releasePad);
   padEl.addEventListener("pointercancel", releasePad);
   padEl.addEventListener("lostpointercapture", releasePad);
+  // Global fallback: if setPointerCapture fails or thumb slips off left edge (TAP L), still release cleanly
+  window.addEventListener("pointerup", releasePad);
+  window.addEventListener("pointercancel", releasePad);
 }
 
 export function initPracticeControls(callbacks = {}) {
@@ -403,6 +440,18 @@ export function initPracticeControls(callbacks = {}) {
 
   for (const [id, kind] of [["padGhost", "GHOST"], ["padLeft", "NORMAL"], ["padRight", "NORMAL"]]) {
     bindTouchPad(document.getElementById(id), kind);
+  }
+  if (!padGlobalGuardsBound) {
+    padGlobalGuardsBound = true;
+    const onAllFingersUp = (e) => {
+      if (!e.touches || e.touches.length === 0) releaseAllTouchPads(true);
+    };
+    window.addEventListener("touchend", onAllFingersUp, { passive: true });
+    window.addEventListener("touchcancel", onAllFingersUp, { passive: true });
+    window.addEventListener("blur", () => releaseAllTouchPads(false));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") releaseAllTouchPads(false);
+    });
   }
 
   let lastNarrow = window.innerWidth <= 640;

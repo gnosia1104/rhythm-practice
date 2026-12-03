@@ -362,10 +362,31 @@ export function syncPitchPianoLabels() {
   }
 }
 
+let lastPianoTouchMs = 0;
+const pianoForceReleasers = [];
+let pianoGlobalGuardsBound = false;
+
 function bindPianoKeyButton(btn, keySpec, isBlack = false) {
   const activePointers = new Set();
+  const forceRel = () => {
+    if (activePointers.size === 0) return;
+    activePointers.clear();
+    releasePitchPianoKey(keySpec.code, true);
+  };
+  pianoForceReleasers.push(forceRel);
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  btn.addEventListener("touchstart", (e) => {
+    lastPianoTouchMs = performance.now();
+    e.preventDefault();
+  }, { passive: false });
   btn.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.pointerType === "mouse") {
+      if (e.button !== 0) return;
+      if ((performance.now() - lastPianoTouchMs) < 750) return;
+    } else if (e.pointerType === "touch") {
+      lastPianoTouchMs = performance.now();
+    }
+    if (activePointers.has(e.pointerId)) return;
     e.preventDefault();
     if (isBlack) e.stopPropagation();
     activePointers.add(e.pointerId);
@@ -386,6 +407,19 @@ function bindPianoKeyButton(btn, keySpec, isBlack = false) {
   btn.addEventListener("pointerup", releasePtr);
   btn.addEventListener("pointercancel", releasePtr);
   btn.addEventListener("lostpointercapture", releasePtr);
+  window.addEventListener("pointerup", releasePtr);
+  window.addEventListener("pointercancel", releasePtr);
+  if (!pianoGlobalGuardsBound) {
+    pianoGlobalGuardsBound = true;
+    const onAllTouchesGone = (e) => {
+      if (!e.touches || e.touches.length === 0) {
+        for (const fn of pianoForceReleasers) fn();
+      }
+    };
+    window.addEventListener("touchend", onAllTouchesGone, { passive: true });
+    window.addEventListener("touchcancel", onAllTouchesGone, { passive: true });
+    window.addEventListener("blur", () => { for (const fn of pianoForceReleasers) fn(); });
+  }
 }
 
 function buildPitchPianoUi() {

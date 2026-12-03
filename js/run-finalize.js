@@ -20,11 +20,11 @@ import { recordLeaderboardRun } from "./leaderboard.js?v=20261204a";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261203a";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
-import { setPitchMsg } from "./pitch-ui.js?v=20261203c";
+import { setPitchMsg } from "./pitch-ui.js?v=20261204b";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge } from "./results-ui.js?v=20261202e";
 import { recordCurriculumRun } from "./home-ui.js?v=20261204a";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
-import { maybeHintBluetoothLagAfterRun } from "./practice-controls.js";
+import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204b";
 
 let cbs = {
   setHitBadge: () => {},
@@ -78,6 +78,7 @@ export function finalizeRun() {
     }
   }
   app.heldKeyCodes.clear();
+  releaseAllTouchPads(false);
   for (const rst of (app.phrase.rests || [])) {
     rst.checked = true;
     rst.passed = evaluateRestCompletion(rst);
@@ -374,6 +375,8 @@ export function finalizeEndlessGameOver(stats) {
   stopScheduledAudio();
   app.state = "DONE";
   app.runTrackOpen = false;
+  app.heldKeyCodes.clear();
+  releaseAllTouchPads(false);
   clearFadeOutClasses();
 
   const isSd = stats.variant === "sd3";
