@@ -3,7 +3,7 @@ import { SITE_URL, SITE_DISPLAY_HOST } from "./site-config.js";
 import { getDailyStreak } from "./rhythm.js";
 import { app, getTimeSig, tripletsAllowed, currentFullSeedCode } from "./state.js";
 import { formatPlayMods, computeScoreRank, getTimingThresholds } from "./scoring.js";
-import { getEquippedTitleAndBadges } from "./achievements.js?v=20261203b";
+import { getEquippedTitleAndBadges } from "./achievements.js?v=20261204d";
 
 export function clearShareQueryUrl() {
   try {

@@ -138,7 +138,7 @@ export function syncAllDropdownBadges() {
   const inBtn = document.getElementById("btnQuickInput");
   const inLbl = document.getElementById("inputMenuLabel");
   if (inBtn && inLbl) {
-    const lblKey = app.audioOn ? "btnInAudio" : (app.midiOn ? "btnInMidi" : (app.showTouchDock ? "btnPad" : "btnInKey"));
+    const lblKey = app.audioOn ? "btnInAudio" : (app.midiOn ? "btnInMidi" : "btnInKey");
     inLbl.textContent = t(lblKey);
     inBtn.classList.toggle("active", app.audioOn || app.midiOn);
   }

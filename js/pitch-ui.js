@@ -147,6 +147,7 @@ export function handlePitchFreeStep(playedMidiFloat, sourceTag = "KEY") {
   const detLbl = useRel ? getRelativeDegreeName(Math.round(playedMidiFloat), keyId) : getPcNameForKey(cmp.detectedPc, keyId);
 
   if (cmp.ok) {
+    if (app.runInputSources) app.runInputSources.add(sourceTag === "AUD" ? "AUDIO" : sourceTag);
     tgt.hit = true;
     tgt.pitchOk = true;
     tgt.detectedPitch = detLbl;
@@ -526,10 +527,11 @@ export function syncPitchUi() {
   const hintBtn = document.getElementById("btnPitchHints");
   hintBtn.textContent = app.pitchShowHints ? t("pitchHintsOn") : t("pitchHintsOff");
   hintBtn.classList.toggle("active", app.pitchShowHints);
+  const dockVisible = Boolean(app.keyOn && app.showTouchDock);
   const pianoBar = document.getElementById("pitchPianoBar");
-  if (pianoBar) pianoBar.classList.toggle("hidden", !app.pitchMode || app.showTouchDock);
+  if (pianoBar) pianoBar.classList.toggle("hidden", !app.pitchMode || dockVisible);
   const pianoEl = document.getElementById("pitchPiano");
-  if (pianoEl) pianoEl.classList.toggle("hidden", !app.pitchMode || app.showTouchDock);
+  if (pianoEl) pianoEl.classList.toggle("hidden", !app.pitchMode || dockVisible);
   const dockPadsEl = document.getElementById("dockPads");
   const dockPianoEl = document.getElementById("dockPitchPiano");
   if (dockPadsEl) dockPadsEl.classList.toggle("hidden", app.pitchMode);

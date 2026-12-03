@@ -15,7 +15,6 @@ const TEXT_BINDINGS = [
   ["btnInKey", "btnInKey"],
   ["btnInAudio", "btnInAudio"],
   ["btnInMidi", "btnInMidi"],
-  ["btnTouchPad", "btnPad"],
   ["inputMenuPrefix", "inputMenuPrefix"],
   ["lblInputSec", "inputSecLbl"],
   ["lblClickVol", "lblClickVol"],

@@ -10,7 +10,7 @@ import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=2026
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261202aa";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap, toggleCalBar } from "./calibration.js";
-import { syncPitchUi } from "./pitch-ui.js?v=20261204b";
+import { syncPitchUi } from "./pitch-ui.js?v=20261204d";
 import { renderLog, showResultCard } from "./results-ui.js?v=20261202e";
 import { renderHomeUi, setAppView } from "./home-ui.js?v=20261204a";
 import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
@@ -141,9 +141,15 @@ export function applyTheme(night, persist = true) {
 }
 
 export function syncTouchDock() {
-  document.getElementById("touchDock")?.classList.toggle("visible", app.showTouchDock);
-  document.body.classList.toggle("has-dock", app.showTouchDock);
-  document.getElementById("btnTouchPad")?.classList.toggle("active", app.showTouchDock);
+  const dockVisible = Boolean(app.keyOn && app.showTouchDock);
+  document.getElementById("touchDock")?.classList.toggle("visible", dockVisible);
+  document.body.classList.toggle("has-dock", dockVisible);
+  const padBtn = document.getElementById("btnTouchPad");
+  if (padBtn) {
+    padBtn.classList.toggle("active", Boolean(app.showTouchDock));
+    padBtn.setAttribute("aria-pressed", app.showTouchDock ? "true" : "false");
+    padBtn.textContent = t(app.showTouchDock ? "btnPadOn" : "btnPadOff");
+  }
   syncPitchUi();
 }
 
@@ -296,7 +302,7 @@ function bindTouchPad(padEl, hitKind = "NORMAL") {
     if (app.state === "CAL" && hitAudioT !== null) {
       recordCalibrationTap(hitAudioT, "KEY");
     } else if (app.state === "COUNTIN" || app.state === "PLAY") {
-      if (app.showTouchDock && hitAudioT !== null) {
+      if (app.keyOn && app.showTouchDock && hitAudioT !== null) {
         if (hitKind === "NORMAL") {
           app.heldKeyCodes.add(padCode);
           startKeyHoldTone(padCode);
@@ -327,10 +333,10 @@ function bindTouchPad(padEl, hitKind = "NORMAL") {
 export function initPracticeControls(callbacks = {}) {
   cbs = { ...cbs, ...callbacks };
 
-  // Auto-enable touch pad dock exclusively on touch-only devices
+  // Auto-enable touch pad dock on touch-only devices (while keeping KEY+PAD unified)
   if (window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches) {
     app.showTouchDock = true;
-    app.keyOn = false;
+    app.keyOn = true;
     app.inputMode = deriveInputMode();
   }
 
@@ -376,7 +382,15 @@ export function initPracticeControls(callbacks = {}) {
     ["btnInKey", () => cbs.selectInputMode("KEY")],
     ["btnInAudio", () => cbs.selectInputMode("AUDIO")],
     ["btnInMidi", () => cbs.selectInputMode("MIDI")],
-    ["btnTouchPad", () => cbs.selectInputMode("PAD")],
+    ["btnTouchPad", () => {
+      app.showTouchDock = !app.showTouchDock;
+      if (!app.keyOn) {
+        cbs.selectInputMode("KEY");
+      } else {
+        syncTouchDock();
+        cbs.updateMeta();
+      }
+    }],
     ["btnPrint", () => window.print()],
     ["btnDarkMode", () => applyTheme(!isNightTheme(), true)],
     ["btnSettingsOpenLog", () => {

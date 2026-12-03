@@ -51,7 +51,7 @@ import {
   evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements,
   evaluateSuddenDeathOutAchievements, evaluatePitchFreeAchievements, evaluateMiscAchievement,
   recordSettingTweak, recordHelpExplored,
-} from "./achievements.js?v=20261203b";
+} from "./achievements.js?v=20261204d";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
 } from "./cloud-sync.js?v=20261203a";
@@ -69,7 +69,7 @@ import {
 } from "./sudden-death.js?v=20261202aa";
 import {
   initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261204a";
+} from "./leaderboard.js?v=20261204d";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceMiss, animateScoreRollup, celebrateRankReveal,
 } from "./juice.js?v=20261202u";
@@ -91,7 +91,7 @@ import {
   applyPitchToCurrentPhrase, getActivePitchKeyId, findNextPitchFreeIdx,
   handlePitchFreeStep, triggerPitchPianoKey, releasePitchPianoKey, clearAllPitchPianoVoices,
   handleMidiNoteOn, setPitchMsg, syncPitchUi, initPitchUi,
-} from "./pitch-ui.js?v=20261204b";
+} from "./pitch-ui.js?v=20261204d";
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
@@ -99,7 +99,7 @@ import {
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
-} from "./toolbar-menus.js?v=20261203a";
+} from "./toolbar-menus.js?v=20261204d";
 import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261202r";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
@@ -108,11 +108,11 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204c";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204d";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
-} from "./practice-controls.js?v=20261204c";
+} from "./practice-controls.js?v=20261204d";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -154,6 +154,7 @@ function resetTargets() {
     tgt.hadWrongTry = false;
   }
   audioIn.pendingPitchChecks = [];
+  app.runInputSources.clear();
   app.pitchFreeIdx = findNextPitchFreeIdx(0);
   app.pitchFreeMistakes = 0;
   for (const rst of (app.phrase.rests || [])) {
@@ -603,7 +604,6 @@ function updateMeta() {
     ["btnInKey", app.keyOn],
     ["btnInAudio", app.audioOn],
     ["btnInMidi", app.midiOn],
-    ["btnTouchPad", app.showTouchDock],
   ]) {
     const el = document.getElementById(id);
     if (!el) continue;
@@ -629,7 +629,7 @@ function applyLanguage(lang) {
   syncSettingsInputContext();
   if (typeof syncDrillUi === "function") syncDrillUi();
   setPitchMsg("");
-  if (typeof syncPitchUi === "function") syncPitchUi();
+  syncTouchDock();
   if (typeof renderEditorUi === "function" && !document.getElementById("editorBar")?.classList.contains("hidden")) {
     renderEditorUi();
   }
@@ -666,8 +666,10 @@ function applyLanguage(lang) {
 
 async function selectInputMode(mode) {
   const prevAudio = app.audioOn;
-  if (mode === "MIDI") {
-    if (app.midiOn && !app.keyOn && !app.audioOn && !app.showTouchDock) return true;
+  const normalized = mode === "PAD" ? "KEY" : mode;
+  if (mode === "PAD") app.showTouchDock = true;
+  if (normalized === "MIDI") {
+    if (app.midiOn && !app.keyOn && !app.audioOn) return true;
     const res = await startMidiInput();
     if (!res.ok) {
       setHitBadge(res.reason === "unsupported" ? t("midiUnsupported") : `MIDI: ${res.reason}`, "err");
@@ -677,10 +679,7 @@ async function selectInputMode(mode) {
     setHitBadge(res.devices.length ? t("midiConnected", res.devices[0]) : t("midiNoDevice"), res.devices.length ? "tight" : "warn");
     app.keyOn = false;
     app.audioOn = false;
-    if (typeof app.showTouchDock !== "undefined") {
-      app.showTouchDock = false;
-      syncTouchDock();
-    }
+    syncTouchDock();
     if (prevAudio) {
       stopAudioInput();
       onAudioBarShown();
@@ -692,12 +691,9 @@ async function selectInputMode(mode) {
   }
 
   if (app.midiOn) stopMidiInput();
-  app.keyOn = (mode === "KEY");
-  app.audioOn = (mode === "AUDIO");
-  if (typeof app.showTouchDock !== "undefined") {
-    app.showTouchDock = (mode === "PAD");
-    syncTouchDock();
-  }
+  app.keyOn = (normalized === "KEY");
+  app.audioOn = (normalized === "AUDIO");
+  syncTouchDock();
   app.inputMode = deriveInputMode();
   updateMeta();
   if (app.audioOn && !prevAudio) {
@@ -711,10 +707,10 @@ async function selectInputMode(mode) {
   return true;
 }
 
-const INPUT_MODE_ORDER = ["KEY", "AUDIO", "MIDI", "PAD"];
+const INPUT_MODE_ORDER = ["KEY", "AUDIO", "MIDI"];
 
 async function cycleInputMode() {
-  // Keyboard shortcut '/' cycles all 4 exclusive input modes: KEY -> AUDIO -> MIDI -> PAD -> KEY
+  // Keyboard shortcut '/' cycles all 3 exclusive input modes: KEY(Key+Pad) -> AUDIO -> MIDI -> KEY
   const startIdx = Math.max(0, INPUT_MODE_ORDER.indexOf(app.inputMode));
   for (let step = 1; step <= INPUT_MODE_ORDER.length; step++) {
     const next = INPUT_MODE_ORDER[(startIdx + step) % INPUT_MODE_ORDER.length];
@@ -759,8 +755,8 @@ function resolveCountinHintText(showRoomCd, showRankedCd, showPlayNowNudge) {
   if (showPlayNowNudge) return t("countinHintPlayNow");
   if (app.pitchMode) return t("countinHintPitch");
   if (app.midiOn) return t("countinHintMidi");
-  if (app.audioOn && !app.keyOn && !app.showTouchDock) return t("countinHintAudio");
-  if (app.showTouchDock && !app.keyOn) return t("countinHintPad");
+  if (app.audioOn) return t("countinHintAudio");
+  if (app.showTouchDock) return t("countinHintPad");
   return t("countinHintKey");
 }
 
@@ -1207,6 +1203,7 @@ initPitchUi({
       wrongCount: pitchRes.mistakes,
       pitchKey: (app.phrase && app.phrase.pitchMeta && app.phrase.pitchMeta.key) || app.pitchKey || "",
       inputMode: app.inputMode,
+      usedSources: [...app.runInputSources],
       timeSig: app.timeSig,
       isNightTheme: document.documentElement.dataset.theme === "night",
       customMode: app.customMode,
@@ -1410,10 +1407,7 @@ if (enableAudioDebug) {
         if (app.midiOn) stopMidiInput();
         app.keyOn = false;
         app.audioOn = true;
-        if (app.showTouchDock) {
-          app.showTouchDock = false;
-          syncTouchDock();
-        }
+        syncTouchDock();
         app.inputMode = deriveInputMode();
         updateMeta();
       },

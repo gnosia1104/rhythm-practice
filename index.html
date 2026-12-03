@@ -82,7 +82,7 @@
 <link rel="stylesheet" href="css/modes.css?v=20261203b" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261129zk" />
 <link rel="stylesheet" href="css/theme-night.css?v=20261203b" />
-<link rel="stylesheet" href="css/views.css?v=20261202q" />
+<link rel="stylesheet" href="css/views.css?v=20261204d" />
 <script src="js/theme-init.js"></script>
 <script src="js/umami-filter.js?v=20261202a"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false" data-before-send="umamiBeforeSend"></script>
@@ -908,16 +908,16 @@
 
       <div id="settingsSecInput" class="settings-input-block">
         <div class="settings-input-seg" role="radiogroup" aria-label="Input mode">
-          <button id="btnInKey" type="button" class="active" role="radio" aria-checked="true" title="키보드 입력 (Space/J/K)">⌨️ 키</button>
+          <button id="btnInKey" type="button" class="active" role="radio" aria-checked="true" title="키보드 · 터치 패드 입력 (Space/J/K)">⌨️ 키·패드</button>
           <button id="btnInAudio" type="button" role="radio" aria-checked="false" title="오디오 인터페이스 / 마이크 입력">🎤 오디오</button>
           <button id="btnInMidi" type="button" role="radio" aria-checked="false" title="USB MIDI 건반 / 패드 입력 (Web MIDI)">🎹 MIDI</button>
-          <button id="btnTouchPad" type="button" role="radio" aria-checked="false" title="모바일 / 화면 터치 패드">👆 패드</button>
         </div>
 
         <!-- Contextual Panel: KEY / PAD -->
         <div id="settingsCtxKey" class="settings-ctx-box">
-          <div class="settings-ctx-row">
+          <div class="settings-ctx-row settings-grid-2">
             <button id="btnHitSfx" type="button" class="active" title="키보드·터치 패드 타격음 ON/OFF">🪵 타격음 ON</button>
+            <button id="btnTouchPad" type="button" aria-pressed="false" title="화면 하단 터치 패드 표시 ON/OFF">👆 패드 OFF</button>
           </div>
           <div id="drawerKeyTip" class="settings-ctx-tip">Space / J / K · 길게 눌러 서스테인</div>
         </div>
@@ -1148,7 +1148,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261204c"></script>
+<script type="module" src="js/main.js?v=20261204d"></script>
 </body>
 </html>
 

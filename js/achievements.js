@@ -653,7 +653,7 @@ function isLateNightHour(nowHour) {
   return hr >= 2 && hr < 5;
 }
 
-function collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig = "", isNightTheme = false) {
+function collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig = "", isNightTheme = false, usedSources = []) {
   if (achState.totalHits >= 100) toUnlock.push("notes_100");
   if (achState.totalHits >= 1000) toUnlock.push("notes_1000");
   if (achState.totalHits >= 5000) toUnlock.push("notes_5000");
@@ -663,8 +663,9 @@ function collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig = "", is
   if (achState.streak >= 14) toUnlock.push("streak_14");
   if (achState.streak >= 30) toUnlock.push("streak_30");
   if (hits >= 1) {
-    if (inputMode === "KEY") toUnlock.push("first_key_take");
-    if (inputMode === "PAD") toUnlock.push("first_pad_take");
+    const srcSet = new Set(Array.isArray(usedSources) ? usedSources : []);
+    if (inputMode === "KEY" && (srcSet.has("KEY") || !srcSet.has("PAD"))) toUnlock.push("first_key_take");
+    if (inputMode === "PAD" || srcSet.has("PAD")) toUnlock.push("first_pad_take");
     if (inputMode === "AUDIO") toUnlock.push("first_audio_take");
     if (inputMode === "MIDI") toUnlock.push("first_midi_take");
     if (timeSig === "5/4" || timeSig === "6/8") toUnlock.push("odd_meter_clear");
@@ -704,7 +705,7 @@ export function evaluateStandardRunAchievements({
   isComeback = false, isFocusDrill = false, focusDrill = null, preDiagSnap = null, postDiagSnap = null,
   isDaily = false, timeSig = "", ghostOn = false, clickVol = 1,
   demoPlays = 0, pitchMode = false, pitchKey = "", pitchWrong = 0, isNightTheme = false,
-  targets = null, inputMode = "", nowHour = null,
+  targets = null, inputMode = "", usedSources = [], nowHour = null,
 }) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
@@ -733,7 +734,7 @@ export function evaluateStandardRunAchievements({
   );
 
   const toUnlock = ["first_take"];
-  collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig, isNightTheme);
+  collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig, isNightTheme, usedSources);
   if (isDaily && hits >= 1) toUnlock.push("daily_first_clear");
   if (pitchMode && hits >= 1) {
     toUnlock.push("pitch_first_clear");
@@ -859,7 +860,7 @@ export function evaluateStandardRunAchievements({
 }
 
 export function evaluatePitchFreeAchievements({
-  hits = 0, total = 0, wrongCount = 0, pitchKey = "", inputMode = "", timeSig = "",
+  hits = 0, total = 0, wrongCount = 0, pitchKey = "", inputMode = "", usedSources = [], timeSig = "",
   isNightTheme = false, customMode = false, demoPlays = 0, nowHour = null,
 }) {
   achState.totalTakes += 1;
@@ -869,7 +870,7 @@ export function evaluatePitchFreeAchievements({
 
   const effectiveHits = Math.max(Number(hits) || 0, Number(total) || 0);
   const toUnlock = ["first_take"];
-  collectCumulativeMilestones(toUnlock, inputMode, effectiveHits, timeSig, isNightTheme);
+  collectCumulativeMilestones(toUnlock, inputMode, effectiveHits, timeSig, isNightTheme, usedSources);
   if (effectiveHits >= 1) {
     toUnlock.push("pitch_first_clear");
     if (HEAVY_KEYSIG_KEYS.has(pitchKey)) toUnlock.push("hidden_flat_hell");
@@ -884,7 +885,7 @@ export function evaluatePitchFreeAchievements({
 
 export function evaluateEndlessAchievements({
   survivedBars, hits, extraHits = 0, isSd = false, mean = 0, sd = 0,
-  inputMode = "", timeSig = "", isNightTheme = false, nowHour = null,
+  inputMode = "", usedSources = [], timeSig = "", isNightTheme = false, nowHour = null,
 }) {
   achState.totalTakes += 1;
   achState.totalHits += Math.max(0, Number(hits) || 0);
@@ -892,7 +893,7 @@ export function evaluateEndlessAchievements({
   saveAchState();
 
   const toUnlock = ["first_take"];
-  collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig, isNightTheme);
+  collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig, isNightTheme, usedSources);
   if (survivedBars >= 20) toUnlock.push("endless_20");
   if (survivedBars >= 50) toUnlock.push("endless_50");
   if (isSd && survivedBars <= 2) toUnlock.push("sudden_death_quick");

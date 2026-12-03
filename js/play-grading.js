@@ -10,7 +10,7 @@ import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261202ad";
 import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261203c";
 import { checkSuddenDeathProgress } from "./sudden-death.js?v=20261202aa";
 import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261202u";
-import { getActivePitchKeyId, releaseMidiPolyNote, clearAllPitchPianoVoices } from "./pitch-ui.js?v=20261204b";
+import { getActivePitchKeyId, releaseMidiPolyNote, clearAllPitchPianoVoices } from "./pitch-ui.js?v=20261204d";
 
 let cbs = {
   setHitBadge: () => {},
@@ -105,12 +105,13 @@ export function closeKeySustain(releaseElapsed, stillHeld = false) {
 }
 
 export function updateKeySustainAndRests(elapsed) {
+  const activeCode = app.activeKeySustain ? String(app.activeKeySustain.code || "") : "";
   updateHeldSustainAndRests(elapsed, {
-    enabled: app.keyOn || app.showTouchDock,
+    enabled: app.keyOn,
     prop: "activeKeySustain",
     idKey: "code",
     heldSet: app.heldKeyCodes,
-    tag: (app.showTouchDock && !app.keyOn) ? "PAD" : "KEY",
+    tag: activeCode.startsWith("TouchPad:") ? "PAD" : "KEY",
   });
 }
 
@@ -206,6 +207,7 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
   }
 
   const src = source === "AUDIO" ? "AUD" : (source === "MIDI" ? "MIDI" : (source === "PAD" ? "PAD" : "KEY"));
+  if (source && app.runInputSources) app.runInputSources.add(source);
   if (best) {
     if (app.activeSustainTgt && !app.activeSustainTgt.sustainDone) closeSustainTarget(app.activeSustainTgt, elapsed, false);
     if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) closeMidiSustain(elapsed, false);

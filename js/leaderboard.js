@@ -10,7 +10,7 @@
 // never exposes user_id/client_id in queries, and gracefully falls back to local personal bests.
 import { t } from "./i18n.js";
 import { getTodayDateStr } from "./rhythm.js";
-import { getEquippedTitleAndBadges, formatLocalizedTitle } from "./achievements.js?v=20261203b";
+import { getEquippedTitleAndBadges, formatLocalizedTitle } from "./achievements.js?v=20261204d";
 import { trackEvent } from "./analytics.js";
 import {
   isSupabaseConfigured, getSupabaseClient, getExistingSupabaseUser, ensureSupabaseAuth,
@@ -20,7 +20,7 @@ import {
 const LOCAL_LB_KEY = "rhythm_leaderboard_local_v1";
 const MIN_ARCHIVE_DATE = "2025-01-01";
 const MAX_ROWS = 20;
-const VALID_FILTERS = ["ALL", "KEY", "AUDIO", "MIDI", "PAD"];
+const VALID_FILTERS = ["ALL", "KEY", "AUDIO", "MIDI"];
 
 export const lbState = {
   open: false,
@@ -28,7 +28,7 @@ export const lbState = {
   dailyDate: getTodayDateStr(), // YYYY-MM-DD for Daily / Daily+ archive browsing
   todayAtInit: getTodayDateStr(),
   userPickedArchive: false,
-  inputFilter: "ALL",  // "ALL" | "KEY" | "AUDIO" | "MIDI" | "PAD"
+  inputFilter: "ALL",  // "ALL" | "KEY" (KEY+PAD) | "AUDIO" | "MIDI"
   rankedLeague: "tap", // "tap" | "inst"
   mode: "local",       // "online" | "local"
   loading: false,
@@ -109,6 +109,7 @@ function matchesInputFilter(entryMode, filter = lbState.inputFilter) {
   const f = String(filter || "ALL").toUpperCase();
   if (f === "ALL") return true;
   const m = String(entryMode || "KEY").toUpperCase();
+  if (f === "KEY") return m === "KEY" || m === "PAD";
   if (f === "AUDIO") return m === "AUDIO" || m === "BOTH";
   return m === f;
 }
@@ -584,7 +585,6 @@ export function syncLeaderboardLanguage() {
     KEY: "lbFilterKey",
     AUDIO: "lbFilterAudio",
     MIDI: "lbFilterMidi",
-    PAD: "lbFilterPad",
   };
   document.querySelectorAll(".lb-filter-btn").forEach((b) => {
     const key = filterMap[b.dataset.lbFilter];

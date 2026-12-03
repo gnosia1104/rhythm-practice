@@ -46,7 +46,7 @@ export const app = {
   midiOn: false,
   showTouchDock: false,
   audioOn: false,
-  inputMode: "KEY", // derived: KEY | AUDIO | MIDI | PAD
+  inputMode: "KEY", // derived: KEY (Keyboard + Touch Pad) | AUDIO | MIDI
   keyLatencyMs: 0,  // optional offset for KEY/Touch (e.g. Bluetooth headphones)
   state: "READY",   // READY | COUNTIN | PLAY | DEMO | CAL | DONE
   viewMode: "home", // "home" | "practice"
@@ -60,6 +60,7 @@ export const app = {
   activeKeyStac: null,
   activeKeySustain: null,
   heldKeyCodes: new Set(),
+  runInputSources: new Set(),
   activeMidiSustain: null,
   extraHits: 0,
   keyExtraHits: 0,
@@ -194,6 +195,5 @@ export function currentFullSeedCode() {
 export function deriveInputMode() {
   if (app.audioOn) return "AUDIO";
   if (app.midiOn) return "MIDI";
-  if (app.showTouchDock) return "PAD";
   return "KEY";
 }

@@ -192,6 +192,7 @@ begin
       where s.board_key = p_board_key
         and (
           v_mode = 'ALL'
+          or (v_mode = 'KEY' and s.input_mode in ('KEY', 'PAD'))
           or (v_mode = 'AUDIO' and s.input_mode in ('AUDIO', 'BOTH'))
           or s.input_mode = v_mode
         )
@@ -207,6 +208,7 @@ begin
       where s.board_key = p_board_key
         and (
           v_mode = 'ALL'
+          or (v_mode = 'KEY' and s.input_mode in ('KEY', 'PAD'))
           or (v_mode = 'AUDIO' and s.input_mode in ('AUDIO', 'BOTH'))
           or s.input_mode = v_mode
         )

@@ -10,21 +10,21 @@ import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ad";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261203b";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261204d";
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261203a";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
 } from "./ranked.js?v=20261204a";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261202aa";
-import { recordLeaderboardRun } from "./leaderboard.js?v=20261204a";
+import { recordLeaderboardRun } from "./leaderboard.js?v=20261204d";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261203a";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
-import { setPitchMsg } from "./pitch-ui.js?v=20261204b";
+import { setPitchMsg } from "./pitch-ui.js?v=20261204d";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge } from "./results-ui.js?v=20261202e";
 import { recordCurriculumRun } from "./home-ui.js?v=20261204a";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
-import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204c";
+import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204d";
 
 let cbs = {
   setHitBadge: () => {},
@@ -240,6 +240,7 @@ export function finalizeRun() {
       isNightTheme: document.documentElement.dataset.theme === "night",
       targets: app.phrase.targets,
       inputMode: app.inputMode,
+      usedSources: [...app.runInputSources],
     });
 
     if (app.dailyDate && !isRoomPlaying()) {
@@ -474,7 +475,7 @@ export function finalizeEndlessGameOver(stats) {
   });
   evaluateEndlessAchievements({
     survivedBars: bars, hits: stats.hits, extraHits: stats.extra, isSd, mean, sd,
-    inputMode: app.inputMode, timeSig: app.timeSig,
+    inputMode: app.inputMode, usedSources: [...app.runInputSources], timeSig: app.timeSig,
     isNightTheme: document.documentElement.dataset.theme === "night",
   });
   if (bars > 0) {
