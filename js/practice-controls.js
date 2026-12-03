@@ -268,12 +268,15 @@ function bindTouchPad(padEl, hitKind = "NORMAL") {
   };
   padForceReleasers.push((emitClose) => finishRelease(emitClose, !emitClose));
 
-  // Prevent iOS/Android long-press callout, text selection & delayed compatibility mouse events
+  // Prevent iOS/Android long-press callout, text selection, drag & delayed compatibility mouse events
   padEl.addEventListener("contextmenu", (e) => e.preventDefault());
+  padEl.addEventListener("selectstart", (e) => e.preventDefault());
+  padEl.addEventListener("dragstart", (e) => e.preventDefault());
   padEl.addEventListener("touchstart", (e) => {
     lastPadTouchMs = performance.now();
     e.preventDefault();
   }, { passive: false });
+  padEl.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
 
   padEl.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse") {
@@ -440,6 +443,18 @@ export function initPracticeControls(callbacks = {}) {
 
   for (const [id, kind] of [["padGhost", "GHOST"], ["padLeft", "NORMAL"], ["padRight", "NORMAL"]]) {
     bindTouchPad(document.getElementById(id), kind);
+  }
+  const touchDockEl = document.getElementById("touchDock");
+  if (touchDockEl && !padGlobalGuardsBound) {
+    touchDockEl.addEventListener("contextmenu", (e) => e.preventDefault());
+    touchDockEl.addEventListener("selectstart", (e) => e.preventDefault());
+    touchDockEl.addEventListener("dragstart", (e) => e.preventDefault());
+  }
+  for (const padWrapId of ["dockPads", "dockPitchPiano"]) {
+    const wrap = document.getElementById(padWrapId);
+    if (wrap && !padGlobalGuardsBound) {
+      wrap.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+    }
   }
   if (!padGlobalGuardsBound) {
     padGlobalGuardsBound = true;

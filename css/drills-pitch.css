@@ -221,7 +221,22 @@ button.active .beta-tag {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
   touch-action: none;
+}
+
+.dock-pitch-piano *,
+.pitch-piano * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+.pk-white span,
+.pk-black span {
+  pointer-events: none;
 }
 
 .dock-pitch-piano .pk-white {
