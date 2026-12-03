@@ -26,6 +26,8 @@ export const lbState = {
   open: false,
   tab: "daily",        // "daily" | "dailyplus" | "endless" | "endless_sd3" | "ranked"
   dailyDate: getTodayDateStr(), // YYYY-MM-DD for Daily / Daily+ archive browsing
+  todayAtInit: getTodayDateStr(),
+  userPickedArchive: false,
   inputFilter: "ALL",  // "ALL" | "KEY" | "AUDIO" | "MIDI" | "PAD"
   rankedLeague: "tap", // "tap" | "inst"
   mode: "local",       // "online" | "local"
@@ -602,11 +604,41 @@ export function syncLeaderboardLanguage() {
   renderLeaderboardUi();
 }
 
+function syncDailyDateRollover(forceTodayIfNotArchive = false) {
+  const realToday = getTodayDateStr();
+  if (realToday !== lbState.todayAtInit) {
+    if (!lbState.userPickedArchive || lbState.dailyDate === lbState.todayAtInit) {
+      lbState.dailyDate = realToday;
+      lbState.userPickedArchive = false;
+    }
+    lbState.todayAtInit = realToday;
+  } else if (forceTodayIfNotArchive && !lbState.userPickedArchive) {
+    lbState.dailyDate = realToday;
+  }
+}
+
+function clearStatsDateQueryIfToday() {
+  if (location.protocol === "file:") return;
+  try {
+    const url = new URL(location.href);
+    if (url.searchParams.has("date") && lbState.dailyDate === getTodayDateStr()) {
+      url.searchParams.delete("date");
+      history.replaceState(null, "", url.pathname + url.search);
+    }
+  } catch (_) {}
+}
+
 export function toggleLeaderboardBar(forceOpen = null, targetTab = null, targetLeague = null, targetDate = null) {
   const bar = document.getElementById("lbBar");
   if (!bar) return;
   if (targetTab) lbState.tab = targetTab;
-  if (targetDate) lbState.dailyDate = clampArchiveDate(targetDate);
+  if (targetDate) {
+    const clamped = clampArchiveDate(targetDate);
+    lbState.dailyDate = clamped;
+    lbState.userPickedArchive = clamped !== getTodayDateStr();
+  } else {
+    syncDailyDateRollover(true);
+  }
   if (targetLeague === "tap" || targetLeague === "inst") {
     lbState.rankedLeague = targetLeague;
   } else if (targetTab === "ranked") {
@@ -715,6 +747,9 @@ export function initLeaderboard(callbacks = {}) {
       const nextTab = b.dataset.lbTab;
       if (!nextTab) return;
       lbState.tab = nextTab;
+      if (isDailyTab(nextTab)) {
+        syncDailyDateRollover(true);
+      }
       if (nextTab === "ranked" && !lbState.rankedLeague) {
         lbState.rankedLeague = cbs.getActiveRankedLeague();
       }
@@ -746,6 +781,7 @@ export function initLeaderboard(callbacks = {}) {
     btnPrevDay.addEventListener("click", (e) => {
       e.currentTarget.blur();
       lbState.dailyDate = clampArchiveDate(shiftDateStr(lbState.dailyDate, -1));
+      lbState.userPickedArchive = lbState.dailyDate !== getTodayDateStr();
       fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
     });
   }
@@ -754,6 +790,8 @@ export function initLeaderboard(callbacks = {}) {
     btnNextDay.addEventListener("click", (e) => {
       e.currentTarget.blur();
       lbState.dailyDate = clampArchiveDate(shiftDateStr(lbState.dailyDate, 1));
+      lbState.userPickedArchive = lbState.dailyDate !== getTodayDateStr();
+      clearStatsDateQueryIfToday();
       fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
     });
   }
@@ -762,6 +800,9 @@ export function initLeaderboard(callbacks = {}) {
     btnToday.addEventListener("click", (e) => {
       e.currentTarget.blur();
       lbState.dailyDate = getTodayDateStr();
+      lbState.todayAtInit = lbState.dailyDate;
+      lbState.userPickedArchive = false;
+      clearStatsDateQueryIfToday();
       fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
     });
   }
@@ -769,6 +810,8 @@ export function initLeaderboard(callbacks = {}) {
   if (dateIn) {
     dateIn.addEventListener("change", (e) => {
       lbState.dailyDate = clampArchiveDate(e.target.value);
+      lbState.userPickedArchive = lbState.dailyDate !== getTodayDateStr();
+      clearStatsDateQueryIfToday();
       e.target.blur();
       fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
     });
@@ -777,12 +820,25 @@ export function initLeaderboard(callbacks = {}) {
   if (btnPlayDate) {
     btnPlayDate.addEventListener("click", (e) => {
       e.currentTarget.blur();
+      syncDailyDateRollover(false);
       const dateStr = clampArchiveDate(lbState.dailyDate);
       const isPlus = lbState.tab === "dailyplus";
       toggleLeaderboardBar(false);
       cbs.onPlayDailyDate(dateStr, isPlus);
     });
   }
+
+  const refreshOnResume = () => {
+    const before = lbState.dailyDate;
+    syncDailyDateRollover(false);
+    if (lbState.open && lbState.dailyDate !== before && isDailyTab(lbState.tab)) {
+      fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshOnResume();
+  });
+  window.addEventListener("pageshow", () => refreshOnResume());
 
   syncLeaderboardLanguage();
 }

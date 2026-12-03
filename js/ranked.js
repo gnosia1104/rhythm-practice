@@ -814,7 +814,7 @@ export async function armDailyGhostBattle(isPlus = false) {
 
   const leagueId = getActiveLeagueId();
   const prof = getLeagueProfile(leagueId);
-  if (!app.dailyDate || Boolean(app.dailyPlus) !== Boolean(isPlus)) {
+  if (!app.dailyDate || app.dailyDate !== getTodayDateStr() || Boolean(app.dailyPlus) !== Boolean(isPlus)) {
     cbs.loadDailyChallenge(null, Boolean(isPlus));
   }
   const chartKey = `${isPlus ? "dailyplus" : "daily"}:${app.dailyDate || getTodayDateStr()}`;

@@ -553,5 +553,14 @@ export function initHomeUi(callbacks = {}) {
     });
   }
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && app.viewMode === "home") {
+      renderHomeUi();
+    }
+  });
+  window.addEventListener("pageshow", () => {
+    if (app.viewMode === "home") renderHomeUi();
+  });
+
   renderHomeUi();
 }

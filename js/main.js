@@ -63,13 +63,13 @@ import {
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
   handleGoogleSignInClick, handleGoogleSignOutClick,
-} from "./ranked.js?v=20261202ag";
+} from "./ranked.js?v=20261204a";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261202aa";
 import {
   initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261202ag";
+} from "./leaderboard.js?v=20261204a";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceMiss, animateScoreRollup, celebrateRankReveal,
 } from "./juice.js?v=20261202u";
@@ -103,12 +103,12 @@ import {
 import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261202r";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
-} from "./home-ui.js?v=20261203a";
+} from "./home-ui.js?v=20261204a";
 import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261203c";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204a";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus,
@@ -277,6 +277,8 @@ function loadDailyChallenge(dateStr = null, isPlus = false) {
   app.staccatoOn = spec.staccatoOn;
   app.ghostOn = spec.ghostOn;
   toggleEditorBar(false);
+  // Clear any stale ?daily=YYYY-MM-DD / ?seed=... URL query so mobile reloads never bounce back to an old date
+  clearShareQueryUrl();
   newPhrase(spec.seed, true);
   const streak = getDailyStreak(spec.isPlus);
   setHitBadge(t("dailyLoaded", spec.dateStr, streak, spec.isPlus), "tight");
@@ -1822,6 +1824,7 @@ initHomeUi({
     setSettingsDrawerOpen(false);
     closeHelpPopover();
     stopRun();
+    clearShareQueryUrl();
     return true;
   },
   onStartContinue: (activeLv) => {
