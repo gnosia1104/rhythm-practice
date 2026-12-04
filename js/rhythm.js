@@ -1,4 +1,5 @@
 // Rhythm Patterns, Procedural Phrase Generator, Codecs & Daily Challenge Spec
+import { calcPhraseMetrics } from "./evaluator.js";
 export const BAR_OPTIONS = [2, 4, 8, 12, 16, 24, 32];
 
 // -------------------------------------------------------------------------
@@ -27,118 +28,121 @@ function scale16thPool(rawPool) {
 
 // Lv 1 (T1): Whole, Dotted Half, Half, Quarter — NO rests, NO 8ths, NO 16ths, NO ties
 const PATTERNS_LV1 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 1.0, [0]],
-  [[[[0, 12, false]], [], []], 1.6, [0, 1]],
-  [[[[0, 8, false]], []], 3.2, [0, 2]],
-  [[[[0, 4, false]]], 5.0, [0, 1, 2, 3]],
+  [[[[0, 16, false]], [], [], []], 1.2, [0]],
+  [[[[0, 12, false]], [], []], 1.4, [0, 1]],
+  [[[[0, 8, false]], []], 3.8, [0, 2]],
+  [[[[0, 4, false]]], 5.4, [0, 1, 2, 3]],
 ]);
 
 // Lv 2 (T1): Adds Quarter Rest & Half Rest — NO 8ths, NO 16ths, NO ties
 const PATTERNS_LV2 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.8, [0]],
-  [[[[0, 12, false]], [], []], 1.4, [0, 1]],
-  [[[[0, 8, false]], []], 2.6, [0, 2]],
-  [[[[0, 8, true]], []], 1.1, [0, 2]],
+  [[[[0, 16, false]], [], [], []], 0.5, [0]],
+  [[[[0, 12, false]], [], []], 1.2, [0, 1]],
+  [[[[0, 8, false]], []], 2.4, [0, 2]],
+  [[[[0, 8, true]], []], 1.3, [0, 2]],
   [[[[0, 4, false]]], 4.4, [0, 1, 2, 3]],
-  [[[[0, 4, true]]], 2.2, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 2.6, [0, 1, 2, 3]],
 ]);
 
-// Lv 3 (T1): Free Quarter & Rest Flow (ABCD) — NO 8ths, NO 16ths, NO ties
+// Lv 3 (T1): Quarter Flow & Off-Beat Half Syncopation (beat-2 half/dotted-half) — NO 8ths, NO 16ths, NO ties
 const PATTERNS_LV3 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.7, [0]],
-  [[[[0, 12, false]], [], []], 1.5, [0, 1]],
-  [[[[0, 8, false]], []], 2.5, [0, 1, 2]],
+  [[[[0, 16, false]], [], [], []], 0.35, [0]],
+  [[[[0, 12, false]], [], []], 1.1, [0]],
+  [[[[0, 12, false]], [], []], 1.5, [1]],
+  [[[[0, 8, false]], []], 1.8, [0, 2]],
+  [[[[0, 8, false]], []], 2.8, [1]],
   [[[[0, 8, true]], []], 1.2, [0, 2]],
-  [[[[0, 4, false]]], 4.2, [0, 1, 2, 3]],
-  [[[[0, 4, true]]], 2.1, [0, 1, 2, 3]],
+  [[[[0, 4, false]]], 3.8, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 2.4, [0, 1, 2, 3]],
 ]);
 
 // Lv 4 (T2): Straight 8th Pairs (beamed 8-8) — NO dot4+8, NO 8th rests, NO 16ths, NO ties
 const PATTERNS_LV4 = scale16thPool([
   [[[[0, 16, false]], [], [], []], 0.15, [0]],
   [[[[0, 12, false]], [], []], 0.45, [0, 1]],
-  [[[[0, 8, false]], []], 1.1, [0, 2]],
-  [[[[0, 8, true]], []], 0.35, [0, 2]],
-  [[[[0, 4, false]]], 2.8, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 3.2, [0, 1, 2, 3]],
-  [[[[0, 4, true]]], 1.7, [0, 1, 2, 3]],
+  [[[[0, 8, false]], []], 1.5, [0, 2]],
+  [[[[0, 8, true]], []], 0.25, [0, 2]],
+  [[[[0, 4, false]]], 3.2, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 4.0, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 1.0, [0, 1, 2, 3]],
 ]);
 
 // Lv 5 (T2): Dotted Quarter + 8th — NO 8th rests, NO 8-4-8, NO 16ths, NO ties
 const PATTERNS_LV5 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.12, [0]],
-  [[[[0, 12, false]], [], []], 0.35, [0, 1]],
-  [[[[0, 8, false]], []], 1.0, [0, 2]],
+  [[[[0, 16, false]], [], [], []], 0.08, [0]],
+  [[[[0, 12, false]], [], []], 0.25, [0, 1]],
+  [[[[0, 8, false]], []], 0.8, [0, 2]],
   [[[[0, 8, true]], []], 0.30, [0, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 2.6, [0, 2]],
-  [[[[0, 4, false]]], 2.6, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 3.0, [0, 1, 2, 3]],
+  [[[[0, 6, false]], [[2, 2, false]]], 4.0, [0, 2]],
+  [[[[0, 4, false]]], 2.3, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 3.1, [0, 1, 2, 3]],
   [[[[0, 4, true]]], 1.6, [0, 1, 2, 3]],
 ]);
 
-// Lv 6 (T2): 8th Off-Beat Rests (8r-8, 8-8r capped at 1–2 per bar) — NO 8-4-8, NO 16ths, NO ties
+// Lv 6 (T2): 8th Off-Beat Rests (8r-8, 8-8r) — NO 8-4-8, NO 16ths, NO ties
 const PATTERNS_LV6 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.5, [0]],
-  [[[[0, 12, false]], [], []], 0.9, [0, 1]],
-  [[[[0, 8, false]], []], 1.8, [0, 2]],
-  [[[[0, 8, true]], []], 0.6, [0, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 2.2, [0, 2]],
-  [[[[0, 4, false]]], 2.8, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 3.6, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 2, false]]], 2.4, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, true]]], 1.8, [0, 1, 2, 3]],
-  [[[[0, 4, true]]], 0.9, [0, 1, 2, 3]],
-]);
-
-// Lv 7 (T3): Beat-Crossing Ties Intro (AABB, tieProb=0.24) — NO 8-4-8/8r-dot4, NO 16ths
-const PATTERNS_LV7 = scale16thPool([
-  [[[[0, 12, false]], [], []], 0.8, [0, 1]],
-  [[[[0, 8, false]], []], 1.6, [0, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 2.0, [0, 2]],
-  [[[[0, 4, false]]], 2.8, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 4.2, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, true]]], 1.1, [0, 1, 2, 3]],
+  [[[[0, 16, false]], [], [], []], 0.15, [0]],
+  [[[[0, 12, false]], [], []], 0.35, [0, 1]],
+  [[[[0, 8, false]], []], 1.1, [0, 2]],
+  [[[[0, 8, true]], []], 0.4, [0, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 2.4, [0, 2]],
+  [[[[0, 4, false]]], 2.2, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 3.4, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 3.0, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, true]]], 2.2, [0, 1, 2, 3]],
   [[[[0, 4, true]]], 0.8, [0, 1, 2, 3]],
 ]);
 
-// Lv 8 (T3): 8th Syncopation Free (ABCD, full 8-4-8, dot4r+8, 8r-dot4, ties) — NO 16ths
+// Lv 7 (T3): Beat-Crossing Ties Intro (tieProb=0.38) — NO 8-4-8/8r-dot4, NO 16ths
+const PATTERNS_LV7 = scale16thPool([
+  [[[[0, 12, false]], [], []], 0.4, [0, 1]],
+  [[[[0, 8, false]], []], 1.1, [0, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 2.4, [0, 2]],
+  [[[[0, 4, false]]], 2.2, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 4.6, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, true]]], 1.1, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 0.7, [0, 1, 2, 3]],
+]);
+
+// Lv 8 (T3): 8th Syncopation Free (full 8-4-8, dot4r+8, 8r-dot4, ties) — NO 16ths
 const PATTERNS_LV8 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.5, [0]],
-  [[[[0, 12, false]], [], []], 0.9, [0, 1]],
-  [[[[0, 8, false]], []], 1.6, [0, 1, 2]],
-  [[[[0, 8, true]], []], 0.5, [0, 2]],
+  [[[[0, 16, false]], [], [], []], 0.2, [0]],
+  [[[[0, 12, false]], [], []], 0.5, [0, 1]],
+  [[[[0, 8, false]], []], 1.3, [0, 1, 2]],
+  [[[[0, 8, true]], []], 0.4, [0, 2]],
   [[[[0, 6, false]], [[2, 2, false]]], 2.2, [0, 1, 2]],
-  [[[[0, 2, false], [2, 4, false]], [[2, 2, false]]], 2.4, [0, 2]],
+  [[[[0, 2, false], [2, 4, false]], [[2, 2, false]]], 2.5, [0, 2]],
   [[[[0, 6, true]], [[2, 2, false]]], 1.3, [0, 2]],
   [[[[0, 2, true], [2, 6, false]], []], 1.6, [0, 2]],
-  [[[[0, 4, false]]], 2.0, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 3.0, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 2, false]]], 2.4, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, true]]], 1.4, [0, 1, 2, 3]],
+  [[[[0, 4, false]]], 1.9, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 2.9, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 2.3, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, true]]], 1.3, [0, 1, 2, 3]],
   [[[[0, 4, true]]], 0.7, [0, 1, 2, 3]],
 ]);
 
 // Lv 9 (T4): 16th Basics On-Beat (16-16-16-16, 16-16-8, 8-16-16) — NO dot8+16, NO 16th rests, NO 16-8-16, NO ties
 const PATTERNS_LV9 = scale16thPool([
-  [[[[0, 12, false]], [], []], 0.6, [0, 1]],
-  [[[[0, 8, false]], []], 1.2, [0, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 1.4, [0, 2]],
-  [[[[0, 4, false]]], 2.0, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 2.6, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
-  [[[[0, 4, true]]], 0.8, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 3.4, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 3.4, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 3.4, [0, 1, 2, 3]],
+  [[[[0, 12, false]], [], []], 0.15, [0, 1]],
+  [[[[0, 8, false]], []], 0.45, [0, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 2.0, [0, 2]],
+  [[[[0, 4, false]]], 1.1, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 2.8, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, true]]], 1.4, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 0.6, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 2.2, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 4.6, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 4.6, [0, 1, 2, 3]],
 ]);
 
-// Lv 10 (T4): Dotted 8th+16th & Basic 16th Rests (AA'AB) — NO 16-8-16 syncopation, NO ties
+// Lv 10 (T4): Dotted 8th+16th & Basic 16th Rests — NO 16-8-16 syncopation, NO ties
 const PATTERNS_LV10 = scale16thPool([
-  [[[[0, 12, false]], [], []], 0.5, [0, 1]],
-  [[[[0, 8, false]], []], 1.0, [0, 2]],
+  [[[[0, 12, false]], [], []], 0.35, [0, 1]],
+  [[[[0, 8, false]], []], 0.8, [0, 2]],
   [[[[0, 6, false]], [[2, 2, false]]], 1.2, [0, 2]],
-  [[[[0, 4, false]]], 1.6, [0, 1, 2, 3]],
+  [[[[0, 4, false]]], 1.5, [0, 1, 2, 3]],
   [[[[0, 2, false], [2, 2, false]]], 2.0, [0, 1, 2, 3]],
   [[[[0, 2, true], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
   [[[[0, 4, true]]], 0.6, [0, 1, 2, 3]],
@@ -153,52 +157,49 @@ const PATTERNS_LV10 = scale16thPool([
   [[[[0, 1, false], [1, 1, false], [2, 2, true]]], 1.4, [0, 1, 2, 3]],
 ]);
 
-// Lv 11 (T5): 16th Syncopation + Beat-Crossing Ties (ABAB', tieProb=0.20)
+// Lv 11 (T5): 16th Syncopation Intro + Light Beat-Crossing Ties (16-8-16, 16r-8-16, tieProb=0.14; NO double-16th offbeat rests)
 const PATTERNS_LV11 = scale16thPool([
-  [[[[0, 8, false]], []], 0.9, [0, 1, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 1.2, [0, 1, 2]],
+  [[[[0, 8, false]], []], 0.8, [0, 1, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 1.3, [0, 1, 2]],
   [[[[0, 4, false]]], 1.4, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 2.0, [0, 1, 2, 3]],
   [[[[0, 2, true], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
-  [[[[0, 3, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 3, false]]], 1.6, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 2, false], [3, 1, false]]], 2.6, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 2, false], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 1, false], [2, 1, true], [3, 1, false]]], 1.5, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 1, true], [3, 1, false]]], 1.4, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 1, false], [2, 2, false]]], 1.4, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 1, true], [3, 1, false]]], 1.4, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 3, false], [3, 1, false]]], 2.2, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 3, false]]], 1.7, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 2, false], [3, 1, false]]], 2.2, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 2, false], [3, 1, false]]], 1.3, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 1, false], [2, 2, false]]], 1.5, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, true], [3, 1, false]]], 1.5, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 1, false], [3, 1, false]]], 1.3, [0, 1, 2, 3]],
 ]);
 
-// Lv 12 (T5): Full Rhythm Mastery (ABCD, all 8th/16th syncopations, rests & cross-beat ties)
+// Lv 12 (T5): Full Rhythm Mastery (all 8th/16th syncopations, double-16th offbeat rests, heavy cross-beat ties)
 const PATTERNS_LV12 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.3, [0]],
-  [[[[0, 12, false]], [], []], 0.5, [0, 1]],
-  [[[[0, 8, false]], []], 0.9, [0, 1, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 1.3, [0, 1, 2]],
-  [[[[0, 2, false], [2, 4, false]], [[2, 2, false]]], 1.5, [0, 2]],
-  [[[[0, 6, true]], [[2, 2, false]]], 0.8, [0, 2]],
-  [[[[0, 2, true], [2, 6, false]], []], 1.1, [0, 2]],
-  [[[[0, 4, false]]], 1.1, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 1.5, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 1.9, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 1.9, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 1.9, [0, 1, 2, 3]],
+  [[[[0, 8, false]], []], 0.4, [0, 1, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 1.0, [0, 1, 2]],
+  [[[[0, 2, false], [2, 4, false]], [[2, 2, false]]], 1.8, [0, 2]],
+  [[[[0, 6, true]], [[2, 2, false]]], 1.0, [0, 2]],
+  [[[[0, 2, true], [2, 6, false]], []], 1.4, [0, 2]],
+  [[[[0, 4, false]]], 0.6, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 1.0, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 1.0, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 1.2, [0, 1, 2, 3]],
   [[[[0, 2, true], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
   [[[[0, 3, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 3, false]]], 1.6, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 2, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 1, false], [2, 2, false]]], 1.4, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 1, true], [3, 1, false]]], 1.4, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 1, false], [3, 1, false]]], 1.4, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 2, true]]], 1.2, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 2, false], [3, 1, false]]], 1.3, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 1, false], [2, 1, true], [3, 1, false]]], 1.1, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 1, true], [3, 1, false]]], 1.1, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 1, false], [2, 2, true]]], 1.0, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 3, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 2, false], [3, 1, false]]], 2.8, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 1, false], [2, 2, false]]], 1.6, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, true], [3, 1, false]]], 1.6, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 1, false], [3, 1, false]]], 1.6, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 2, true]]], 1.3, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 2, false], [3, 1, false]]], 2.2, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 1, false], [2, 1, true], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 1, true], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 1, false], [2, 2, true]]], 1.4, [0, 1, 2, 3]],
 ]);
 
 // Triplet pattern pools (12 ticks/beat) scaled across 6 levels
@@ -323,72 +324,84 @@ export const LEVELS = [
     id: 1, tier: "T1", title: "Lv1 · Half & Quarter Notes",
     patternPool: PATTERNS_LV1, tripletPool: TRIPLETS_BASIC, compound68Level: 1,
     tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_INTRO,
+    diffBand: [17.5, 27.5],
     transitionRules: { afterRestBlankWeight: 0.45, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 2, tier: "T1", title: "Lv2 · Quarter Rests",
     patternPool: PATTERNS_LV2, tripletPool: TRIPLETS_BASIC, compound68Level: 1,
     tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_INTRO,
+    diffBand: [22.0, 32.0],
     transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 3, tier: "T1", title: "Lv3 · Quarter Flow",
     patternPool: PATTERNS_LV3, tripletPool: TRIPLETS_BASIC, compound68Level: 2,
     tieProb: 0.0, phraseTemplate: "FREE", phraseTemplates: TPL_FREE,
+    diffBand: [26.4, 35.6],
     transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 4, tier: "T2", title: "Lv4 · Straight 8ths",
     patternPool: PATTERNS_LV4, tripletPool: TRIPLETS_BASIC, compound68Level: 2,
-    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_GROOVE,
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_INTRO,
+    diffBand: [31.6, 40.4],
     transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.50, maxOff8RestRatio: null },
   },
   {
     id: 5, tier: "T2", title: "Lv5 · Dotted Quarter & 8th",
     patternPool: PATTERNS_LV5, tripletPool: TRIPLETS_SHUFFLE, compound68Level: 3,
     tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_GROOVE,
+    diffBand: [35.8, 44.8],
     transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 6, tier: "T2", title: "Lv6 · 8th Off-Beat Rests",
     patternPool: PATTERNS_LV6, tripletPool: TRIPLETS_SHUFFLE, compound68Level: 3,
     tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_PERIOD,
+    diffBand: [39.6, 48.8],
     transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: 0.50 },
   },
   {
     id: 7, tier: "T3", title: "Lv7 · Beat-Crossing Ties Intro",
     patternPool: PATTERNS_LV7, tripletPool: TRIPLETS_SYNC, compound68Level: 4,
-    tieProb: 0.24, phraseTemplate: "MIX", phraseTemplates: TPL_GROOVE,
+    tieProb: 0.36, phraseTemplate: "MIX", phraseTemplates: TPL_GROOVE,
+    diffBand: [43.6, 53.0],
     transitionRules: { afterRestBlankWeight: 0.38, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: 0.50 },
   },
   {
     id: 8, tier: "T3", title: "Lv8 · 8th Syncopation Free",
     patternPool: PATTERNS_LV8, tripletPool: TRIPLETS_SYNC, compound68Level: 4,
     tieProb: 0.28, phraseTemplate: "FREE", phraseTemplates: TPL_FREE,
+    diffBand: [47.8, 57.2],
     transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 1.00, maxOff8RestRatio: null },
   },
   {
     id: 9, tier: "T4", title: "Lv9 · 16th Basics",
     patternPool: PATTERNS_LV9, tripletPool: TRIPLETS_ADV, compound68Level: 5,
-    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_CELL,
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_PERIOD,
+    diffBand: [52.4, 62.6],
     transitionRules: { afterRestBlankWeight: 0.38, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 10, tier: "T4", title: "Lv10 · Dotted 8th & 16th Rests",
     patternPool: PATTERNS_LV10, tripletPool: TRIPLETS_ADV, compound68Level: 5,
     tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_PERIOD,
+    diffBand: [56.8, 70.2],
     transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 11, tier: "T5", title: "Lv11 · 16th Syncopation & Ties",
     patternPool: PATTERNS_LV11, tripletPool: TRIPLETS_ADV, compound68Level: 6,
-    tieProb: 0.20, phraseTemplate: "MIX", phraseTemplates: TPL_PERIOD,
+    tieProb: 0.14, phraseTemplate: "MIX", phraseTemplates: TPL_PERIOD,
+    diffBand: [63.0, 78.0],
     transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 12, tier: "T5", title: "Lv12 · Full Rhythm Mastery",
     patternPool: PATTERNS_LV12, tripletPool: TRIPLETS_ADV, compound68Level: 6,
-    tieProb: 0.24, phraseTemplate: "FREE", phraseTemplates: TPL_FREE,
+    tieProb: 0.25, phraseTemplate: "FREE", phraseTemplates: TPL_FREE,
+    diffBand: [69.5, 86.0],
     transitionRules: { afterRestBlankWeight: 0.45, maxConsecRestRatio: 0.25, maxHeteroRatio: 1.00, maxOff8RestRatio: null },
   },
 ];
@@ -880,8 +893,49 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
   let bestRests = [];
   let bestMotifMap = null;
   let bestFocusScore = -1;
+  let bestBandErr = Infinity;
+  let bestCenterErr = Infinity;
+  let validBandCount = 0;
   let totalFallbacks = 0;
   let totalBeatPicks = 0;
+
+  // Meter-adjusted target difficulty band (keeps adjacent level inversion ~10–15% while preserving full in-band variety)
+  const meterOffset = ts.compound
+    ? null
+    : (timeSigKey === "3/4" ? -2.0 : (timeSigKey === "2/4" ? (lvId <= 3 ? -7.0 : -3.5) : (timeSigKey === "5/4" ? 1.5 : 0)));
+  const useDiffBand = Boolean(
+    meterOffset !== null && !focusSpec && activeTriMode === 0 && !staccatoOn && !ghostOn &&
+    numBars >= 4 && Array.isArray(lvSpec.diffBand)
+  );
+  const bandMin = useDiffBand ? (lvSpec.diffBand[0] + meterOffset) : 0;
+  const bandMax = useDiffBand ? (lvSpec.diffBand[1] + meterOffset) : 100;
+  const bandMid = (bandMin + bandMax) * 0.5;
+  const MAX_BAND_CANDS = 6;
+
+  // Lightweight level-signature presence check (ensures e.g. Lv2 has rests, Lv5 has dot4+8, Lv7 has ties)
+  const hasLevelSignature = (phraseBars) => {
+    let hasRest = false, hasDot4 = false, hasOff8Rest = false, hasTie = false, has16 = false;
+    for (const bar of phraseBars) {
+      for (const bt of bar) {
+        for (const ev of bt) {
+          if (ev.rest) {
+            hasRest = true;
+            if (ev.dur === 6) hasOff8Rest = true;
+          } else {
+            if (ev.dur === 18) hasDot4 = true;
+            if (ev.tiedIn) hasTie = true;
+            if (ev.dur === 3 || (ev.slot % 6 !== 0)) has16 = true;
+          }
+        }
+      }
+    }
+    if (lvId === 2) return hasRest;
+    if (lvId === 5) return hasDot4;
+    if (lvId === 6) return hasOff8Rest;
+    if (lvId === 7) return hasTie;
+    if (lvId >= 9) return has16;
+    return true;
+  };
 
   const cloneBar = (bar) => bar.map(beat => beat.map(ev => ({ ...ev })));
 
@@ -1311,21 +1365,48 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
     const minFocusHits = focusSpec && focusSpec.target ? Math.max(3, Math.ceil(numBars * 1.15)) : 0;
     const focusOk = !focusSpec || focusHits >= minFocusHits;
 
-    if (!focusSpec || focusHits > bestFocusScore || bestBars.length === 0) {
-      bestBars = bars;
-      bestTargets = targets;
-      bestRests = rests;
-      bestMotifMap = useMotific ? motifMap : null;
-      bestFocusScore = focusHits;
-    }
-
-    if (
+    const baseValid = (
       targets.length >= minTargets &&
       triOk &&
       focusOk &&
       (!staccatoOn || hasStaccato) &&
       (!ghostOn || hasGhost)
-    ) break;
+    );
+
+    if (useDiffBand) {
+      if (baseValid || bestBars.length === 0) {
+        const diff = calcPhraseMetrics(bars, ts).phraseDiff;
+        const sigOk = hasLevelSignature(bars);
+        const outErr = diff < bandMin ? (bandMin - diff) : (diff > bandMax ? (diff - bandMax) : 0);
+        const bandErr = outErr + (sigOk ? 0 : 1.5);
+        const centerErr = Math.abs(diff - bandMid);
+        if (
+          bestBars.length === 0 ||
+          bandErr < bestBandErr ||
+          (bandErr === bestBandErr && outErr > 0 && centerErr < bestCenterErr)
+        ) {
+          bestBars = bars;
+          bestTargets = targets;
+          bestRests = rests;
+          bestMotifMap = useMotific ? motifMap : null;
+          bestBandErr = bandErr;
+          bestCenterErr = centerErr;
+        }
+        if (baseValid) {
+          validBandCount += 1;
+          if (bandErr === 0 || validBandCount >= MAX_BAND_CANDS) break;
+        }
+      }
+    } else {
+      if (!focusSpec || focusHits > bestFocusScore || bestBars.length === 0) {
+        bestBars = bars;
+        bestTargets = targets;
+        bestRests = rests;
+        bestMotifMap = useMotific ? motifMap : null;
+        bestFocusScore = focusHits;
+      }
+      if (baseValid) break;
+    }
   }
 
   return {

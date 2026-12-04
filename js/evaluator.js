@@ -1,8 +1,21 @@
-// Pure Offline Rhythm Difficulty Evaluator (Phase 3-5 — NOT wired to generator/scoring/ranked)
+// Pure Rhythm Difficulty Evaluator (standalone zero-import leaf module)
 // Two core music-cognition metrics:
 //   1. LHL-family metrical syncopation (Longuet-Higgins & Lee metrical salience crossing + rest-induced syncopation)
 //   2. IOI distribution complexity (inter-onset interval Shannon entropy + rhythmic subdivision fineness)
-import { TIME_SIGS } from "./rhythm.js";
+const METER_SPECS = {
+  "4/4": { beatsPerBar: 4, beatTicks: 12, barTicks: 48, compound: false },
+  "3/4": { beatsPerBar: 3, beatTicks: 12, barTicks: 36, compound: false },
+  "2/4": { beatsPerBar: 2, beatTicks: 12, barTicks: 24, compound: false },
+  "5/4": { beatsPerBar: 5, beatTicks: 12, barTicks: 60, compound: false },
+  "6/8": { beatsPerBar: 2, beatTicks: 18, barTicks: 36, compound: true },
+};
+
+function resolveMeterSpec(timeSigOrKey) {
+  if (timeSigOrKey && typeof timeSigOrKey === "object" && Number.isFinite(timeSigOrKey.barTicks)) {
+    return timeSigOrKey;
+  }
+  return METER_SPECS[timeSigOrKey] || METER_SPECS["4/4"];
+}
 
 /**
  * Metrical salience weight W(tick) inside a bar (0 = strongest downbeat, more negative = weaker).
@@ -208,8 +221,8 @@ function evalBarInternal(bar, ts) {
  * Pure bar difficulty evaluator.
  * Returns { score (0..100), lhlSync, ioiScore, ioiEntropy, subdivFine, noteCount, restCount }
  */
-export function calcBarDifficulty(bar, timeSigKey = "4/4") {
-  const ts = TIME_SIGS[timeSigKey] || TIME_SIGS["4/4"];
+export function calcBarDifficulty(bar, timeSigOrKey = "4/4") {
+  const ts = resolveMeterSpec(timeSigOrKey);
   return evalBarInternal(bar, ts).metrics;
 }
 
@@ -217,14 +230,14 @@ export function calcBarDifficulty(bar, timeSigKey = "4/4") {
  * Pure phrase difficulty evaluator across an array of bars.
  * Captures per-bar mean/peak difficulty, phrase-level IOI entropy, and inter-bar reading novelty.
  */
-export function calcPhraseMetrics(bars = [], timeSigKey = "4/4") {
+export function calcPhraseMetrics(bars = [], timeSigOrKey = "4/4") {
   if (!Array.isArray(bars) || !bars.length) {
     return {
       phraseDiff: 0, meanBarDiff: 0, maxBarDiff: 0,
       lhlMean: 0, ioiMean: 0, phraseIoiEntropy: 0, uniqueBarRatio: 0, bars: [],
     };
   }
-  const ts = TIME_SIGS[timeSigKey] || TIME_SIGS["4/4"];
+  const ts = resolveMeterSpec(timeSigOrKey);
   const rawBars = bars.map((b) => evalBarInternal(b, ts));
   const barMetrics = rawBars.map((r) => r.metrics);
   const n = barMetrics.length;

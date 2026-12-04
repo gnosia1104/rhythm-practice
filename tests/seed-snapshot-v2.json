@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "gradingEngineVersion": "2.0.0",
+  "gradingEngineVersion": "2.1.0",
   "cases": {
     "44_lv1_basic": {
       "sha256": "47ec0f0d064c8385",
@@ -42,8 +42,8 @@
       ]
     },
     "44_lv2_rests": {
-      "sha256": "00feb0b720481efc",
-      "targetCount": 8,
+      "sha256": "2d838b65f01dd3c2",
+      "targetCount": 9,
       "restCount": 1,
       "firstTargets": [
         [
@@ -72,7 +72,7 @@
         ],
         [
           48,
-          48,
+          36,
           0,
           null,
           null,
@@ -81,22 +81,14 @@
       ]
     },
     "44_lv4_8ths": {
-      "sha256": "fca0780d6e93a6cc",
-      "targetCount": 18,
+      "sha256": "ebe942803a311c69",
+      "targetCount": 16,
       "restCount": 1,
       "firstTargets": [
         [
           0,
-          6,
+          12,
           0,
-          null,
-          null,
-          false
-        ],
-        [
-          6,
-          6,
-          6,
           null,
           null,
           false
@@ -104,29 +96,6 @@
         [
           12,
           6,
-          0,
-          null,
-          null,
-          false
-        ],
-        [
-          18,
-          6,
-          6,
-          null,
-          null,
-          false
-        ]
-      ]
-    },
-    "44_lv6_tri1": {
-      "sha256": "1fc4b6b3739b0fbf",
-      "targetCount": 18,
-      "restCount": 3,
-      "firstTargets": [
-        [
-          0,
-          18,
           0,
           null,
           null,
@@ -142,6 +111,21 @@
         ],
         [
           24,
+          6,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "44_lv6_tri1": {
+      "sha256": "19981958aa687195",
+      "targetCount": 25,
+      "restCount": 3,
+      "firstTargets": [
+        [
+          0,
           12,
           0,
           null,
@@ -149,9 +133,25 @@
           false
         ],
         [
-          42,
+          12,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          18,
           6,
           6,
+          null,
+          null,
+          false
+        ],
+        [
+          24,
+          6,
+          0,
           null,
           null,
           false
@@ -159,12 +159,12 @@
       ]
     },
     "44_lv7_ties": {
-      "sha256": "60c55fd85dc7197f",
-      "targetCount": 13,
+      "sha256": "f405806256ef990c",
+      "targetCount": 14,
       "restCount": 8,
       "firstTargets": [
         [
-          12,
+          0,
           6,
           0,
           null,
@@ -198,53 +198,61 @@
       ]
     },
     "44_lv8_tri2_sg": {
-      "sha256": "69ec32ccb11c8b38",
-      "targetCount": 38,
-      "restCount": 3,
+      "sha256": "ff7734801b573a7e",
+      "targetCount": 35,
+      "restCount": 4,
       "firstTargets": [
         [
-          0,
           6,
-          0,
-          null,
-          null,
-          false
-        ],
-        [
-          6,
-          12,
+          18,
           6,
           null,
           null,
           false
         ],
         [
-          18,
+          24,
+          24,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          54,
           18,
           6,
           null,
           null,
-          true
+          false
         ],
         [
-          36,
-          4,
+          72,
+          6,
           0,
-          "8t",
           null,
+          "staccato",
           false
         ]
       ]
     },
     "44_lv9_16basic": {
-      "sha256": "aa4fa9b008cc039e",
-      "targetCount": 28,
+      "sha256": "3c21910d5ce7ef14",
+      "targetCount": 37,
       "restCount": 3,
       "firstTargets": [
         [
           0,
-          24,
+          18,
           0,
+          null,
+          null,
+          false
+        ],
+        [
+          18,
+          6,
+          6,
           null,
           null,
           false
@@ -264,21 +272,13 @@
           null,
           null,
           false
-        ],
-        [
-          30,
-          3,
-          6,
-          null,
-          null,
-          false
         ]
       ]
     },
     "44_lv10_dot8": {
-      "sha256": "b5156d2bad19dae3",
+      "sha256": "a142b4efaf3e4ffc",
       "targetCount": 31,
-      "restCount": 4,
+      "restCount": 5,
       "firstTargets": [
         [
           0,
@@ -292,14 +292,6 @@
           3,
           3,
           3,
-          null,
-          null,
-          false
-        ],
-        [
-          12,
-          6,
-          0,
           null,
           null,
           false
@@ -311,18 +303,26 @@
           null,
           null,
           false
+        ],
+        [
+          24,
+          9,
+          0,
+          null,
+          null,
+          false
         ]
       ]
     },
     "44_lv12_full": {
-      "sha256": "005b5566abd910e2",
-      "targetCount": 56,
-      "restCount": 12,
+      "sha256": "a3dd66a43d8ab5a5",
+      "targetCount": 64,
+      "restCount": 19,
       "firstTargets": [
         [
-          9,
           3,
-          9,
+          3,
+          3,
           null,
           null,
           false
@@ -354,9 +354,9 @@
       ]
     },
     "44_lv8_motific8": {
-      "sha256": "973aa0d4f0a9a360",
-      "targetCount": 28,
-      "restCount": 11,
+      "sha256": "f5580dd95bfba011",
+      "targetCount": 30,
+      "restCount": 10,
       "firstTargets": [
         [
           6,
@@ -383,9 +383,9 @@
           false
         ],
         [
-          78,
-          6,
-          6,
+          48,
+          18,
+          0,
           null,
           null,
           false
@@ -393,9 +393,9 @@
       ]
     },
     "34_lv6_basic": {
-      "sha256": "00e657e97024c69b",
-      "targetCount": 9,
-      "restCount": 7,
+      "sha256": "198500fced36ff4a",
+      "targetCount": 14,
+      "restCount": 3,
       "firstTargets": [
         [
           0,
@@ -407,24 +407,24 @@
         ],
         [
           12,
-          12,
+          6,
           0,
+          null,
+          null,
+          false
+        ],
+        [
+          18,
+          6,
+          6,
           null,
           null,
           false
         ],
         [
           24,
-          6,
+          12,
           0,
-          null,
-          null,
-          false
-        ],
-        [
-          42,
-          6,
-          6,
           null,
           null,
           false
@@ -471,9 +471,9 @@
       ]
     },
     "54_lv9_ghost": {
-      "sha256": "02bf2b7e78a3f5f4",
-      "targetCount": 44,
-      "restCount": 2,
+      "sha256": "956a972ee5923f19",
+      "targetCount": 50,
+      "restCount": 1,
       "firstTargets": [
         [
           0,
