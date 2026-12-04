@@ -94,7 +94,7 @@ export function cloneBars(bars) {
 }
 
 export function makeDefaultBeat(ts) {
-  return [{ slot: 0, dur: ts.beatTicks, rest: false, tuplet: null, tiedIn: false, tiedOut: false, art: null }];
+  return [{ slot: 0, dur: ts.beatTicks, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: false, slurOut: false, art: null }];
 }
 
 export function makeDefaultBar(timeSigKey) {
@@ -130,7 +130,13 @@ export function findBeatOwner(bar, btIdx, ts) {
 export function sanitizeBarTies(bar, ts) {
   for (let bt = 0; bt < bar.length; bt++) {
     for (const ev of bar[bt]) {
-      if (ev.rest) { ev.tiedIn = false; ev.tiedOut = false; ev.art = null; }
+      if (ev.rest) {
+        ev.tiedIn = false; ev.tiedOut = false;
+        ev.slurIn = false; ev.slurOut = false;
+        ev.art = null;
+      } else if (ev.art === "ghost") {
+        ev.slurIn = false; ev.slurOut = false;
+      }
     }
   }
   for (let bt = 1; bt < bar.length; bt++) {
@@ -148,6 +154,8 @@ export function sanitizeBarTies(bar, ts) {
     } else {
       prevEv.art = null;
       firstEv.art = null;
+      prevEv.slurOut = false;
+      firstEv.slurIn = false;
       if (Number.isFinite(prevEv.midi)) firstEv.midi = prevEv.midi;
     }
   }
@@ -177,6 +185,8 @@ export function sanitizeAllEditorTies(bars, ts) {
         } else {
           prevEv.art = null;
           firstEv.art = null;
+          prevEv.slurOut = false;
+          firstEv.slurIn = false;
           if (Number.isFinite(prevEv.midi)) firstEv.midi = prevEv.midi;
         }
       }
@@ -186,6 +196,40 @@ export function sanitizeAllEditorTies(bars, ts) {
   const lastBar = bars[bars.length - 1];
   const lastBeat = lastBar && lastBar.length ? lastBar[lastBar.length - 1] : null;
   if (lastBeat && lastBeat.length) lastBeat[lastBeat.length - 1].tiedOut = false;
+
+  // Validate all intra-beat, cross-beat, and cross-barline slurs (distinct pitches, zero gap, non-rest, non-ghost, non-tied)
+  const flat = [];
+  for (let b = 0; b < bars.length; b++) {
+    const bar = bars[b] || [];
+    for (let bt = 0; bt < bar.length; bt++) {
+      for (const ev of (bar[bt] || [])) {
+        const gStart = b * ts.barTicks + bt * ts.beatTicks + (ev.slot || 0);
+        flat.push({ ev, gStart, gEnd: gStart + (ev.dur || ts.beatTicks) });
+      }
+    }
+  }
+  if (!flat.length) return;
+  flat[0].ev.slurIn = false;
+  flat[flat.length - 1].ev.slurOut = false;
+  for (let i = 1; i < flat.length; i++) {
+    const prev = flat[i - 1];
+    const curr = flat[i];
+    const pEv = prev.ev;
+    const cEv = curr.ev;
+    const diffPitch = !(Number.isFinite(pEv.midi) && Number.isFinite(cEv.midi)) || (pEv.midi !== cEv.midi);
+    const validSlur = Boolean(
+      !pEv.rest && !cEv.rest &&
+      pEv.art !== "ghost" && cEv.art !== "ghost" &&
+      !cEv.tiedIn && !(pEv.tiedOut && cEv.tiedIn) &&
+      prev.gEnd === curr.gStart &&
+      pEv.slurOut && cEv.slurIn &&
+      diffPitch
+    );
+    if (!validSlur) {
+      pEv.slurOut = false;
+      cEv.slurIn = false;
+    }
+  }
 }
 
 export function applyStampAt(bIdx, btIdx, cells) {
@@ -214,7 +258,7 @@ export function applyStampAt(bIdx, btIdx, cells) {
   const defMidi = app.pitchMode ? getEditorPitchRange().center : null;
   for (let i = 0; i < cells.length; i++) {
     bar[btIdx + i] = cells[i].map(([slot, dur, rest, tuplet]) => {
-      const ev = { slot, dur, rest, tuplet: tuplet || null, tiedIn: false, tiedOut: false, art: null };
+      const ev = { slot, dur, rest, tuplet: tuplet || null, tiedIn: false, tiedOut: false, slurIn: false, slurOut: false, art: null };
       if (!rest && defMidi !== null) ev.midi = defMidi;
       return ev;
     });
@@ -629,6 +673,8 @@ export function renderEditorUi() {
           if (next) {
             prevEv.art = null;
             firstEv.art = null;
+            prevEv.slurOut = false;
+            firstEv.slurIn = false;
             if (Number.isFinite(prevEv.midi)) firstEv.midi = prevEv.midi;
           }
           sanitizeAllEditorTies(edState.bars, ts);
@@ -636,6 +682,63 @@ export function renderEditorUi() {
           renderEditorUi();
         });
         tools.appendChild(tieBtn);
+      }
+    }
+
+    // Slur (Hammer-On / Pull-Off) toggle in Pitch Mode: works intra-beat, cross-beat, and cross-barline
+    if (app.pitchMode && curEvs.length) {
+      const playableList = curEvs.filter((e) => !e.rest && !e.tiedIn);
+      const selIdx = Math.max(0, Math.min(playableList.length - 1, edState.selNoteIdx || 0));
+      const selEv = playableList[selIdx] || null;
+      if (selEv && selEv.art !== "ghost") {
+        // Locate immediately preceding event across all bars/beats
+        const flat = [];
+        let selFlatIdx = -1;
+        for (let b = 0; b < edState.bars.length; b++) {
+          for (let bt = 0; bt < (edState.bars[b] || []).length; bt++) {
+            for (const ev of (edState.bars[b][bt] || [])) {
+              const gStart = b * ts.barTicks + bt * ts.beatTicks + (ev.slot || 0);
+              if (ev === selEv) selFlatIdx = flat.length;
+              flat.push({ ev, gStart, gEnd: gStart + (ev.dur || ts.beatTicks) });
+            }
+          }
+        }
+        const prevItem = selFlatIdx > 0 ? flat[selFlatIdx - 1] : null;
+        const currItem = selFlatIdx >= 0 ? flat[selFlatIdx] : null;
+        const canSlur = Boolean(
+          prevItem && currItem &&
+          !prevItem.ev.rest && prevItem.ev.art !== "ghost" &&
+          prevItem.gEnd === currItem.gStart
+        );
+        if (canSlur) {
+          const slurBtn = document.createElement("button");
+          slurBtn.type = "button";
+          slurBtn.className = "ed-note-chip" + (selEv.slurIn ? " active" : "");
+          slurBtn.textContent = t("edSlurPrev");
+          slurBtn.addEventListener("click", (e) => {
+            e.currentTarget.blur();
+            pushEdUndo();
+            const next = !selEv.slurIn;
+            const prevEv = prevItem.ev;
+            prevEv.slurOut = next;
+            selEv.slurIn = next;
+            if (next) {
+              prevEv.tiedOut = false;
+              selEv.tiedIn = false;
+              const { min: pMin, max: pMax, center: pCenter } = getEditorPitchRange();
+              const prevMidi = Number.isFinite(prevEv.midi) ? prevEv.midi : pCenter;
+              const currMidi = Number.isFinite(selEv.midi) ? selEv.midi : prevMidi;
+              if (currMidi === prevMidi) {
+                selEv.midi = (prevMidi + 2 <= pMax) ? (prevMidi + 2) : Math.max(pMin, prevMidi - 2);
+              }
+              previewEditorMidi(selEv.midi);
+            }
+            sanitizeAllEditorTies(edState.bars, ts);
+            applyCustomToApp();
+            renderEditorUi();
+          });
+          tools.appendChild(slurBtn);
+        }
       }
     }
   }
@@ -693,7 +796,7 @@ export function toggleEditorBar(forceOpen = null) {
 }
 
 // Click/tap directly on any beat in the sheet music SVG to select it when the editor is open!
-scoreSvg.addEventListener("click", (e) => {
+if (typeof scoreSvg !== "undefined" && scoreSvg) scoreSvg.addEventListener("click", (e) => {
   if (!edState.open || !app.scoreLayout) return;
   const rect = scoreSvg.getBoundingClientRect();
   const vb = scoreSvg.viewBox.baseVal;

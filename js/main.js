@@ -14,14 +14,14 @@ import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
   linkRestNeighbors, evaluateRestCompletion,
 } from "./scoring.js";
-import { renderScore } from "./engraver.js?v=20261202x";
+import { renderScore } from "./engraver.js?v=20261204h";
 import {
   getAudioCtx, isAudioCtxRunning, onAudioStateChange, ensureAudioCtx, ensureAudioCtxReady,
   stopScheduledAudio, scheduleClick, scheduleRunAudio,
 } from "./audio-out.js";
 import {
   registerAudioInCallbacks, populateAudioDevices, populateChannelSelect, startAudioInput, stopAudioInput,
-} from "./audio-in.js?v=20261202w";
+} from "./audio-in.js?v=20261204h";
 import { JAZZ_KEYS } from "./pitch-gen.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
@@ -30,7 +30,7 @@ import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
 import {
   renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, assignPitchToEditorNote,
-} from "./editor.js?v=20261204g";
+} from "./editor.js?v=20261204h";
 import {
   renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
@@ -1405,7 +1405,7 @@ const bootParams = new URLSearchParams(location.search || "");
 const enableAudioDebug = bootParams.get("debugAudio") === "1"
   || ["localhost", "127.0.0.1", ""].includes(location.hostname);
 if (enableAudioDebug) {
-  import("./audio-debug.js?v=20261202w").then((mod) => {
+  import("./audio-debug.js?v=20261204h").then((mod) => {
     debugRunFinalizedHook = mod.onDebugRunFinalized;
     mod.initAudioDebug({
       prepareAudioModeForDebug: () => {

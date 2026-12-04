@@ -2,7 +2,7 @@
 import { app, audioIn, getTimeSig, hitWindowSec } from "./state.js";
 import { getTimingThresholds, computeDetailedScore, isRestOwnedByEarlyNextNote } from "./scoring.js";
 import { getAudioCtx } from "./audio-out.js";
-import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261202w";
+import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261204h";
 import { getRelativeDegreeName } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { midiIn } from "./midi-in.js";
@@ -197,8 +197,10 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
 
   let best = null;
   let bestAbs = 999;
+  const slurOnly = (hitKind === "SLUR");
   for (const tgt of app.phrase.targets) {
     if (tgt.hit || tgt.missed) continue;
+    if (slurOnly && !tgt.slurIn) continue;
     const diff = Math.abs(elapsed - tgt.timeSec);
     if (diff <= win && diff < bestAbs) {
       bestAbs = diff;
@@ -209,15 +211,37 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
   const src = source === "AUDIO" ? "AUD" : (source === "MIDI" ? "MIDI" : (source === "PAD" ? "PAD" : "KEY"));
   if (source && app.runInputSources) app.runInputSources.add(source);
   if (best) {
-    if (app.activeSustainTgt && !app.activeSustainTgt.sustainDone) closeSustainTarget(app.activeSustainTgt, elapsed, false);
-    if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) closeMidiSustain(elapsed, false);
-    if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone) closeKeySustain(elapsed, false);
+    const isLegatoFromPrev = Boolean(best.slurIn);
+    if (app.activeSustainTgt && !app.activeSustainTgt.sustainDone) {
+      closeSustainTarget(app.activeSustainTgt, elapsed, false, isLegatoFromPrev && app.activeSustainTgt.slurOut);
+    }
+    if (app.activeMidiSustain && !app.activeMidiSustain.tgt.sustainDone) {
+      if (isLegatoFromPrev && app.activeMidiSustain.tgt.slurOut && app.activeMidiSustain.tgt.art !== "staccato") {
+        app.activeMidiSustain.tgt.sustainStatus = "OK";
+        app.activeMidiSustain.tgt.sustainRatio = 1;
+        app.activeMidiSustain.tgt.sustainDone = true;
+        app.activeMidiSustain = null;
+      } else {
+        closeMidiSustain(elapsed, false);
+      }
+    }
+    if (app.activeKeySustain && !app.activeKeySustain.tgt.sustainDone) {
+      if (isLegatoFromPrev && app.activeKeySustain.tgt.slurOut && app.activeKeySustain.tgt.art !== "staccato") {
+        app.activeKeySustain.tgt.sustainStatus = "OK";
+        app.activeKeySustain.tgt.sustainRatio = 1;
+        app.activeKeySustain.tgt.sustainDone = true;
+        app.activeKeySustain = null;
+      } else {
+        closeKeySustain(elapsed, false);
+      }
+    }
     if (app.activeKeyStac) closeKeyStaccato(elapsed);
 
     best.hit = true;
     best.hitSource = source;
     best.hitTimeSec = elapsed;
     best.errMs = (elapsed - best.timeSec) * 1000;
+    if (hitKind === "SLUR") best.slurTriggered = true;
 
     // Prevent double-penalizing an Early note right after a rest: if an immediately preceding rest
     // was prematurely flagged RING inside this note's legal early hit window, clear that RING alarm.
@@ -237,7 +261,13 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
 
     let artBadgeOverride = null;
     if (source === "AUDIO") {
-      if (app.pitchMode) schedulePitchCheck(best, hitAudioT);
+      if (hitKind === "SLUR" && app.pitchMode && best.pitch) {
+        best.pitchOk = true;
+        best.detectedPitch = best.pitch.name;
+        best.pitchCents = 0;
+      } else if (app.pitchMode) {
+        schedulePitchCheck(best, hitAudioT);
+      }
       if (needsSustainMonitor(best)) {
         best.sustainFloor = Math.max(audioIn.threshold * 0.28, 0.005);
         best.peakLevel = audioIn.level;
@@ -284,10 +314,17 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
         const tag = ae <= tw.tight ? "TIGHT" : (best.errMs > 0 ? "LATE" : "EARLY");
         const cls = ae <= tw.tight ? "tight" : (ae <= tw.ok ? "warn" : "err");
         const gPrefix = (best.art === "ghost" && hitKind === "GHOST") ? "× " : "";
+        let slurPrefix = "";
+        if (hitKind === "SLUR" && best.pitch) {
+          const bIdx = app.phrase.targets.indexOf(best);
+          const prevT = bIdx > 0 ? app.phrase.targets[bIdx - 1] : null;
+          const pMidi = (prevT && prevT.pitch) ? prevT.pitch.midi : null;
+          slurPrefix = (pMidi !== null && best.pitch.midi !== pMidi) ? (best.pitch.midi > pMidi ? "H · " : "P · ") : "⌒ · ";
+        }
         const useRelBadge = Boolean(app.pitchRelative && source !== "AUDIO");
         const okLbl = best.pitch ? (useRelBadge ? getRelativeDegreeName(best.pitch.midi, getActivePitchKeyId()) : best.pitch.name) : "";
-        const pPrefix = (app.pitchMode && best.pitch && best.pitchOk === true) ? `${okLbl} · ` : "";
-        cbs.setHitBadge(`[${src}] ${gPrefix}${pPrefix}${sign}${best.errMs.toFixed(1)}ms ${tag}`, cls);
+        const pPrefix = (app.pitchMode && best.pitch && best.pitchOk === true && !slurPrefix) ? `${okLbl} · ` : "";
+        cbs.setHitBadge(`[${src}] ${gPrefix}${slurPrefix}${pPrefix}${sign}${best.errMs.toFixed(1)}ms ${tag}`, cls);
       }
       app.dirtyScore = true;
     }

@@ -880,6 +880,7 @@ export const ko = {
   edCodePlaceholder: "커스텀 코드 또는 공유 URL 붙여넣기...",
   edDefaultMsg: "악보 위 박자(파란 박스)를 직접 클릭하거나 위 박자 버튼을 고른 뒤, 아래 리듬 아이콘을 눌러 채우세요.",
   edTiePrev: "⌒ 앞 박과 타이",
+  edSlurPrev: "⌒ 슬러 (H/P)",
   edNoteHint: "음표 아티큘레이션 (클릭 전환):",
   edArtNormal: "일반",
   edArtStac: "• 스타카토",

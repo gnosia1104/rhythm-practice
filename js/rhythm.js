@@ -467,6 +467,7 @@ export function buildPhraseFromBars(bars, timeSigKey, seed = 0, isCustom = false
         if (ev.tiedIn && targets.length) {
           targets[targets.length - 1].durSlots += ev.dur;
           targets[targets.length - 1].tied = true;
+          if (ev.slurOut) targets[targets.length - 1].slurOut = true;
         } else if (!ev.tiedIn) {
           targets.push({
             bar: bIdx,
@@ -477,6 +478,8 @@ export function buildPhraseFromBars(bars, timeSigKey, seed = 0, isCustom = false
             art: ev.art || null,
             tuplet: ev.tuplet || null,
             tied: Boolean(ev.tiedOut),
+            slurIn: Boolean(ev.slurIn),
+            slurOut: Boolean(ev.slurOut),
             customMidi: Number.isFinite(ev.midi) ? ev.midi : null,
             timeSec: 0,
             hit: false,
@@ -512,6 +515,8 @@ export function encodeCustomScore(timeSigKey, bars, pitchCfg = null) {
         else if (ev.tuplet === "4t") fl += "q";
         if (ev.tiedIn) fl += "i";
         if (ev.tiedOut) fl += "o";
+        if (ev.slurIn) fl += "u";
+        if (ev.slurOut) fl += "v";
         if (!ev.rest && Number.isFinite(ev.midi) && ev.midi >= 23 && ev.midi <= 96) {
           fl += "p" + Math.round(ev.midi).toString(36);
           hasAnyPitch = true;
@@ -588,7 +593,9 @@ export function decodeCustomScore(input) {
           const tuplet = fl.includes("t") ? "8t" : (fl.includes("q") ? "4t" : null);
           const tiedIn = !rest && fl.includes("i");
           const tiedOut = !rest && fl.includes("o");
-          const evObj = { slot, dur, rest, tuplet, tiedIn, tiedOut, art };
+          const slurIn = !rest && !tiedIn && fl.includes("u");
+          const slurOut = !rest && !tiedOut && fl.includes("v");
+          const evObj = { slot, dur, rest, tuplet, tiedIn, tiedOut, slurIn, slurOut, art };
           if (midi !== null) evObj.midi = midi;
           evs.push(evObj);
           barDur += dur;

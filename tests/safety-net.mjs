@@ -18,10 +18,15 @@ import {
 import {
   TIME_SIGS,
   generatePhrase,
+  buildPhraseFromBars,
+  encodeCustomScore,
+  decodeCustomScore,
   encodeFullSeedCode,
   decodeFullSeedCode,
   getDailyChallengeSpec,
 } from "../js/rhythm.js";
+import { sanitizeAllEditorTies } from "../js/editor.js?v=20261204h";
+import { detectSlurPitchTransition } from "../js/audio-in.js?v=20261204h";
 import { migrateCurriculumState, CURR_REQ_PER_LEVEL } from "../js/home-ui.js";
 import { ELEMENT_RANKS } from "../js/ranked-tiers.js";
 import {
@@ -466,8 +471,8 @@ test("Ranked 12 periodic-table elements map 1:1 to Lv 1..12", () => {
   });
 });
 
-test("Calibrated MaxScore (v2.1.0) respects Supabase caps and level-mean monotonicity", () => {
-  assert.equal(GRADING_ENGINE_VERSION, "2.1.0");
+test("Calibrated MaxScore (v2.2.0) respects Supabase caps and level-mean monotonicity", () => {
+  assert.equal(GRADING_ENGINE_VERSION, "2.2.0");
   // Extreme Daily 8-bar Lv 12 + all hardest modifiers must stay under Supabase 45,000 (4/4) / 55,000 (5/4)
   const hard44 = generatePhrase(8, 12, 2, "4/4", 0x9123, true, true, false);
   const hard44Max = computeChartMaxInfo(hard44, {
@@ -506,6 +511,77 @@ test("Calibrated MaxScore (v2.1.0) respects Supabase caps and level-mean monoton
   for (let i = 1; i < lvMeans.length; i++) {
     assert.ok(lvMeans[i] > lvMeans[i - 1], `Lv ${i + 1} mean (${lvMeans[i].toFixed(0)}) must exceed Lv ${i} (${lvMeans[i - 1].toFixed(0)})`);
   }
+});
+
+test("Slur (Hammer-On/Pull-Off) C1 codec round-trip, tie/slur sanitization & audio pitch-transition detection", () => {
+  const ts = TIME_SIGS["4/4"];
+  // Build 2-bar chart with: intra-beat slur (E1->F#1), cross-barline slur (G1->E1), and invalid same-pitch slur
+  const bars = [
+    [
+      [
+        { slot: 0, dur: 6, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: false, slurOut: true, art: null, midi: 28 },
+        { slot: 6, dur: 6, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: true,  slurOut: false, art: null, midi: 30 },
+      ],
+      [{ slot: 0, dur: 12, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: false, slurOut: true, art: null, midi: 31 }],
+      // Same pitch as prev -> sanitizer must strip invalid same-pitch slur
+      [{ slot: 0, dur: 12, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: true,  slurOut: false, art: null, midi: 31 }],
+      [{ slot: 0, dur: 12, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: false, slurOut: true, art: null, midi: 31 }],
+    ],
+    [
+      [{ slot: 0, dur: 12, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: true,  slurOut: false, art: null, midi: 28 }],
+      [{ slot: 0, dur: 12, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: false, slurOut: false, art: null, midi: 28 }],
+      [{ slot: 0, dur: 12, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: false, slurOut: false, art: null, midi: 28 }],
+      [{ slot: 0, dur: 12, rest: false, tuplet: null, tiedIn: false, tiedOut: false, slurIn: false, slurOut: false, art: null, midi: 28 }],
+    ],
+  ];
+  sanitizeAllEditorTies(bars, ts);
+  assert.equal(bars[0][0][0].slurOut, true);
+  assert.equal(bars[0][0][1].slurIn, true);
+  assert.equal(bars[0][1][0].slurOut, false, "Same-pitch slur must be stripped");
+  assert.equal(bars[0][2][0].slurIn, false, "Same-pitch slur must be stripped");
+  assert.equal(bars[0][3][0].slurOut, true, "Cross-barline distinct-pitch slur must remain");
+  assert.equal(bars[1][0][0].slurIn, true, "Cross-barline distinct-pitch slur must remain");
+
+  // C1_ encode/decode round-trip preserves slurIn/slurOut & midi
+  const code = encodeCustomScore("4/4", bars, { enabled: true, clef: "bass", key: "C" });
+  const dec = decodeCustomScore(code);
+  assert.ok(dec, "C1_ slur score must decode");
+  assert.equal(dec.bars[0][0][0].slurOut, true);
+  assert.equal(dec.bars[0][0][1].slurIn, true);
+  assert.equal(dec.bars[0][3][0].slurOut, true);
+  assert.equal(dec.bars[1][0][0].slurIn, true);
+  const phr = buildPhraseFromBars(dec.bars, "4/4", 0, true, code);
+  assert.equal(phr.targets[0].slurOut, true);
+  assert.equal(phr.targets[1].slurIn, true);
+  assert.equal(phr.targets[4].slurOut, true);
+  assert.equal(phr.targets[5].slurIn, true);
+
+  // Audio pitch-transition detection on synthetic phase-continuous bass waveform (NO pick transient)
+  const sr = 48000;
+  const makeBassBuf = (midi, durSec = 0.14) => {
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const n = Math.floor(sr * durSec);
+    const buf = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const w = (2 * Math.PI * freq * i) / sr;
+      buf[i] = (Math.sin(w) * 0.65 + Math.sin(2 * w) * 0.25 + Math.sin(3 * w) * 0.10) * 0.30;
+    }
+    return buf;
+  };
+  // Hammer-on E1(28) -> F#1(30): before landing (still E1) must NOT match; after landing (F#1) MUST match!
+  const beforeBuf = makeBassBuf(28);
+  const afterHammerBuf = makeBassBuf(30);
+  const wrongFretBuf = makeBassBuf(32); // G#1 wrong note
+  assert.equal(detectSlurPitchTransition(beforeBuf, sr, 28, 30).matched, false, "Origin pitch must not trigger slur");
+  assert.equal(detectSlurPitchTransition(wrongFretBuf, sr, 28, 30).matched, false, "Wrong pitch must not trigger slur");
+  const hRes = detectSlurPitchTransition(afterHammerBuf, sr, 28, 30);
+  assert.equal(hRes.matched, true, "Hammer-on E1->F#1 pitch flip must trigger slur");
+  assert.ok(hRes.latencyCompSec > 0 && hRes.latencyCompSec < 0.05);
+
+  // Pull-off A2(45) -> G2(43): clean match on descending slur
+  const pullOffBuf = makeBassBuf(43);
+  const pRes = detectSlurPitchTransition(pullOffBuf, sr, 45, 43);
+  assert.equal(pRes.matched, true, "Pull-off A2->G2 pitch flip must trigger slur");
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);

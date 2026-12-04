@@ -880,6 +880,7 @@ export const en = {
   edCodePlaceholder: "Paste custom code or shared URL...",
   edDefaultMsg: "Click any beat directly on the sheet music (blue box) or beat strip, then tap a rhythm icon below to stamp it.",
   edTiePrev: "⌒ Tie Prev",
+  edSlurPrev: "⌒ Slur (H/P)",
   edNoteHint: "Note articulation (click to cycle):",
   edArtNormal: "Normal",
   edArtStac: "• Staccato",

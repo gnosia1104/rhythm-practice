@@ -880,6 +880,7 @@ export const es = {
   edCodePlaceholder: "Pega un código personalizado o enlace...",
   edDefaultMsg: "Haz clic en un tiempo sobre la partitura (cuadro azul) y elige una figura rítmica abajo para insertarla.",
   edTiePrev: "⌒ Ligar ant.",
+  edSlurPrev: "⌒ Ligado (H/P)",
   edNoteHint: "Articulación (clic para cambiar):",
   edArtNormal: "Normal",
   edArtStac: "• Staccato",

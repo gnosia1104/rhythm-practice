@@ -880,6 +880,7 @@ export const ja = {
   edCodePlaceholder: "カスタムコードまたは共有URLを貼り付け...",
   edDefaultMsg: "譜面上の拍（青い枠）を直接クリックして選び、下のリズムアイコンを押すだけで編集できます。",
   edTiePrev: "⌒ 前の拍とタイ",
+  edSlurPrev: "⌒ スラー (H/P)",
   edNoteHint: "音符アーティキュレーション（クリック切替）:",
   edArtNormal: "通常",
   edArtStac: "• スタッカート",

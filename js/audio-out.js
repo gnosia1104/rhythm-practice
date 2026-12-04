@@ -446,6 +446,85 @@ export function scheduleBassNote(ctx, when, durSec, freq) {
   scheduledNodes.push(osc1, osc2, g2, filter, gain);
 }
 
+/**
+ * Play a slurred hammer-on / pull-off chain through one continuous legato synth voice
+ * (phase-continuous pitch shift without a pick re-attack transient).
+ */
+export function scheduleLegatoBassChain(ctx, chain) {
+  if (!chain || !chain.length) return;
+  if (chain.length === 1) {
+    const n = chain[0];
+    scheduleBassNote(ctx, n.when, n.isStaccato ? Math.max(0.08, n.durSec * 0.50) : n.durSec, n.freq);
+    return;
+  }
+  const first = chain[0];
+  const last = chain[chain.length - 1];
+  const lastPlayDur = last.isStaccato ? Math.max(0.08, last.durSec * 0.50) : Math.max(0.09, last.durSec * 0.92);
+  const startT = first.when;
+  const endT = last.when + lastPlayDur;
+  const isTreble = first.freq > 190;
+
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  const g2 = ctx.createGain();
+
+  osc1.type = "triangle";
+  osc2.type = "sawtooth";
+  osc1.frequency.setValueAtTime(first.freq, startT);
+  osc2.frequency.setValueAtTime(first.freq, startT);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(isTreble ? Math.min(4800, first.freq * 5.2) : 900, startT);
+  filter.frequency.exponentialRampToValueAtTime(
+    isTreble ? Math.min(2200, first.freq * 2.0) : 260,
+    startT + Math.min(0.24, Math.max(0.06, first.durSec * 0.8))
+  );
+
+  g2.gain.value = isTreble ? 0.16 : 0.30;
+  const peakGain = isTreble ? 0.30 : 0.45;
+  const susGain = isTreble ? 0.17 : 0.25;
+  gain.gain.setValueAtTime(0.0001, startT);
+  gain.gain.linearRampToValueAtTime(peakGain, startT + 0.007);
+  gain.gain.exponentialRampToValueAtTime(susGain, startT + Math.min(0.16, Math.max(0.04, first.durSec * 0.7)));
+
+  // Schedule smooth legato pitch transitions + subtle fret-finger articulation at each slurIn note
+  for (let i = 1; i < chain.length; i++) {
+    const prev = chain[i - 1];
+    const curr = chain[i];
+    const t0 = Math.max(startT + 0.015, curr.when);
+    const glideEnd = t0 + 0.014;
+    osc1.frequency.setValueAtTime(Math.max(20, prev.freq), t0);
+    osc2.frequency.setValueAtTime(Math.max(20, prev.freq), t0);
+    osc1.frequency.exponentialRampToValueAtTime(Math.max(20, curr.freq), glideEnd);
+    osc2.frequency.exponentialRampToValueAtTime(Math.max(20, curr.freq), glideEnd);
+    // Gentle fret-tap brightness nudge (far softer than a plucked attack)
+    const tapPeakF = isTreble ? Math.min(3400, curr.freq * 3.4) : 520;
+    const tapSusF = isTreble ? Math.min(2000, curr.freq * 1.9) : 240;
+    filter.frequency.setValueAtTime(tapPeakF, t0);
+    filter.frequency.exponentialRampToValueAtTime(tapSusF, t0 + Math.min(0.18, Math.max(0.05, curr.durSec * 0.75)));
+    // Slight legato swell (keeps string energy realistic across hammer-ons/pull-offs)
+    const legGain = susGain * (curr.freq > prev.freq ? 1.08 : 0.96);
+    gain.gain.setValueAtTime(susGain * 0.90, t0);
+    gain.gain.linearRampToValueAtTime(legGain, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(susGain * 0.88, Math.min(endT - 0.025, t0 + Math.max(0.05, curr.durSec * 0.85)));
+  }
+
+  gain.gain.setValueAtTime(susGain * 0.88, Math.max(startT + 0.03, endT - 0.025));
+  gain.gain.exponentialRampToValueAtTime(0.0001, endT);
+
+  osc1.connect(filter);
+  osc2.connect(g2).connect(filter);
+  filter.connect(gain).connect(ctx.destination);
+
+  osc1.start(startT);
+  osc2.start(startT);
+  osc1.stop(endT + 0.01);
+  osc2.stop(endT + 0.01);
+  scheduledNodes.push(osc1, osc2, g2, filter, gain);
+}
+
 let ghostNoiseBuf = null;
 export function scheduleGhostNote(ctx, when) {
   // Realistic percussive muted bass dead-note: short dampened thump + fret clack noise
@@ -710,20 +789,35 @@ export function scheduleRunAudio(bpm, numBars, startAudioT, playMetronome, demoT
     }
   }
   if (demoTargets) {
-    for (const tgt of demoTargets) {
+    for (let ti = 0; ti < demoTargets.length; ti++) {
+      const tgt = demoTargets[ti];
       const when = startAudioT + countInSec + tgt.globalSlot * tickSec;
       const durSec = tgt.durSlots * tickSec;
       if (tgt.art === "ghost") {
         scheduleGhostNote(ctx, when);
-      } else {
-        const demoFreq = (tgt.pitch && Number.isFinite(tgt.pitch.freq)) ? tgt.pitch.freq : 73.42;
-        if (tgt.art === "staccato") {
-          // Musical staccato: sustain half of the written note value (50%), then cut cleanly
-          scheduleBassNote(ctx, when, Math.max(0.08, durSec * 0.50), demoFreq);
-        } else {
-          // Middle line of bass clef = D (sounding D2 = 73.42Hz), or real bass pitch in Pitch BETA
-          scheduleBassNote(ctx, when, durSec, demoFreq);
+        continue;
+      }
+      const demoFreq = (tgt.pitch && Number.isFinite(tgt.pitch.freq)) ? tgt.pitch.freq : 73.42;
+      // Group contiguous slurred notes (slurOut -> slurIn) into one continuous legato voice
+      if (tgt.slurOut && ti + 1 < demoTargets.length && demoTargets[ti + 1].slurIn && demoTargets[ti + 1].art !== "ghost") {
+        const chain = [{ when, durSec, freq: demoFreq, isStaccato: tgt.art === "staccato" }];
+        while (ti + 1 < demoTargets.length && demoTargets[ti].slurOut && demoTargets[ti + 1].slurIn && demoTargets[ti + 1].art !== "ghost") {
+          ti += 1;
+          const nt = demoTargets[ti];
+          chain.push({
+            when: startAudioT + countInSec + nt.globalSlot * tickSec,
+            durSec: nt.durSlots * tickSec,
+            freq: (nt.pitch && Number.isFinite(nt.pitch.freq)) ? nt.pitch.freq : 73.42,
+            isStaccato: nt.art === "staccato",
+          });
         }
+        scheduleLegatoBassChain(ctx, chain);
+      } else if (tgt.art === "staccato") {
+        // Musical staccato: sustain half of the written note value (50%), then cut cleanly
+        scheduleBassNote(ctx, when, Math.max(0.08, durSec * 0.50), demoFreq);
+      } else {
+        // Middle line of bass clef = D (sounding D2 = 73.42Hz), or real bass pitch in Pitch BETA
+        scheduleBassNote(ctx, when, durSec, demoFreq);
       }
     }
   }

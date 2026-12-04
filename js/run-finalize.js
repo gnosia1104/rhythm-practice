@@ -4,7 +4,7 @@ import { getDailyStreak, saveDailyBest, generatePhrase } from "./rhythm.js";
 import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode, isCurrentSeedPractice } from "./state.js";
 import { GRADING_ENGINE_VERSION, formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank, evaluateRestCompletion } from "./scoring.js";
 import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
-import { closeSustainTarget } from "./audio-in.js?v=20261202w";
+import { closeSustainTarget } from "./audio-in.js?v=20261204h";
 import { midiIn } from "./midi-in.js";
 import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";

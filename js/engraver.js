@@ -267,6 +267,35 @@ export function drawTie(g, x1, x2, y, above = false) {
   }));
 }
 
+export function drawSlur(g, x1, x2, y1, y2, above = false, label = "") {
+  const mx = (x1 + x2) / 2;
+  const span = Math.max(10, x2 - x1);
+  const dip = Math.min(20, Math.max(11, span * 0.22));
+  const dir = above ? -1 : 1;
+  const sy1 = y1 + dir * 8.5;
+  const sy2 = y2 + dir * 8.5;
+  const apexBase = above ? Math.min(sy1, sy2) : Math.max(sy1, sy2);
+  const yOuter = apexBase + dir * (dip + 2.4);
+  const yInner = apexBase + dir * (dip - 0.6);
+  g.appendChild(el("path", {
+    d: `M ${x1 + 1.5} ${sy1} Q ${mx} ${yOuter}, ${x2 - 1.5} ${sy2}
+        Q ${mx} ${yInner}, ${x1 + 1.5} ${sy1} Z`,
+    fill: "#2563eb"
+  }));
+  if (label) {
+    const lblY = above ? (apexBase - dip * 0.56 - 4.5) : (apexBase + dip * 0.56 + 11.5);
+    g.appendChild(el("text", {
+      x: mx,
+      y: lblY,
+      fill: "#2563eb",
+      "font-size": 9.5,
+      "font-weight": 800,
+      "text-anchor": "middle",
+      "font-family": "ui-sans-serif, system-ui, sans-serif",
+    }, label));
+  }
+}
+
 export function renderScore(svg, phrase) {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
 
@@ -316,6 +345,7 @@ export function renderScore(svg, phrase) {
   }
 
   let prevBarTie = null; // { sys, g, x, y, above, barX1 } for cross-barline & system-break ties
+  let prevBarSlur = null; // { sys, g, x, y, above, midi, barX1 } for cross-barline & system-break slurs
 
   for (let sys = 0; sys < numSystems; sys++) {
     const staffTop = sys * sysH + (hasPitch ? 68 : 58);
@@ -771,6 +801,14 @@ export function renderScore(svg, phrase) {
             const tieY = midY - staffPos * 5;
             const tieAbove = hasPitch && staffPos >= 1;
             drawTie(beatG, slotX(bt - 1, prevEv.slot), slotX(bt, currEv.slot), tieY, tieAbove);
+          } else if (prevEv.slurOut && currEv.slurIn) {
+            const pPos = (hasPitch && prevEv.pitch) ? prevEv.pitch.staffPos : 0;
+            const cPos = (hasPitch && currEv.pitch) ? currEv.pitch.staffPos : 0;
+            const pMidi = prevEv.pitch ? prevEv.pitch.midi : (Number.isFinite(prevEv.midi) ? prevEv.midi : null);
+            const cMidi = currEv.pitch ? currEv.pitch.midi : (Number.isFinite(currEv.midi) ? currEv.midi : null);
+            const sLbl = (pMidi !== null && cMidi !== null && cMidi !== pMidi) ? (cMidi > pMidi ? "H" : "P") : "";
+            const sAbove = hasPitch && ((pPos + cPos) * 0.5 >= 0.5);
+            drawSlur(beatG, slotX(bt - 1, prevEv.slot), slotX(bt, currEv.slot), midY - pPos * 5, midY - cPos * 5, sAbove, sLbl);
           }
         } else if (bt === 0 && events.length && events[0].tiedIn && prevBarTie) {
           const currEv = events[0];
@@ -784,6 +822,36 @@ export function renderScore(svg, phrase) {
             // System-break split tie: outgoing half-arc at end of previous system + incoming half-arc at start of this system
             drawTie(prevBarTie.g, prevBarTie.x, Math.min(prevBarTie.barX1 - 2, prevBarTie.x + 18), prevBarTie.y, prevBarTie.above);
             drawTie(g, Math.max(barX0 + 2, currX - 18), currX, tieY, tieAbove);
+          }
+        } else if (bt === 0 && events.length && events[0].slurIn && prevBarSlur) {
+          const currEv = events[0];
+          const currX = slotX(0, currEv.slot);
+          const cPos = (hasPitch && currEv.pitch) ? currEv.pitch.staffPos : 0;
+          const currY = midY - cPos * 5;
+          const cMidi = currEv.pitch ? currEv.pitch.midi : (Number.isFinite(currEv.midi) ? currEv.midi : null);
+          const sLbl = (prevBarSlur.midi !== null && cMidi !== null && cMidi !== prevBarSlur.midi)
+            ? (cMidi > prevBarSlur.midi ? "H" : "P") : "";
+          const sAbove = hasPitch && (cPos >= 1 || prevBarSlur.above);
+          if (prevBarSlur.sys === sys) {
+            drawSlur(g, prevBarSlur.x, currX, prevBarSlur.y, currY, sAbove, sLbl);
+          } else {
+            drawSlur(prevBarSlur.g, prevBarSlur.x, Math.min(prevBarSlur.barX1 - 2, prevBarSlur.x + 18), prevBarSlur.y, prevBarSlur.y, prevBarSlur.above, sLbl);
+            drawSlur(g, Math.max(barX0 + 2, currX - 18), currX, currY, currY, sAbove, "");
+          }
+        }
+
+        // Intra-beat slurs (e.g. two 8ths, 16th hammer-ons/pull-offs, triplet legato)
+        for (let ei = 1; ei < events.length; ei++) {
+          const prevEv = events[ei - 1];
+          const currEv = events[ei];
+          if (prevEv.slurOut && currEv.slurIn) {
+            const pPos = (hasPitch && prevEv.pitch) ? prevEv.pitch.staffPos : 0;
+            const cPos = (hasPitch && currEv.pitch) ? currEv.pitch.staffPos : 0;
+            const pMidi = prevEv.pitch ? prevEv.pitch.midi : (Number.isFinite(prevEv.midi) ? prevEv.midi : null);
+            const cMidi = currEv.pitch ? currEv.pitch.midi : (Number.isFinite(currEv.midi) ? currEv.midi : null);
+            const sLbl = (pMidi !== null && cMidi !== null && cMidi !== pMidi) ? (cMidi > pMidi ? "H" : "P") : "";
+            const sAbove = hasPitch && ((pPos + cPos) * 0.5 >= 0.5);
+            drawSlur(beatG, slotX(bt, prevEv.slot), slotX(bt, currEv.slot), midY - pPos * 5, midY - cPos * 5, sAbove, sLbl);
           }
         }
 
@@ -953,7 +1021,7 @@ export function renderScore(svg, phrase) {
         }
       }
 
-      // Track trailing tiedOut note for cross-barline / system-break tie into next bar
+      // Track trailing tiedOut / slurOut note for cross-barline / system-break arcs into next bar
       const lastBeatEvs = beats[ts.beatsPerBar - 1] || [];
       const lastBarEv = lastBeatEvs.length ? lastBeatEvs[lastBeatEvs.length - 1] : null;
       if (lastBarEv && !lastBarEv.rest && lastBarEv.tiedOut) {
@@ -968,6 +1036,21 @@ export function renderScore(svg, phrase) {
         };
       } else {
         prevBarTie = null;
+      }
+      if (lastBarEv && !lastBarEv.rest && lastBarEv.slurOut) {
+        const lStaffPos = (hasPitch && lastBarEv.pitch) ? lastBarEv.pitch.staffPos : 0;
+        const lMidi = lastBarEv.pitch ? lastBarEv.pitch.midi : (Number.isFinite(lastBarEv.midi) ? lastBarEv.midi : null);
+        prevBarSlur = {
+          sys,
+          g,
+          x: slotX(ts.beatsPerBar - 1, lastBarEv.slot),
+          y: midY - lStaffPos * 5,
+          above: hasPitch && lStaffPos >= 1,
+          midi: lMidi,
+          barX1,
+        };
+      } else {
+        prevBarSlur = null;
       }
 
       // Right barline (final double barline on very last bar, except in infinite Endless Mode)

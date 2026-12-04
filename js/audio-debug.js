@@ -2,7 +2,7 @@
 import { app, audioIn, getTimeSig } from "./state.js";
 import { GRADING_ENGINE_VERSION } from "./scoring.js";
 import { ensureAudioCtx, ensureAudioCtxReady } from "./audio-out.js";
-import { startDebugAudioBuffer, stopDebugAudioBuffer } from "./audio-in.js?v=20261202w";
+import { startDebugAudioBuffer, stopDebugAudioBuffer } from "./audio-in.js?v=20261204h";
 
 const BASELINE_STORAGE_KEY = "rhythm_debug_ab_baseline_v1";
 
@@ -75,6 +75,61 @@ function addPluckedBassNote(data, sr, startSec, durSec, freq, amp = 0.34, { ghos
   }
 }
 
+/**
+ * Synthesize a phase-continuous legato bass chain (hammer-on / pull-off) with ZERO pick re-attack
+ * at slurred boundaries — lets us benchmark real pitch-transition detection end-to-end.
+ */
+function addLegatoBassChain(data, sr, notes, amp = 0.34) {
+  if (!notes.length) return;
+  const firstStart = notes[0].startSec;
+  const last = notes[notes.length - 1];
+  const endSec = last.startSec + last.playDur + (last.bleedSec || 0);
+  const startIdx = Math.max(0, Math.floor(firstStart * sr));
+  const endIdx = Math.min(data.length, Math.floor(endSec * sr));
+  if (endIdx <= startIdx) return;
+
+  let seed = (startIdx * 1664525 + 1013904223) >>> 0;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return (seed / 0xffffffff) * 2 - 1;
+  };
+  let phase = 0;
+  let nIdx = 0;
+  const totalDur = Math.max(0.12, (last.startSec + last.playDur) - firstStart);
+  for (let i = startIdx; i < endIdx; i++) {
+    const absT = i / sr;
+    const t = absT - firstStart;
+    while (nIdx + 1 < notes.length && absT >= notes[nIdx + 1].startSec) nIdx++;
+    const cur = notes[nIdx];
+    let freq = cur.freq;
+    if (nIdx > 0) {
+      const dt = absT - cur.startSec;
+      if (dt < 0.010) {
+        const u = dt / 0.010;
+        freq = notes[nIdx - 1].freq * Math.pow(cur.freq / notes[nIdx - 1].freq, u);
+      }
+    }
+    phase += (2 * Math.PI * freq) / sr;
+    const atk = Math.min(1, t / 0.005);
+    const decay = Math.exp(-t / Math.max(0.65, totalDur * 1.4));
+    let rel = 1;
+    const mainEnd = last.startSec + last.playDur;
+    if (absT > mainEnd) {
+      const over = absT - mainEnd;
+      rel = last.bleedSec > 0 ? Math.exp(-over / Math.max(0.06, last.bleedSec * 0.65)) : Math.max(0, 1 - over / 0.015);
+    } else if (absT > mainEnd - 0.014 && !(last.bleedSec > 0)) {
+      rel = Math.max(0, (mainEnd - absT) / 0.014);
+    }
+    const body =
+      Math.sin(phase) * 0.65 +
+      Math.sin(2 * phase) * 0.26 * Math.exp(-t * 1.4) +
+      Math.sin(3 * phase) * 0.12 * Math.exp(-t * 2.4);
+    const pick = t < 0.025 ? (rand() * Math.exp(-t / 0.005) * 0.16) : 0;
+    const s = (body + pick) * atk * decay * rel * amp;
+    data[i] = Math.max(-0.98, Math.min(0.98, data[i] + s));
+  }
+}
+
 export function generateSyntheticPresetBuffer(presetId) {
   const ctx = ensureAudioCtx();
   const sr = ctx.sampleRate || 48000;
@@ -124,10 +179,25 @@ export function generateSyntheticPresetBuffer(presetId) {
       amp = 0.13; // ~38% weak 2nd 8th-note attack
     }
     const bleedSec = (presetId === "bleed" && tg.hasRestAfter) ? 0.22 : 0;
-    addPluckedBassNote(data, sr, relStart, playDur, freq, amp, {
-      ghost: tg.art === "ghost",
-      bleedSec,
-    });
+    if (tg.slurOut && tg.art !== "ghost" && i + 1 < tgts.length && tgts[i + 1].slurIn && tgts[i + 1].art !== "ghost") {
+      const chain = [{ startSec: relStart, playDur, freq, bleedSec: 0 }];
+      while (i + 1 < tgts.length && tgts[i].slurOut && tgts[i + 1].slurIn && tgts[i + 1].art !== "ghost") {
+        i += 1;
+        const nt = tgts[i];
+        const ntStart = Math.max(0, (nt.timeSec || (countInSec + nt.globalSlot * tickSec)) - countInSec);
+        const ntBaseDur = nt.durSec || (nt.durSlots * tickSec);
+        const ntPlayDur = nt.art === "staccato" ? Math.max(0.06, ntBaseDur * 0.42) : Math.max(0.08, ntBaseDur * 0.92);
+        const ntFreq = (nt.pitch && Number.isFinite(nt.pitch.freq)) ? nt.pitch.freq : 73.42;
+        const ntBleed = (presetId === "bleed" && nt.hasRestAfter) ? 0.22 : 0;
+        chain.push({ startSec: ntStart, playDur: ntPlayDur, freq: ntFreq, bleedSec: ntBleed });
+      }
+      addLegatoBassChain(data, sr, chain, amp);
+    } else {
+      addPluckedBassNote(data, sr, relStart, playDur, freq, amp, {
+        ghost: tg.art === "ghost",
+        bleedSec,
+      });
+    }
     prevStart = relStart;
   }
 

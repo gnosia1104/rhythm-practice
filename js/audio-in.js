@@ -1,5 +1,5 @@
 // Multi-Channel (4-16ch) Discrete Web Audio Input & Sustain/Rest Detection Engine
-import { app, audioIn, IS_MOBILE } from "./state.js";
+import { app, audioIn, IS_MOBILE, hitWindowSec } from "./state.js";
 import { t } from "./i18n.js";
 import { getRestMuteGraceSec, isRestOwnedByEarlyNextNote } from "./scoring.js";
 import { getAudioCtx, ensureAudioCtx, resetAudioCtxIfIdle, setAudioSessionType } from "./audio-out.js";
@@ -7,6 +7,7 @@ import { detectBassPitchMultiRes, comparePitchClass } from "./pitch-detect.js?v=
 
 let lastLivePitchMs = 0;
 let lastLivePitchValidMs = 0;
+let lastSlurCheckAudioT = 0;
 let lastFreePc = null;
 let freeMutedSinceStep = true;
 let freeQuietFrames = 10;
@@ -633,6 +634,7 @@ export function pollAudioInput() {
   if ((app.inputMode === "AUDIO" || app.inputMode === "BOTH") &&
       (app.state === "COUNTIN" || app.state === "PLAY")) {
     const adjT = now - audioIn.latencyMs / 1000;
+    checkAudioSlurTransition(ctx, now, adjT, level, bestCh);
     updateAudioSustain(adjT, level);
     checkAudioRestViolation(adjT, level);
   }
@@ -642,6 +644,85 @@ export function pollAudioInput() {
   audioIn.fluxBase = audioIn.fluxBase === 0
     ? fluxScaled
     : (audioIn.fluxBase * 0.80 + fluxScaled * 0.20);
+}
+
+/**
+ * Pure Slur (Hammer-On / Pull-Off) pitch-transition detector.
+ * Evaluates the latest short steady slice of the pitch ring-buffer so a legato pitch flip
+ * is detected with minimal latency even when envelope amplitude stays flat or drops.
+ */
+export function detectSlurPitchTransition(buf, sampleRate, prevMidi, targetMidi, minClarity = 0.72) {
+  if (!buf || !buf.length || !Number.isFinite(targetMidi)) return { matched: false, det: null, latencyCompSec: 0 };
+  const isVeryLow = targetMidi <= 31; // Low 5-string B0..G1 needs ~96ms for >=3 periods
+  const winSec = isVeryLow ? 0.096 : 0.062;
+  const sliceSamples = Math.min(buf.length, Math.max(1024, Math.floor(sampleRate * winSec)));
+  const det = detectBassPitchMultiRes(buf, sampleRate, sliceSamples, isVeryLow ? "wide" : "fast");
+  if (!det || (det.clarity || 0) < minClarity) return { matched: false, det, latencyCompSec: 0 };
+
+  const targetMatch = comparePitchClass(det.midiFloat, targetMidi);
+  if (!targetMatch.ok) return { matched: false, det, latencyCompSec: 0 };
+
+  if (Number.isFinite(prevMidi) && prevMidi !== targetMidi) {
+    const samePitchClass = ((Math.round(prevMidi) % 12) + 12) % 12 === ((Math.round(targetMidi) % 12) + 12) % 12;
+    if (samePitchClass) {
+      // Octave slur: require exact register match within 0.45 semitones of targetMidi
+      if (Math.abs(det.midiFloat - targetMidi) > 0.45) return { matched: false, det, latencyCompSec: 0 };
+    } else if (comparePitchClass(det.midiFloat, prevMidi).ok) {
+      return { matched: false, det, latencyCompSec: 0 };
+    }
+  }
+  // Compensate ~40% of YIN analysis slice group delay so recorded slur timing matches physical finger landing
+  return { matched: true, det, latencyCompSec: winSec * 0.40 };
+}
+
+function checkAudioSlurTransition(ctx, now, adjT, level, ch) {
+  if (!app.pitchMode || !app.phrase || !app.phrase.targets) return;
+  if (!audioIn.pitchAnalysers[ch] || !audioIn.pitchBuf) return;
+  if (now - lastSlurCheckAudioT < 0.014) return;
+  const minRingLevel = Math.max(audioIn.threshold * 0.22, 0.004);
+  if (level < minRingLevel) return;
+
+  const elapsed = adjT - app.startAudioT;
+  const win = hitWindowSec();
+  const targets = app.phrase.targets;
+
+  let activeSlur = null;
+  let prevTgt = null;
+  for (let i = 1; i < targets.length; i++) {
+    const tgt = targets[i];
+    if (!tgt.slurIn || tgt.hit || tgt.missed || !tgt.pitch || tgt.art === "ghost") continue;
+    const prev = targets[i - 1];
+    if (!prev || !prev.hit) continue;
+    if (elapsed >= tgt.timeSec - win && elapsed <= tgt.timeSec + win) {
+      activeSlur = tgt;
+      prevTgt = prev;
+      break;
+    }
+  }
+  if (!activeSlur) return;
+
+  // Give at least ~35ms after the origin note's hit so we don't read the origin note's initial transient
+  if (elapsed < (prevTgt.hitTimeSec || 0) + 0.035) return;
+
+  lastSlurCheckAudioT = now;
+  audioIn.pitchAnalysers[ch].getFloatTimeDomainData(audioIn.pitchBuf);
+  const prevMidi = (prevTgt.pitch && Number.isFinite(prevTgt.pitch.midi)) ? prevTgt.pitch.midi : null;
+  const res = detectSlurPitchTransition(audioIn.pitchBuf, ctx.sampleRate, prevMidi, activeSlur.pitch.midi);
+  if (!res.matched) {
+    activeSlur._slurConfirmFrames = 0;
+    return;
+  }
+
+  activeSlur._slurConfirmFrames = (activeSlur._slurConfirmFrames || 0) + 1;
+  // Trigger immediately on high-clarity clean flip (>=0.86), or after 2 consecutive frames to ignore fret buzz
+  if (activeSlur._slurConfirmFrames >= 2 || (res.det && res.det.clarity >= 0.86)) {
+    activeSlur._slurConfirmFrames = 0;
+    audioIn.lastOnset = now;
+    audioIn.lastOnsetLevel = level;
+    audioIn.lastTriggerMs = performance.now();
+    const transitionAudioT = Math.max(app.startAudioT + (prevTgt.hitTimeSec || 0) + 0.02, adjT - res.latencyCompSec);
+    audioInCbs.handleHit(transitionAudioT, "AUDIO", "SLUR", null, Math.round(res.det.midiFloat));
+  }
 }
 
 export function schedulePitchCheck(tgt, onsetAudioT) {
@@ -789,13 +870,22 @@ export function checkAudioRestViolation(hitAudioT, level) {
   }
 }
 
-export function closeSustainTarget(tgt, endSec, stillRingingAtEnd) {
+export function closeSustainTarget(tgt, endSec, stillRingingAtEnd, isLegatoSlur = false) {
   if (!tgt || tgt.sustainDone) return;
   const heldSec = Math.max(0, endSec - tgt.hitTimeSec);
   const expectedSec = tgt.durSec;
   const ratio = expectedSec > 0 ? heldSec / expectedSec : 1;
   tgt.sustainEndSec = endSec;
   tgt.sustainRatio = ratio;
+
+  if (isLegatoSlur && tgt.slurOut && tgt.art !== "ghost" && tgt.art !== "staccato") {
+    // Legato slur smoothly hands the vibrating string directly to the next note (no false SHORT penalty)
+    tgt.sustainStatus = "OK";
+    tgt.sustainDone = true;
+    if (app.activeSustainTgt === tgt) app.activeSustainTgt = null;
+    if (!app.blindGrade) app.dirtyScore = true;
+    return;
+  }
 
   const restDurSec = Math.max(0, tgt.restEndSec - tgt.endSec);
   const muteGraceSec = getRestMuteGraceSec(restDurSec, tgt, audioIn.lastDetectedMidi);

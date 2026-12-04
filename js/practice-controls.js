@@ -2,9 +2,9 @@
 import { t } from "./i18n.js";
 import { app, audioIn, edState, tripletsAllowed, deriveInputMode } from "./state.js";
 import { getAudioCtx, ensureAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone } from "./audio-out.js";
-import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261202w";
+import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261204h";
 import { midiIn, startMidiInput } from "./midi-in.js";
-import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261204g";
+import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261204h";
 import { isRoomCountingDown } from "./room.js?v=20261202ad";
 import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=20261203c";
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261202aa";

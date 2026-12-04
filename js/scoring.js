@@ -3,7 +3,7 @@ import { app } from "./state.js";
 import { calcPhraseMetrics } from "./evaluator.js";
 
 // Bump whenever audio/grading detection rules change so A/B benchmarks & logs stay traceable.
-export const GRADING_ENGINE_VERSION = "2.1.0";
+export const GRADING_ENGINE_VERSION = "2.2.0";
 
 /**
  * Pitch-register differentiated bass decay bleed tolerance (seconds).
@@ -126,6 +126,7 @@ export function getNoteDifficultyWeight(tgt, prevTgt) {
   }
   if (tgt.art === "staccato") w += 0.25;
   else if (tgt.art === "ghost") w += 0.30;
+  if (tgt.slurIn) w += 0.25;
   // Rest-to-note re-entry difficulty bonus
   const hasRestBefore = prevTgt
     ? (tgt.globalSlot > prevTgt.globalSlot + prevTgt.durSlots)
