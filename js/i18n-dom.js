@@ -43,6 +43,7 @@ const TEXT_BINDINGS = [
   ["lblDrawerLat", "lblLat"],
   ["btnSettingsOpenLog", "btnSettingsLog"],
   ["btnLearnPage", "btnLearnPage"],
+  ["btnPrivacyPage", "btnPrivacy"],
   ["lnkPitchLearn", "lnkPitchLearn"],
   ["btnDrillText", "btnDrill"],
   ["lblDrillTitle", "drillTitle"],

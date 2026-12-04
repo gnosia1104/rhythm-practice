@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.umami.is https://*.umami.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>Privacy &amp; Data Notice — Rhythm Sight-Reader</title>
+<meta name="description" content="How Rhythm Sight-Reader handles optional Google Sign-In, 100% local microphone/audio processing, cookieless Umami analytics, and Supabase leaderboard/ghost data (EN/KO/JA/ES)." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/privacy.html" />
+<link rel="alternate" hreflang="en" href="https://gnosia1104.github.io/rhythm-practice/privacy.html?lang=en" />
+<link rel="alternate" hreflang="ko" href="https://gnosia1104.github.io/rhythm-practice/privacy.html?lang=ko" />
+<link rel="alternate" hreflang="ja" href="https://gnosia1104.github.io/rhythm-practice/privacy.html?lang=ja" />
+<link rel="alternate" hreflang="es" href="https://gnosia1104.github.io/rhythm-practice/privacy.html?lang=es" />
+<link rel="alternate" hreflang="x-default" href="https://gnosia1104.github.io/rhythm-practice/privacy.html" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171717'/%3E%3Cellipse cx='26' cy='44' rx='10' ry='7.2' transform='rotate(-22 26 44)' fill='%23ffffff'/%3E%3Crect x='33' y='14' width='4.2' height='29' rx='2' fill='%23ffffff'/%3E%3Cpath d='M35 14 C44 16 49 21 47 30 C45 24 41 21 35 20 Z' fill='%2322c55e'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/base.css?v=20261129zd" />
+<link rel="stylesheet" href="css/theme-night.css?v=20261203b" />
+<link rel="stylesheet" href="css/views.css?v=20261204d" />
+<style>
+  .privacy-page { max-width: 780px; margin: 0 auto; padding: 18px 16px 48px; }
+  .privacy-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 16px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .privacy-head { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--border, #e2e8f0); padding-bottom: 14px; }
+  .privacy-head h2 { margin: 0; font-size: 21px; line-height: 1.3; }
+  .privacy-meta { font-size: 12.5px; color: var(--muted, #64748b); }
+  .privacy-sec { display: flex; flex-direction: column; gap: 6px; }
+  .privacy-sec h3 { margin: 0; font-size: 15px; line-height: 1.35; }
+  .privacy-sec p, .privacy-sec li { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--ink, #0f172a); }
+  .privacy-sec ul { margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .privacy-pill {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(34, 197, 94, 0.12); color: #15803d;
+  }
+  html[data-theme="night"] .privacy-card { background: #141821; border-color: #262e3d; }
+  html[data-theme="night"] .privacy-head { border-bottom-color: #262e3d; }
+  html[data-theme="night"] .privacy-sec p, html[data-theme="night"] .privacy-sec li { color: #d8dee9; }
+  html[data-theme="night"] .privacy-pill { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+</style>
+<script src="js/theme-init.js"></script>
+<script src="js/umami-filter.js?v=20261202a"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-before-send="umamiBeforeSend"></script>
+</head>
+<body>
+<div class="app privacy-page">
+  <header class="stats-top">
+    <div class="stats-top-left">
+      <a id="lnkPrivacyBack" href="index.html" class="back-home-btn stats-back-link">← Home</a>
+      <h1 class="sheet-title stats-brand">Rhythm Sight-Reader</h1>
+    </div>
+    <div class="stats-top-right">
+      <button id="btnPrivacyTheme" type="button" class="home-icon-btn" title="Toggle Dark Mode">🌙</button>
+      <select id="privacyLangSelect" class="lang-select" aria-label="Language">
+        <option value="ko">🌐 한국어</option>
+        <option value="en">🌐 English</option>
+        <option value="ja">🌐 日本語</option>
+        <option value="es">🌐 Español</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="privacyContent" class="privacy-card" aria-live="polite"></main>
+</div>
+<script type="module" src="js/privacy.js?v=20261204e"></script>
+</body>
+</html>

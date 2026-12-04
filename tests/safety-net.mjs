@@ -1,0 +1,368 @@
+#!/usr/bin/env node
+// Phase 3-0 Safety-Net Verification Suite (Pure Node ESM, zero dependencies)
+// Usage:
+//   node tests/safety-net.mjs                  # run all assertions + verify seed snapshot
+//   node tests/safety-net.mjs --update-snapshot # regenerate tests/seed-snapshot-v1.json
+
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { app } from "../js/state.js";
+import {
+  TIME_SIGS,
+  generatePhrase,
+  encodeFullSeedCode,
+  decodeFullSeedCode,
+  getDailyChallengeSpec,
+} from "../js/rhythm.js";
+import {
+  GRADING_ENGINE_VERSION,
+  getRestMuteGraceSec,
+  linkRestNeighbors,
+  isRestOwnedByEarlyNextNote,
+  evaluateRestCompletion,
+  getTimingThresholds,
+  computeAttackPrecision,
+  computeChartMaxInfo,
+  computeDetailedScore,
+  computeScoreRank,
+} from "../js/scoring.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SNAPSHOT_PATH = path.join(__dirname, "seed-snapshot-v1.json");
+const UPDATE_SNAPSHOT = process.argv.includes("--update-snapshot");
+
+let passed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passed += 1;
+    console.log(`  ✓ ${name}`);
+  } catch (err) {
+    console.error(`  ✗ ${name}`);
+    console.error("   ", err && err.stack ? err.stack : err);
+    process.exitCode = 1;
+  }
+}
+
+// -------------------------------------------------------------------------
+// 1. Seed Reproducibility Matrix & Snapshot
+// -------------------------------------------------------------------------
+const SEED_CASES = [
+  { id: "44_lv1_basic",    numBars: 4, level: 1, tri: 0, ts: "4/4", seed: 0x1A2B, stac: false, ghost: false, motific: false },
+  { id: "44_lv2_basic",    numBars: 4, level: 2, tri: 0, ts: "4/4", seed: 0x2B3C, stac: false, ghost: false, motific: false },
+  { id: "44_lv3_tri1",     numBars: 4, level: 3, tri: 1, ts: "4/4", seed: 0x3C4D, stac: false, ghost: false, motific: false },
+  { id: "44_lv4_tri2_sg",  numBars: 8, level: 4, tri: 2, ts: "4/4", seed: 0x4D5E, stac: true,  ghost: true,  motific: false },
+  { id: "44_lv5_stac",     numBars: 4, level: 5, tri: 0, ts: "4/4", seed: 0x5E6F, stac: true,  ghost: false, motific: false },
+  { id: "44_lv6_full",     numBars: 8, level: 6, tri: 1, ts: "4/4", seed: 0x6F7A, stac: true,  ghost: true,  motific: false },
+  { id: "44_lv4_motific8", numBars: 8, level: 4, tri: 0, ts: "4/4", seed: 0x7A8B, stac: false, ghost: false, motific: true  },
+  { id: "34_lv3_basic",    numBars: 4, level: 3, tri: 0, ts: "3/4", seed: 0x8B9C, stac: false, ghost: false, motific: false },
+  { id: "24_lv4_tri1",     numBars: 4, level: 4, tri: 1, ts: "2/4", seed: 0x9CAD, stac: true,  ghost: false, motific: false },
+  { id: "54_lv5_ghost",    numBars: 4, level: 5, tri: 0, ts: "5/4", seed: 0xADBE, stac: false, ghost: true,  motific: false },
+  { id: "68_lv1_basic",    numBars: 4, level: 1, tri: 0, ts: "6/8", seed: 0xBECF, stac: false, ghost: false, motific: false },
+  { id: "68_lv4_stac",     numBars: 4, level: 4, tri: 0, ts: "6/8", seed: 0xCFD0, stac: true,  ghost: false, motific: false },
+  { id: "68_lv6_full",     numBars: 8, level: 6, tri: 0, ts: "6/8", seed: 0xD0E1, stac: true,  ghost: true,  motific: false },
+];
+
+function summarizePhrase(p) {
+  const canonical = {
+    seed: p.seed,
+    timeSig: p.timeSig,
+    numBars: p.numBars,
+    targets: p.targets.map((t) => [t.globalSlot, t.durSlots, t.slotInBeat, t.tuplet || null, t.art || null, Boolean(t.tied)]),
+    rests: p.rests.map((r) => [r.globalSlot, r.durSlots]),
+  };
+  const json = JSON.stringify(canonical);
+  const sha256 = crypto.createHash("sha256").update(json).digest("hex").slice(0, 16);
+  return {
+    sha256,
+    targetCount: canonical.targets.length,
+    restCount: canonical.rests.length,
+    firstTargets: canonical.targets.slice(0, 4),
+  };
+}
+
+function buildSnapshotObject() {
+  const cases = {};
+  for (const c of SEED_CASES) {
+    const p1 = generatePhrase(c.numBars, c.level, c.tri, c.ts, c.seed, c.stac, c.ghost, c.motific);
+    const p2 = generatePhrase(c.numBars, c.level, c.tri, c.ts, c.seed, c.stac, c.ghost, c.motific);
+    assert.deepEqual(summarizePhrase(p1), summarizePhrase(p2), `Non-deterministic generation for ${c.id}`);
+    cases[c.id] = summarizePhrase(p1);
+  }
+  return {
+    schemaVersion: 1,
+    gradingEngineVersion: GRADING_ENGINE_VERSION,
+    cases,
+  };
+}
+
+if (UPDATE_SNAPSHOT) {
+  const snap = buildSnapshotObject();
+  fs.writeFileSync(SNAPSHOT_PATH, JSON.stringify(snap, null, 2) + "\n", "utf8");
+  console.log(`Updated snapshot: ${SNAPSHOT_PATH} (${Object.keys(snap.cases).length} cases)`);
+  process.exit(0);
+}
+
+console.log("1. Seed Reproducibility & Codec Tests");
+test("Same-seed phrase generation matches v1 snapshot 100%", () => {
+  assert.ok(fs.existsSync(SNAPSHOT_PATH), `Missing snapshot file: ${SNAPSHOT_PATH}`);
+  const expected = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, "utf8"));
+  const actual = buildSnapshotObject();
+  assert.deepEqual(actual.cases, expected.cases);
+});
+
+test("Full seed code encode/decode round-trip (rhythm & pitch)", () => {
+  const samples = [
+    { timeSig: "4/4", level: 4, tripletMode: 1, staccatoOn: true, ghostOn: true, numBars: 8, bpm: 95, seed: 0xA1B2, pitchMode: false },
+    { timeSig: "6/8", level: 6, tripletMode: 0, staccatoOn: false, ghostOn: true, numBars: 4, bpm: 60, seed: 0x45F0, pitchMode: false },
+    { timeSig: "4/4", level: 3, tripletMode: 0, staccatoOn: false, ghostOn: false, numBars: 4, bpm: 80, seed: 0x33C1, pitchMode: true, pitchClef: "bass", pitchKey: "Bb", pitchProg: "ii-V-I" },
+    { timeSig: "5/4", level: 5, tripletMode: 2, staccatoOn: true, ghostOn: false, numBars: 12, bpm: 110, seed: 0x99E2, pitchMode: true, pitchClef: "treble", pitchKey: "Fsm", pitchProg: "blues" },
+  ];
+  for (const cfg of samples) {
+    const code = encodeFullSeedCode(cfg);
+    const decoded = decodeFullSeedCode(code);
+    assert.ok(decoded, `Failed to decode ${code}`);
+    assert.equal(decoded.timeSig, cfg.timeSig);
+    assert.equal(decoded.level, cfg.level);
+    assert.equal(decoded.tripletMode, cfg.tripletMode);
+    assert.equal(decoded.staccatoOn, cfg.staccatoOn);
+    assert.equal(decoded.ghostOn, cfg.ghostOn);
+    assert.equal(decoded.numBars, cfg.numBars);
+    assert.equal(decoded.bpm, cfg.bpm);
+    assert.equal(decoded.seed, cfg.seed);
+    assert.equal(decoded.pitchMode, cfg.pitchMode);
+    if (cfg.pitchMode) {
+      assert.equal(decoded.pitchClef, cfg.pitchClef);
+      assert.equal(decoded.pitchKey, cfg.pitchKey);
+      assert.equal(decoded.pitchProg, cfg.pitchProg);
+    }
+  }
+});
+
+test("Daily & Daily+ challenge specs are deterministic per date", () => {
+  const d1 = getDailyChallengeSpec("2026-12-04", false);
+  const d2 = getDailyChallengeSpec("2026-12-04", false);
+  const dp = getDailyChallengeSpec("2026-12-04", true);
+  assert.deepEqual(d1, d2);
+  assert.notEqual(d1.seed, dp.seed);
+  assert.equal(d1.timeSig, "4/4");
+  assert.notEqual(dp.timeSig, "4/4");
+});
+
+// -------------------------------------------------------------------------
+// 2. Scoring & Timing Invariants
+// -------------------------------------------------------------------------
+console.log("\n2. Scoring, Timing Window & Rest Violation Tests");
+
+function prepareTimedPhrase(level = 3, bpm = 80, timeSig = "4/4", seed = 0x4242) {
+  app.bpm = bpm;
+  app.timeSig = timeSig;
+  app.inputMode = "KEY";
+  app.keyOn = true;
+  app.audioOn = false;
+  app.midiOn = false;
+  app.soundOn = true;
+  app.showBeatNums = false;
+  app.showCursor = false;
+  app.blindGrade = false;
+  app.gapClick = "OFF";
+  app.fadeBeats = 0;
+  app.pitchMode = false;
+  app.pitchFreeMode = false;
+
+  const ts = TIME_SIGS[timeSig];
+  const clickSec = ts.clickSec(bpm);
+  const tickSec = clickSec / ts.clickTicks;
+  const countIn = ts.countInClicks * clickSec;
+  const phrase = generatePhrase(4, level, 0, timeSig, seed, false, false, false);
+  const totalSlots = phrase.numBars * ts.barTicks;
+
+  phrase.targets.forEach((tgt, i) => {
+    const next = phrase.targets[i + 1];
+    const gapSlots = next
+      ? Math.max(0, next.globalSlot - (tgt.globalSlot + tgt.durSlots))
+      : Math.max(0, totalSlots - (tgt.globalSlot + tgt.durSlots));
+    tgt.timeSec = countIn + tgt.globalSlot * tickSec;
+    tgt.durSec = tgt.durSlots * tickSec;
+    tgt.endSec = tgt.timeSec + tgt.durSec;
+    tgt.hasRestAfter = gapSlots >= 1;
+    tgt.restEndSec = tgt.endSec + gapSlots * tickSec;
+    tgt.hit = false;
+    tgt.errMs = null;
+    tgt.sustainDone = false;
+    tgt.sustainStatus = null;
+    tgt.sustainRatio = null;
+    tgt.bleedMs = 0;
+  });
+  for (const rst of phrase.rests) {
+    rst.timeSec = countIn + rst.globalSlot * tickSec;
+    rst.durSec = rst.durSlots * tickSec;
+    rst.endSec = rst.timeSec + rst.durSec;
+    rst.error = false;
+    rst.errorKind = null;
+    rst.passed = false;
+  }
+  linkRestNeighbors(phrase.targets, phrase.rests);
+  return phrase;
+}
+
+test("Exact 0ms hits + clean sustain achieve Max Score and S+ rank", () => {
+  const phrase = prepareTimedPhrase(4, 90, "4/4", 0x5151);
+  for (const tgt of phrase.targets) {
+    tgt.hit = true;
+    tgt.errMs = 0;
+    tgt.sustainDone = true;
+    tgt.sustainStatus = "OK";
+    tgt.sustainRatio = 0.95;
+  }
+  const det = computeDetailedScore(phrase, phrase.targets.length, phrase.targets.length, 0, 0, 0, 0, 0);
+  assert.equal(det.noteScore, det.noteMax);
+  assert.equal(det.sustainEarned, det.sustainMax);
+  assert.equal(det.score, det.maxScore);
+  const rank = computeScoreRank({
+    hits: phrase.targets.length,
+    total: phrase.targets.length,
+    score: det.score,
+    maxScore: det.maxScore,
+    sustainStats: { restErrs: 0 },
+    keyExtra: 0,
+    audioExtra: 0,
+    inputMode: "KEY",
+  });
+  assert.equal(rank.grade, "S+");
+});
+
+test("Attack precision & total score are monotonically non-increasing as error grows", () => {
+  const errors = [0, 5, 10, 14, 18, 23, 28, 35, 45, 55, 65, 80, 100, 130, 150];
+  for (const bpm of [60, 90, 120, 180]) {
+    let prevP = 1.01;
+    for (const ms of errors) {
+      const p = computeAttackPrecision(ms, bpm);
+      assert.ok(p <= prevP + 1e-12, `Precision increased at ${bpm}BPM: ${ms}ms (${p} > ${prevP})`);
+      prevP = p;
+    }
+  }
+
+  let prevScore = Infinity;
+  for (const errMs of [0, 8, 16, 28, 42, 60, 85, 120]) {
+    const phrase = prepareTimedPhrase(4, 100, "4/4", 0x6262);
+    for (const tgt of phrase.targets) {
+      tgt.hit = true;
+      tgt.errMs = errMs;
+      tgt.sustainDone = true;
+      tgt.sustainStatus = "OK";
+      tgt.sustainRatio = 0.9;
+    }
+    const det = computeDetailedScore(phrase, phrase.targets.length, phrase.targets.length, 0, 0, 0, 0, 0);
+    assert.ok(det.score <= prevScore, `Score increased when error grew to ${errMs}ms (${det.score} > ${prevScore})`);
+    prevScore = det.score;
+  }
+});
+
+test("BPM-adaptive timing windows tighten with BPM and respect ordering & floors", () => {
+  const bpms = [40, 60, 75, 90, 120, 150, 180];
+  let prev = null;
+  for (const bpm of bpms) {
+    const tw = getTimingThresholds(bpm);
+    assert.ok(tw.pPlus < tw.tight && tw.tight < tw.good && tw.good < tw.ok, `Bad threshold ordering at ${bpm}BPM`);
+    assert.ok(tw.pPlus >= 12 && tw.tight >= 22 && tw.good >= 38 && tw.ok >= 50, `Floor violated at ${bpm}BPM`);
+    if (prev) {
+      assert.ok(tw.pPlus <= prev.pPlus && tw.tight <= prev.tight && tw.good <= prev.good && tw.ok <= prev.ok,
+        `Window widened from ${prev.bpm} to ${bpm}BPM`);
+    }
+    prev = { ...tw, bpm };
+  }
+  const slow = getTimingThresholds(60);
+  const fast = getTimingThresholds(180);
+  assert.ok(fast.tight < slow.tight && fast.ok < slow.ok, "180 BPM must be strictly tighter than 60 BPM");
+});
+
+test("Rest violations strictly penalize score and block S+ rank", () => {
+  const cleanPhrase = prepareTimedPhrase(3, 80, "4/4", 0x7373);
+  const dirtyPhrase = prepareTimedPhrase(3, 80, "4/4", 0x7373);
+  for (const p of [cleanPhrase, dirtyPhrase]) {
+    for (const tgt of p.targets) {
+      tgt.hit = true;
+      tgt.errMs = 24;
+      tgt.sustainDone = true;
+      tgt.sustainStatus = "OK";
+      tgt.sustainRatio = 0.92;
+    }
+  }
+  assert.ok(dirtyPhrase.rests.length >= 1, "Test phrase should include at least 1 rest");
+  dirtyPhrase.rests[0].error = true;
+  dirtyPhrase.rests[0].errorKind = "HIT";
+
+  const cleanDet = computeDetailedScore(cleanPhrase, cleanPhrase.targets.length, cleanPhrase.targets.length, 10, 0, 0, 0, 0);
+  const dirtyDet = computeDetailedScore(dirtyPhrase, dirtyPhrase.targets.length, dirtyPhrase.targets.length, 10, 1, 1, 1, 0);
+  assert.ok(dirtyDet.penalty > cleanDet.penalty, `Rest violation must add penalty (${dirtyDet.penalty} vs ${cleanDet.penalty})`);
+  assert.ok(dirtyDet.score < cleanDet.score, `Rest violation must lower score (${dirtyDet.score} vs ${cleanDet.score})`);
+
+  const dirtyRank = computeScoreRank({
+    hits: dirtyPhrase.targets.length,
+    total: dirtyPhrase.targets.length,
+    score: dirtyDet.maxScore, // even at 100% score, rest error must block S+
+    maxScore: dirtyDet.maxScore,
+    sustainStats: { restErrs: 1 },
+    keyExtra: 1,
+    audioExtra: 0,
+    inputMode: "KEY",
+  });
+  assert.notEqual(dirtyRank.grade, "S+", "Rest error must block S+ rank");
+});
+
+test("Active-mute rest evaluation, AFK guard, Early-next-note guard & bass register grace", () => {
+  const n1 = { timeSec: 2.0, endSec: 2.5, hit: true, hitTimeSec: 2.01, pitch: { midi: 23 } }; // Low B0
+  const n2 = { timeSec: 3.0, endSec: 3.5, hit: false, hitTimeSec: null, pitch: { midi: 55 } };
+  const leadingRest = { timeSec: 1.0, endSec: 2.0, error: false };
+  const activeRest = { timeSec: 2.5, endSec: 3.0, error: false };
+  const afterMissRest = { timeSec: 3.5, endSec: 4.0, error: false };
+  linkRestNeighbors([n1, n2], [leadingRest, activeRest, afterMissRest]);
+
+  assert.equal(leadingRest.isActiveMuteRest, false);
+  assert.equal(evaluateRestCompletion(leadingRest), false, "Leading rest must not grant pass credit");
+
+  assert.equal(activeRest.isActiveMuteRest, true);
+  assert.equal(evaluateRestCompletion(activeRest), true, "Clean mute after hit note should pass");
+  activeRest.error = true;
+  assert.equal(evaluateRestCompletion(activeRest), false, "Errored rest must not pass");
+  activeRest.error = false;
+
+  assert.equal(afterMissRest.isActiveMuteRest, true);
+  assert.equal(evaluateRestCompletion(afterMissRest), false, "Rest after missed note (AFK) must not pass");
+
+  // Early next-note ownership prevents double penalty
+  n2.hit = true;
+  n2.hitTimeSec = 2.94; // 60ms early
+  assert.equal(isRestOwnedByEarlyNextNote(activeRest, 2.95), true);
+  assert.equal(isRestOwnedByEarlyNextNote(activeRest, 2.80), false);
+
+  // 5-string low B0 gets more decay bleed grace than upper bass/treble
+  const lowGrace = getRestMuteGraceSec(0.5, n1);
+  const highGrace = getRestMuteGraceSec(0.5, n2);
+  assert.ok(lowGrace > highGrace, `Low B0 grace (${lowGrace}) must exceed upper note grace (${highGrace})`);
+});
+
+test("Zero hits yield D rank (never C) and anti-mashing caps rank", () => {
+  const phrase = prepareTimedPhrase(2, 80, "4/4", 0x8484);
+  const info = computeChartMaxInfo(phrase);
+  const zeroRank = computeScoreRank({
+    hits: 0, total: phrase.targets.length, score: 0, maxScore: info.maxScore,
+    sustainStats: { restErrs: 0 }, keyExtra: 0, audioExtra: 0, inputMode: "KEY",
+  });
+  assert.equal(zeroRank.grade, "D");
+
+  const spamRank = computeScoreRank({
+    hits: phrase.targets.length, total: phrase.targets.length,
+    score: info.maxScore, maxScore: info.maxScore,
+    sustainStats: { restErrs: 0 },
+    keyExtra: phrase.targets.length, audioExtra: 0, inputMode: "KEY",
+  });
+  assert.equal(spamRank.grade, "D", "Extreme key mashing must cap rank to D");
+});
+
+console.log(`\nPassed ${passed} safety-net checks.`);

@@ -336,6 +336,7 @@ export function renderHomeUi() {
   setTxt("homeFootDiag", t("btnDiagnostics") || "📊 Analytics");
   setTxt("homeFootAch", `${t("btnAch") || "🏅 Achievements"} (${cbs.getAchCountSummary()})`);
   setTxt("homeFootLearn", t("btnLearnPage"));
+  setTxt("homeFootPrivacy", t("btnPrivacy") || "🔒 Privacy");
 
   const themeBtn = document.getElementById("btnHomeTheme");
   if (themeBtn) {

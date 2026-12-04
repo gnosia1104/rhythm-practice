@@ -522,6 +522,7 @@ export const es = {
   toolsSecUtil: "Ajustes · Exportar",
   toolsSecHelp: "Ayuda",
   btnLearnPage: "📖 Aprender pentagrama",
+  btnPrivacy: "🔒 Privacidad",
   btnAch: "🏅 Logros",
   btnLeaderboard: "🏆 Clasificación",
   lbTitle: "🏆 Clasificación Global",

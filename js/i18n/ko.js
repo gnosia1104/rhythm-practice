@@ -522,6 +522,7 @@ export const ko = {
   toolsSecUtil: "보정 · 출력",
   toolsSecHelp: "안내",
   btnLearnPage: "📖 오선보·음표 기초",
+  btnPrivacy: "🔒 개인정보 안내",
   btnAch: "🏅 도전과제",
   btnLeaderboard: "🏆 리더보드",
   lbTitle: "🏆 글로벌 리더보드",

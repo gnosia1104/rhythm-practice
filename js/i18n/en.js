@@ -522,6 +522,7 @@ export const en = {
   toolsSecUtil: "Sync · Export",
   toolsSecHelp: "Help",
   btnLearnPage: "📖 Learn Staff & Notes",
+  btnPrivacy: "🔒 Privacy Notice",
   btnAch: "🏅 Achievements",
   btnLeaderboard: "🏆 Leaderboard",
   lbTitle: "🏆 Global Leaderboard",

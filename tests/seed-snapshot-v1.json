@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "gradingEngineVersion": "2.0.0",
+  "cases": {
+    "44_lv1_basic": {
+      "sha256": "96a682977ad46c07",
+      "targetCount": 10,
+      "restCount": 0,
+      "firstTargets": [
+        [
+          0,
+          24,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          24,
+          24,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          48,
+          36,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          84,
+          12,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "44_lv2_basic": {
+      "sha256": "151553a39d71e58e",
+      "targetCount": 13,
+      "restCount": 2,
+      "firstTargets": [
+        [
+          0,
+          12,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          12,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          18,
+          6,
+          6,
+          null,
+          null,
+          false
+        ],
+        [
+          48,
+          36,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "44_lv3_tri1": {
+      "sha256": "66013da436d93dd7",
+      "targetCount": 24,
+      "restCount": 3,
+      "firstTargets": [
+        [
+          0,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          6,
+          6,
+          6,
+          null,
+          null,
+          false
+        ],
+        [
+          18,
+          6,
+          6,
+          null,
+          null,
+          false
+        ],
+        [
+          24,
+          6,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "44_lv4_tri2_sg": {
+      "sha256": "a81060a84fc39935",
+      "targetCount": 38,
+      "restCount": 10,
+      "firstTargets": [
+        [
+          0,
+          4,
+          0,
+          "8t",
+          null,
+          false
+        ],
+        [
+          8,
+          4,
+          8,
+          "8t",
+          null,
+          false
+        ],
+        [
+          18,
+          6,
+          6,
+          null,
+          "staccato",
+          false
+        ],
+        [
+          24,
+          8,
+          0,
+          "4t",
+          null,
+          false
+        ]
+      ]
+    },
+    "44_lv5_stac": {
+      "sha256": "55ba111782051d77",
+      "targetCount": 28,
+      "restCount": 0,
+      "firstTargets": [
+        [
+          0,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          6,
+          3,
+          6,
+          null,
+          null,
+          false
+        ],
+        [
+          9,
+          3,
+          9,
+          null,
+          null,
+          false
+        ],
+        [
+          12,
+          6,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "44_lv6_full": {
+      "sha256": "5dfa78cdbfddb3f9",
+      "targetCount": 52,
+      "restCount": 13,
+      "firstTargets": [
+        [
+          0,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          6,
+          6,
+          6,
+          null,
+          null,
+          false
+        ],
+        [
+          12,
+          6,
+          0,
+          null,
+          "ghost",
+          false
+        ],
+        [
+          18,
+          3,
+          6,
+          null,
+          "ghost",
+          false
+        ]
+      ]
+    },
+    "44_lv4_motific8": {
+      "sha256": "54bf49a0dac7cb4f",
+      "targetCount": 28,
+      "restCount": 6,
+      "firstTargets": [
+        [
+          0,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          6,
+          6,
+          6,
+          null,
+          null,
+          false
+        ],
+        [
+          12,
+          24,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          42,
+          6,
+          6,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "34_lv3_basic": {
+      "sha256": "ee530ca5930597e9",
+      "targetCount": 14,
+      "restCount": 5,
+      "firstTargets": [
+        [
+          12,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          24,
+          12,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          36,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          42,
+          6,
+          6,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "24_lv4_tri1": {
+      "sha256": "9372ad9350488634",
+      "targetCount": 10,
+      "restCount": 4,
+      "firstTargets": [
+        [
+          24,
+          4,
+          0,
+          "8t",
+          null,
+          false
+        ],
+        [
+          28,
+          4,
+          4,
+          "8t",
+          null,
+          false
+        ],
+        [
+          42,
+          6,
+          6,
+          null,
+          null,
+          false
+        ],
+        [
+          48,
+          6,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "54_lv5_ghost": {
+      "sha256": "5473a9995a48dc2b",
+      "targetCount": 33,
+      "restCount": 4,
+      "firstTargets": [
+        [
+          12,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          18,
+          3,
+          6,
+          null,
+          null,
+          false
+        ],
+        [
+          21,
+          3,
+          9,
+          null,
+          "ghost",
+          false
+        ],
+        [
+          24,
+          36,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "68_lv1_basic": {
+      "sha256": "9e4eb9789b16fc2a",
+      "targetCount": 12,
+      "restCount": 1,
+      "firstTargets": [
+        [
+          0,
+          12,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          12,
+          6,
+          12,
+          null,
+          null,
+          false
+        ],
+        [
+          18,
+          18,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          36,
+          12,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "68_lv4_stac": {
+      "sha256": "944411d79cbac438",
+      "targetCount": 14,
+      "restCount": 2,
+      "firstTargets": [
+        [
+          0,
+          6,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          6,
+          6,
+          6,
+          null,
+          "staccato",
+          false
+        ],
+        [
+          12,
+          6,
+          12,
+          null,
+          null,
+          false
+        ],
+        [
+          18,
+          12,
+          0,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    "68_lv6_full": {
+      "sha256": "83e63c4004cd0bad",
+      "targetCount": 41,
+      "restCount": 1,
+      "firstTargets": [
+        [
+          0,
+          9,
+          0,
+          null,
+          null,
+          false
+        ],
+        [
+          9,
+          3,
+          9,
+          null,
+          null,
+          false
+        ],
+        [
+          12,
+          6,
+          12,
+          null,
+          null,
+          false
+        ],
+        [
+          24,
+          3,
+          6,
+          null,
+          null,
+          false
+        ]
+      ]
+    }
+  }
+}

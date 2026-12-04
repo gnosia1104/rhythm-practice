@@ -67,4 +67,15 @@
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://gnosia1104.github.io/rhythm-practice/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gnosia1104.github.io/rhythm-practice/privacy.html?lang=en" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://gnosia1104.github.io/rhythm-practice/privacy.html?lang=ko" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://gnosia1104.github.io/rhythm-practice/privacy.html?lang=ja" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://gnosia1104.github.io/rhythm-practice/privacy.html?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gnosia1104.github.io/rhythm-practice/privacy.html" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
 </urlset>

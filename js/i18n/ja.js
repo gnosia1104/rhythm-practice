@@ -522,6 +522,7 @@ export const ja = {
   toolsSecUtil: "補正 · 出力",
   toolsSecHelp: "ヘルプ",
   btnLearnPage: "📖 五線譜・音符の基礎",
+  btnPrivacy: "🔒 プライバシー案内",
   btnAch: "🏅 実績・称号",
   btnLeaderboard: "🏆 ランキング",
   lbTitle: "🏆 グローバルランキング",
