@@ -188,32 +188,36 @@ for (const tsKey of ["2/4", "3/4", "5/4", "6/8"]) {
   if (bad > 0 || fbPct >= 1.0) overallFailures++;
 }
 
-// 3. Phrase length templates (2-bar front half, 8-bar repeat/vary, motific 8-bar preservation)
+// 3. Phrase length templates (2-bar, 4-bar, 8-bar organic mixed forms & motific 8-bar preservation)
 console.log("\n=== Phrase Length & Motific Checks ===");
 {
-  const p2 = generatePhrase(2, 4, 0, "4/4", 0x3333, false, false, false); // Lv4 AA'BB' -> [A, A'] (distinct tail)
+  const p2 = generatePhrase(2, 4, 0, "4/4", 0x3333, false, false, false);
   assert.equal(p2.bars.length, 2);
-  assert.notEqual(barSig(p2.bars[0]), barSig(p2.bars[1]), "2-bar AA'BB' front half should vary A into A'");
+  assert.notEqual(barSig(p2.bars[0]), barSig(p2.bars[1]), "2-bar phrase should not photocopy bar 0 onto bar 1");
 
-  const p4abac = generatePhrase(4, 5, 0, "4/4", 0x3535, false, false, false); // Lv5 ABAC -> bar0 === bar2, bar1 !== bar0
-  assert.equal(barSig(p4abac.bars[0]), barSig(p4abac.bars[2]), "4-bar ABAC should return bar 0 on bar 2");
-  assert.notEqual(barSig(p4abac.bars[0]), barSig(p4abac.bars[1]), "4-bar ABAC should vary bar 1 from bar 0");
+  // Across 50 seeds on Lv4 (mixed phraseTemplates), verify multiple distinct motif placements appear (no rigid single mold!)
+  let hasBar0EqBar2 = 0;
+  let hasBar0HeadEqBar1Head = 0;
+  let hasBar0HeadEqBar3Head = 0;
+  for (let s = 0; s < 50; s++) {
+    const p = generatePhrase(4, 4, 0, "4/4", 0x4100 + s * 19, false, false, false);
+    const sigs = p.bars.map(barSig);
+    assert.notEqual(sigs[0], sigs[1], "Adjacent bars 0 and 1 should not be identical photocopies");
+    if (sigs[0] === sigs[2]) hasBar0EqBar2++;
+    const h0 = barSig(p.bars[0].slice(0, 2));
+    if (h0 === barSig(p.bars[1].slice(0, 2))) hasBar0HeadEqBar1Head++;
+    if (h0 === barSig(p.bars[3].slice(0, 2))) hasBar0HeadEqBar3Head++;
+  }
+  assert.ok(hasBar0EqBar2 > 0 && hasBar0HeadEqBar1Head > 0 && hasBar0HeadEqBar3Head > 0,
+    `Mixed forms should vary motif placement (bar0==2:${hasBar0EqBar2}, head0==1:${hasBar0HeadEqBar1Head}, head0==3:${hasBar0HeadEqBar3Head})`);
 
-  const p4ab = generatePhrase(4, 6, 0, "4/4", 0x4444, false, false, false); // Lv6 ABAB' -> bar0 === bar2
-  assert.equal(barSig(p4ab.bars[0]), barSig(p4ab.bars[2]), "4-bar ABAB' should repeat bar 0 on bar 2");
-
-  const p4aa = generatePhrase(4, 10, 0, "4/4", 0x5555, false, false, false); // Lv10 AA'AB -> bar0 === bar2
-  assert.equal(barSig(p4aa.bars[0]), barSig(p4aa.bars[2]), "4-bar AA'AB should repeat bar 0 on bar 2");
-
-  const p8 = generatePhrase(8, 5, 0, "4/4", 0x6666, false, false, false); // Lv5 ABAC in 2 4-bar units
+  const p8 = generatePhrase(8, 5, 0, "4/4", 0x6666, false, false, false);
   assert.equal(p8.bars.length, 8);
-  assert.equal(barSig(p8.bars[0]), barSig(p8.bars[2]), "8-bar ABAC section 1 repeats bar 0 on bar 2");
-  assert.equal(barSig(p8.bars[4]), barSig(p8.bars[6]), "8-bar ABAC section 2 repeats bar 4 on bar 6");
 
   const pm8 = generatePhrase(8, 8, 0, "4/4", 0x7777, false, false, true);
   assert.equal(pm8.bars.length, 8);
   assert.ok(Array.isArray(pm8.motifMap) && pm8.motifMap[4]?.role === "M1_REP", "Motific 8-bar Real Book form preserved");
-  console.log("  ✓ 2-bar, 4-bar, 8-bar templates & motific 8-bar song form OK");
+  console.log(`  ✓ 2/4/8-bar organic mixed forms (bar0=2:${hasBar0EqBar2}, AA':${hasBar0HeadEqBar1Head}, ABCA':${hasBar0HeadEqBar3Head} /50) & motific 8-bar OK`);
 }
 
 // 4. Weakness Focus Drill (`focusSpec`) Compatibility

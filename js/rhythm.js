@@ -301,77 +301,94 @@ const COMPOUND68_POOLS = {
 export const MAX_LEVEL = 12;
 export const MIN_TRIPLET_LEVEL = 4;
 
+// Weighted 4-bar musical phrase-form mixes (seeded per 4-bar section so motif placement feels organic, never rigid)
+const TPL_INTRO = [
+  ["AA'BC", 0.28], ["ABAC", 0.24], ["ABA'C", 0.20], ["AA'BB'", 0.14], ["ABCA'", 0.14],
+];
+const TPL_GROOVE = [
+  ["AA'BC", 0.20], ["ABAC", 0.18], ["ABA'C", 0.20], ["ABAB'", 0.16], ["ABBC'", 0.12], ["ABCA'", 0.14],
+];
+const TPL_PERIOD = [
+  ["ABAB'", 0.22], ["ABA'C", 0.22], ["AA'BC", 0.16], ["ABBC'", 0.14], ["ABCA'", 0.14], ["ABCD", 0.12],
+];
+const TPL_CELL = [
+  ["AA'BB'", 0.22], ["AA'BC", 0.20], ["ABA'C", 0.18], ["ABAB'", 0.16], ["ABBC'", 0.12], ["ABCA'", 0.12],
+];
+const TPL_FREE = [
+  ["ABCD", 0.48], ["ABA'C", 0.18], ["ABBC'", 0.12], ["ABCA'", 0.12], ["AA'BC", 0.10],
+];
+
 export const LEVELS = [
   {
     id: 1, tier: "T1", title: "Lv1 · Half & Quarter Notes",
     patternPool: PATTERNS_LV1, tripletPool: TRIPLETS_BASIC, compound68Level: 1,
-    tieProb: 0.0, phraseTemplate: "AA'BC",
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_INTRO,
     transitionRules: { afterRestBlankWeight: 0.45, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 2, tier: "T1", title: "Lv2 · Quarter Rests",
     patternPool: PATTERNS_LV2, tripletPool: TRIPLETS_BASIC, compound68Level: 1,
-    tieProb: 0.0, phraseTemplate: "AA'BC",
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_INTRO,
     transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 3, tier: "T1", title: "Lv3 · Quarter Flow",
     patternPool: PATTERNS_LV3, tripletPool: TRIPLETS_BASIC, compound68Level: 2,
-    tieProb: 0.0, phraseTemplate: "ABCD",
+    tieProb: 0.0, phraseTemplate: "FREE", phraseTemplates: TPL_FREE,
     transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 4, tier: "T2", title: "Lv4 · Straight 8ths",
     patternPool: PATTERNS_LV4, tripletPool: TRIPLETS_BASIC, compound68Level: 2,
-    tieProb: 0.0, phraseTemplate: "AA'BC",
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_GROOVE,
     transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.50, maxOff8RestRatio: null },
   },
   {
     id: 5, tier: "T2", title: "Lv5 · Dotted Quarter & 8th",
     patternPool: PATTERNS_LV5, tripletPool: TRIPLETS_SHUFFLE, compound68Level: 3,
-    tieProb: 0.0, phraseTemplate: "ABAC",
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_GROOVE,
     transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 6, tier: "T2", title: "Lv6 · 8th Off-Beat Rests",
     patternPool: PATTERNS_LV6, tripletPool: TRIPLETS_SHUFFLE, compound68Level: 3,
-    tieProb: 0.0, phraseTemplate: "ABAB'",
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_PERIOD,
     transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: 0.50 },
   },
   {
     id: 7, tier: "T3", title: "Lv7 · Beat-Crossing Ties Intro",
     patternPool: PATTERNS_LV7, tripletPool: TRIPLETS_SYNC, compound68Level: 4,
-    tieProb: 0.24, phraseTemplate: "ABAC",
+    tieProb: 0.24, phraseTemplate: "MIX", phraseTemplates: TPL_GROOVE,
     transitionRules: { afterRestBlankWeight: 0.38, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: 0.50 },
   },
   {
     id: 8, tier: "T3", title: "Lv8 · 8th Syncopation Free",
     patternPool: PATTERNS_LV8, tripletPool: TRIPLETS_SYNC, compound68Level: 4,
-    tieProb: 0.28, phraseTemplate: "ABCD",
+    tieProb: 0.28, phraseTemplate: "FREE", phraseTemplates: TPL_FREE,
     transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 1.00, maxOff8RestRatio: null },
   },
   {
     id: 9, tier: "T4", title: "Lv9 · 16th Basics",
     patternPool: PATTERNS_LV9, tripletPool: TRIPLETS_ADV, compound68Level: 5,
-    tieProb: 0.0, phraseTemplate: "AA'BB'",
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_CELL,
     transitionRules: { afterRestBlankWeight: 0.38, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 10, tier: "T4", title: "Lv10 · Dotted 8th & 16th Rests",
     patternPool: PATTERNS_LV10, tripletPool: TRIPLETS_ADV, compound68Level: 5,
-    tieProb: 0.0, phraseTemplate: "AA'AB",
+    tieProb: 0.0, phraseTemplate: "MIX", phraseTemplates: TPL_PERIOD,
     transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 11, tier: "T5", title: "Lv11 · 16th Syncopation & Ties",
     patternPool: PATTERNS_LV11, tripletPool: TRIPLETS_ADV, compound68Level: 6,
-    tieProb: 0.20, phraseTemplate: "ABAB'",
+    tieProb: 0.20, phraseTemplate: "MIX", phraseTemplates: TPL_PERIOD,
     transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
   },
   {
     id: 12, tier: "T5", title: "Lv12 · Full Rhythm Mastery",
     patternPool: PATTERNS_LV12, tripletPool: TRIPLETS_ADV, compound68Level: 6,
-    tieProb: 0.24, phraseTemplate: "ABCD",
+    tieProb: 0.24, phraseTemplate: "FREE", phraseTemplates: TPL_FREE,
     transitionRules: { afterRestBlankWeight: 0.45, maxConsecRestRatio: 0.25, maxHeteroRatio: 1.00, maxOff8RestRatio: null },
   },
 ];
@@ -1081,7 +1098,19 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
     return out;
   };
 
-  const tpl = lvSpec.phraseTemplate || "ABCD";
+  const tplPool = Array.isArray(lvSpec.phraseTemplates) && lvSpec.phraseTemplates.length
+    ? lvSpec.phraseTemplates
+    : [[lvSpec.phraseTemplate || "ABCD", 1]];
+
+  const pickSectionTemplate = () => {
+    const sum = tplPool.reduce((s, [, w]) => s + w, 0);
+    let r = rand() * sum;
+    for (const [name, w] of tplPool) {
+      r -= w;
+      if (r <= 0) return name;
+    }
+    return tplPool[0][0];
+  };
 
   for (let attempt = 0; attempt < 40; attempt++) {
     const bars = [];
@@ -1090,50 +1119,53 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
     let hasStaccato = false;
     let hasGhost = false;
     const useMotific = Boolean(motific && numBars >= 4 && !focusSpec);
+    let secTpl = "ABCD";
 
     for (let b = 0; b < numBars; b++) {
       let beats;
       let mInfo = null;
+      const secStart = Math.floor(b / 4) * 4;
+      const off = b - secStart;
+      if (off === 0 && !useMotific && !focusSpec) {
+        secTpl = pickSectionTemplate();
+      }
       if (useMotific) {
         // Pitch Sight-Reading 8-bar Real Book song form architecture (preserved as-is):
         // [0: M1] [1: M2] [2: M1' tail-var] [3: Half-Cadence]
         // [4: M1 exact return!] [5: M2/M2' return!] [6: M1'' var] [7: Full-Cadence]
-        const secStart = Math.floor(b / 8) * 8;
-        const off = b - secStart;
-        if (off === 0 || off === 1) {
+        const mSecStart = Math.floor(b / 8) * 8;
+        const mOff = b - mSecStart;
+        if (mOff === 0 || mOff === 1) {
           beats = buildRandomBar(false, flagsRef, b);
-          mInfo = { role: off === 0 ? "M1" : "M2", srcBar: b, exact: true };
-        } else if (off === 2) {
-          beats = varyBarTail(bars[secStart], flagsRef, false, b);
-          mInfo = { role: "M1_VAR", srcBar: secStart, exact: false };
-        } else if (off === 3) {
+          mInfo = { role: mOff === 0 ? "M1" : "M2", srcBar: b, exact: true };
+        } else if (mOff === 2) {
+          beats = varyBarTail(bars[mSecStart], flagsRef, false, b);
+          mInfo = { role: "M1_VAR", srcBar: mSecStart, exact: false };
+        } else if (mOff === 3) {
           beats = buildRandomBar(true, flagsRef, b);
           mInfo = { role: "CADENCE", srcBar: null, exact: false };
-        } else if (off === 4) {
-          beats = cloneBar(bars[secStart]);
-          mInfo = { role: "M1_REP", srcBar: secStart, exact: true };
-        } else if (off === 5) {
+        } else if (mOff === 4) {
+          beats = cloneBar(bars[mSecStart]);
+          mInfo = { role: "M1_REP", srcBar: mSecStart, exact: true };
+        } else if (mOff === 5) {
           const exactM2 = rand() < 0.55;
-          beats = exactM2 ? cloneBar(bars[secStart + 1]) : varyBarTail(bars[secStart + 1], flagsRef, false, b);
-          mInfo = { role: exactM2 ? "M2_REP" : "M2_VAR", srcBar: secStart + 1, exact: exactM2 };
-        } else if (off === 6) {
-          beats = varyBarTail(bars[secStart], flagsRef, false, b);
-          mInfo = { role: "M1_VAR2", srcBar: secStart, exact: false };
+          beats = exactM2 ? cloneBar(bars[mSecStart + 1]) : varyBarTail(bars[mSecStart + 1], flagsRef, false, b);
+          mInfo = { role: exactM2 ? "M2_REP" : "M2_VAR", srcBar: mSecStart + 1, exact: exactM2 };
+        } else if (mOff === 6) {
+          beats = varyBarTail(bars[mSecStart], flagsRef, false, b);
+          mInfo = { role: "M1_VAR2", srcBar: mSecStart, exact: false };
         } else {
           beats = buildRandomBar(true, flagsRef, b);
           mInfo = { role: "CADENCE_END", srcBar: null, exact: false };
         }
-      } else if (focusSpec || tpl === "ABCD") {
+      } else if (focusSpec || secTpl === "ABCD") {
         // Free ABCD (or Weakness Focus Drill): each bar freshly drawn, cadence breath on 4th bar
-        const isCadence = (b % 4 === 3);
+        const isCadence = (off === 3);
         const prevSig = b > 0 ? barSignature(bars[b - 1]) : null;
         beats = buildDistinctBar(isCadence, flagsRef, b, prevSig);
       } else {
-        // 4-bar template engine: 2-bar uses front half [0..1]; 8+ bars repeat/vary in 4-bar units
-        const secStart = Math.floor(b / 4) * 4;
-        const off = b - secStart;
-        const isLastBar = (b === numBars - 1);
-        if (tpl === "AA'BC") {
+        // Organic 4-bar phrase forms: each 4-bar section picks a musical form (AA'BC, ABAC, ABA'C, ABAB', AA'BB', ABBC', ABCA', AA'AB)
+        if (secTpl === "AA'BC") {
           if (off === 0) {
             const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
             beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
@@ -1144,7 +1176,7 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           } else {
             beats = buildDistinctBar(true, flagsRef, b, barSignature(bars[secStart + 2]));
           }
-        } else if (tpl === "AA'BB'") {
+        } else if (secTpl === "AA'BB'") {
           if (off === 0) {
             const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
             beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
@@ -1155,7 +1187,7 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           } else {
             beats = varyBarTailDistinct(bars[secStart + 2], flagsRef, false, b);
           }
-        } else if (tpl === "ABAC") {
+        } else if (secTpl === "ABAC") {
           if (off === 0) {
             const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
             beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
@@ -1166,21 +1198,40 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           } else {
             beats = buildDistinctBar(true, flagsRef, b, barSignature(bars[secStart + 1]));
           }
-        } else if (tpl === "AABB") {
+        } else if (secTpl === "ABA'C") {
           if (off === 0) {
             const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
             beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
           } else if (off === 1) {
-            beats = cloneBar(bars[secStart]);
-          } else if (off === 2) {
             beats = buildDistinctBar(false, flagsRef, b, barSignature(bars[secStart]));
+          } else if (off === 2) {
+            beats = varyBarTailDistinct(bars[secStart], flagsRef, false, b);
           } else {
-            // Bar 3: exact B repeat on 4-bar phrase; gentle tail cadence on later 8+ bar section endings
-            beats = (secStart > 0 && isLastBar)
-              ? varyBarTailDistinct(bars[secStart + 2], flagsRef, true, b)
-              : cloneBar(bars[secStart + 2]);
+            beats = buildDistinctBar(true, flagsRef, b, barSignature(bars[secStart + 2]));
           }
-        } else if (tpl === "ABAB'") {
+        } else if (secTpl === "ABBC'") {
+          if (off === 0) {
+            const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
+            beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
+          } else if (off === 1) {
+            beats = buildDistinctBar(false, flagsRef, b, barSignature(bars[secStart]));
+          } else if (off === 2) {
+            beats = varyBarTailDistinct(bars[secStart + 1], flagsRef, false, b);
+          } else {
+            beats = buildDistinctBar(true, flagsRef, b, barSignature(bars[secStart + 2]));
+          }
+        } else if (secTpl === "ABCA'") {
+          if (off === 0) {
+            const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
+            beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
+          } else if (off === 1) {
+            beats = buildDistinctBar(false, flagsRef, b, barSignature(bars[secStart]));
+          } else if (off === 2) {
+            beats = buildDistinctBar(false, flagsRef, b, barSignature(bars[secStart + 1]));
+          } else {
+            beats = varyBarTailDistinct(bars[secStart], flagsRef, true, b);
+          }
+        } else if (secTpl === "ABAB'") {
           if (off === 0) {
             const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
             beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
@@ -1191,7 +1242,7 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           } else {
             beats = varyBarTailDistinct(bars[secStart + 1], flagsRef, true, b);
           }
-        } else if (tpl === "AA'AB") {
+        } else if (secTpl === "AA'AB") {
           if (off === 0) {
             const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
             beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
