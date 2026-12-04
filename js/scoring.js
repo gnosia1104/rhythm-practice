@@ -1,8 +1,9 @@
 // Difficulty-Weighted Precision Scoring & Rank Engine
 import { app } from "./state.js";
+import { calcPhraseMetrics } from "./evaluator.js";
 
 // Bump whenever audio/grading detection rules change so A/B benchmarks & logs stay traceable.
-export const GRADING_ENGINE_VERSION = "2.0.0";
+export const GRADING_ENGINE_VERSION = "2.1.0";
 
 /**
  * Pitch-register differentiated bass decay bleed tolerance (seconds).
@@ -171,9 +172,6 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
 
   const hasPitch = Boolean(app.pitchMode && phrase && phrase.pitchMeta);
   const isPitchFree = Boolean(hasPitch && app.pitchFreeMode);
-  const attackUnitScale = isPitchFree ? 0 : (100 * meterMult * bpmMult * modMult);
-  const sustainPtsPerNote = (!isPitchFree && hasSustainMode) ? (50 * meterMult * modMult) : 0;
-  const pitchPtsPerNote = hasPitch ? (isPitchFree ? 60 : (60 * meterMult * bpmMult * modMult)) : 0;
   const sustainEligible = tgts.map(t => {
     if (isPitchFree || !hasSustainMode) return false;
     if (t.art === "staccato" || t.art === "ghost") return true;
@@ -184,15 +182,55 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   const pitchEligible = tgts.map(t => Boolean(hasPitch && t.pitch && t.art !== "ghost"));
   const sustainCount = sustainEligible.filter(Boolean).length;
   const pitchCount = pitchEligible.filter(Boolean).length;
-  const baseMax = isPitchFree ? Math.round(pitchCount * 60) : Math.round(rawWeightSum * 100 * meterMult * bpmMult);
-  const noteMax = isPitchFree ? 0 : Math.round(rawWeightSum * attackUnitScale);
-  const sustainMax = (!isPitchFree && hasSustainMode) ? Math.round(sustainCount * sustainPtsPerNote) : 0;
+
+  // Calibrated rhythm pool (Engine v2.1.0): anchored to LHL+IOI chart difficulty (purely from phrase.bars)
+  // so rests & syncopated ties never cause lower MaxScore than easier straight-note charts.
+  const hasBars = Boolean(phrase && Array.isArray(phrase.bars) && phrase.bars.length > 0);
+  const evalMetrics = (!isPitchFree && hasBars) ? calcPhraseMetrics(phrase.bars, c.timeSig) : null;
+  const evalDiff = evalMetrics ? evalMetrics.phraseDiff : 0;
+  let baseMax = 0;
+  let noteMax = 0;
+  let sustainMax = 0;
+  let attackUnitScale = 0;
+  let sustainPtsPerNote = 0;
+
+  if (isPitchFree) {
+    baseMax = Math.round(pitchCount * 60);
+  } else if (rawWeightSum > 0 && hasBars && evalDiff > 0) {
+    const numBars = phrase.bars.length;
+    const perBarBase = (evalDiff * 12.5) + (evalDiff * evalDiff * 0.045);
+    const baseRhythm = perBarBase * numBars * meterMult * bpmMult;
+    const sustainModeBoost = hasSustainMode ? 1.22 : 1.0;
+    const rhythmPoolMax = Math.round(baseRhythm * modMult * sustainModeBoost);
+    baseMax = Math.round(baseRhythm);
+    if (hasSustainMode && sustainCount > 0) {
+      const sustainShare = Math.min(0.24, 0.06 + 0.18 * (sustainCount / Math.max(1, tgts.length)));
+      sustainMax = Math.round(rhythmPoolMax * sustainShare);
+      noteMax = Math.max(1, rhythmPoolMax - sustainMax);
+      sustainPtsPerNote = sustainMax / sustainCount;
+    } else {
+      noteMax = rhythmPoolMax;
+      sustainMax = 0;
+      sustainPtsPerNote = 0;
+    }
+    attackUnitScale = noteMax / rawWeightSum;
+  } else if (rawWeightSum > 0) {
+    // Fallback for synthetic phrases without phrase.bars
+    attackUnitScale = 100 * meterMult * bpmMult * modMult;
+    sustainPtsPerNote = hasSustainMode ? (50 * meterMult * modMult) : 0;
+    baseMax = Math.round(rawWeightSum * 100 * meterMult * bpmMult);
+    noteMax = Math.round(rawWeightSum * attackUnitScale);
+    sustainMax = hasSustainMode ? Math.round(sustainCount * sustainPtsPerNote) : 0;
+  }
+
+  const pitchPtsPerNote = hasPitch ? (isPitchFree ? 60 : (60 * meterMult * bpmMult * modMult)) : 0;
   const pitchMax = hasPitch ? Math.round(pitchCount * pitchPtsPerNote) : 0;
   const maxScore = noteMax + sustainMax + pitchMax;
   return {
     weights, rawWeightSum, meterMult, bpmMult, modMult, modTags, isAudio, isMidi, hasSustainMode, hasPitch, isPitchFree,
     attackUnitScale, sustainPtsPerNote, sustainEligible, sustainCount,
     pitchPtsPerNote, pitchEligible, pitchCount,
+    evalDiff,
     baseMax, noteMax, sustainMax, pitchMax, maxScore
   };
 }

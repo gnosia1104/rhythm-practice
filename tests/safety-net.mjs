@@ -466,4 +466,46 @@ test("Ranked 12 periodic-table elements map 1:1 to Lv 1..12", () => {
   });
 });
 
+test("Calibrated MaxScore (v2.1.0) respects Supabase caps and level-mean monotonicity", () => {
+  assert.equal(GRADING_ENGINE_VERSION, "2.1.0");
+  // Extreme Daily 8-bar Lv 12 + all hardest modifiers must stay under Supabase 45,000 (4/4) / 55,000 (5/4)
+  const hard44 = generatePhrase(8, 12, 2, "4/4", 0x9123, true, true, false);
+  const hard44Max = computeChartMaxInfo(hard44, {
+    timeSig: "4/4", bpm: 180, inputMode: "KEY", soundOn: false,
+    showBeatNums: false, showCursor: false, blindGrade: true, gapClick: "OFF", fadeBeats: 2,
+  }).maxScore;
+  assert.ok(hard44Max >= 400 && hard44Max <= 45000, `4/4 hard Daily maxScore out of cap: ${hard44Max}`);
+
+  const hard54 = generatePhrase(8, 12, 2, "5/4", 0x9124, true, true, false);
+  const hard54Max = computeChartMaxInfo(hard54, {
+    timeSig: "5/4", bpm: 180, inputMode: "KEY", soundOn: false,
+    showBeatNums: false, showCursor: false, blindGrade: true, gapClick: "OFF", fadeBeats: 2,
+  }).maxScore;
+  assert.ok(hard54Max >= 400 && hard54Max <= 55000, `5/4 hard Daily+ maxScore out of cap: ${hard54Max}`);
+
+  const easy44 = generatePhrase(8, 1, 0, "4/4", 0x9125, false, false, false);
+  const easy44Max = computeChartMaxInfo(easy44, {
+    timeSig: "4/4", bpm: 60, inputMode: "KEY", soundOn: true,
+    showBeatNums: true, showCursor: true, blindGrade: false, gapClick: "OFF", fadeBeats: 0,
+  }).maxScore;
+  assert.ok(easy44Max >= 400, `Easy Daily maxScore below floor: ${easy44Max}`);
+
+  // Sampled mean MaxScore across Lv 1..12 must be strictly monotonic
+  const lvMeans = [];
+  for (let lv = 1; lv <= 12; lv++) {
+    let sum = 0;
+    for (let i = 0; i < 40; i++) {
+      const p = generatePhrase(4, lv, 0, "4/4", 0xA000 + lv * 131 + i * 17, false, false, false);
+      sum += computeChartMaxInfo(p, {
+        timeSig: "4/4", bpm: 80, inputMode: "KEY", soundOn: true,
+        showBeatNums: false, showCursor: false, blindGrade: false, gapClick: "OFF", fadeBeats: 0,
+      }).maxScore;
+    }
+    lvMeans.push(sum / 40);
+  }
+  for (let i = 1; i < lvMeans.length; i++) {
+    assert.ok(lvMeans[i] > lvMeans[i - 1], `Lv ${i + 1} mean (${lvMeans[i].toFixed(0)}) must exceed Lv ${i} (${lvMeans[i - 1].toFixed(0)})`);
+  }
+});
+
 console.log(`\nPassed ${passed} safety-net checks.`);
