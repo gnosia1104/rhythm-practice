@@ -917,6 +917,7 @@ export const en = {
   badgeWait: "Standby",
   badgeStopped: "Stopped",
   badgeDemo: "Demo playing",
+  resPracticeDemoNote: "🎧 Played after Demo preview (Practice run) — excluded from Leaderboard & Ghost uploads; log & achievements kept",
   badgeCountIn: "Count-in...",
   badgeBlindPlay: "Playing (reveal at end)",
   badgeDone: (hits, total) => `Results (${hits}/${total})`,

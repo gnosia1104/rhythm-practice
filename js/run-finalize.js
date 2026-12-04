@@ -1,7 +1,7 @@
 // Post-Run Finalization (Standard, Daily, Ranked, Room, BPM Rush & Endless Game-Over)
 import { t } from "./i18n.js";
 import { getDailyStreak, saveDailyBest, generatePhrase } from "./rhythm.js";
-import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode } from "./state.js";
+import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode, isCurrentSeedPractice } from "./state.js";
 import { GRADING_ENGINE_VERSION, formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank, evaluateRestCompletion } from "./scoring.js";
 import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
 import { closeSustainTarget } from "./audio-in.js?v=20261202w";
@@ -14,17 +14,17 @@ import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261203a";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
-} from "./ranked.js?v=20261204a";
+} from "./ranked.js?v=20261204f";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261202aa";
 import { recordLeaderboardRun } from "./leaderboard.js?v=20261204d";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261203a";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
 import { setPitchMsg } from "./pitch-ui.js?v=20261204d";
-import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge } from "./results-ui.js?v=20261202e";
+import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice } from "./results-ui.js?v=20261204f";
 import { recordCurriculumRun } from "./home-ui.js?v=20261204e";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
-import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204e";
+import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204f";
 
 let cbs = {
   setHitBadge: () => {},
@@ -110,6 +110,7 @@ export function finalizeRun() {
   });
 
   const isDebugRun = Boolean(audioIn.debugInjected);
+  const isPracticeAfterDemo = isCurrentSeedPractice();
   const curFullSeed = app.customMode ? (app.phrase.customCode || "Custom") : currentFullSeedCode();
   const prevSameSeed = (!isDebugRun && curFullSeed)
     ? app.history.find((h) => h && !h.endless && h.fullSeed === curFullSeed && Number.isFinite(h.score))
@@ -149,6 +150,7 @@ export function finalizeRun() {
       ptsPerBar: Math.round(scoreDetail.score / Math.max(1, app.numBars)),
       hits, total, acc, tight, mean, sd, extra: app.extraHits, restErrs,
       susTotal, susOk,
+      practiceAfterDemo: isPracticeAfterDemo,
     });
     if (app.dailyDate) saveDailyBest(app.dailyDate, acc, tight, app.dailyPlus);
   }
@@ -158,6 +160,7 @@ export function finalizeRun() {
   app.lastResult = {
     engineVer: GRADING_ENGINE_VERSION,
     debugInjected: isDebugRun,
+    practiceAfterDemo: isPracticeAfterDemo,
     errs, hits, total, mean, sd, tight,
     extra: app.extraHits,
     keyExtra: app.keyExtraHits,
@@ -243,7 +246,7 @@ export function finalizeRun() {
       usedSources: [...app.runInputSources],
     });
 
-    if (app.dailyDate && !isRoomPlaying()) {
+    if (app.dailyDate && !isRoomPlaying() && !isPracticeAfterDemo) {
       recordLeaderboardRun({
         tab: app.dailyPlus ? "dailyplus" : "daily",
         dateStr: app.dailyDate,
@@ -262,6 +265,7 @@ export function finalizeRun() {
         acc, sd, bpm: app.bpm, level: app.level, inputMode: app.inputMode,
         targets: app.phrase.targets, restErrs, extraHits: app.extraHits,
         engineVer: GRADING_ENGINE_VERSION,
+        isPractice: isPracticeAfterDemo,
       });
       if (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial) && app.lastResult) {
         app.lastResult.rankedLeague = rankedFinishRes.leagueId || getActiveLeagueId();
@@ -302,6 +306,7 @@ export function finalizeRun() {
   document.getElementById("btnBragCard")?.classList.remove("hidden");
 
   setResultCurriculumBadge((!isDebugRun && !app.customMode && !isRoomPlaying()) ? recordCurriculumRun(app.level, rank.grade) : null);
+  setResultPracticeNotice(isPracticeAfterDemo);
   renderLog();
   showResultCard(false);
   if (!isDebugRun && !rankedFinishRes && !isRoomActive()) {

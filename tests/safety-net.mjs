@@ -10,7 +10,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { app } from "../js/state.js";
+import {
+  app,
+  markCurrentSeedDemoHeard,
+  isCurrentSeedPractice,
+} from "../js/state.js";
 import {
   TIME_SIGS,
   generatePhrase,
@@ -363,6 +367,59 @@ test("Zero hits yield D rank (never C) and anti-mashing caps rank", () => {
     keyExtra: phrase.targets.length, audioExtra: 0, inputMode: "KEY",
   });
   assert.equal(spamRank.grade, "D", "Extreme key mashing must cap rank to D");
+});
+
+// -------------------------------------------------------------------------
+// 3. Phase 3-1 Demo Practice Isolation & Ranked Demo-Lock Regression
+// -------------------------------------------------------------------------
+console.log("\n3. Demo Practice Flag & Ranked Lock Tests");
+
+test("Demo preview (including partial playback) marks same seed as practice, resets on new seed", () => {
+  app.demoPlaysOnPhrase = 0;
+  app.demoHeardSeeds.clear();
+  app.customMode = false;
+  app.timeSig = "4/4";
+  app.level = 3;
+  app.numBars = 4;
+  app.bpm = 80;
+  app.tripletMode = 0;
+  app.staccatoOn = false;
+  app.ghostOn = false;
+  app.pitchMode = false;
+
+  app.phrase = generatePhrase(4, 3, 0, "4/4", 0xABCD, false, false, false);
+  assert.equal(isCurrentSeedPractice(), false, "Fresh phrase must not be flagged practice");
+
+  // User starts demo (even if stopped immediately after 50ms)
+  markCurrentSeedDemoHeard();
+  assert.equal(isCurrentSeedPractice(), true, "Demo start must immediately flag practice");
+
+  // Reloading the exact same seed in the same session still stays practice
+  app.demoPlaysOnPhrase = 0;
+  app.phrase = generatePhrase(4, 3, 0, "4/4", 0xABCD, false, false, false);
+  assert.equal(isCurrentSeedPractice(), true, "Reloading same heard seed must stay practice");
+
+  // Switching to a brand new seed clears practice status
+  app.demoPlaysOnPhrase = 0;
+  app.phrase = generatePhrase(4, 3, 0, "4/4", 0xBCDE, false, false, false);
+  assert.equal(isCurrentSeedPractice(), false, "New unseen seed must be eligible again");
+});
+
+test("Finalize & Ranked paths exclude practice runs from leaderboard/ghost and lock Demo in Ranked", () => {
+  const finalizeSrc = fs.readFileSync(path.join(__dirname, "../js/run-finalize.js"), "utf8");
+  const rankedSrc = fs.readFileSync(path.join(__dirname, "../js/ranked.js"), "utf8");
+  const mainSrc = fs.readFileSync(path.join(__dirname, "../js/main.js"), "utf8");
+
+  assert.match(finalizeSrc, /if\s*\(\s*app\.dailyDate\s*&&\s*!isRoomPlaying\(\)\s*&&\s*!isPracticeAfterDemo\s*\)/,
+    "Daily leaderboard submission must exclude practiceAfterDemo runs");
+  assert.match(finalizeSrc, /isPractice:\s*isPracticeAfterDemo/,
+    "handleRankedAndGhostFinish must receive isPractice flag");
+  assert.match(rankedSrc, /if\s*\(\s*!blockGhostSubmit\s*&&\s*chartKey\s*&&\s*targets/,
+    "Ghost replay save/upload must be skipped when isPractice is true");
+  assert.match(mainSrc, /function\s+handleMainDemoAction[\s\S]*?isRankedLocked\(\)/,
+    "Ranked mode must keep Demo action blocked");
+  assert.match(mainSrc, /btnDemo\.disabled\s*=.*rankedBusy/,
+    "Ranked mode must keep btnDemo disabled");
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);

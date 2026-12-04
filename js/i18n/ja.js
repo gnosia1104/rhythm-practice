@@ -917,6 +917,7 @@ export const ja = {
   badgeWait: "待機中",
   badgeStopped: "停止",
   badgeDemo: "お手本再生中",
+  resPracticeDemoNote: "🎧 お手本再生後の演奏（練習記録）— ランキング・ゴースト送信除外（練習ログ・実績は維持）",
   badgeCountIn: "カウントイン...",
   badgeBlindPlay: "演奏中（終了後に公開）",
   badgeDone: (hits, total) => `採点結果 (${hits}/${total})`,

@@ -11,7 +11,7 @@ import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap, toggleCalBar } from "./calibration.js";
 import { syncPitchUi } from "./pitch-ui.js?v=20261204d";
-import { renderLog, showResultCard } from "./results-ui.js?v=20261202e";
+import { renderLog, showResultCard } from "./results-ui.js?v=20261204f";
 import { renderHomeUi, setAppView } from "./home-ui.js?v=20261204e";
 import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
 

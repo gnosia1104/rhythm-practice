@@ -51,6 +51,7 @@ export const app = {
   state: "READY",   // READY | COUNTIN | PLAY | DEMO | CAL | DONE
   viewMode: "home", // "home" | "practice"
   demoPlaysOnPhrase: 0,
+  demoHeardSeeds: new Set(),
   consecutiveNewSkips: 0,
   takeId: 1,
   phrase: null,
@@ -191,6 +192,32 @@ export function currentFullSeedCode() {
   });
 }
 
+
+export function getCurrentDemoSeedKey() {
+  if (!app.phrase) return "";
+  if (app.customMode && app.phrase.customCode) {
+    return `custom:${app.phrase.customCode}`;
+  }
+  return currentFullSeedCode();
+}
+
+export function markCurrentSeedDemoHeard() {
+  app.demoPlaysOnPhrase = (app.demoPlaysOnPhrase || 0) + 1;
+  const key = getCurrentDemoSeedKey();
+  if (key) {
+    if (app.demoHeardSeeds.size >= 200) {
+      const oldest = app.demoHeardSeeds.values().next().value;
+      if (oldest !== undefined) app.demoHeardSeeds.delete(oldest);
+    }
+    app.demoHeardSeeds.add(key);
+  }
+}
+
+export function isCurrentSeedPractice() {
+  if ((app.demoPlaysOnPhrase || 0) > 0) return true;
+  const key = getCurrentDemoSeedKey();
+  return Boolean(key && app.demoHeardSeeds.has(key));
+}
 
 export function deriveInputMode() {
   if (app.audioOn) return "AUDIO";

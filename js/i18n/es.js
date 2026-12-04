@@ -917,6 +917,7 @@ export const es = {
   badgeWait: "En espera",
   badgeStopped: "Detenido",
   badgeDemo: "Guía sonando",
+  resPracticeDemoNote: "🎧 Tocado tras escuchar la guía (Práctica) — excluido de clasificación y fantasmas; historial y logros conservados",
   badgeCountIn: "Cuenta...",
   badgeBlindPlay: "Tocando (nota al final)",
   badgeDone: (hits, total) => `Resultados (${hits}/${total})`,

@@ -945,7 +945,7 @@ export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resu
   });
 }
 
-export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits, engineVer = "unknown" }) {
+export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits, engineVer = "unknown", isPractice = false }) {
   clearCountdownTimersOnly();
   const leagueId = rankedState.isRankedMatch ? rankedState.rankedLeagueId : getActiveLeagueId();
   const prof = getLeagueProfile(leagueId);
@@ -954,8 +954,9 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
   const wasRankedMatch = rankedState.isRankedMatch;
   const wasTrialMatch = Boolean(rankedState.isTrialRankedMatch || !isOfficialRankedSignedIn());
   const wasOfficialRanked = wasRankedMatch && !wasTrialMatch;
+  const blockGhostSubmit = Boolean(isPractice);
 
-  if (chartKey && targets && targets.length) {
+  if (!blockGhostSubmit && chartKey && targets && targets.length) {
     const b64 = encodeGhostReplayBytes(targets, restErrs, extraHits);
     const pbKey = `${chartKey}:${leagueId}`;
     const prevPb = rankedState.pbGhosts[pbKey];
@@ -985,7 +986,7 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
   }
 
   const btnGhostShare = document.getElementById("btnShareGhost");
-  if (btnGhostShare) btnGhostShare.classList.remove("hidden");
+  if (btnGhostShare) btnGhostShare.classList.toggle("hidden", blockGhostSubmit);
 
   const g = rankedState.activeGhost;
   if (!g) return null;
@@ -997,7 +998,7 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
   let rpDelta = null;
   let promoted = false;
 
-  if (outcome === "WIN" && (!wasRankedMatch || wasOfficialRanked)) {
+  if (!blockGhostSubmit && outcome === "WIN" && (!wasRankedMatch || wasOfficialRanked)) {
     rankedState.ghostWins += 1;
     if (g.source === "REAL" || g.source === "FRIEND") {
       rankedState.realGhostWins += 1;

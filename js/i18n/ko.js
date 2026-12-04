@@ -917,6 +917,7 @@ export const ko = {
   badgeWait: "대기 중",
   badgeStopped: "정지됨",
   badgeDemo: "정답 재생 중",
+  resPracticeDemoNote: "🎧 정답 듣기 후 연주 (연습 기록) — 리더보드·고스트 제출 제외 · 연습 로그와 도전과제는 유지됩니다",
   badgeCountIn: "카운트인...",
   badgeBlindPlay: "연주 중 (완료 후 공개)",
   badgeDone: (hits, total) => `결과 공개 (${hits}/${total})`,

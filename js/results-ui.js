@@ -82,6 +82,18 @@ export function setResultCurriculumBadge(currResult) {
   el.classList.remove("hidden");
 }
 
+export function setResultPracticeNotice(isPracticeAfterDemo) {
+  const el = document.getElementById("resPracticeNote");
+  if (!el) return;
+  if (!isPracticeAfterDemo) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  el.textContent = t("resPracticeDemoNote");
+  el.classList.remove("hidden");
+}
+
 export function hideResultCard() {
   const card = document.getElementById("resultsCard");
   if (!card) return;
@@ -189,6 +201,7 @@ export function syncResultsCardSummary(autoOpen = false) {
   setTxt("resSdLbl", t("resSdLbl"));
   setTxt("btnResNext", t("resBtnNext"));
   setTxt("btnResRetry", t("resBtnRetry"));
+  setResultPracticeNotice(Boolean(app.lastResult && app.lastResult.practiceAfterDemo));
 
   const logCard = document.getElementById("logCard");
   const logOpen = Boolean(logCard && logCard.open);
@@ -241,7 +254,7 @@ export function renderLog() {
     const canReplay = Boolean(h.daily || h.dailyPlus || (h.fullSeed && (h.fullSeed.startsWith("C1_") || decodeFullSeedCode(h.fullSeed))));
     const replayHint = canReplay ? " · Click to replay" : "";
     const lvTip = `${h.fullSeed ? `#${h.fullSeed} · ` : ""}${lvCore} (${h.ts || "4/4"}${barsTag ? ` ${barsTag}` : ""})${replayHint}`;
-    const modStr = formatPlayModsCompact(h);
+    const modStr = formatPlayModsCompact(h) + (h.practiceAfterDemo ? " · 🎧" : "");
     const metroTxt = (h.gapClick && h.gapClick !== "OFF") ? `Gap ${h.gapClick}` : (h.soundOn === false ? "OFF" : "ON");
     const modTip = `Input:${h.mode || "KEY"} | Metro:${metroTxt} | Beats:${h.showBeatNums ? "ON" : "OFF"} | Cursor:${h.showCursor ? "ON" : "OFF"} | Grade:${h.blindGrade ? "End" : "Live"} | Fade:${h.fadeBeats ? `${h.fadeBeats}b` : "OFF"} | Rush:${h.rushOn ? "ON" : "OFF"}`;
     const rk = h.rank

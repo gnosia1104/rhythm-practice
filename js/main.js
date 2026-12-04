@@ -7,7 +7,8 @@ import {
 } from "./rhythm.js";
 import {
   app, audioIn, calState, tourState,
-  getTimeSig, tripletsAllowed, isGapBar, hitWindowSec, currentFullSeedCode, deriveInputMode,
+  getTimeSig, tripletsAllowed, isGapBar, hitWindowSec, currentFullSeedCode,
+  markCurrentSeedDemoHeard, isCurrentSeedPractice, deriveInputMode,
 } from "./state.js";
 import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
@@ -63,7 +64,7 @@ import {
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
   handleGoogleSignInClick, handleGoogleSignOutClick,
-} from "./ranked.js?v=20261204a";
+} from "./ranked.js?v=20261204f";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261202aa";
@@ -95,7 +96,7 @@ import {
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
-} from "./results-ui.js?v=20261202e";
+} from "./results-ui.js?v=20261204f";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
@@ -108,11 +109,11 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204e";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204f";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
-} from "./practice-controls.js?v=20261204e";
+} from "./practice-controls.js?v=20261204f";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -294,7 +295,7 @@ function isPitchFreeActive() {
 async function startRun(demo = false, keepRushRound = false) {
   hideResultCard();
   if (demo) {
-    app.demoPlaysOnPhrase = (app.demoPlaysOnPhrase || 0) + 1;
+    markCurrentSeedDemoHeard();
   } else {
     app.consecutiveNewSkips = 0;
   }
