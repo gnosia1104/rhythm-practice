@@ -22,6 +22,8 @@ import {
   decodeFullSeedCode,
   getDailyChallengeSpec,
 } from "../js/rhythm.js";
+import { migrateCurriculumState, CURR_REQ_PER_LEVEL } from "../js/home-ui.js";
+import { ELEMENT_RANKS } from "../js/ranked-tiers.js";
 import {
   GRADING_ENGINE_VERSION,
   getRestMuteGraceSec,
@@ -36,7 +38,7 @@ import {
 } from "../js/scoring.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SNAPSHOT_PATH = path.join(__dirname, "seed-snapshot-v1.json");
+const SNAPSHOT_PATH = path.join(__dirname, "seed-snapshot-v2.json");
 const UPDATE_SNAPSHOT = process.argv.includes("--update-snapshot");
 
 let passed = 0;
@@ -56,19 +58,22 @@ function test(name, fn) {
 // 1. Seed Reproducibility Matrix & Snapshot
 // -------------------------------------------------------------------------
 const SEED_CASES = [
-  { id: "44_lv1_basic",    numBars: 4, level: 1, tri: 0, ts: "4/4", seed: 0x1A2B, stac: false, ghost: false, motific: false },
-  { id: "44_lv2_basic",    numBars: 4, level: 2, tri: 0, ts: "4/4", seed: 0x2B3C, stac: false, ghost: false, motific: false },
-  { id: "44_lv3_tri1",     numBars: 4, level: 3, tri: 1, ts: "4/4", seed: 0x3C4D, stac: false, ghost: false, motific: false },
-  { id: "44_lv4_tri2_sg",  numBars: 8, level: 4, tri: 2, ts: "4/4", seed: 0x4D5E, stac: true,  ghost: true,  motific: false },
-  { id: "44_lv5_stac",     numBars: 4, level: 5, tri: 0, ts: "4/4", seed: 0x5E6F, stac: true,  ghost: false, motific: false },
-  { id: "44_lv6_full",     numBars: 8, level: 6, tri: 1, ts: "4/4", seed: 0x6F7A, stac: true,  ghost: true,  motific: false },
-  { id: "44_lv4_motific8", numBars: 8, level: 4, tri: 0, ts: "4/4", seed: 0x7A8B, stac: false, ghost: false, motific: true  },
-  { id: "34_lv3_basic",    numBars: 4, level: 3, tri: 0, ts: "3/4", seed: 0x8B9C, stac: false, ghost: false, motific: false },
-  { id: "24_lv4_tri1",     numBars: 4, level: 4, tri: 1, ts: "2/4", seed: 0x9CAD, stac: true,  ghost: false, motific: false },
-  { id: "54_lv5_ghost",    numBars: 4, level: 5, tri: 0, ts: "5/4", seed: 0xADBE, stac: false, ghost: true,  motific: false },
-  { id: "68_lv1_basic",    numBars: 4, level: 1, tri: 0, ts: "6/8", seed: 0xBECF, stac: false, ghost: false, motific: false },
-  { id: "68_lv4_stac",     numBars: 4, level: 4, tri: 0, ts: "6/8", seed: 0xCFD0, stac: true,  ghost: false, motific: false },
-  { id: "68_lv6_full",     numBars: 8, level: 6, tri: 0, ts: "6/8", seed: 0xD0E1, stac: true,  ghost: true,  motific: false },
+  { id: "44_lv1_basic",    numBars: 4, level: 1,  tri: 0, ts: "4/4", seed: 0x1A2B, stac: false, ghost: false, motific: false },
+  { id: "44_lv2_rests",    numBars: 4, level: 2,  tri: 0, ts: "4/4", seed: 0x2B3C, stac: false, ghost: false, motific: false },
+  { id: "44_lv4_8ths",     numBars: 4, level: 4,  tri: 0, ts: "4/4", seed: 0x3C4D, stac: false, ghost: false, motific: false },
+  { id: "44_lv6_tri1",     numBars: 4, level: 6,  tri: 1, ts: "4/4", seed: 0x4D5E, stac: false, ghost: false, motific: false },
+  { id: "44_lv7_ties",     numBars: 4, level: 7,  tri: 0, ts: "4/4", seed: 0x5E6F, stac: false, ghost: false, motific: false },
+  { id: "44_lv8_tri2_sg",  numBars: 8, level: 8,  tri: 2, ts: "4/4", seed: 0x6F7A, stac: true,  ghost: true,  motific: false },
+  { id: "44_lv9_16basic",  numBars: 4, level: 9,  tri: 0, ts: "4/4", seed: 0x7A8B, stac: true,  ghost: false, motific: false },
+  { id: "44_lv10_dot8",    numBars: 4, level: 10, tri: 0, ts: "4/4", seed: 0x8B9C, stac: false, ghost: false, motific: false },
+  { id: "44_lv12_full",    numBars: 8, level: 12, tri: 1, ts: "4/4", seed: 0x9CAD, stac: true,  ghost: true,  motific: false },
+  { id: "44_lv8_motific8", numBars: 8, level: 8,  tri: 0, ts: "4/4", seed: 0xADBE, stac: false, ghost: false, motific: true  },
+  { id: "34_lv6_basic",    numBars: 4, level: 6,  tri: 0, ts: "3/4", seed: 0xBECF, stac: false, ghost: false, motific: false },
+  { id: "24_lv8_tri1",     numBars: 4, level: 8,  tri: 1, ts: "2/4", seed: 0xCFD0, stac: true,  ghost: false, motific: false },
+  { id: "54_lv9_ghost",    numBars: 4, level: 9,  tri: 0, ts: "5/4", seed: 0xD0E1, stac: false, ghost: true,  motific: false },
+  { id: "68_lv1_basic",    numBars: 4, level: 1,  tri: 0, ts: "6/8", seed: 0xE1F2, stac: false, ghost: false, motific: false },
+  { id: "68_lv8_stac",     numBars: 4, level: 8,  tri: 0, ts: "6/8", seed: 0xF213, stac: true,  ghost: false, motific: false },
+  { id: "68_lv12_full",    numBars: 8, level: 12, tri: 0, ts: "6/8", seed: 0x1324, stac: true,  ghost: true,  motific: false },
 ];
 
 function summarizePhrase(p) {
@@ -98,7 +103,7 @@ function buildSnapshotObject() {
     cases[c.id] = summarizePhrase(p1);
   }
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     gradingEngineVersion: GRADING_ENGINE_VERSION,
     cases,
   };
@@ -112,24 +117,26 @@ if (UPDATE_SNAPSHOT) {
 }
 
 console.log("1. Seed Reproducibility & Codec Tests");
-test("Same-seed phrase generation matches v1 snapshot 100%", () => {
+test("Same-seed phrase generation matches v2 12-level snapshot 100%", () => {
   assert.ok(fs.existsSync(SNAPSHOT_PATH), `Missing snapshot file: ${SNAPSHOT_PATH}`);
   const expected = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, "utf8"));
   const actual = buildSnapshotObject();
   assert.deepEqual(actual.cases, expected.cases);
 });
 
-test("Full seed code encode/decode round-trip (rhythm & pitch)", () => {
+test("Full seed code v2 encode/decode round-trip (Lv1–12) & v1 legacy detection", () => {
   const samples = [
-    { timeSig: "4/4", level: 4, tripletMode: 1, staccatoOn: true, ghostOn: true, numBars: 8, bpm: 95, seed: 0xA1B2, pitchMode: false },
-    { timeSig: "6/8", level: 6, tripletMode: 0, staccatoOn: false, ghostOn: true, numBars: 4, bpm: 60, seed: 0x45F0, pitchMode: false },
-    { timeSig: "4/4", level: 3, tripletMode: 0, staccatoOn: false, ghostOn: false, numBars: 4, bpm: 80, seed: 0x33C1, pitchMode: true, pitchClef: "bass", pitchKey: "Bb", pitchProg: "ii-V-I" },
-    { timeSig: "5/4", level: 5, tripletMode: 2, staccatoOn: true, ghostOn: false, numBars: 12, bpm: 110, seed: 0x99E2, pitchMode: true, pitchClef: "treble", pitchKey: "Fsm", pitchProg: "blues" },
+    { timeSig: "4/4", level: 8,  tripletMode: 1, staccatoOn: true,  ghostOn: true,  numBars: 8,  bpm: 95,  seed: 0xA1B2, pitchMode: false },
+    { timeSig: "6/8", level: 12, tripletMode: 0, staccatoOn: false, ghostOn: true,  numBars: 4,  bpm: 60,  seed: 0x45F0, pitchMode: false },
+    { timeSig: "4/4", level: 6,  tripletMode: 0, staccatoOn: false, ghostOn: false, numBars: 4,  bpm: 80,  seed: 0x33C1, pitchMode: true, pitchClef: "bass", pitchKey: "Bb", pitchProg: "ii-V-I" },
+    { timeSig: "5/4", level: 10, tripletMode: 2, staccatoOn: true,  ghostOn: false, numBars: 12, bpm: 110, seed: 0x99E2, pitchMode: true, pitchClef: "treble", pitchKey: "Fsm", pitchProg: "blues" },
   ];
   for (const cfg of samples) {
     const code = encodeFullSeedCode(cfg);
+    assert.ok(code.startsWith("V2-"), `Expected V2- prefix on ${code}`);
     const decoded = decodeFullSeedCode(code);
-    assert.ok(decoded, `Failed to decode ${code}`);
+    assert.ok(decoded && !decoded.legacyV1, `Failed to decode v2 ${code}`);
+    assert.equal(decoded.version, 2);
     assert.equal(decoded.timeSig, cfg.timeSig);
     assert.equal(decoded.level, cfg.level);
     assert.equal(decoded.tripletMode, cfg.tripletMode);
@@ -145,6 +152,8 @@ test("Full seed code encode/decode round-trip (rhythm & pitch)", () => {
       assert.equal(decoded.pitchProg, cfg.pitchProg);
     }
   }
+  const legacy = decodeFullSeedCode("44-L4T1SG-8B-80-A1B2");
+  assert.ok(legacy && legacy.legacyV1 === true && legacy.version === 1, "Legacy v1 seed must be flagged legacyV1: true");
 });
 
 test("Daily & Daily+ challenge specs are deterministic per date", () => {
@@ -420,6 +429,41 @@ test("Finalize & Ranked paths exclude practice runs from leaderboard/ghost and l
     "Ranked mode must keep Demo action blocked");
   assert.match(mainSrc, /btnDemo\.disabled\s*=.*rankedBusy/,
     "Ranked mode must keep btnDemo disabled");
+});
+
+// -------------------------------------------------------------------------
+// 4. Phase 3-3 Curriculum Migration & 12-Element Ranked Mapping Tests
+// -------------------------------------------------------------------------
+console.log("\n4. Curriculum Migration & Ranked 12-Level Mapping Tests");
+
+test("Legacy 6-level curriculum migrates cleanly (1->3, 2->4, 3->6, 4->8, 5->9, 6->12) and is idempotent", () => {
+  const expectedMap = [[1, 3], [2, 4], [3, 6], [4, 8], [5, 9], [6, 12]];
+  for (const [oldDone, newReach] of expectedMap) {
+    const oldCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    for (let i = 1; i <= oldDone; i++) oldCounts[i] = 3;
+    const res = migrateCurriculumState({ sCounts: oldCounts, totalRuns: 10 });
+    assert.equal(res.version, 2);
+    assert.equal(res.migrated, true);
+    for (let lv = 1; lv <= 12; lv++) {
+      assert.equal(res.sCounts[lv], lv <= newReach ? CURR_REQ_PER_LEVEL : 0, `oldLv=${oldDone}, newLv=${lv}`);
+    }
+    // Idempotency check: re-running on v2 state must keep exact counts with migrated=false
+    const res2 = migrateCurriculumState({ version: res.version, sCounts: res.sCounts, totalRuns: res.totalRuns });
+    assert.equal(res2.migrated, false);
+    assert.deepEqual(res2.sCounts, res.sCounts);
+  }
+  // Partial progress on next level carries 1 S clear
+  const partial = migrateCurriculumState({ sCounts: { 1: 3, 2: 2, 3: 0, 4: 0, 5: 0, 6: 0 }, totalRuns: 5 });
+  assert.equal(partial.sCounts[3], CURR_REQ_PER_LEVEL);
+  assert.equal(partial.sCounts[4], 1);
+  assert.equal(partial.sCounts[5], 0);
+});
+
+test("Ranked 12 periodic-table elements map 1:1 to Lv 1..12", () => {
+  assert.equal(ELEMENT_RANKS.length, 12);
+  ELEMENT_RANKS.forEach((el, idx) => {
+    assert.equal(el.spec.level, idx + 1, `${el.id} must map to Lv${idx + 1}`);
+  });
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);

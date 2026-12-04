@@ -763,9 +763,13 @@ export function applySeedQueryParams(params) {
   }
   const seedParam = params.get("seed");
   if (seedParam) {
-    // Support self-contained full seed code: ?seed=44-L4SG-8B-80-A1B2
+    // Support self-contained full seed code: ?seed=V2-44-L8SG-8B-80-A1B2
     const fullCfg = decodeFullSeedCode(seedParam);
     if (fullCfg) {
+      if (fullCfg.legacyV1) {
+        edCbs.setHitBadge(t("seedLegacyV1Notice"), "warn");
+        return false;
+      }
       applyFullSeedObj(fullCfg);
       return true;
     }
@@ -773,7 +777,7 @@ export function applySeedQueryParams(params) {
     const tsP = params.get("ts");
     if (tsP && TIME_SIGS[tsP]) app.timeSig = tsP;
     const lvP = Number(params.get("lv"));
-    if (lvP >= 1 && lvP <= 6) app.level = lvP;
+    if (lvP >= 1 && lvP <= 12) app.level = lvP;
     const bP = Number(params.get("b"));
     if (BAR_OPTIONS.includes(bP)) app.numBars = bP;
     const bpmP = Number(params.get("bpm"));
@@ -824,9 +828,17 @@ export function loadCustomFromInput(rawInput) {
     return true;
   }
 
-  // 2. Try self-contained full seed code (e.g. "44-L4T1SG-8B-80-A1B2") — syncs ALL settings!
+  // 2. Try self-contained full seed code (e.g. "V2-44-L8T1SG-8B-80-A1B2") — syncs ALL settings!
   const fullCfg = decodeFullSeedCode(trimmed);
   if (fullCfg) {
+    if (fullCfg.legacyV1) {
+      if (msgEl) {
+        msgEl.style.color = "var(--amber)";
+        msgEl.textContent = t("seedLegacyV1Notice");
+      }
+      edCbs.setHitBadge(t("seedLegacyV1Notice"), "warn");
+      return true;
+    }
     const fullStr = applyFullSeedObj(fullCfg);
     if (msgEl) {
       msgEl.style.color = "var(--green)";

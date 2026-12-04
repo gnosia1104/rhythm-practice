@@ -1,8 +1,8 @@
 // Dedicated Stats Hub Controller (stats.html: Leaderboard · Personal Analytics · Achievements)
 import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
-import { initAchievements, syncAchievementsLanguage, renderAchievementsUi } from "./achievements.js?v=20261204d";
-import { initDiagnostics, syncDiagnosticsLanguage, renderDiagnosticsUi } from "./diagnostics.js?v=20261203a";
-import { initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar } from "./leaderboard.js?v=20261204d";
+import { initAchievements, syncAchievementsLanguage, renderAchievementsUi } from "./achievements.js?v=20261204g";
+import { initDiagnostics, syncDiagnosticsLanguage, renderDiagnosticsUi } from "./diagnostics.js?v=20261204g";
+import { initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar } from "./leaderboard.js?v=20261204g";
 import {
   loadRankedState, getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
@@ -114,7 +114,7 @@ initDiagnostics({
   onUiChange: () => {},
   onApplyWeaknessDrill: (weak) => {
     const d = (weak && weak.drill) || {};
-    const lv = Math.max(1, Math.min(6, Number(d.level) || 1));
+    const lv = Math.max(1, Math.min(12, Number(d.level) || 1));
     const tri = Number(d.tripletMode) || 0;
     const lbl = (weak && weak.label) || "";
     const qs = new URLSearchParams({ focus_lv: String(lv), focus_tri: String(tri) });

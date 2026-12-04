@@ -260,7 +260,7 @@ export function initKeyboard(cbs) {
       cbs.handleMainNewAction();
     } else if (code === "ArrowUp") {
       e.preventDefault();
-      if (app.level < 6) cbs.setLevel(app.level + 1);
+      if (app.level < 12) cbs.setLevel(app.level + 1);
     } else if (code === "ArrowDown") {
       e.preventDefault();
       if (app.level > 1) cbs.setLevel(app.level - 1);

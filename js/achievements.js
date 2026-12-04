@@ -137,7 +137,7 @@ export const ACHIEVEMENTS = [
   {
     id: "syncopation_16", cat: "skill", icon: "⚡",
     name: { ko: "16분음표 정복", en: "16th-Note Sniper", ja: "16分音符マスター", es: "Francotirador de 16as" },
-    desc: { ko: "Lv5~6 (16분음표) 노미스(100%) 클리어", en: "100% no-miss clear on Lv5–6 (16th notes)", ja: "Lv5〜6（16分音符）ノーミス達成", es: "100% sin fallos en Nv5–6 (semicorcheas)" },
+    desc: { ko: "Lv9~12 (16분음표) 노미스(100%) 클리어", en: "100% no-miss clear on Lv9–12 (16th notes)", ja: "Lv9〜12（16分音符）ノーミス達成", es: "100% sin fallos en Nv9–12 (semicorcheas)" },
     title: { ko: "16분 킬러", en: "16th-Note Sniper", ja: "16分スナイパー", es: "Rey de semicorcheas" },
   },
   {
@@ -288,7 +288,7 @@ export const ACHIEVEMENTS = [
   {
     id: "funk_ghost_pocket", cat: "fun", icon: "🕺",
     name: { ko: "펑크는 고스트지", en: "Ghost Notes Are Funk", ja: "ファンクはゴースト命", es: "El funk son fantasmas" },
-    desc: { ko: "Lv5~6(16분음표) + 고스트 노트 ON으로 완주", en: "Finish a Lv5–6 (16th-note) take with Ghost Notes ON", ja: "Lv5〜6（16分音符）＋ゴーストノートONで完走", es: "Completa Nv5–6 (semicorcheas) con notas fantasma" },
+    desc: { ko: "Lv9~12(16분음표) + 고스트 노트 ON으로 완주", en: "Finish a Lv9–12 (16th-note) take with Ghost Notes ON", ja: "Lv9〜12（16分音符）＋ゴーストノートONで完走", es: "Completa Nv9–12 (semicorcheas) con notas fantasma" },
     title: { ko: "펑크 그루브", en: "Funk Pocket", ja: "ファンクグルーヴ", es: "Groove funk" },
   },
   // Hidden Missions (Concealed as ??? until unlocked)
@@ -744,7 +744,7 @@ export function evaluateStandardRunAchievements({
   if (restCount > 0 && restErrs === 0 && acc >= 95) toUnlock.push("clean_rest");
   if (rank === "S+") toUnlock.push("s_plus");
   if (bpm >= 120 && total >= 6 && hits === total && sd <= 10) toUnlock.push("human_metro");
-  if (level >= 5 && total >= 8 && hits === total && restErrs === 0) toUnlock.push("syncopation_16");
+  if (level >= 9 && total >= 8 && hits === total && restErrs === 0) toUnlock.push("syncopation_16");
 
   // Growth & Improvement achievements
   if (isFocusDrill && hits >= 1) toUnlock.push("weak_drill_clear");
@@ -810,7 +810,7 @@ export function evaluateStandardRunAchievements({
   if (hits >= 4 && Number.isFinite(mean) && mean <= -30) toUnlock.push("chronic_rusher");
   if (hits >= 4 && Number.isFinite(mean) && mean >= 30) toUnlock.push("chronic_dragger");
   if ((extraHits || 0) >= 10) toUnlock.push("extra_hit_storm");
-  if (level >= 5 && ghostOn && hits >= 4) toUnlock.push("funk_ghost_pocket");
+  if (level >= 9 && ghostOn && hits >= 4) toUnlock.push("funk_ghost_pocket");
 
   // Hidden missions
   if (total >= 4 && hits === 0 && (extraHits || 0) === 0) toUnlock.push("hidden_433");

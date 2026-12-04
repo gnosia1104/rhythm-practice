@@ -13,7 +13,7 @@
 //    Google account on the same browser NEVER merges the previous user's local records into the new account!
 // 3. Strict schema sanitization on both upload & download (prototype-pollution & XSS safe).
 import { isSupabaseConfigured, getSupabaseClient } from "./supabase-client.js?v=20261129zf";
-import { ACHIEVEMENTS } from "./achievements.js?v=20261204d";
+import { ACHIEVEMENTS } from "./achievements.js?v=20261204g";
 
 const OWNER_UID_KEY = "rhythm_cloud_owner_uid_v1";
 const ACH_KEY = "rhythm_practice_achievements_v1";
@@ -118,7 +118,7 @@ export function sanitizeHistoryArray(raw) {
     const modeStr = String(item.mode || "KEY").toUpperCase().trim();
     const row = {
       take: Math.floor(clampNum(item.take, 1, 1000000, out.length + 1)),
-      lv: Math.floor(clampNum(item.lv, 1, 6, 1)),
+      lv: Math.floor(clampNum(item.lv, 1, 12, 1)),
       ts: VALID_TS.has(tsStr) ? tsStr : "4/4",
       bars: Math.floor(clampNum(item.bars, 1, 2000, 4)),
       bpm: Math.floor(clampNum(item.bpm, 40, 240, 60)),
@@ -221,7 +221,7 @@ export function sanitizeDiagData(raw) {
         sd: Number(clampNum(pt.sd, 0, 500, 0).toFixed(1)),
         mean: Number(clampNum(pt.mean, -500, 500, 0).toFixed(1)),
         bpm: Math.floor(clampNum(pt.bpm, 40, 240, 60)),
-        lv: Math.floor(clampNum(pt.lv, 1, 6, 1)),
+        lv: Math.floor(clampNum(pt.lv, 1, 12, 1)),
       });
     }
   }

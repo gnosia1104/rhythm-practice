@@ -43,7 +43,7 @@ create table if not exists public.leaderboard_scores (
   constraint chk_lb_acc        check (acc >= 0 and acc <= 100),
   constraint chk_lb_sd         check (sd_ms >= 0 and sd_ms <= 500),
   constraint chk_lb_bpm        check (bpm >= 40 and bpm <= 180),
-  constraint chk_lb_level      check (level >= 1 and level <= 6),
+  constraint chk_lb_level      check (level >= 1 and level <= 12),
   constraint chk_lb_rank       check (rank_grade in ('S+', 'S', 'A', 'B', 'C', 'D')),
   constraint chk_lb_input_mode check (input_mode in ('KEY', 'AUDIO', 'MIDI', 'PAD', 'BOTH'))
 );
@@ -55,6 +55,10 @@ alter table public.leaderboard_scores
   drop constraint if exists chk_lb_rank;
 alter table public.leaderboard_scores
   add constraint chk_lb_rank check (rank_grade in ('S+', 'S', 'A', 'B', 'C', 'D'));
+alter table public.leaderboard_scores
+  drop constraint if exists chk_lb_level;
+alter table public.leaderboard_scores
+  add constraint chk_lb_level check (level >= 1 and level <= 12);
 
 -- 2) Indexes for fast global + input-mode filtered leaderboards
 create index if not exists idx_lb_daily_rank
@@ -338,7 +342,7 @@ begin
     raise exception 'invalid_bpm';
   end if;
 
-  if p_level is null or p_level < 1 or p_level > 6 then
+  if p_level is null or p_level < 1 or p_level > 12 then
     raise exception 'invalid_level';
   end if;
 

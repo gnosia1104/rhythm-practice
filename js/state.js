@@ -1,5 +1,5 @@
 // Shared Application State & Core Derived Helpers
-import { TIME_SIGS, encodeFullSeedCode } from "./rhythm.js";
+import { TIME_SIGS, MIN_TRIPLET_LEVEL, encodeFullSeedCode } from "./rhythm.js";
 
 export const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
 
@@ -145,7 +145,7 @@ export function getTimeSig(key = null) {
 
 export function tripletsAllowed(level = app.level, ts = null) {
   const t = ts || getTimeSig();
-  return !t.compound && level >= 2;
+  return !t.compound && level >= MIN_TRIPLET_LEVEL;
 }
 
 
@@ -162,12 +162,12 @@ export function hitWindowSec() {
   const ts = getTimeSig();
   const beatSec = 60 / app.bpm;
   if (ts.compound) {
-    // In 6/8 at dotted-quarter = bpm, 8th note is beatSec/3, 16th is beatSec/6
-    return app.level >= 5 ? Math.min(0.115, (beatSec / 6) * 0.48) : Math.min(0.135, (beatSec / 3) * 0.46);
+    // In 6/8 at dotted-quarter = bpm, 8th note is beatSec/3, 16th is beatSec/6 (Lv9+)
+    return app.level >= 9 ? Math.min(0.115, (beatSec / 6) * 0.48) : Math.min(0.135, (beatSec / 3) * 0.46);
   }
-  if (app.level >= 5) return Math.min(0.120, (beatSec / 4) * 0.48);
+  if (app.level >= 9) return Math.min(0.120, (beatSec / 4) * 0.48);
   if (app.tripletMode > 0 && tripletsAllowed()) return Math.min(0.135, (beatSec / 3) * 0.46);
-  if (app.level <= 2) return Math.min(0.165, (beatSec / 2) * 0.46);
+  if (app.level <= 4) return Math.min(0.165, (beatSec / 2) * 0.46);
   return Math.min(0.150, (beatSec / 2) * 0.45);
 }
 

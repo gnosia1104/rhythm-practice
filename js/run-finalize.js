@@ -10,21 +10,21 @@ import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261202ad";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261204d";
-import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261203a";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261204g";
+import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261204g";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
 } from "./ranked.js?v=20261204f";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261202aa";
-import { recordLeaderboardRun } from "./leaderboard.js?v=20261204d";
+import { recordLeaderboardRun } from "./leaderboard.js?v=20261204g";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
-import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261203a";
+import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261204g";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
 import { setPitchMsg } from "./pitch-ui.js?v=20261204d";
-import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice } from "./results-ui.js?v=20261204f";
-import { recordCurriculumRun } from "./home-ui.js?v=20261204e";
+import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice } from "./results-ui.js?v=20261204g";
+import { recordCurriculumRun } from "./home-ui.js?v=20261204g";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
-import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204f";
+import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204g";
 
 let cbs = {
   setHitBadge: () => {},

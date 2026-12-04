@@ -251,7 +251,8 @@ export function renderLog() {
     const modePrefix = h.pitchFree ? "🎼" : (h.endless ? "♾️" : (h.custom ? "✏️" : (h.dailyPlus ? "🔥" : (h.daily ? "🏆" : ""))));
     const lvCore = h.custom ? "Custom" : `Lv${h.lv}${lvFlags}`;
     const lvLabel = `${modePrefix}${modePrefix ? " " : ""}${lvCore} · ${h.ts || "4/4"}${barsTag ? ` · ${barsTag}` : ""}`;
-    const canReplay = Boolean(h.daily || h.dailyPlus || (h.fullSeed && (h.fullSeed.startsWith("C1_") || decodeFullSeedCode(h.fullSeed))));
+    const decodedSeed = h.fullSeed ? decodeFullSeedCode(h.fullSeed) : null;
+    const canReplay = Boolean(h.daily || h.dailyPlus || (h.fullSeed && (h.fullSeed.startsWith("C1_") || (decodedSeed && !decodedSeed.legacyV1))));
     const replayHint = canReplay ? " · Click to replay" : "";
     const lvTip = `${h.fullSeed ? `#${h.fullSeed} · ` : ""}${lvCore} (${h.ts || "4/4"}${barsTag ? ` ${barsTag}` : ""})${replayHint}`;
     const modStr = formatPlayModsCompact(h) + (h.practiceAfterDemo ? " · 🎧" : "");
@@ -346,7 +347,11 @@ export function initResultsUi(callbacks = {}) {
         cbs.loadCustomFromInput(h.fullSeed);
       } else if (h.fullSeed) {
         const cfg = decodeFullSeedCode(h.fullSeed);
-        if (cfg) cbs.applyFullSeedObj(cfg);
+        if (cfg && cfg.legacyV1) {
+          cbs.setHitBadge(t("seedLegacyV1Notice"), "warn");
+        } else if (cfg) {
+          cbs.applyFullSeedObj(cfg);
+        }
       }
       document.querySelector(".sheet-paper")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });

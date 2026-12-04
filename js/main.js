@@ -2,7 +2,7 @@
 import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
 import { applyLanguageDom } from "./i18n-dom.js";
 import {
-  BAR_OPTIONS, LEVEL_TITLES, PRE_DELAY_SEC,
+  BAR_OPTIONS, LEVEL_TITLES, PRE_DELAY_SEC, DAILY_V2_CUTOVER_DATE,
   decodeFullSeedCode, getDailyChallengeSpec, getDailyStreak, generatePhrase,
 } from "./rhythm.js";
 import {
@@ -30,7 +30,7 @@ import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
 import {
   renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, assignPitchToEditorNote,
-} from "./editor.js?v=20261202x";
+} from "./editor.js?v=20261204g";
 import {
   renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
@@ -52,10 +52,10 @@ import {
   evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements,
   evaluateSuddenDeathOutAchievements, evaluatePitchFreeAchievements, evaluateMiscAchievement,
   recordSettingTweak, recordHelpExplored,
-} from "./achievements.js?v=20261204d";
+} from "./achievements.js?v=20261204g";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261203a";
+} from "./cloud-sync.js?v=20261204g";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
@@ -70,13 +70,13 @@ import {
 } from "./sudden-death.js?v=20261202aa";
 import {
   initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261204d";
+} from "./leaderboard.js?v=20261204g";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceMiss, animateScoreRollup, celebrateRankReveal,
 } from "./juice.js?v=20261202u";
 import {
   initDiagnostics, syncDiagnosticsLanguage, reloadDiagnosticsFromStorage,
-} from "./diagnostics.js?v=20261203a";
+} from "./diagnostics.js?v=20261204g";
 import { initFeedback, syncFeedbackLanguage } from "./feedback.js?v=20261129zf";
 import {
   initAudioWizard, onAudioBarShown, syncAudioWizardLanguage,
@@ -96,24 +96,24 @@ import {
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
-} from "./results-ui.js?v=20261204f";
+} from "./results-ui.js?v=20261204g";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
 } from "./toolbar-menus.js?v=20261204d";
-import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261202r";
+import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261204g";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
-} from "./home-ui.js?v=20261204e";
+} from "./home-ui.js?v=20261204g";
 import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204f";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204g";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
-} from "./practice-controls.js?v=20261204f";
+} from "./practice-controls.js?v=20261204g";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -284,7 +284,11 @@ function loadDailyChallenge(dateStr = null, isPlus = false) {
   clearShareQueryUrl();
   newPhrase(spec.seed, true);
   const streak = getDailyStreak(spec.isPlus);
-  setHitBadge(t("dailyLoaded", spec.dateStr, streak, spec.isPlus), "tight");
+  const isLegacyArchive = spec.dateStr < DAILY_V2_CUTOVER_DATE;
+  setHitBadge(
+    isLegacyArchive ? t("dailyArchiveV2Notice", spec.dateStr) : t("dailyLoaded", spec.dateStr, streak, spec.isPlus),
+    isLegacyArchive ? "warn" : "tight"
+  );
 }
 
 
@@ -1657,7 +1661,7 @@ initDiagnostics({
     app.dailyDate = null;
     app.dailyPlus = false;
     app.customMode = false;
-    app.level = Math.max(1, Math.min(6, weak.drill.level || app.level));
+    app.level = Math.max(1, Math.min(12, weak.drill.level || app.level));
     app.tripletMode = weak.drill.tripletMode || 0;
     if (weak.drill.focusBars && BAR_OPTIONS.includes(weak.drill.focusBars)) {
       app.numBars = weak.drill.focusBars;
@@ -1746,7 +1750,7 @@ if (bootGhostParam) {
 }
 const VALID_FOCUS_TARGETS = new Set(["beat", "e", "and", "a", "tri", "rest"]);
 const bootFocusLv = Number(bootParams.get("focus_lv"));
-if (bootFocusLv >= 1 && bootFocusLv <= 6) {
+if (bootFocusLv >= 1 && bootFocusLv <= 12) {
   app.dailyDate = null;
   app.dailyPlus = false;
   app.customMode = false;
@@ -1803,7 +1807,7 @@ function enterContinuePractice(targetLv) {
   app.dailyDate = null;
   app.dailyPlus = false;
   app.customMode = false;
-  app.level = Math.max(1, Math.min(6, Number(targetLv) || 1));
+  app.level = Math.max(1, Math.min(12, Number(targetLv) || 1));
   newPhrase();
   syncToolsMenuBadge();
 }

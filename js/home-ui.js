@@ -1,14 +1,63 @@
-// Home Screen & Lightweight Lv1–Lv6 S-Rank Curriculum Controller
+// Home Screen & Lightweight Lv1–Lv12 S-Rank Curriculum Controller (v2)
 import { app } from "./state.js";
 import { t } from "./i18n.js";
-import { getDailyStreak, getTodayDateStr } from "./rhythm.js";
+import { MAX_LEVEL, getDailyStreak, getTodayDateStr } from "./rhythm.js";
 
 const HOME_SEEN_KEY = "rhythm_practice_home_seen_v1";
 const CURR_STORAGE_KEY = "rhythm_practice_curriculum_v1";
-export const CURR_REQ_PER_LEVEL = 3;
+const CURR_SCHEMA_VERSION = 2;
+const LEGACY_CURR_REQ = 3;
+export const CURR_REQ_PER_LEVEL = 2;
+export const LEGACY_TO_V2_REACH = { 1: 3, 2: 4, 3: 6, 4: 8, 5: 9, 6: 12 };
+
+function makeEmptySCounts() {
+  const sc = {};
+  for (let lv = 1; lv <= MAX_LEVEL; lv++) sc[lv] = 0;
+  return sc;
+}
+
+export function migrateCurriculumState(parsed) {
+  const sc = makeEmptySCounts();
+  if (!parsed || typeof parsed !== "object") {
+    return { version: CURR_SCHEMA_VERSION, sCounts: sc, totalRuns: 0, migrated: false };
+  }
+  const totalRuns = Math.max(0, Number(parsed.totalRuns) || 0);
+  if (Number(parsed.version) >= CURR_SCHEMA_VERSION) {
+    if (parsed.sCounts && typeof parsed.sCounts === "object") {
+      for (let lv = 1; lv <= MAX_LEVEL; lv++) {
+        sc[lv] = Math.max(0, Math.min(99, Number(parsed.sCounts[lv]) || 0));
+      }
+    }
+    return { version: CURR_SCHEMA_VERSION, sCounts: sc, totalRuns, migrated: false };
+  }
+
+  // One-time v1 (6-level, 3 S/lv) -> v2 (12-level, 2 S/lv) migration:
+  // Completed legacy levels map to their equivalent reach: 1->3, 2->4, 3->6, 4->8, 5->9, 6->12
+  const oldSc = (parsed.sCounts && typeof parsed.sCounts === "object") ? parsed.sCounts : {};
+  let maxMasteredOld = 0;
+  for (let oldLv = 1; oldLv <= 6; oldLv++) {
+    if ((Number(oldSc[oldLv]) || 0) >= LEGACY_CURR_REQ) {
+      maxMasteredOld = oldLv;
+    }
+  }
+  const reachLv = maxMasteredOld > 0 ? (LEGACY_TO_V2_REACH[maxMasteredOld] || 0) : 0;
+  for (let lv = 1; lv <= reachLv; lv++) {
+    sc[lv] = CURR_REQ_PER_LEVEL;
+  }
+  // Preserve partial S progress on the next in-progress level so learners never lose momentum
+  if (reachLv < MAX_LEVEL) {
+    const nextOldLv = Math.min(6, maxMasteredOld + 1);
+    const partialOld = Math.max(0, Number(oldSc[nextOldLv]) || 0);
+    if (partialOld > 0 && partialOld < LEGACY_CURR_REQ) {
+      sc[reachLv + 1] = Math.min(CURR_REQ_PER_LEVEL - 1, partialOld);
+    }
+  }
+  return { version: CURR_SCHEMA_VERSION, sCounts: sc, totalRuns, migrated: true };
+}
 
 let currState = {
-  sCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+  version: CURR_SCHEMA_VERSION,
+  sCounts: makeEmptySCounts(),
   totalRuns: 0,
 };
 
@@ -45,22 +94,18 @@ let cbs = {
 };
 
 function loadCurriculum() {
+  let needsSave = false;
   try {
     const raw = localStorage.getItem(CURR_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        const sc = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-        if (parsed.sCounts && typeof parsed.sCounts === "object") {
-          for (let lv = 1; lv <= 6; lv++) {
-            sc[lv] = Math.max(0, Math.min(99, Number(parsed.sCounts[lv]) || 0));
-          }
-        }
-        currState = {
-          sCounts: sc,
-          totalRuns: Math.max(0, Number(parsed.totalRuns) || 0),
-        };
-      }
+      const res = migrateCurriculumState(parsed);
+      currState = {
+        version: res.version,
+        sCounts: res.sCounts,
+        totalRuns: res.totalRuns,
+      };
+      needsSave = res.migrated;
     }
   } catch (_) {}
 
@@ -69,12 +114,13 @@ function loadCurriculum() {
     currState.totalRuns = app.history.length;
     for (const h of app.history) {
       const lv = Number(h.lv);
-      if (lv >= 1 && lv <= 6 && (h.rank === "S" || h.rank === "S+")) {
+      if (lv >= 1 && lv <= MAX_LEVEL && (h.rank === "S" || h.rank === "S+")) {
         currState.sCounts[lv] = Math.min(CURR_REQ_PER_LEVEL, (currState.sCounts[lv] || 0) + 1);
       }
     }
-    persistCurriculum();
+    needsSave = true;
   }
+  if (needsSave) persistCurriculum();
 }
 
 function persistCurriculum() {
@@ -86,14 +132,14 @@ function persistCurriculum() {
 export function getCurriculumStatus() {
   let activeLv = 1;
   let allMastered = true;
-  for (let lv = 1; lv <= 6; lv++) {
+  for (let lv = 1; lv <= MAX_LEVEL; lv++) {
     if ((currState.sCounts[lv] || 0) < CURR_REQ_PER_LEVEL) {
       activeLv = lv;
       allMastered = false;
       break;
     }
   }
-  if (allMastered) activeLv = 6;
+  if (allMastered) activeLv = MAX_LEVEL;
   const curCount = Math.min(CURR_REQ_PER_LEVEL, currState.sCounts[activeLv] || 0);
   return {
     activeLv,
@@ -106,7 +152,7 @@ export function getCurriculumStatus() {
 }
 
 export function recordCurriculumRun(level, rankGrade) {
-  const lv = Math.max(1, Math.min(6, Number(level) || 1));
+  const lv = Math.max(1, Math.min(MAX_LEVEL, Number(level) || 1));
   currState.totalRuns += 1;
   const prevCount = currState.sCounts[lv] || 0;
   let leveledUpTo = null;
@@ -116,7 +162,7 @@ export function recordCurriculumRun(level, rankGrade) {
     if (prevCount < CURR_REQ_PER_LEVEL) {
       currState.sCounts[lv] = prevCount + 1;
       progressed = true;
-      if (currState.sCounts[lv] >= CURR_REQ_PER_LEVEL && lv < 6) {
+      if (currState.sCounts[lv] >= CURR_REQ_PER_LEVEL && lv < MAX_LEVEL) {
         leveledUpTo = lv + 1;
       }
     }

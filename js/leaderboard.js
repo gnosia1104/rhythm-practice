@@ -10,7 +10,7 @@
 // never exposes user_id/client_id in queries, and gracefully falls back to local personal bests.
 import { t } from "./i18n.js";
 import { getTodayDateStr } from "./rhythm.js";
-import { getEquippedTitleAndBadges, formatLocalizedTitle } from "./achievements.js?v=20261204d";
+import { getEquippedTitleAndBadges, formatLocalizedTitle } from "./achievements.js?v=20261204g";
 import { trackEvent } from "./analytics.js";
 import {
   isSupabaseConfigured, getSupabaseClient, getExistingSupabaseUser, ensureSupabaseAuth,
@@ -269,7 +269,7 @@ async function submitEntryToSupabase(entry) {
       p_sd_ms: Number((entry.sd_ms || 0).toFixed(1)),
       p_rank_grade: ["S+", "S", "A", "B", "C", "D"].includes(entry.rank_grade) ? entry.rank_grade : "D",
       p_bpm: Math.max(40, Math.min(180, Math.round(entry.bpm || 60))),
-      p_level: Math.max(1, Math.min(6, Math.round(entry.level || 1))),
+      p_level: Math.max(1, Math.min(12, Math.round(entry.level || 1))),
       p_input_mode: ["KEY", "AUDIO", "MIDI", "PAD", "BOTH"].includes(entry.input_mode) ? entry.input_mode : "KEY",
       p_engine_ver: String(entry.engine_ver || "unknown").slice(0, 16),
     };
@@ -350,7 +350,7 @@ export async function recordLeaderboardRun({
     sd_ms: Math.max(0, Math.min(500, Number(sd) || 0)),
     rank_grade: cleanRank,
     bpm: Math.max(40, Math.min(180, Math.round(bpm || 60))),
-    level: Math.max(1, Math.min(6, Math.round(level || 1))),
+    level: Math.max(1, Math.min(12, Math.round(level || 1))),
     input_mode: cleanMode,
     engine_ver: String(engineVer || "unknown").slice(0, 16),
     updated_at: new Date().toISOString(),

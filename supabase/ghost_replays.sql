@@ -47,11 +47,17 @@ create table if not exists public.ghost_replays (
   constraint chk_gr_acc        check (acc >= 0 and acc <= 100),
   constraint chk_gr_sd         check (sd_ms >= 0 and sd_ms <= 500),
   constraint chk_gr_bpm        check (bpm >= 40 and bpm <= 180),
-  constraint chk_gr_level      check (level >= 1 and level <= 6),
+  constraint chk_gr_level      check (level >= 1 and level <= 12),
   constraint chk_gr_input_mode check (input_mode in ('KEY', 'AUDIO', 'MIDI', 'PAD', 'BOTH')),
   constraint chk_gr_notes      check (note_count >= 1 and note_count <= 240),
   constraint chk_gr_b64_len    check (length(replay_b64) >= 4 and length(replay_b64) <= 340)
 );
+
+-- Safe idempotent migration for already-provisioned tables (no DROP TABLE)
+alter table public.ghost_replays
+  drop constraint if exists chk_gr_level;
+alter table public.ghost_replays
+  add constraint chk_gr_level check (level >= 1 and level <= 12);
 
 -- Index for fast closest-score opponent matching on any chart_key
 create index if not exists idx_ghost_replays_match
@@ -365,7 +371,7 @@ begin
   if p_bpm is null or p_bpm < 40 or p_bpm > 180 then
     raise exception 'invalid_bpm' using errcode = '22023';
   end if;
-  if p_level is null or p_level < 1 or p_level > 6 then
+  if p_level is null or p_level < 1 or p_level > 12 then
     raise exception 'invalid_level' using errcode = '22023';
   end if;
   if p_note_count is null or p_note_count < 1 or p_note_count > 240 then

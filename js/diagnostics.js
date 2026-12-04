@@ -381,12 +381,12 @@ export function detectWeakness() {
     const penalty = (100 - s.acc) * 1.4 + Math.min(40, Math.abs(s.mean) * 0.6 + s.sd * 0.35);
     if (!worst || penalty > worst.penalty) {
       const drillCfg = k === "e" || k === "a"
-        ? { level: 6, tripletMode: 0, focusTarget: k }
+        ? { level: 10, tripletMode: 0, focusTarget: k }
         : (k === "tri"
-          ? { level: Math.max(2, Math.min(4, app.level || 3)), tripletMode: 1, focusTarget: "tri" }
+          ? { level: Math.max(4, Math.min(8, app.level || 5)), tripletMode: 1, focusTarget: "tri" }
           : (k === "and"
-            ? { level: 3, tripletMode: 0, focusTarget: "and" }
-            : { level: 1, tripletMode: 0, focusTarget: "beat" }));
+            ? { level: 6, tripletMode: 0, focusTarget: "and" }
+            : { level: 2, tripletMode: 0, focusTarget: "beat" }));
       worst = {
         kind: "sub",
         key: k,
@@ -419,7 +419,7 @@ export function detectWeakness() {
         mean: 0,
         sd: 0,
         penalty: restPenalty,
-        drill: { level: 3, tripletMode: 0, focusTarget: "rest" },
+        drill: { level: 6, tripletMode: 0, focusTarget: "rest" },
       };
     }
   }
@@ -443,7 +443,7 @@ export function detectWeakness() {
         dropPct: beatWeak.dropFromAvg,
         penalty: beatPenalty,
         drill: {
-          level: Math.max(2, Math.min(5, app.level || 3)),
+          level: Math.max(4, Math.min(10, app.level || 6)),
           tripletMode: 0,
           focusTarget: (worst && worst.drill && worst.drill.focusTarget) || "and",
           focusBeat: beatWeak.idx,
@@ -465,7 +465,7 @@ export function detectWeakness() {
         sd: 0,
         penalty: fatPenalty,
         drill: {
-          level: Math.max(2, Math.min(5, app.level || 3)),
+          level: Math.max(4, Math.min(10, app.level || 6)),
           tripletMode: 0,
           focusTarget: (worst && worst.drill && worst.drill.focusTarget) || "and",
           focusBars: secWeak.recBars,
@@ -487,13 +487,13 @@ export function detectWeakness() {
     focusBpm: bpmWeak ? bpmWeak.mid : null,
   };
 
-  // Ensure the selected level actually includes the targeted rhythmic cells!
-  if ((drill.focusTarget === "e" || drill.focusTarget === "a") && drill.level < 5) {
+  // Ensure the selected level actually includes the targeted rhythmic cells (12-level scale)!
+  if ((drill.focusTarget === "e" || drill.focusTarget === "a") && drill.level < 9) {
+    drill.level = 10;
+  } else if ((drill.focusTarget === "and" || drill.focusTarget === "rest") && drill.level < 6) {
     drill.level = 6;
-  } else if ((drill.focusTarget === "and" || drill.focusTarget === "rest") && drill.level < 3) {
-    drill.level = 3;
   } else if (drill.focusTarget === "tri") {
-    drill.level = Math.max(2, drill.level);
+    drill.level = Math.max(4, drill.level);
     drill.tripletMode = Math.max(1, drill.tripletMode);
   }
 

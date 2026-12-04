@@ -583,9 +583,13 @@ export function decodeCustomScore(input) {
   }
 }
 
-// Self-contained Full Seed Code:
-// - Rhythm only: "44-L4T1SG-8B-80-A1B2"
-// - Pitch BETA:  "44-L3-4B-90-A1B2-PB-BB-25" (Clef B/T · Resolved Flat Key · Prog AU/25/TT/BD/16/BL/MO)
+// Self-contained Full Seed Code (v2 — 12-level curriculum generator):
+// - Rhythm only: "V2-44-L8T1SG-8B-80-A1B2"
+// - Pitch BETA:  "V2-44-L6-4B-90-A1B2-PB-BB-25" (Clef B/T · Resolved Key · Prog AU/25/TT/BD/16/BL/MO)
+// - Legacy v1 codes (without "V2-" prefix) are recognized and flagged { legacyV1: true } so UI shows a friendly notice.
+export const SEED_SCHEMA_VERSION = 2;
+export const DAILY_V2_CUTOVER_DATE = "2026-12-04";
+
 const PROG_TO_CODE = {
   "auto": "AU", "ii-V-I": "25", "tritone": "TT", "backdoor": "BD",
   "I-vi-ii-V": "16", "blues": "BL", "modal": "MO",
@@ -602,11 +606,12 @@ const CODE_TO_KEY = {
 export function encodeFullSeedCode(cfg) {
   const tsCode = TS_TO_CODE[cfg.timeSig] || "44";
   const ts = TIME_SIGS[cfg.timeSig] || TIME_SIGS["4/4"];
-  const effTri = (!ts.compound && cfg.level >= 2) ? (Number(cfg.tripletMode) || 0) : 0;
+  const lvId = Math.max(1, Math.min(MAX_LEVEL, Math.round(Number(cfg.level) || 1)));
+  const effTri = (!ts.compound && lvId >= MIN_TRIPLET_LEVEL) ? (Number(cfg.tripletMode) || 0) : 0;
   const tTag = effTri === 2 ? "T2" : (effTri === 1 ? "T1" : "");
   const flags = `${tTag}${cfg.staccatoOn ? "S" : ""}${cfg.ghostOn ? "G" : ""}`;
   const hex = (Number(cfg.seed) >>> 0).toString(16).toUpperCase().padStart(4, "0");
-  let out = `${tsCode}-L${cfg.level}${flags}-${cfg.numBars}B-${Math.round(cfg.bpm)}-${hex}`;
+  let out = `V2-${tsCode}-L${lvId}${flags}-${cfg.numBars}B-${Math.round(cfg.bpm)}-${hex}`;
   if (cfg.pitchMode) {
     const clefCode = cfg.pitchClef === "treble" ? "T" : "B";
     const keyCode = String(cfg.pitchKey || "Bb").toUpperCase();
@@ -619,24 +624,31 @@ export function encodeFullSeedCode(cfg) {
 export function decodeFullSeedCode(raw) {
   if (!raw || typeof raw !== "string") return null;
   const s = raw.trim().replace(/^seed\s*/i, "").replace(/^#/, "").toUpperCase();
-  const m = s.match(/^(44|34|24|54|68)-L([1-6])(T[12])?(S)?(G)?-(\d{1,2})B-(\d{2,3})-([0-9A-F]{1,8})(?:-P([BT])-([A-Z]{1,3})-([A-Z0-9]{2}))?$/);
+  const m = s.match(/^(V2-)?(44|34|24|54|68)-L(1[0-2]|[1-9])(T[12])?(S)?(G)?-(\d{1,2})B-(\d{2,3})-([0-9A-F]{1,8})(?:-P([BT])-([A-Z]{1,3})-([A-Z0-9]{2}))?$/);
   if (!m) return null;
-  const timeSig = CODE_TO_TS[m[1]];
-  const level = Number(m[2]);
-  const tripletMode = m[3] === "T2" ? 2 : (m[3] === "T1" ? 1 : 0);
-  const staccatoOn = Boolean(m[4]);
-  const ghostOn = Boolean(m[5]);
-  const numBars = Number(m[6]);
-  const bpm = Number(m[7]);
-  const seed = parseInt(m[8], 16);
+  const isV2 = m[1] === "V2-";
+  const timeSig = CODE_TO_TS[m[2]];
+  const level = Number(m[3]);
+  const tripletMode = m[4] === "T2" ? 2 : (m[4] === "T1" ? 1 : 0);
+  const staccatoOn = Boolean(m[5]);
+  const ghostOn = Boolean(m[6]);
+  const numBars = Number(m[7]);
+  const bpm = Number(m[8]);
+  const seed = parseInt(m[9], 16);
   if (!timeSig || !BAR_OPTIONS.includes(numBars) || bpm < 40 || bpm > 180 || !Number.isFinite(seed) || seed <= 0) {
     return null;
   }
-  const pitchMode = Boolean(m[9]);
-  const pitchClef = m[9] === "T" ? "treble" : "bass";
-  const pitchKey = m[10] ? (CODE_TO_KEY[m[10]] || "Bb") : null;
-  const pitchProg = m[11] ? (CODE_TO_PROG[m[11]] || "auto") : null;
+  if (!isV2) {
+    // Legacy v1 (6-level generator) seed code — no longer reproducible identically under v2 12-level engine
+    return { legacyV1: true, version: 1, raw: s, timeSig, level, numBars, bpm, seed };
+  }
+  const pitchMode = Boolean(m[10]);
+  const pitchClef = m[10] === "T" ? "treble" : "bass";
+  const pitchKey = m[11] ? (CODE_TO_KEY[m[11]] || "Bb") : null;
+  const pitchProg = m[12] ? (CODE_TO_PROG[m[12]] || "auto") : null;
   return {
+    version: 2,
+    legacyV1: false,
     timeSig, level, tripletMode, staccatoOn, ghostOn, numBars, bpm, seed,
     pitchMode, pitchClef, pitchKey, pitchProg,
   };
@@ -665,25 +677,25 @@ export function getDailyChallengeSpec(dateStr = null, isPlus = false) {
   const ds = (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) ? dateStr : getTodayDateStr();
   const [y, m, d] = ds.split("-").map(Number);
   const dow = new Date(y, m - 1, d).getDay(); // 0=Sun..6=Sat
-  // Standard Daily: approachable 4/4 daily sight-reading warm-up (Lv2-5, no triplets)
+  // Standard Daily (v2 12-level): approachable 4/4 daily sight-reading warm-up (Lv4–9, no triplets)
   const stdSchedule = [
-    { timeSig: "4/4", level: 3, bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Sun
-    { timeSig: "4/4", level: 2, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Mon
-    { timeSig: "4/4", level: 3, bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Tue
-    { timeSig: "4/4", level: 3, bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Wed
-    { timeSig: "4/4", level: 4, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Thu
-    { timeSig: "4/4", level: 3, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: true  }, // Fri
-    { timeSig: "4/4", level: 5, bpm: 65, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Sat
+    { timeSig: "4/4", level: 6, bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Sun
+    { timeSig: "4/4", level: 4, bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Mon
+    { timeSig: "4/4", level: 5, bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Tue
+    { timeSig: "4/4", level: 6, bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Wed
+    { timeSig: "4/4", level: 7, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Thu
+    { timeSig: "4/4", level: 8, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: true  }, // Fri
+    { timeSig: "4/4", level: 9, bpm: 65, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Sat
   ];
-  // Daily+: non-4/4 meters (3/4, 2/4, 5/4, 6/8) at playable Lv3-4 tempos (no triplets)
+  // Daily+ (v2 12-level): non-4/4 meters (3/4, 2/4, 5/4, 6/8) at playable Lv6–9 tempos (no triplets)
   const plusSchedule = [
-    { timeSig: "3/4", level: 3, bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Sun
-    { timeSig: "2/4", level: 3, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Mon
-    { timeSig: "6/8", level: 3, bpm: 60, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Tue
-    { timeSig: "5/4", level: 3, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Wed
-    { timeSig: "3/4", level: 4, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Thu
-    { timeSig: "6/8", level: 4, bpm: 60, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Fri
-    { timeSig: "5/4", level: 4, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: true  }, // Sat
+    { timeSig: "3/4", level: 6, bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Sun
+    { timeSig: "2/4", level: 6, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Mon
+    { timeSig: "6/8", level: 6, bpm: 60, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Tue
+    { timeSig: "5/4", level: 7, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Wed
+    { timeSig: "3/4", level: 8, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Thu
+    { timeSig: "6/8", level: 8, bpm: 60, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Fri
+    { timeSig: "5/4", level: 9, bpm: 65, tripletMode: 0, staccatoOn: false, ghostOn: true  }, // Sat
   ];
   const picked = (isPlus ? plusSchedule : stdSchedule)[dow];
   return {
