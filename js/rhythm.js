@@ -25,98 +25,179 @@ function scale16thPool(rawPool) {
   ]);
 }
 
-// Lv 1: Quarter & Rest Basics (whole, dotted half, half, half rest, quarter, quarter rest — no 8ths)
+// Lv 1 (T1): Whole, Dotted Half, Half, Quarter — NO rests, NO 8ths, NO 16ths, NO ties
 const PATTERNS_LV1 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 1.1, [0]],
-  [[[[0, 12, false]], [], []], 1.5, [0, 1]],
-  [[[[0, 8, false]], []], 2.8, [0, 2]],
+  [[[[0, 16, false]], [], [], []], 1.0, [0]],
+  [[[[0, 12, false]], [], []], 1.6, [0, 1]],
+  [[[[0, 8, false]], []], 3.2, [0, 2]],
+  [[[[0, 4, false]]], 5.0, [0, 1, 2, 3]],
+]);
+
+// Lv 2 (T1): Adds Quarter Rest & Half Rest — NO 8ths, NO 16ths, NO ties
+const PATTERNS_LV2 = scale16thPool([
+  [[[[0, 16, false]], [], [], []], 0.8, [0]],
+  [[[[0, 12, false]], [], []], 1.4, [0, 1]],
+  [[[[0, 8, false]], []], 2.6, [0, 2]],
   [[[[0, 8, true]], []], 1.1, [0, 2]],
-  [[[[0, 4, false]]], 4.5, [0, 1, 2, 3]],
+  [[[[0, 4, false]]], 4.4, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 2.2, [0, 1, 2, 3]],
+]);
+
+// Lv 3 (T1): Free Quarter & Rest Flow (ABCD) — NO 8ths, NO 16ths, NO ties
+const PATTERNS_LV3 = scale16thPool([
+  [[[[0, 16, false]], [], [], []], 0.7, [0]],
+  [[[[0, 12, false]], [], []], 1.5, [0, 1]],
+  [[[[0, 8, false]], []], 2.5, [0, 1, 2]],
+  [[[[0, 8, true]], []], 1.2, [0, 2]],
+  [[[[0, 4, false]]], 4.2, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 2.1, [0, 1, 2, 3]],
+]);
+
+// Lv 4 (T2): Straight 8th Pairs (beamed 8-8) — NO dot4+8, NO 8th rests, NO 16ths, NO ties
+const PATTERNS_LV4 = scale16thPool([
+  [[[[0, 16, false]], [], [], []], 0.15, [0]],
+  [[[[0, 12, false]], [], []], 0.45, [0, 1]],
+  [[[[0, 8, false]], []], 1.1, [0, 2]],
+  [[[[0, 8, true]], []], 0.35, [0, 2]],
+  [[[[0, 4, false]]], 2.8, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 3.2, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 1.7, [0, 1, 2, 3]],
+]);
+
+// Lv 5 (T2): Dotted Quarter + 8th — NO 8th rests, NO 8-4-8, NO 16ths, NO ties
+const PATTERNS_LV5 = scale16thPool([
+  [[[[0, 16, false]], [], [], []], 0.12, [0]],
+  [[[[0, 12, false]], [], []], 0.35, [0, 1]],
+  [[[[0, 8, false]], []], 1.0, [0, 2]],
+  [[[[0, 8, true]], []], 0.30, [0, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 2.6, [0, 2]],
+  [[[[0, 4, false]]], 2.6, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 3.0, [0, 1, 2, 3]],
   [[[[0, 4, true]]], 1.6, [0, 1, 2, 3]],
 ]);
 
-// Lv 2: Straight 8ths (adds beamed 8-8 pairs, zero off-beat rests or dotted quarters)
-const PATTERNS_LV2 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.8, [0]],
-  [[[[0, 12, false]], [], []], 1.2, [0, 1]],
-  [[[[0, 8, false]], []], 2.2, [0, 2]],
-  [[[[0, 8, true]], []], 0.9, [0, 2]],
-  [[[[0, 4, false]]], 3.4, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 4.8, [0, 1, 2, 3]],
-  [[[[0, 4, true]]], 1.2, [0, 1, 2, 3]],
-]);
-
-// Lv 3: 8th Off-beats & Dotted Quarter (former Lv 1: dot4+8, 8r-8, 8-8r)
-const PATTERNS_LV3 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.9, [0]],
-  [[[[0, 12, false]], [], []], 1.2, [0, 1]],
-  [[[[0, 8, false]], []], 2.2, [0, 2]],
-  [[[[0, 8, true]], []], 0.8, [0, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 2.2, [0, 2]],
-  [[[[0, 4, false]]], 3.0, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 3.8, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, true]]], 1.5, [0, 1, 2, 3]],
-  [[[[0, 4, true]]], 1.0, [0, 1, 2, 3]],
-]);
-
-// Lv 4: 8th Syncopation & Ties (former Lv 2: 8-4-8, 8r-dot4, ties)
-const PATTERNS_LV4 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.6, [0]],
-  [[[[0, 12, false]], [], []], 1.0, [0, 1]],
-  [[[[0, 8, false]], []], 1.8, [0, 1, 2]],
+// Lv 6 (T2): 8th Off-Beat Rests (8r-8, 8-8r capped at 1–2 per bar) — NO 8-4-8, NO 16ths, NO ties
+const PATTERNS_LV6 = scale16thPool([
+  [[[[0, 16, false]], [], [], []], 0.5, [0]],
+  [[[[0, 12, false]], [], []], 0.9, [0, 1]],
+  [[[[0, 8, false]], []], 1.8, [0, 2]],
   [[[[0, 8, true]], []], 0.6, [0, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 2.2, [0, 1, 2]],
-  [[[[0, 2, false], [2, 4, false]], [[2, 2, false]]], 2.2, [0, 2]],
-  [[[[0, 6, true]], [[2, 2, false]]], 1.2, [0, 2]],
-  [[[[0, 2, true], [2, 6, false]], []], 1.5, [0, 2]],
-  [[[[0, 4, false]]], 2.2, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 3.2, [0, 1, 2, 3]],
+  [[[[0, 6, false]], [[2, 2, false]]], 2.2, [0, 2]],
+  [[[[0, 4, false]]], 2.8, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 3.6, [0, 1, 2, 3]],
   [[[[0, 2, true], [2, 2, false]]], 2.4, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, true]]], 1.5, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, true]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 0.9, [0, 1, 2, 3]],
+]);
+
+// Lv 7 (T3): Beat-Crossing Ties Intro (AABB, tieProb=0.24) — NO 8-4-8/8r-dot4, NO 16ths
+const PATTERNS_LV7 = scale16thPool([
+  [[[[0, 12, false]], [], []], 0.8, [0, 1]],
+  [[[[0, 8, false]], []], 1.6, [0, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 2.0, [0, 2]],
+  [[[[0, 4, false]]], 2.8, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 4.2, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, true]]], 1.1, [0, 1, 2, 3]],
   [[[[0, 4, true]]], 0.8, [0, 1, 2, 3]],
 ]);
 
-// Lv 5: 16th Basics (16-16-16-16, 8-16-16, 16-16-8 — no 16th rests, no dot8+16, no 16-8-16)
-const PATTERNS_LV5 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.4, [0]],
-  [[[[0, 12, false]], [], []], 0.7, [0, 1]],
-  [[[[0, 8, false]], []], 1.2, [0, 1, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 1.5, [0, 1, 2]],
+// Lv 8 (T3): 8th Syncopation Free (ABCD, full 8-4-8, dot4r+8, 8r-dot4, ties) — NO 16ths
+const PATTERNS_LV8 = scale16thPool([
+  [[[[0, 16, false]], [], [], []], 0.5, [0]],
+  [[[[0, 12, false]], [], []], 0.9, [0, 1]],
+  [[[[0, 8, false]], []], 1.6, [0, 1, 2]],
+  [[[[0, 8, true]], []], 0.5, [0, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 2.2, [0, 1, 2]],
+  [[[[0, 2, false], [2, 4, false]], [[2, 2, false]]], 2.4, [0, 2]],
+  [[[[0, 6, true]], [[2, 2, false]]], 1.3, [0, 2]],
+  [[[[0, 2, true], [2, 6, false]], []], 1.6, [0, 2]],
+  [[[[0, 4, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 3.0, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 2.4, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, true]]], 1.4, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 0.7, [0, 1, 2, 3]],
+]);
+
+// Lv 9 (T4): 16th Basics On-Beat (16-16-16-16, 16-16-8, 8-16-16) — NO dot8+16, NO 16th rests, NO 16-8-16, NO ties
+const PATTERNS_LV9 = scale16thPool([
+  [[[[0, 12, false]], [], []], 0.6, [0, 1]],
+  [[[[0, 8, false]], []], 1.2, [0, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 1.4, [0, 2]],
   [[[[0, 4, false]]], 2.0, [0, 1, 2, 3]],
   [[[[0, 2, false], [2, 2, false]]], 2.6, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 2, false]]], 1.4, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
   [[[[0, 4, true]]], 0.8, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 3.2, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 3.2, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 3.2, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 3.4, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 3.4, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 3.4, [0, 1, 2, 3]],
 ]);
 
-// Lv 6: 16th Notes Advanced (former Lv 3: full dot8+16, 16-8-16, 16th rests)
-const PATTERNS_LV6 = scale16thPool([
-  [[[[0, 16, false]], [], [], []], 0.4, [0]],
-  [[[[0, 12, false]], [], []], 0.6, [0, 1]],
-  [[[[0, 8, false]], []], 1.0, [0, 1, 2]],
-  [[[[0, 6, false]], [[2, 2, false]]], 1.4, [0, 1, 2]],
-  [[[[0, 2, false], [2, 4, false]], [[2, 2, false]]], 1.4, [0, 2]],
-  [[[[0, 6, true]], [[2, 2, false]]], 0.8, [0, 2]],
-  [[[[0, 2, true], [2, 6, false]], []], 1.0, [0, 2]],
-  [[[[0, 4, false]]], 1.2, [0, 1, 2, 3]],
-  [[[[0, 2, false], [2, 2, false]]], 1.6, [0, 1, 2, 3]],
+// Lv 10 (T4): Dotted 8th+16th & Basic 16th Rests (AA'AB) — NO 16-8-16 syncopation, NO ties
+const PATTERNS_LV10 = scale16thPool([
+  [[[[0, 12, false]], [], []], 0.5, [0, 1]],
+  [[[[0, 8, false]], []], 1.0, [0, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 1.2, [0, 2]],
+  [[[[0, 4, false]]], 1.6, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
+  [[[[0, 4, true]]], 0.6, [0, 1, 2, 3]],
   [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
   [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 2.0, [0, 1, 2, 3]],
   [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 3, false], [3, 1, false]]], 2.6, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 3, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 1, false], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, true], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 1, false], [3, 1, false]]], 1.6, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 2, true]]], 1.4, [0, 1, 2, 3]],
+]);
+
+// Lv 11 (T5): 16th Syncopation + Beat-Crossing Ties (ABAB', tieProb=0.20)
+const PATTERNS_LV11 = scale16thPool([
+  [[[[0, 8, false]], []], 0.9, [0, 1, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 1.2, [0, 1, 2]],
+  [[[[0, 4, false]]], 1.4, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 3, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 3, false]]], 1.6, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 2, false], [3, 1, false]]], 2.6, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 2, false], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 1, false], [2, 1, true], [3, 1, false]]], 1.5, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 1, true], [3, 1, false]]], 1.4, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 1, false], [2, 2, false]]], 1.4, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, true], [3, 1, false]]], 1.4, [0, 1, 2, 3]],
+]);
+
+// Lv 12 (T5): Full Rhythm Mastery (ABCD, all 8th/16th syncopations, rests & cross-beat ties)
+const PATTERNS_LV12 = scale16thPool([
+  [[[[0, 16, false]], [], [], []], 0.3, [0]],
+  [[[[0, 12, false]], [], []], 0.5, [0, 1]],
+  [[[[0, 8, false]], []], 0.9, [0, 1, 2]],
+  [[[[0, 6, false]], [[2, 2, false]]], 1.3, [0, 1, 2]],
+  [[[[0, 2, false], [2, 4, false]], [[2, 2, false]]], 1.5, [0, 2]],
+  [[[[0, 6, true]], [[2, 2, false]]], 0.8, [0, 2]],
+  [[[[0, 2, true], [2, 6, false]], []], 1.1, [0, 2]],
+  [[[[0, 4, false]]], 1.1, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 2, false]]], 1.5, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 1, false], [3, 1, false]]], 1.9, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 1, false], [2, 2, false]]], 1.9, [0, 1, 2, 3]],
+  [[[[0, 2, false], [2, 1, false], [3, 1, false]]], 1.9, [0, 1, 2, 3]],
   [[[[0, 2, true], [2, 2, false]]], 1.2, [0, 1, 2, 3]],
   [[[[0, 3, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
   [[[[0, 1, false], [1, 3, false]]], 1.6, [0, 1, 2, 3]],
-  [[[[0, 1, false], [1, 2, false], [3, 1, false]]], 1.8, [0, 1, 2, 3]],
+  [[[[0, 1, false], [1, 2, false], [3, 1, false]]], 2.0, [0, 1, 2, 3]],
   [[[[0, 1, true], [1, 1, false], [2, 2, false]]], 1.4, [0, 1, 2, 3]],
   [[[[0, 2, false], [2, 1, true], [3, 1, false]]], 1.4, [0, 1, 2, 3]],
   [[[[0, 2, true], [2, 1, false], [3, 1, false]]], 1.4, [0, 1, 2, 3]],
   [[[[0, 1, false], [1, 1, false], [2, 2, true]]], 1.2, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 2, false], [3, 1, false]]], 1.2, [0, 1, 2, 3]],
-  [[[[0, 1, true], [1, 1, false], [2, 1, true], [3, 1, false]]], 1.0, [0, 1, 2, 3]],
-  [[[[0, 2, true], [2, 1, true], [3, 1, false]]], 1.0, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 2, false], [3, 1, false]]], 1.3, [0, 1, 2, 3]],
+  [[[[0, 1, true], [1, 1, false], [2, 1, true], [3, 1, false]]], 1.1, [0, 1, 2, 3]],
+  [[[[0, 2, true], [2, 1, true], [3, 1, false]]], 1.1, [0, 1, 2, 3]],
   [[[[0, 1, true], [1, 1, false], [2, 2, true]]], 1.0, [0, 1, 2, 3]],
 ]);
 
@@ -211,27 +292,99 @@ const PATTERNS_68_LV6 = [
   [[[[0, 6, true, null], [6, 3, false, null], [9, 3, false, null], [12, 6, false, null]]], 1.4, [0, 1]],
 ];
 
-const LEVEL_POOLS = {
-  1: PATTERNS_LV1, 2: PATTERNS_LV2, 3: PATTERNS_LV3,
-  4: PATTERNS_LV4, 5: PATTERNS_LV5, 6: PATTERNS_LV6,
-};
-const TRIPLET_POOLS = {
-  1: TRIPLETS_BASIC, 2: TRIPLETS_SHUFFLE, 3: TRIPLETS_SHUFFLE,
-  4: TRIPLETS_SYNC, 5: TRIPLETS_ADV, 6: TRIPLETS_ADV,
-};
 const COMPOUND68_POOLS = {
   1: PATTERNS_68_LV1, 2: PATTERNS_68_LV2, 3: PATTERNS_68_LV3,
   4: PATTERNS_68_LV4, 5: PATTERNS_68_LV5, 6: PATTERNS_68_LV6,
 };
-export const LEVEL_TITLES = {
-  1: "Lv1 · Quarter & Rest Basics",
-  2: "Lv2 · Straight 8ths",
-  3: "Lv3 · 8th Off-beats & Dotted",
-  4: "Lv4 · 8th Syncopation",
-  5: "Lv5 · 16th Basics",
-  6: "Lv6 · 16th Notes Advanced",
-};
-export const TIE_PROBS = { 1: 0.0, 2: 0.0, 3: 0.0, 4: 0.28, 5: 0.12, 6: 0.24 };
+
+// Single Data-Driven Curriculum Table (5 Tiers × 12 Levels; expandable to 20 levels by appending entries)
+export const MAX_LEVEL = 12;
+export const MIN_TRIPLET_LEVEL = 4;
+
+export const LEVELS = [
+  {
+    id: 1, tier: "T1", title: "Lv1 · Half & Quarter Notes",
+    patternPool: PATTERNS_LV1, tripletPool: TRIPLETS_BASIC, compound68Level: 1,
+    tieProb: 0.0, phraseTemplate: "AABB",
+    transitionRules: { afterRestBlankWeight: 0.45, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
+  },
+  {
+    id: 2, tier: "T1", title: "Lv2 · Quarter Rests",
+    patternPool: PATTERNS_LV2, tripletPool: TRIPLETS_BASIC, compound68Level: 1,
+    tieProb: 0.0, phraseTemplate: "AABB",
+    transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
+  },
+  {
+    id: 3, tier: "T1", title: "Lv3 · Quarter Flow",
+    patternPool: PATTERNS_LV3, tripletPool: TRIPLETS_BASIC, compound68Level: 2,
+    tieProb: 0.0, phraseTemplate: "ABCD",
+    transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
+  },
+  {
+    id: 4, tier: "T2", title: "Lv4 · Straight 8ths",
+    patternPool: PATTERNS_LV4, tripletPool: TRIPLETS_BASIC, compound68Level: 2,
+    tieProb: 0.0, phraseTemplate: "AABB",
+    transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.50, maxOff8RestRatio: null },
+  },
+  {
+    id: 5, tier: "T2", title: "Lv5 · Dotted Quarter & 8th",
+    patternPool: PATTERNS_LV5, tripletPool: TRIPLETS_SHUFFLE, compound68Level: 3,
+    tieProb: 0.0, phraseTemplate: "AABB",
+    transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
+  },
+  {
+    id: 6, tier: "T2", title: "Lv6 · 8th Off-Beat Rests",
+    patternPool: PATTERNS_LV6, tripletPool: TRIPLETS_SHUFFLE, compound68Level: 3,
+    tieProb: 0.0, phraseTemplate: "ABAB'",
+    transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: 0.50 },
+  },
+  {
+    id: 7, tier: "T3", title: "Lv7 · Beat-Crossing Ties Intro",
+    patternPool: PATTERNS_LV7, tripletPool: TRIPLETS_SYNC, compound68Level: 4,
+    tieProb: 0.24, phraseTemplate: "AABB",
+    transitionRules: { afterRestBlankWeight: 0.38, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: 0.50 },
+  },
+  {
+    id: 8, tier: "T3", title: "Lv8 · 8th Syncopation Free",
+    patternPool: PATTERNS_LV8, tripletPool: TRIPLETS_SYNC, compound68Level: 4,
+    tieProb: 0.28, phraseTemplate: "ABCD",
+    transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 1.00, maxOff8RestRatio: null },
+  },
+  {
+    id: 9, tier: "T4", title: "Lv9 · 16th Basics",
+    patternPool: PATTERNS_LV9, tripletPool: TRIPLETS_ADV, compound68Level: 5,
+    tieProb: 0.0, phraseTemplate: "AABB",
+    transitionRules: { afterRestBlankWeight: 0.38, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
+  },
+  {
+    id: 10, tier: "T4", title: "Lv10 · Dotted 8th & 16th Rests",
+    patternPool: PATTERNS_LV10, tripletPool: TRIPLETS_ADV, compound68Level: 5,
+    tieProb: 0.0, phraseTemplate: "AA'AB",
+    transitionRules: { afterRestBlankWeight: 0.40, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
+  },
+  {
+    id: 11, tier: "T5", title: "Lv11 · 16th Syncopation & Ties",
+    patternPool: PATTERNS_LV11, tripletPool: TRIPLETS_ADV, compound68Level: 6,
+    tieProb: 0.20, phraseTemplate: "ABAB'",
+    transitionRules: { afterRestBlankWeight: 0.42, maxConsecRestRatio: 0.25, maxHeteroRatio: 0.75, maxOff8RestRatio: null },
+  },
+  {
+    id: 12, tier: "T5", title: "Lv12 · Full Rhythm Mastery",
+    patternPool: PATTERNS_LV12, tripletPool: TRIPLETS_ADV, compound68Level: 6,
+    tieProb: 0.24, phraseTemplate: "ABCD",
+    transitionRules: { afterRestBlankWeight: 0.45, maxConsecRestRatio: 0.25, maxHeteroRatio: 1.00, maxOff8RestRatio: null },
+  },
+];
+
+const LEVEL_MAP = new Map(LEVELS.map((lv) => [lv.id, lv]));
+
+export function getLevelSpec(level) {
+  const id = Math.max(1, Math.min(MAX_LEVEL, Math.round(Number(level) || 1)));
+  return LEVEL_MAP.get(id) || LEVELS[0];
+}
+
+export const LEVEL_TITLES = Object.fromEntries(LEVELS.map((lv) => [lv.id, lv.title]));
+export const TIE_PROBS = Object.fromEntries(LEVELS.map((lv) => [lv.id, lv.tieProb]));
 export const PRE_DELAY_SEC = 0.5;
 
 export function mulberry32(seed) {
@@ -615,78 +768,97 @@ function countFocusHits(built, focusSpec) {
   return n;
 }
 
+function cellPatternKey(cells) {
+  return cells.map((c) => c.map((ev) => `${ev[0]}:${ev[1]}:${ev[2] ? "r" : "n"}:${ev[3] || ""}`).join(",")).join("|");
+}
+
+function isPlainBasicCell(cells) {
+  if (patternIsAllRest(cells)) return true;
+  if (cells.length === 1 && cells[0].length === 1 && cells[0][0][0] === 0 && !cells[0][0][3]) return true;
+  if (cells.length >= 2 && cells[0].length === 1 && cells[0][0][0] === 0 && cells.slice(1).every((c) => c.length === 0)) return true;
+  return false;
+}
+
+function isOff8RestPattern(cells) {
+  if (cells.length !== 1 || cells[0].length !== 2) return false;
+  const [a, b] = cells[0];
+  return a[0] === 0 && a[1] === 6 && b[0] === 6 && b[1] === 6 && !a[3] && !b[3] && (a[2] !== b[2]);
+}
+
+function patternStartsWithRest(cells) {
+  return Boolean(cells.length > 0 && cells[0].length > 0 && cells[0][0][2]);
+}
+
+function patternEndState(cells) {
+  if (!cells.length) return "hit";
+  const lastBeat = cells[cells.length - 1];
+  if (!lastBeat.length) return "tie"; // multi-beat sustain carry
+  const lastEv = lastBeat[lastBeat.length - 1];
+  return lastEv[2] ? "rest" : "hit";
+}
+
+function barSignature(bar) {
+  return bar.map((bt) => bt.map((ev) => `${ev.slot}:${ev.dur}:${ev.rest ? "r" : "n"}:${ev.tuplet || ""}:${ev.tiedIn ? "i" : ""}${ev.tiedOut ? "o" : ""}`).join(",")).join("/");
+}
+
+function countBarOff8Rests(bar) {
+  let n = 0;
+  for (const bt of bar) {
+    if (bt.length === 2 && bt[0].slot === 0 && bt[0].dur === 6 && bt[1].slot === 6 && bt[1].dur === 6 && !bt[0].tuplet && !bt[1].tuplet && bt[0].rest !== bt[1].rest) {
+      n += 1;
+    }
+  }
+  return n;
+}
+
 export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/4", forcedSeed = null, staccatoOn = false, ghostOn = false, motific = false, focusSpec = null) {
   const ts = TIME_SIGS[timeSigKey] || TIME_SIGS["4/4"];
+  const lvSpec = getLevelSpec(level);
+  const lvId = lvSpec.id;
+  const rules = lvSpec.transitionRules || {};
   const tMode = (typeof tripletMode === "boolean") ? (tripletMode ? 2 : 0) : (Number(tripletMode) || 0);
-  const activeTriMode = (!ts.compound && level >= 2) ? tMode : 0;
+  const activeTriMode = (!ts.compound && lvId >= MIN_TRIPLET_LEVEL) ? tMode : 0;
   const seed = forcedSeed ?? (0x1000 + Math.floor(Math.random() * 0xEFFF));
   const rand = mulberry32(seed);
+
   let triPool = [];
   if (activeTriMode === 1) {
     // 8th-note triplets only (exclude 2-beat quarter-note triplets "4t")
-    triPool = TRIPLET_POOLS[level].filter(([cells]) => !cells.some(c => c.some(ev => ev[3] === "4t")));
+    triPool = lvSpec.tripletPool.filter(([cells]) => !cells.some(c => c.some(ev => ev[3] === "4t")));
   } else if (activeTriMode === 2) {
     // 8th-note triplets + 2-beat quarter-note triplets ("4t", slightly boosted weight so they appear reliably)
-    triPool = TRIPLET_POOLS[level].map(([cells, w, starts]) => {
+    triPool = lvSpec.tripletPool.map(([cells, w, starts]) => {
       const is4t = cells.some(c => c.some(ev => ev[3] === "4t"));
       return [cells, is4t ? Math.max(w, 2.3) : w, starts];
     });
   }
-  const pool = ts.compound
-    ? COMPOUND68_POOLS[level]
-    : (activeTriMode > 0 ? [...LEVEL_POOLS[level], ...triPool] : LEVEL_POOLS[level]);
-  const tieProb = TIE_PROBS[level];
+  const basePool = ts.compound
+    ? (COMPOUND68_POOLS[lvSpec.compound68Level] || COMPOUND68_POOLS[1])
+    : lvSpec.patternPool;
+  const pool = (!ts.compound && activeTriMode > 0) ? [...basePool, ...triPool] : basePool;
+  const tieProb = lvSpec.tieProb || 0;
+
+  // Proportional transition limits scaled to beatsPerBar (prevents over-pruning in 2/4 or 3/4)
+  const maxConsecFullRests = Math.max(1, Math.round(ts.beatsPerBar * (rules.maxConsecRestRatio ?? 0.25)));
+  const maxHeteroCells = Math.max(1, Math.round(ts.beatsPerBar * (rules.maxHeteroRatio ?? 0.75)));
+  const maxOff8RestsPerBar = (!ts.compound && Number.isFinite(rules.maxOff8RestRatio))
+    ? Math.max(1, Math.round(ts.beatsPerBar * rules.maxOff8RestRatio))
+    : null;
+  const afterRestBlankWeight = Number.isFinite(rules.afterRestBlankWeight) ? rules.afterRestBlankWeight : 0.42;
 
   let bestBars = [];
   let bestTargets = [];
   let bestRests = [];
   let bestMotifMap = null;
   let bestFocusScore = -1;
+  let totalFallbacks = 0;
+  let totalBeatPicks = 0;
 
   const cloneBar = (bar) => bar.map(beat => beat.map(ev => ({ ...ev })));
 
-  // Build one random rhythm bar (optionally preferring cadential longer-note endings or weakness focus)
-  const buildRandomBar = (preferCadence, flagsRef, barIdx = 0) => {
-    const beats = [];
-    let prevRest = false;
-    while (beats.length < ts.beatsPerBar) {
-      const bt = beats.length;
-      const rem = ts.beatsPerBar - bt;
-      const cands = pool.filter(([cells, _w, starts]) =>
-        cells.length <= rem &&
-        beatStartAllowed(cells, starts, bt, ts.beatsPerBar, ts.compound) &&
-        !(prevRest && patternIsAllRest(cells))
-      );
-      const weights = cands.map(([cells, w]) => {
-        let ww = w;
-        if (preferCadence && bt >= Math.floor(ts.beatsPerBar / 2)) {
-          // Cadence bar ending: favor longer breathing notes (quarter/half) over busy 16ths
-          const maxDur = Math.max(...cells.flat().map(ev => ev[1]));
-          if (maxDur >= 12) ww *= 2.4;
-          else if (maxDur <= 3) ww *= 0.35;
-        }
-        if (focusSpec) {
-          ww *= focusCellMultiplier(cells, bt, barIdx, focusSpec, ts.compound);
-        }
-        return ww;
-      });
-      const totalW = weights.reduce((s, w) => s + w, 0);
-      let r = rand() * totalW;
-      let chosen = cands[0][0];
-      for (let ci = 0; ci < cands.length; ci++) {
-        r -= weights[ci];
-        if (r <= 0) { chosen = cands[ci][0]; break; }
-      }
-      for (const cell of chosen) {
-        beats.push(cell.map(([slot, dur, rest, tuplet]) => {
-          if (tuplet) flagsRef.hasTriplet = true;
-          if (tuplet === "4t") flagsRef.hasQuarterTriplet = true;
-          return { slot, dur, rest, tuplet: tuplet || null, tiedIn: false, tiedOut: false, art: null };
-        }));
-      }
-      prevRest = patternIsAllRest(chosen);
-    }
-    for (let bt = 1; bt < ts.beatsPerBar; bt++) {
+  const applyWithinBarTies = (beats, startBt = 1) => {
+    if (tieProb <= 0) return;
+    for (let bt = Math.max(1, startBt); bt < ts.beatsPerBar; bt++) {
       if (focusSpec && Number.isInteger(focusSpec.beat) && bt === focusSpec.beat) continue;
       if (!beats[bt - 1].length || !beats[bt].length) continue;
       const prevEv = beats[bt - 1][beats[bt - 1].length - 1];
@@ -701,11 +873,123 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
         currEv.tiedIn = true;
       }
     }
+  };
+
+  // Pick a cell using the 3 transition rules + soft blank weights + graceful fallback tracking
+  const pickNextCell = (state, bt, rem, preferCadence, barIdx) => {
+    totalBeatPicks += 1;
+    const baseCands = pool.filter(([cells, _w, starts]) =>
+      cells.length <= rem &&
+      beatStartAllowed(cells, starts, bt, ts.beatsPerBar, ts.compound)
+    );
+    const filtered = baseCands.filter(([cells]) => {
+      const isAllRest = patternIsAllRest(cells);
+      // Rule 2: proportional consecutive full-beat rest limit + no 100%-silent bar
+      if (isAllRest) {
+        if (state.consecFullRests >= maxConsecFullRests) return false;
+        if (state.allRestSoFar && cells.length === rem) return false;
+      }
+      // Rule 3a: proportional Lv6/Lv7 off-beat 8th-rest cap per bar
+      if (maxOff8RestsPerBar !== null && isOff8RestPattern(cells) && state.off8RestCount >= maxOff8RestsPerBar) {
+        return false;
+      }
+      // Rule 3b: proportional distinct heterogeneous cell cap per bar
+      if (!isPlainBasicCell(cells)) {
+        const key = cellPatternKey(cells);
+        if (!state.usedHeteroKeys.has(key) && state.usedHeteroKeys.size >= maxHeteroCells) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    let cands = filtered;
+    if (!cands.length) {
+      totalFallbacks += 1;
+      // Graceful fallback: relax hetero cap first while preserving length & off8Rest cap if possible
+      const relaxed = baseCands.filter(([cells]) =>
+        !(patternIsAllRest(cells) && state.allRestSoFar && cells.length === rem) &&
+        !(maxOff8RestsPerBar !== null && isOff8RestPattern(cells) && state.off8RestCount >= maxOff8RestsPerBar)
+      );
+      cands = relaxed.length ? relaxed : baseCands;
+    }
+
+    const weights = cands.map(([cells, w]) => {
+      let ww = w;
+      // Rule 1: prev beat end state (soft weighting on blanks/re-entries instead of hard bans)
+      if (state.prevEndState === "rest") {
+        if (patternStartsWithRest(cells)) ww *= afterRestBlankWeight;
+        else ww *= 1.15;
+      } else if (state.prevEndState === "tie") {
+        if (patternStartsWithRest(cells)) ww *= 0.80;
+        else ww *= 1.08;
+      }
+      if (preferCadence && bt >= Math.floor(ts.beatsPerBar / 2)) {
+        // Cadence bar ending: favor longer breathing notes (quarter/half) over busy 16ths
+        const maxDur = Math.max(...cells.flat().map(ev => ev[1]));
+        if (maxDur >= 12) ww *= 2.4;
+        else if (maxDur <= 3) ww *= 0.35;
+      }
+      if (focusSpec) {
+        ww *= focusCellMultiplier(cells, bt, barIdx, focusSpec, ts.compound);
+      }
+      return Math.max(0.01, ww);
+    });
+
+    const totalW = weights.reduce((s, w) => s + w, 0);
+    let r = rand() * totalW;
+    let chosen = cands[0][0];
+    for (let ci = 0; ci < cands.length; ci++) {
+      r -= weights[ci];
+      if (r <= 0) { chosen = cands[ci][0]; break; }
+    }
+    return chosen;
+  };
+
+  // Build one random rhythm bar (optionally preferring cadential longer-note endings or weakness focus)
+  const buildRandomBar = (preferCadence, flagsRef, barIdx = 0) => {
+    const beats = [];
+    const state = {
+      prevEndState: "hit",
+      consecFullRests: 0,
+      allRestSoFar: true,
+      usedHeteroKeys: new Set(),
+      off8RestCount: 0,
+    };
+    while (beats.length < ts.beatsPerBar) {
+      const bt = beats.length;
+      const rem = ts.beatsPerBar - bt;
+      const chosen = pickNextCell(state, bt, rem, preferCadence, barIdx);
+      for (const cell of chosen) {
+        beats.push(cell.map(([slot, dur, rest, tuplet]) => {
+          if (tuplet) flagsRef.hasTriplet = true;
+          if (tuplet === "4t") flagsRef.hasQuarterTriplet = true;
+          return { slot, dur, rest, tuplet: tuplet || null, tiedIn: false, tiedOut: false, art: null };
+        }));
+      }
+      const isAllRest = patternIsAllRest(chosen);
+      state.prevEndState = patternEndState(chosen);
+      state.consecFullRests = isAllRest ? (state.consecFullRests + chosen.length) : 0;
+      if (!isAllRest) state.allRestSoFar = false;
+      if (!isPlainBasicCell(chosen)) state.usedHeteroKeys.add(cellPatternKey(chosen));
+      if (isOff8RestPattern(chosen)) state.off8RestCount += 1;
+    }
+    applyWithinBarTies(beats, 1);
     return beats;
   };
 
-  // Motific Tail Variation: keep the motif bar's opening head verbatim, vary only the tail beats!
-  const varyBarTail = (baseBar, flagsRef) => {
+  // Build a fresh bar preferring a different signature from avoidSig (prevents A===B in AABB/ABAB')
+  const buildDistinctBar = (preferCadence, flagsRef, barIdx, avoidSig) => {
+    let bar = buildRandomBar(preferCadence, flagsRef, barIdx);
+    if (!avoidSig) return bar;
+    for (let tries = 0; tries < 5 && barSignature(bar) === avoidSig; tries++) {
+      bar = buildRandomBar(preferCadence, flagsRef, barIdx);
+    }
+    return bar;
+  };
+
+  // Motific / Template Tail Variation: keep the bar's opening head verbatim, vary only the tail beats!
+  const varyBarTail = (baseBar, flagsRef, preferCadence = false, barIdx = 0) => {
     const out = cloneBar(baseBar);
     const minSplit = Math.max(1, Math.floor(ts.beatsPerBar / 2));
     let splitBt = -1;
@@ -715,28 +999,45 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
         break;
       }
     }
-    if (splitBt === -1) return buildRandomBar(false, flagsRef);
+    if (splitBt === -1) return buildRandomBar(preferCadence, flagsRef, barIdx);
     // Clean any tie leading into the replaced tail
     if (splitBt > 0 && out[splitBt - 1].length) {
       out[splitBt - 1][out[splitBt - 1].length - 1].tiedOut = false;
     }
     out.length = splitBt;
-    let prevRest = splitBt > 0 && out[splitBt - 1].length > 0 && out[splitBt - 1].every(e => e.rest);
+
+    // Seed transition state from the preserved head beats (correctly handling empty sustain/rest carry beats!)
+    const headIsAllRest = out.every((bt) => bt.every((e) => e.rest));
+    let lastNonEmpty = null;
+    for (let i = out.length - 1; i >= 0; i--) {
+      if (out[i].length > 0) { lastNonEmpty = out[i]; break; }
+    }
+    const headLast = splitBt > 0 ? out[splitBt - 1] : [];
+    const headEndState = !headLast.length
+      ? (lastNonEmpty && lastNonEmpty[lastNonEmpty.length - 1].rest ? "rest" : "tie")
+      : (headLast[headLast.length - 1].rest ? "rest" : "hit");
+    let consecR = 0;
+    for (let i = out.length - 1; i >= 0; i--) {
+      if (out[i].length > 0) {
+        if (out[i].every((e) => e.rest)) consecR += 1;
+        else break;
+      } else if (lastNonEmpty && lastNonEmpty.every((e) => e.rest)) {
+        consecR += 1;
+      } else {
+        break;
+      }
+    }
+    const state = {
+      prevEndState: headEndState,
+      consecFullRests: consecR,
+      allRestSoFar: headIsAllRest,
+      usedHeteroKeys: new Set(),
+      off8RestCount: countBarOff8Rests(out),
+    };
     while (out.length < ts.beatsPerBar) {
       const bt = out.length;
       const rem = ts.beatsPerBar - bt;
-      const cands = pool.filter(([cells, _w, starts]) =>
-        cells.length <= rem &&
-        beatStartAllowed(cells, starts, bt, ts.beatsPerBar, ts.compound) &&
-        !(prevRest && patternIsAllRest(cells))
-      );
-      const totalW = cands.reduce((s, c) => s + c[1], 0);
-      let r = rand() * totalW;
-      let chosen = cands[0][0];
-      for (const [cells, w] of cands) {
-        r -= w;
-        if (r <= 0) { chosen = cells; break; }
-      }
+      const chosen = pickNextCell(state, bt, rem, preferCadence, barIdx);
       for (const cell of chosen) {
         out.push(cell.map(([slot, dur, rest, tuplet]) => {
           if (tuplet) flagsRef.hasTriplet = true;
@@ -744,10 +1045,28 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           return { slot, dur, rest, tuplet: tuplet || null, tiedIn: false, tiedOut: false, art: null };
         }));
       }
-      prevRest = patternIsAllRest(chosen);
+      const isAllRest = patternIsAllRest(chosen);
+      state.prevEndState = patternEndState(chosen);
+      state.consecFullRests = isAllRest ? (state.consecFullRests + chosen.length) : 0;
+      if (!isAllRest) state.allRestSoFar = false;
+      if (!isPlainBasicCell(chosen)) state.usedHeteroKeys.add(cellPatternKey(chosen));
+      if (isOff8RestPattern(chosen)) state.off8RestCount += 1;
+    }
+    applyWithinBarTies(out, splitBt);
+    return out;
+  };
+
+  // Vary tail while gently preferring an actual change from baseBar
+  const varyBarTailDistinct = (baseBar, flagsRef, preferCadence = false, barIdx = 0) => {
+    const baseSig = barSignature(baseBar);
+    let out = varyBarTail(baseBar, flagsRef, preferCadence, barIdx);
+    for (let tries = 0; tries < 4 && barSignature(out) === baseSig; tries++) {
+      out = varyBarTail(baseBar, flagsRef, preferCadence, barIdx);
     }
     return out;
   };
+
+  const tpl = lvSpec.phraseTemplate || "ABCD";
 
   for (let attempt = 0; attempt < 40; attempt++) {
     const bars = [];
@@ -760,10 +1079,8 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
     for (let b = 0; b < numBars; b++) {
       let beats;
       let mInfo = null;
-      if (!useMotific) {
-        beats = buildRandomBar(false, flagsRef, b);
-      } else {
-        // 8-bar section rhythmic motif architecture:
+      if (useMotific) {
+        // Pitch Sight-Reading 8-bar Real Book song form architecture (preserved as-is):
         // [0: M1] [1: M2] [2: M1' tail-var] [3: Half-Cadence]
         // [4: M1 exact return!] [5: M2/M2' return!] [6: M1'' var] [7: Full-Cadence]
         const secStart = Math.floor(b / 8) * 8;
@@ -772,7 +1089,7 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           beats = buildRandomBar(false, flagsRef, b);
           mInfo = { role: off === 0 ? "M1" : "M2", srcBar: b, exact: true };
         } else if (off === 2) {
-          beats = varyBarTail(bars[secStart], flagsRef);
+          beats = varyBarTail(bars[secStart], flagsRef, false, b);
           mInfo = { role: "M1_VAR", srcBar: secStart, exact: false };
         } else if (off === 3) {
           beats = buildRandomBar(true, flagsRef, b);
@@ -782,14 +1099,63 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
           mInfo = { role: "M1_REP", srcBar: secStart, exact: true };
         } else if (off === 5) {
           const exactM2 = rand() < 0.55;
-          beats = exactM2 ? cloneBar(bars[secStart + 1]) : varyBarTail(bars[secStart + 1], flagsRef);
+          beats = exactM2 ? cloneBar(bars[secStart + 1]) : varyBarTail(bars[secStart + 1], flagsRef, false, b);
           mInfo = { role: exactM2 ? "M2_REP" : "M2_VAR", srcBar: secStart + 1, exact: exactM2 };
         } else if (off === 6) {
-          beats = varyBarTail(bars[secStart], flagsRef);
+          beats = varyBarTail(bars[secStart], flagsRef, false, b);
           mInfo = { role: "M1_VAR2", srcBar: secStart, exact: false };
         } else {
           beats = buildRandomBar(true, flagsRef, b);
           mInfo = { role: "CADENCE_END", srcBar: null, exact: false };
+        }
+      } else if (focusSpec || tpl === "ABCD") {
+        // Free ABCD (or Weakness Focus Drill): each bar freshly drawn, cadence breath on 4th bar
+        const isCadence = (b % 4 === 3);
+        const prevSig = b > 0 ? barSignature(bars[b - 1]) : null;
+        beats = buildDistinctBar(isCadence, flagsRef, b, prevSig);
+      } else {
+        // 4-bar template engine: 2-bar uses front half [0..1]; 8+ bars repeat/vary in 4-bar units
+        const secStart = Math.floor(b / 4) * 4;
+        const off = b - secStart;
+        const isLastBar = (b === numBars - 1);
+        if (tpl === "AABB") {
+          if (off === 0) {
+            const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
+            beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
+          } else if (off === 1) {
+            beats = cloneBar(bars[secStart]);
+          } else if (off === 2) {
+            beats = buildDistinctBar(false, flagsRef, b, barSignature(bars[secStart]));
+          } else {
+            // Bar 3: exact B repeat on 4-bar phrase; gentle tail cadence on later 8+ bar section endings
+            beats = (secStart > 0 && isLastBar)
+              ? varyBarTailDistinct(bars[secStart + 2], flagsRef, true, b)
+              : cloneBar(bars[secStart + 2]);
+          }
+        } else if (tpl === "ABAB'") {
+          if (off === 0) {
+            const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
+            beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
+          } else if (off === 1) {
+            beats = buildDistinctBar(false, flagsRef, b, barSignature(bars[secStart]));
+          } else if (off === 2) {
+            beats = cloneBar(bars[secStart]);
+          } else {
+            beats = varyBarTailDistinct(bars[secStart + 1], flagsRef, true, b);
+          }
+        } else if (tpl === "AA'AB") {
+          if (off === 0) {
+            const prevSecSig = secStart > 0 ? barSignature(bars[secStart - 4]) : null;
+            beats = buildDistinctBar(false, flagsRef, b, prevSecSig);
+          } else if (off === 1) {
+            beats = varyBarTailDistinct(bars[secStart], flagsRef, false, b);
+          } else if (off === 2) {
+            beats = cloneBar(bars[secStart]);
+          } else {
+            beats = buildDistinctBar(true, flagsRef, b, barSignature(bars[secStart]));
+          }
+        } else {
+          beats = buildRandomBar(off === 3, flagsRef, b);
         }
       }
       motifMap.push(mInfo);
@@ -806,9 +1172,9 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
             let assigned = null;
             const isBarDownbeat = (bt === 0 && ev.slot === 0);
             if (ghostOn && !isBarDownbeat && consecGhost < 2) {
-              const ghostMaxDur = (level === 1 && !ts.compound) ? 12 : 6;
+              const ghostMaxDur = (lvId <= 3 && !ts.compound) ? 12 : 6;
               if (ev.dur <= ghostMaxDur) {
-                const pGhost = ev.dur === 3 ? 0.28 : (ev.slot > 0 ? 0.24 : (level === 1 ? 0.22 : 0.12));
+                const pGhost = ev.dur === 3 ? 0.28 : (ev.slot > 0 ? 0.24 : (lvId <= 3 ? 0.22 : 0.12));
                 if (rand() < pGhost) {
                   assigned = "ghost";
                   hasGhost = true;
@@ -838,7 +1204,7 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
     const targets = built.targets;
     const rests = built.rests;
 
-    const minTargets = Math.max(2, level === 1 ? numBars : numBars * Math.min(2, ts.beatsPerBar));
+    const minTargets = Math.max(2, lvId <= 3 ? numBars : numBars * Math.min(2, ts.beatsPerBar));
     const triOk = activeTriMode === 0
       ? true
       : (activeTriMode === 2 ? flagsRef.hasQuarterTriplet : flagsRef.hasTriplet);
@@ -863,7 +1229,18 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
     ) break;
   }
 
-  return { seed, timeSig: timeSigKey, numBars: bestBars.length, bars: bestBars, targets: bestTargets, rests: bestRests, motifMap: bestMotifMap, isCustom: false, customCode: "" };
+  return {
+    seed,
+    timeSig: timeSigKey,
+    numBars: bestBars.length,
+    bars: bestBars,
+    targets: bestTargets,
+    rests: bestRests,
+    motifMap: bestMotifMap,
+    isCustom: false,
+    customCode: "",
+    genStats: { fallbacks: totalFallbacks, beatPicks: totalBeatPicks },
+  };
 }
 
 
