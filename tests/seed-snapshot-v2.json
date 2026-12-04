@@ -3,8 +3,8 @@
   "gradingEngineVersion": "2.0.0",
   "cases": {
     "44_lv1_basic": {
-      "sha256": "da74a9b82381c9fa",
-      "targetCount": 8,
+      "sha256": "adc6992593c1ea21",
+      "targetCount": 12,
       "restCount": 0,
       "firstTargets": [
         [
@@ -33,7 +33,7 @@
         ],
         [
           72,
-          24,
+          12,
           0,
           null,
           null,
@@ -42,9 +42,9 @@
       ]
     },
     "44_lv2_rests": {
-      "sha256": "a2a0df0c250d0d46",
-      "targetCount": 8,
-      "restCount": 0,
+      "sha256": "238a98d33fe61cdf",
+      "targetCount": 11,
+      "restCount": 1,
       "firstTargets": [
         [
           0,
@@ -81,7 +81,7 @@
       ]
     },
     "44_lv4_8ths": {
-      "sha256": "3dc99cbcaa01d18c",
+      "sha256": "0b9b667c229e63cc",
       "targetCount": 18,
       "restCount": 2,
       "firstTargets": [
@@ -159,9 +159,9 @@
       ]
     },
     "44_lv7_ties": {
-      "sha256": "c7b8bd4074b8decf",
-      "targetCount": 16,
-      "restCount": 10,
+      "sha256": "0f8e39a7a36134d1",
+      "targetCount": 14,
+      "restCount": 8,
       "firstTargets": [
         [
           0,
@@ -237,8 +237,8 @@
       ]
     },
     "44_lv9_16basic": {
-      "sha256": "246d338be09741b0",
-      "targetCount": 50,
+      "sha256": "efe18baf4b8fed35",
+      "targetCount": 45,
       "restCount": 0,
       "firstTargets": [
         [
@@ -471,9 +471,9 @@
       ]
     },
     "54_lv9_ghost": {
-      "sha256": "48284817052d14a5",
-      "targetCount": 62,
-      "restCount": 2,
+      "sha256": "c5bbb67f7beeb7ad",
+      "targetCount": 50,
+      "restCount": 3,
       "firstTargets": [
         [
           0,
@@ -510,9 +510,9 @@
       ]
     },
     "68_lv1_basic": {
-      "sha256": "7d5fa9f63c3069bb",
-      "targetCount": 10,
-      "restCount": 0,
+      "sha256": "00aa1a0f506ff72e",
+      "targetCount": 8,
+      "restCount": 1,
       "firstTargets": [
         [
           0,
@@ -540,7 +540,7 @@
         ],
         [
           54,
-          18,
+          12,
           0,
           null,
           null,

@@ -156,10 +156,8 @@ for (const lv of LEVELS) {
   if (seedMismatch !== 0) { console.error(`FAIL Lv${lv.id}: seed reproducibility failed`); overallFailures++; }
   if (forbiddenCount !== 0) { console.error(`FAIL Lv${lv.id}: forbidden patterns found (${forbiddenCount})`); overallFailures++; }
   if (fbPct >= 1.0) { console.error(`FAIL Lv${lv.id}: fallback rate ${fbPct.toFixed(3)}% >= 1%`); overallFailures++; }
-  // Lv 4-5 AABB has ~100-120 theoretical distinct bars (~10k pairs -> ~0.5% Birthday Paradox floor over 991 windows);
-  // Lv 6-12 must hit strict 0 duplicates across all 991 sliding 10-run windows.
-  if (lv.id >= 6 && tenWinDup > 0) { console.error(`FAIL Lv${lv.id}: 10-run window duplicate phrases (${tenWinDup})`); overallFailures++; }
-  if ((lv.id === 4 || lv.id === 5) && tenWinDupPct >= 1.0) { console.error(`FAIL Lv${lv.id}: 10-run window dup rate ${tenWinDupPct.toFixed(2)}% >= 1%`); overallFailures++; }
+  // All levels Lv 4..12 must hit strict 0 duplicates across all 991 sliding 10-run windows!
+  if (lv.id >= 4 && tenWinDup > 0) { console.error(`FAIL Lv${lv.id}: 10-run window duplicate phrases (${tenWinDup})`); overallFailures++; }
   if (lv.tieProb > 0 && tiesSeen === 0) { console.error(`FAIL Lv${lv.id}: expected ties with tieProb=${lv.tieProb}`); overallFailures++; }
   if (lv.id === 6 && off8RestSeen === 0) { console.error("FAIL Lv6: expected 8th off-beat rests"); overallFailures++; }
 }
@@ -193,9 +191,13 @@ for (const tsKey of ["2/4", "3/4", "5/4", "6/8"]) {
 // 3. Phrase length templates (2-bar front half, 8-bar repeat/vary, motific 8-bar preservation)
 console.log("\n=== Phrase Length & Motific Checks ===");
 {
-  const p2 = generatePhrase(2, 4, 0, "4/4", 0x3333, false, false, false); // Lv4 AABB -> [A, A]
+  const p2 = generatePhrase(2, 4, 0, "4/4", 0x3333, false, false, false); // Lv4 AA'BB' -> [A, A'] (distinct tail)
   assert.equal(p2.bars.length, 2);
-  assert.equal(barSig(p2.bars[0]), barSig(p2.bars[1]), "2-bar AABB front half should be [A, A]");
+  assert.notEqual(barSig(p2.bars[0]), barSig(p2.bars[1]), "2-bar AA'BB' front half should vary A into A'");
+
+  const p4abac = generatePhrase(4, 5, 0, "4/4", 0x3535, false, false, false); // Lv5 ABAC -> bar0 === bar2, bar1 !== bar0
+  assert.equal(barSig(p4abac.bars[0]), barSig(p4abac.bars[2]), "4-bar ABAC should return bar 0 on bar 2");
+  assert.notEqual(barSig(p4abac.bars[0]), barSig(p4abac.bars[1]), "4-bar ABAC should vary bar 1 from bar 0");
 
   const p4ab = generatePhrase(4, 6, 0, "4/4", 0x4444, false, false, false); // Lv6 ABAB' -> bar0 === bar2
   assert.equal(barSig(p4ab.bars[0]), barSig(p4ab.bars[2]), "4-bar ABAB' should repeat bar 0 on bar 2");
@@ -203,10 +205,10 @@ console.log("\n=== Phrase Length & Motific Checks ===");
   const p4aa = generatePhrase(4, 10, 0, "4/4", 0x5555, false, false, false); // Lv10 AA'AB -> bar0 === bar2
   assert.equal(barSig(p4aa.bars[0]), barSig(p4aa.bars[2]), "4-bar AA'AB should repeat bar 0 on bar 2");
 
-  const p8 = generatePhrase(8, 5, 0, "4/4", 0x6666, false, false, false);
+  const p8 = generatePhrase(8, 5, 0, "4/4", 0x6666, false, false, false); // Lv5 ABAC in 2 4-bar units
   assert.equal(p8.bars.length, 8);
-  assert.equal(barSig(p8.bars[0]), barSig(p8.bars[1]), "8-bar AABB section 1 starts [A, A]");
-  assert.equal(barSig(p8.bars[4]), barSig(p8.bars[5]), "8-bar AABB section 2 starts [A2, A2]");
+  assert.equal(barSig(p8.bars[0]), barSig(p8.bars[2]), "8-bar ABAC section 1 repeats bar 0 on bar 2");
+  assert.equal(barSig(p8.bars[4]), barSig(p8.bars[6]), "8-bar ABAC section 2 repeats bar 4 on bar 6");
 
   const pm8 = generatePhrase(8, 8, 0, "4/4", 0x7777, false, false, true);
   assert.equal(pm8.bars.length, 8);
