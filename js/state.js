@@ -24,6 +24,12 @@ export const app = {
   blindGrade: false,
   gapClick: "OFF",  // Special Training BETA: OFF | 1+1 | 2+2 | 1+3
   fadeBeats: 0,     // Special Training BETA: 0 | 1 | 2
+  callResponseBars: 0,     // Call & Response Ear-Copy: 0=OFF | 1=1-bar | 2=2-bar
+  callResponseBlind: true, // true=hide notation until each response ends (ear-copy)
+  crSchedule: null,        // active Call & Response timeline schedule
+  crActivePhase: null,     // "COUNTIN" | "CALL" | "RESPONSE" | "DONE" | null
+  crActiveChunkIdx: -1,    // active chunk index during PLAY
+  crRevealedUntilBar: -1,  // bars <= this index revealed during blind C&R
   rushOn: false,    // Special Training BETA: BPM Rush sudden death
   rushMinAcc: 90,   // 85 | 90 | 95
   rushRound: 0,

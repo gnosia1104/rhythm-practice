@@ -1,6 +1,6 @@
 // Custom Editor Stamp Palette Data & Mini SVG Renderer (Extracted from editor.js)
 import { getCurLang } from "./i18n.js";
-import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engraver.js?v=20261205a";
+import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engraver.js?v=20261205d";
 
 const STAMP_LABELS = {
   "4박":      { ko: "4박",      en: "4 Beats",  ja: "全音符",     es: "4 tiempos" },

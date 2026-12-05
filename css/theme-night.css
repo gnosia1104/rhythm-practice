@@ -626,6 +626,40 @@ html[data-theme="night"] .diag-empty-sub {
   background: #151922;
   border-color: #252c3a;
 }
+html[data-theme="night"] .cr-veil {
+  fill: rgba(226, 218, 202, 0.94);
+  stroke: #a8a29e;
+}
+html[data-theme="night"] .cr-veil.is-call {
+  fill: rgba(224, 231, 255, 0.92);
+  stroke: #6366f1;
+}
+html[data-theme="night"] .cr-veil.is-resp {
+  fill: rgba(209, 250, 229, 0.92);
+  stroke: #10b981;
+}
+html[data-theme="night"] .cr-veil-txt {
+  fill: #78716c;
+}
+html[data-theme="night"] .cr-veil-txt.is-call,
+html[data-theme="night"] .cr-bar-badge.is-call {
+  fill: #4f46e5;
+}
+html[data-theme="night"] .cr-veil-txt.is-resp,
+html[data-theme="night"] .cr-bar-badge.is-resp {
+  fill: #059669;
+}
+html[data-theme="night"] .hit-badge.cr-listen,
+html[data-theme="night"] .practice-mode-tag.mode-cr {
+  background: rgba(99, 102, 241, 0.18);
+  color: #c7d2fe;
+  border-color: rgba(129, 140, 248, 0.4);
+}
+html[data-theme="night"] .hit-badge.cr-play {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.4);
+}
 
 html[data-theme="night"] input[type="text"],
 html[data-theme="night"] input[type="date"],

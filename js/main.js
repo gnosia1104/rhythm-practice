@@ -14,7 +14,7 @@ import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
   linkRestNeighbors, evaluateRestCompletion,
 } from "./scoring.js";
-import { renderScore } from "./engraver.js?v=20261205a";
+import { renderScore } from "./engraver.js?v=20261205d";
 import {
   getAudioCtx, isAudioCtxRunning, onAudioStateChange, ensureAudioCtx, ensureAudioCtxReady,
   stopScheduledAudio, scheduleClick, scheduleRunAudio,
@@ -83,7 +83,8 @@ import {
 } from "./audio-wizard.js";
 import {
   cancelRushTimer, clearFadeOutClasses, syncDrillUi, initDrills,
-} from "./drills.js";
+  isCallResponseActive, buildCallResponseSchedule, getChunkForBar, getCallResponsePhaseAt, isTimelineBarInCall,
+} from "./drills.js?v=20261205d";
 import {
   stopCalibration, recordCalibrationTap, finishCalibration, syncLatency, syncKeyLatency, initCalibration,
 } from "./calibration.js";
@@ -100,7 +101,7 @@ import {
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
-} from "./toolbar-menus.js?v=20261204d";
+} from "./toolbar-menus.js?v=20261205d";
 import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261204g";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
@@ -109,30 +110,59 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205c";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205d";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
 } from "./practice-controls.js?v=20261205b";
 
-function resetTargets() {
+function resetTargets(forceDisableCr = false) {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
   const clickSec = ts.clickSec(app.bpm);
   const tickSec = clickSec / ts.clickTicks;
   const countIn = ts.countInClicks * clickSec;
   const targets = app.phrase.targets;
-  const totalSlots = app.numBars * ts.barTicks;
+  const activeBars = (app.phrase && app.phrase.bars ? app.phrase.bars.length : app.numBars);
+  const totalSlots = activeBars * ts.barTicks;
+  const crActive = !forceDisableCr && isCallResponseActive({
+    isRanked: rankedState.isRankedMatch,
+    isRoom: isRoomActive(),
+  });
+  const crSched = crActive ? buildCallResponseSchedule(activeBars, app.callResponseBars, ts, app.bpm) : null;
+  app.crSchedule = crSched;
+  app.crActivePhase = null;
+  app.crActiveChunkIdx = -1;
+  app.crRevealedUntilBar = -1;
+
   for (let i = 0; i < targets.length; i++) {
     const tgt = targets[i];
     const nextTgt = targets[i + 1];
-    const gapSlots = nextTgt
-      ? Math.max(0, nextTgt.globalSlot - (tgt.globalSlot + tgt.durSlots))
-      : Math.max(0, totalSlots - (tgt.globalSlot + tgt.durSlots));
-    tgt.timeSec = countIn + tgt.globalSlot * tickSec;
-    tgt.durSec = tgt.durSlots * tickSec;
-    tgt.endSec = tgt.timeSec + tgt.durSec;
-    tgt.hasRestAfter = gapSlots >= 1;
-    tgt.restEndSec = tgt.endSec + gapSlots * tickSec;
+    if (crSched) {
+      const chunk = getChunkForBar(crSched, tgt.bar);
+      const chunkStartSlot = chunk.startBar * ts.barTicks;
+      const chunkEndSlot = (chunk.endBar + 1) * ts.barTicks;
+      const relSlot = tgt.globalSlot - chunkStartSlot;
+      const nextInChunk = (nextTgt && nextTgt.bar <= chunk.endBar) ? nextTgt : null;
+      const gapSlots = nextInChunk
+        ? Math.max(0, nextInChunk.globalSlot - (tgt.globalSlot + tgt.durSlots))
+        : Math.max(0, chunkEndSlot - (tgt.globalSlot + tgt.durSlots));
+      tgt.callTimeSec = chunk.callStartSec + relSlot * tickSec;
+      tgt.timeSec = chunk.respStartSec + relSlot * tickSec;
+      tgt.durSec = tgt.durSlots * tickSec;
+      tgt.endSec = tgt.timeSec + tgt.durSec;
+      tgt.hasRestAfter = gapSlots >= 1;
+      tgt.restEndSec = tgt.endSec + gapSlots * tickSec;
+    } else {
+      const gapSlots = nextTgt
+        ? Math.max(0, nextTgt.globalSlot - (tgt.globalSlot + tgt.durSlots))
+        : Math.max(0, totalSlots - (tgt.globalSlot + tgt.durSlots));
+      tgt.callTimeSec = null;
+      tgt.timeSec = countIn + tgt.globalSlot * tickSec;
+      tgt.durSec = tgt.durSlots * tickSec;
+      tgt.endSec = tgt.timeSec + tgt.durSec;
+      tgt.hasRestAfter = gapSlots >= 1;
+      tgt.restEndSec = tgt.endSec + gapSlots * tickSec;
+    }
     tgt.hit = false;
     tgt.missed = false;
     tgt.errMs = null;
@@ -159,7 +189,13 @@ function resetTargets() {
   app.pitchFreeIdx = findNextPitchFreeIdx(0);
   app.pitchFreeMistakes = 0;
   for (const rst of (app.phrase.rests || [])) {
-    rst.timeSec = countIn + rst.globalSlot * tickSec;
+    if (crSched) {
+      const chunk = getChunkForBar(crSched, rst.bar);
+      const relSlot = rst.globalSlot - chunk.startBar * ts.barTicks;
+      rst.timeSec = chunk.respStartSec + relSlot * tickSec;
+    } else {
+      rst.timeSec = countIn + rst.globalSlot * tickSec;
+    }
     rst.endSec = rst.timeSec + rst.durSlots * tickSec;
     rst.error = false;
     rst.passed = false;
@@ -353,15 +389,17 @@ async function startRun(demo = false, keepRushRound = false) {
     if (app.endlessMode && !demo) {
       startEndlessAudioAndState(app.startAudioT);
     } else {
-      resetTargets();
+      resetTargets(demo);
+      const useCr = Boolean(!demo && app.crSchedule);
       scheduleRunAudio(
         app.bpm,
         (app.phrase && app.phrase.bars ? app.phrase.bars.length : app.numBars),
         app.startAudioT,
         demo ? true : app.soundOn,
-        demo ? app.phrase.targets : null,
+        (demo || useCr) ? app.phrase.targets : null,
         app.timeSig,
-        demo ? "OFF" : app.gapClick
+        demo ? "OFF" : app.gapClick,
+        useCr ? app.crSchedule : null
       );
     }
     return app.startAudioT;
@@ -533,19 +571,22 @@ function updateMeta() {
   const rndPrefix = String(app.pitchKey || "").startsWith("RND") ? "🎲 " : "";
   const relSuffix = app.pitchRelative ? " · 123" : "";
   const pitchTag = app.pitchMode ? ` · ${clefIcon} ${rndPrefix}${(JAZZ_KEYS[resolvedPitchKey] || JAZZ_KEYS.Bb).label}${relSuffix}` : "";
+  const crTag = isCallResponseActive({ isRanked: rankedState.isRankedMatch, isRoom: isRoomActive() })
+    ? ` · 🎧 C&R ${app.callResponseBars}B`
+    : "";
   if (app.endlessMode) {
     const isSd = isSdEndless();
     document.getElementById("metaLevel").textContent = `${isSd ? "💀 Sudden Death" : "♾️ Endless"} · ${app.timeSig} · ${baseTitle}${pitchTag} · [${playMods}]`;
     document.getElementById("metaSeed").textContent = `${isSd ? "💀" : "♾️"} Best ${isSd ? endlessState.sdBestBars : endlessState.bestBars}B`;
   } else if (app.customMode) {
-    document.getElementById("metaLevel").textContent = `✏️ Custom · ${app.timeSig} · ${app.numBars} bars${pitchTag} · [${playMods}]`;
+    document.getElementById("metaLevel").textContent = `✏️ Custom · ${app.timeSig} · ${app.numBars} bars${pitchTag}${crTag} · [${playMods}]`;
     document.getElementById("metaSeed").textContent = app.phrase.customCode ? app.phrase.customCode.slice(0, 14) + "…" : "Custom";
   } else if (app.dailyDate) {
     const dTag = app.dailyPlus ? "🔥 Daily+" : "🏆 Daily";
     document.getElementById("metaLevel").textContent = `${dTag} ${app.dailyDate} · ${app.timeSig} · ${baseTitle}${pitchTag} · [${playMods}]`;
     document.getElementById("metaSeed").textContent = `#${currentFullSeedCode()}`;
   } else {
-    document.getElementById("metaLevel").textContent = `${app.timeSig} · ${baseTitle}${pitchTag} · [${playMods}]`;
+    document.getElementById("metaLevel").textContent = `${app.timeSig} · ${baseTitle}${pitchTag}${crTag} · [${playMods}]`;
     document.getElementById("metaSeed").textContent = `#${currentFullSeedCode()}`;
   }
   const chartMax = computeChartMaxInfo(app.phrase);
@@ -852,12 +893,39 @@ function frameBody() {
     const countIn = ts.countInClicks * clickSec;
     const win = hitWindowSec();
     const activeNumBars = (app.phrase && app.phrase.bars ? app.phrase.bars.length : app.numBars);
-    const totalClicks = ts.countInClicks + activeNumBars * ts.clicksPerBar;
-    const endT = countIn + (activeNumBars * ts.barTicks) * tickSec + win;
+    const crSched = (!isEndlessRun && app.state !== "DEMO" && app.crSchedule) ? app.crSchedule : null;
+    const totalClicks = ts.countInClicks + (crSched ? crSched.totalTimelineBars : activeNumBars) * ts.clicksPerBar;
+    const endT = crSched
+      ? (crSched.totalPlaySec + win)
+      : (countIn + (activeNumBars * ts.barTicks) * tickSec + win);
 
     if (app.state === "COUNTIN" && elapsed >= countIn) {
       app.state = "PLAY";
-      if (app.blindGrade) setHitBadge(t("badgeBlindPlay"), "");
+      if (app.blindGrade && !crSched) setHitBadge(t("badgeBlindPlay"), "");
+    }
+
+    let crFrameInfo = null;
+    if (crSched && (app.state === "COUNTIN" || app.state === "PLAY")) {
+      crFrameInfo = getCallResponsePhaseAt(crSched, elapsed);
+      let crChanged = false;
+      for (const ch of crSched.chunks) {
+        if (elapsed >= ch.respEndSec && ch.endBar > app.crRevealedUntilBar) {
+          app.crRevealedUntilBar = ch.endBar;
+          crChanged = true;
+        }
+      }
+      if (crFrameInfo.phase !== app.crActivePhase || crFrameInfo.chunkIdx !== app.crActiveChunkIdx) {
+        app.crActivePhase = crFrameInfo.phase;
+        app.crActiveChunkIdx = crFrameInfo.chunkIdx;
+        crChanged = true;
+        const totCh = crSched.chunks.length;
+        if (crFrameInfo.phase === "CALL") {
+          setHitBadge(t("crBadgeListen", crFrameInfo.chunkIdx + 1, totCh) || `🎧 듣기 (${crFrameInfo.chunkIdx + 1}/${totCh})`, "cr-listen");
+        } else if (crFrameInfo.phase === "RESPONSE") {
+          setHitBadge(t("crBadgePlay", crFrameInfo.chunkIdx + 1, totCh) || `🎸 따라 치기 (${crFrameInfo.chunkIdx + 1}/${totCh})`, "cr-play");
+        }
+      }
+      if (crChanged) app.dirtyScore = true;
     }
 
     if (isEndlessRun && app.state === "PLAY") {
@@ -905,10 +973,12 @@ function frameBody() {
     }
 
     const clickIdxNow = elapsed >= 0 ? Math.floor(elapsed / clickSec) : -1;
+    const tlBarNow = clickIdxNow >= ts.countInClicks ? Math.floor((clickIdxNow - ts.countInClicks) / ts.clicksPerBar) : -1;
     const inGapMuteNow = endlessFrameInfo
       ? endlessFrameInfo.inGapMute
-      : ((app.state === "PLAY" && app.gapClick !== "OFF" && clickIdxNow >= ts.countInClicks)
-        && isGapBar(Math.floor((clickIdxNow - ts.countInClicks) / ts.clicksPerBar), app.gapClick));
+      : ((app.state === "PLAY" && app.gapClick !== "OFF" && tlBarNow >= 0)
+        && (!crSched || !isTimelineBarInCall(crSched, tlBarNow))
+        && isGapBar(tlBarNow, app.gapClick));
 
     if (elapsed < 0) {
       statusMain.textContent = t("statusGetReady");
@@ -917,6 +987,10 @@ function frameBody() {
       statusMain.textContent = t("statusCountIn", ciBeat, ts.countInClicks);
     } else if (app.state === "DEMO") {
       statusMain.textContent = t("statusDemo");
+    } else if (crFrameInfo && crFrameInfo.phase === "CALL") {
+      statusMain.textContent = t("crStatusListen", crFrameInfo.chunkIdx + 1, crSched.chunks.length) || `🎧 듣기 · Call ${crFrameInfo.chunkIdx + 1}/${crSched.chunks.length}`;
+    } else if (crFrameInfo && crFrameInfo.phase === "RESPONSE") {
+      statusMain.textContent = t("crStatusPlay", crFrameInfo.chunkIdx + 1, crSched.chunks.length) || `🎸 따라 치기 · Response ${crFrameInfo.chunkIdx + 1}/${crSched.chunks.length}`;
     } else if (inGapMuteNow) {
       statusMain.textContent = t("statusGapMute");
     } else {
@@ -933,8 +1007,9 @@ function frameBody() {
         const clickIdx = clickIdxNow;
         const phase = elapsed - clickIdx * clickSec;
         const flashDur = Math.min(0.13, clickSec * 0.32);
-        const ledLimit = (app.soundOn || app.state === "DEMO") ? totalClicks : ts.countInClicks;
-        if (clickIdx >= 0 && clickIdx < ledLimit && phase < flashDur && !inGapMuteNow) {
+        const ledLimit = (app.soundOn || app.state === "DEMO" || Boolean(crSched)) ? totalClicks : ts.countInClicks;
+        const crPlaySilentLed = Boolean(crSched && !app.soundOn && tlBarNow >= 0 && !isTimelineBarInCall(crSched, tlBarNow));
+        if (clickIdx >= 0 && clickIdx < ledLimit && phase < flashDur && !inGapMuteNow && !crPlaySilentLed) {
           const pos = clickIdx < ts.countInClicks ? clickIdx : (clickIdx - ts.countInClicks) % ts.clicksPerBar;
           ledClass = pos === 0 ? "led-core beat1" : "led-core beatn";
         }
@@ -973,6 +1048,7 @@ function frameBody() {
       : -1;
     const anyHitYet = Boolean(app.phrase && app.phrase.targets && app.phrase.targets.some(tg => tg.hit));
     const showPlayNowNudge = app.state === "PLAY" && !app.showCursor && !anyHitYet && !isPitchFreeActive()
+      && !app.crSchedule
       && playElapsedHint >= 0 && playElapsedHint < tsHint.clickSec(app.bpm) * 2.2;
     const showHint = showRoomCd || showRankedCd || app.state === "COUNTIN" || showPlayNowNudge;
     if (showHint) {
@@ -1000,6 +1076,12 @@ function frameBody() {
       if (endlessFrameInfo) {
         bIdx = endlessFrameInfo.localBar;
         tickInBar = endlessFrameInfo.tickInBar;
+      } else if (app.crSchedule && app.state === "PLAY") {
+        const crCur = getCallResponsePhaseAt(app.crSchedule, getAudioCtx().currentTime - app.startAudioT);
+        if ((crCur.phase === "CALL" || crCur.phase === "RESPONSE") && crCur.barIdx >= 0) {
+          bIdx = crCur.barIdx;
+          tickInBar = crCur.tickInBar;
+        }
       } else {
         const ts = getTimeSig();
         const clickSec = ts.clickSec(app.bpm);
@@ -1032,7 +1114,7 @@ function frameBody() {
   }
 
   // Special Training BETA: Look-ahead Fade-out (60 FPS lightweight SVG opacity toggle)
-  if (app.fadeBeats > 0 && (app.state === "COUNTIN" || app.state === "PLAY") && getAudioCtx()) {
+  if (!app.crSchedule && app.fadeBeats > 0 && (app.state === "COUNTIN" || app.state === "PLAY") && getAudioCtx()) {
     const ts = getTimeSig();
     const clickSec = ts.clickSec(app.bpm);
     const tickSec = clickSec / ts.clickTicks;
@@ -1152,7 +1234,12 @@ initPracticeControls({
   loadDailyChallenge,
 });
 initToolbarMenus();
-initDrills({ updateMeta, newPhrase, onUiChange: () => syncToolsMenuBadge() });
+initDrills({
+  updateMeta,
+  newPhrase,
+  onUiChange: () => syncToolsMenuBadge(),
+  onResetTargets: () => { if (app.state === "READY" || app.state === "DONE") resetTargets(); },
+});
 initCalibration({
   abortActiveRunTracking,
   resetTargets,

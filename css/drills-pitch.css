@@ -55,6 +55,67 @@ button.active .beta-tag {
   line-height: 1.45;
 }
 
+/* Call & Response (C&R) Ear-Training Staff Veil, Bar Highlight & Badges */
+.cr-bar-frame.is-call {
+  fill: rgba(79, 70, 229, 0.08);
+  stroke: #4f46e5;
+  stroke-width: 1.8;
+}
+.cr-bar-frame.is-resp {
+  fill: rgba(16, 185, 129, 0.10);
+  stroke: #10b981;
+  stroke-width: 2;
+}
+.cr-bar-badge.is-call {
+  fill: #4338ca;
+}
+.cr-bar-badge.is-resp {
+  fill: #047857;
+}
+.cr-veil {
+  fill: rgba(241, 245, 249, 0.94);
+  stroke: #cbd5e1;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+.cr-veil.is-call {
+  fill: rgba(238, 242, 255, 0.95);
+  stroke: #6366f1;
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+}
+.cr-veil.is-resp {
+  fill: rgba(236, 253, 245, 0.95);
+  stroke: #10b981;
+  stroke-width: 1.8;
+  stroke-dasharray: none;
+}
+.cr-veil-txt {
+  fill: #64748b;
+  letter-spacing: 0.02em;
+}
+.cr-veil-txt.is-call {
+  fill: #4338ca;
+}
+.cr-veil-txt.is-resp {
+  fill: #047857;
+}
+.hit-badge.cr-listen {
+  background: #eef2ff;
+  color: #4338ca;
+  border-color: #a5b4fc;
+}
+.hit-badge.cr-play {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+.practice-mode-tag.mode-cr {
+  background: #eef2ff;
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+
 .pitch-bar {
   border: 1px solid var(--border);
   background: var(--card);

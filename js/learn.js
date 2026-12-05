@@ -1,6 +1,6 @@
 // Interactive Bass Clef, 4-String Fretboard, Rhythm Duration & Warm-up Quiz Module (learn.html)
 import { ensureAudioCtx, scheduleBassNote, scheduleGhostNote, scheduleClick, stopScheduledAudio } from "./audio-out.js";
-import { el, drawBassClef, drawTrebleClef, drawNotehead, drawRest, drawFlag } from "./engraver.js?v=20261205a";
+import { el, drawBassClef, drawTrebleClef, drawNotehead, drawRest, drawFlag } from "./engraver.js?v=20261205d";
 import { JAZZ_KEYS, BASS_FLAT_SIG_POS, TREBLE_FLAT_SIG_POS, FLAT_PC_NAMES, getKeySignatureAcc, spellBassMidi, midiToFreq } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { registerMidiCallbacks, startMidiInput, stopMidiInput, midiIn } from "./midi-in.js";

@@ -3,6 +3,7 @@ import { TIME_SIGS } from "./rhythm.js";
 import { app, edState, getTimeSig, isGapBar } from "./state.js";
 import { t } from "./i18n.js";
 import { getTimingThresholds } from "./scoring.js";
+import { isCallResponseActive } from "./drills.js?v=20261205d";
 import {
   BASS_FLAT_SIG_POS, TREBLE_FLAT_SIG_POS,
   BASS_SHARP_SIG_POS, TREBLE_SHARP_SIG_POS,
@@ -346,6 +347,10 @@ export function renderScore(svg, phrase) {
 
   let prevBarTie = null; // { sys, g, x, y, above, barX1 } for cross-barline & system-break ties
   let prevBarSlur = null; // { sys, g, x, y, above, midi, barX1 } for cross-barline & system-break slurs
+  const crVisualActive = Boolean(!phrase.endless && !edState.open && app.state !== "DEMO" && isCallResponseActive());
+  const crActiveChunk = (crVisualActive && app.crSchedule && app.crActiveChunkIdx >= 0)
+    ? (app.crSchedule.chunks[app.crActiveChunkIdx] || null)
+    : null;
 
   for (let sys = 0; sys < numSystems; sys++) {
     const staffTop = sys * sysH + (hasPitch ? 68 : 58);
@@ -548,11 +553,15 @@ export function renderScore(svg, phrase) {
         }, secLbl));
       }
       // Subtle measure number (shifts cleanly right of Rehearsal Section box when present)
+      const isCrActiveBar = Boolean(crActiveChunk && bIdx >= crActiveChunk.startBar && bIdx <= crActiveChunk.endBar
+        && (app.state === "PLAY" || app.state === "COUNTIN"));
+      const crBarHidden = Boolean(crVisualActive && app.callResponseBlind && app.state !== "DONE" && bIdx > (app.crRevealedUntilBar ?? -1));
+
       g.appendChild(el("text", {
         x: barX0 + (secBoxW > 0 ? secBoxW + 6 : 3), y: staffTop - (hasPitch ? 50 : 40),
         "font-family": "Georgia, serif", "font-size": 10.5, fill: "#9ca3af"
       }, `${bIdx + 1}`));
-      if (hasPitch && phrase.pitchMeta.chords && phrase.pitchMeta.chords[bIdx]) {
+      if (!crBarHidden && hasPitch && phrase.pitchMeta.chords && phrase.pitchMeta.chords[bIdx]) {
         const chSym = phrase.pitchMeta.chords[bIdx].symbol;
         g.appendChild(el("text", {
           x: barX0 + innerPadL - 5, y: staffTop - 36,
@@ -561,8 +570,26 @@ export function renderScore(svg, phrase) {
         }, chSym));
       }
 
+      if (isCrActiveBar && (app.crActivePhase === "CALL" || app.crActivePhase === "RESPONSE")) {
+        const isListen = app.crActivePhase === "CALL";
+        g.appendChild(el("rect", {
+          x: barX0 + 2, y: staffTop - 30,
+          width: Math.max(20, barW - 4), height: 84, rx: 7,
+          class: isListen ? "cr-bar-frame is-call" : "cr-bar-frame is-resp"
+        }));
+        if (bIdx === crActiveChunk.startBar) {
+          const pillLbl = isListen ? (t("crSvgListen") || "🎧 LISTEN") : (t("crSvgPlay") || "🎸 PLAY");
+          g.appendChild(el("text", {
+            x: barX1 - 6, y: staffTop - 38,
+            "font-family": 'ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+            "font-size": 10, "font-weight": 800, "text-anchor": "end",
+            class: isListen ? "cr-bar-badge is-call" : "cr-bar-badge is-resp"
+          }, pillLbl));
+        }
+      }
+
       // Subtle Gap Click mute-bar shading & label
-      if (typeof isGapBar === "function" && isGapBar(bIdx, app.gapClick)) {
+      if (!crBarHidden && typeof isGapBar === "function" && isGapBar(bIdx, app.gapClick)) {
         g.appendChild(el("rect", {
           x: barX0 + 2, y: staffTop - 32,
           width: Math.max(20, barW - 4), height: 84, rx: 6,
@@ -592,8 +619,28 @@ export function renderScore(svg, phrase) {
       const barAccState = hasPitch ? new Map() : null;
       const hideFeedback = app.blindGrade && (app.state === "COUNTIN" || app.state === "PLAY");
 
+      if (crBarHidden) {
+        // Blind Call & Response veil: hides notation & chords until this chunk's Response finishes
+        const isListen = isCrActiveBar && app.crActivePhase === "CALL";
+        const isResp = isCrActiveBar && app.crActivePhase === "RESPONSE";
+        g.appendChild(el("rect", {
+          x: barX0 + 4, y: staffTop - 10,
+          width: Math.max(20, barW - 8), height: 60, rx: 7,
+          class: isListen ? "cr-veil is-call" : (isResp ? "cr-veil is-resp" : "cr-veil")
+        }));
+        const veilIcon = isListen ? "🎧 LISTEN" : (isResp ? "🎸 PLAY!" : "🎧 ?");
+        g.appendChild(el("text", {
+          x: barX0 + barW / 2, y: midY + 4,
+          "font-family": 'ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          "font-size": isCrActiveBar ? 12.5 : 13, "font-weight": 800, "text-anchor": "middle",
+          class: isListen ? "cr-veil-txt is-call" : (isResp ? "cr-veil-txt is-resp" : "cr-veil-txt")
+        }, veilIcon));
+        prevBarTie = null;
+        prevBarSlur = null;
+      }
+
       // Draw each beat / compound group
-      for (let bt = 0; bt < ts.beatsPerBar; bt++) {
+      for (let bt = 0; !crBarHidden && bt < ts.beatsPerBar; bt++) {
         const events = beats[bt];
         const beatG = el("g", {
           class: "beat-fade",
@@ -1036,7 +1083,7 @@ export function renderScore(svg, phrase) {
       }
 
       // Track trailing tiedOut / slurOut note for cross-barline / system-break arcs into next bar
-      const lastBeatEvs = beats[ts.beatsPerBar - 1] || [];
+      const lastBeatEvs = crBarHidden ? [] : (beats[ts.beatsPerBar - 1] || []);
       const lastBarEv = lastBeatEvs.length ? lastBeatEvs[lastBeatEvs.length - 1] : null;
       if (lastBarEv && !lastBarEv.rest && lastBarEv.tiedOut) {
         const lStaffPos = (hasPitch && lastBarEv.pitch) ? lastBarEv.pitch.staffPos : 0;

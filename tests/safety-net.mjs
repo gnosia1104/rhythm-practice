@@ -39,6 +39,14 @@ import {
 } from "../js/diagnostics.js?v=20261205c";
 import { sanitizeDiagData } from "../js/cloud-sync.js?v=20261205c";
 import {
+  isCallResponseActive,
+  buildCallResponseSchedule,
+  getChunkForBar,
+  getCallResponsePhaseAt,
+  isCallInputBlockedAt,
+  isTimelineBarInCall,
+} from "../js/drills.js?v=20261205d";
+import {
   GRADING_ENGINE_VERSION,
   getRestMuteGraceSec,
   linkRestNeighbors,
@@ -766,6 +774,85 @@ test("Local Performance Trend Analytics (60-run history, daily rollups, deltas &
   assert.equal(cleanDiag.trend.length, 60);
   assert.equal(cleanDiag.trend[58].date, "2026-12-03");
   assert.equal(cleanDiag.trend[59].date, undefined, "Invalid date must be stripped by sanitizer");
+});
+
+test("Call & Response (C&R) ear-copy schedule, phase transitions, boundary hit window & mode isolation", () => {
+  const ts44 = TIME_SIGS["4/4"];
+  const s1 = buildCallResponseSchedule(4, 1, ts44, 120); // 1 beat = 0.5s, 1 bar = 2.0s, countIn = 2.0s
+  assert.equal(s1.chunks.length, 4);
+  assert.equal(s1.totalTimelineBars, 8);
+  assert.ok(Math.abs(s1.totalPlaySec - 18.0) < 1e-6);
+
+  // Chunk 0 (bar 0): CALL [2.0, 4.0), RESPONSE [4.0, 6.0)
+  assert.equal(s1.chunks[0].callStartSec, 2.0);
+  assert.equal(s1.chunks[0].callEndSec, 4.0);
+  assert.equal(s1.chunks[0].respStartSec, 4.0);
+  assert.equal(s1.chunks[0].respEndSec, 6.0);
+  assert.equal(getChunkForBar(s1, 2).idx, 2);
+
+  // Phase mapping & cursor bar/tick mapping
+  assert.equal(getCallResponsePhaseAt(s1, 1.0).phase, "COUNTIN");
+  const pCall = getCallResponsePhaseAt(s1, 2.5); // 1 beat into bar 0 CALL
+  assert.equal(pCall.phase, "CALL");
+  assert.equal(pCall.chunkIdx, 0);
+  assert.equal(pCall.barIdx, 0);
+  assert.ok(Math.abs(pCall.tickInBar - 12) < 1e-6);
+  const pResp = getCallResponsePhaseAt(s1, 4.5); // 1 beat into bar 0 RESPONSE
+  assert.equal(pResp.phase, "RESPONSE");
+  assert.equal(pResp.barIdx, 0);
+  assert.ok(Math.abs(pResp.tickInBar - 12) < 1e-6);
+  assert.equal(getCallResponsePhaseAt(s1, 18.5).phase, "DONE");
+
+  // Input blocking: mid-CALL blocked, early Beat-1 anticipation & late tail allowed
+  const win = 0.12;
+  assert.equal(isCallInputBlockedAt(s1, 3.0, win), true, "Mid-CALL tap/bleed must be ignored");
+  assert.equal(isCallInputBlockedAt(s1, 3.92, win), false, "Early Beat-1 entering RESPONSE must be allowed");
+  assert.equal(isCallInputBlockedAt(s1, 6.08, win), false, "Slightly late tail hit leaving previous RESPONSE must be allowed");
+  assert.equal(isCallInputBlockedAt(s1, 4.5, win), false, "RESPONSE window must accept hits");
+
+  // Timeline bar Call/Response parity (even=CALL, odd=RESPONSE for 1-bar C&R)
+  assert.equal(isTimelineBarInCall(s1, 0), true);
+  assert.equal(isTimelineBarInCall(s1, 1), false);
+  assert.equal(isTimelineBarInCall(s1, 2), true);
+  assert.equal(isTimelineBarInCall(s1, 3), false);
+
+  // 2-bar C&R on odd 3-bar phrase + 6/8 meter
+  const s2Odd = buildCallResponseSchedule(3, 2, TIME_SIGS["6/8"], 90);
+  assert.equal(s2Odd.chunks.length, 2);
+  assert.equal(s2Odd.chunks[0].len, 2);
+  assert.equal(s2Odd.chunks[1].len, 1);
+  assert.equal(s2Odd.totalTimelineBars, 6);
+  assert.equal(isTimelineBarInCall(s2Odd, 0), true);
+  assert.equal(isTimelineBarInCall(s2Odd, 1), true);
+  assert.equal(isTimelineBarInCall(s2Odd, 2), false);
+  assert.equal(isTimelineBarInCall(s2Odd, 4), true);
+
+  // Mode isolation: C&R must NEVER activate in Daily, Endless, Ranked, Room, Pitch Free-Tempo, or Demo
+  const prevCr = app.callResponseBars;
+  const prevDaily = app.dailyDate;
+  const prevEnd = app.endlessMode;
+  const prevPitch = app.pitchMode;
+  const prevFree = app.pitchFreeMode;
+  try {
+    app.callResponseBars = 1;
+    app.dailyDate = null; app.endlessMode = false; app.pitchMode = false; app.pitchFreeMode = false;
+    assert.equal(isCallResponseActive(), true);
+    assert.equal(isCallResponseActive({ isRanked: true }), false);
+    assert.equal(isCallResponseActive({ isRoom: true }), false);
+    assert.equal(isCallResponseActive({ demo: true }), false);
+    app.dailyDate = "2026-12-06";
+    assert.equal(isCallResponseActive(), false);
+    app.dailyDate = null; app.endlessMode = true;
+    assert.equal(isCallResponseActive(), false);
+    app.endlessMode = false; app.pitchMode = true; app.pitchFreeMode = true;
+    assert.equal(isCallResponseActive(), false);
+  } finally {
+    app.callResponseBars = prevCr;
+    app.dailyDate = prevDaily;
+    app.endlessMode = prevEnd;
+    app.pitchMode = prevPitch;
+    app.pitchFreeMode = prevFree;
+  }
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);

@@ -1,5 +1,6 @@
 // Web Audio Output Engine (Hardware-Clock Metronome & Bass Synth)
 import { TIME_SIGS } from "./rhythm.js";
+import { isTimelineBarInCall, getChunkForBar } from "./drills.js?v=20261205d";
 import { app, audioIn, IS_MOBILE, isGapBar } from "./state.js";
 
 let audioCtx = null;
@@ -800,7 +801,7 @@ export function playRankFanfare(grade) {
   });
 }
 
-export function scheduleRunAudio(bpm, numBars, startAudioT, playMetronome, demoTargets = null, timeSigKey = "4/4", gapClickMode = "OFF") {
+export function scheduleRunAudio(bpm, numBars, startAudioT, playMetronome, demoTargets = null, timeSigKey = "4/4", gapClickMode = "OFF", crSchedule = null) {
   stopScheduledAudio();
   const ctx = ensureAudioCtx();
   const ts = TIME_SIGS[timeSigKey] || TIME_SIGS["4/4"];
@@ -808,6 +809,8 @@ export function scheduleRunAudio(bpm, numBars, startAudioT, playMetronome, demoT
   const clickSec = ts.clickSec(bpm);
   const tickSec = clickSec / ts.clickTicks;
   const countInSec = ts.countInClicks * clickSec;
+  const isCrRun = Boolean(crSchedule && Array.isArray(crSchedule.chunks) && crSchedule.chunks.length);
+  const grooveBars = isCrRun ? crSchedule.totalTimelineBars : safeBars;
 
   // Always schedule crisp count-in clicks so the player locks into the tempo immediately
   for (let c = 0; c < ts.countInClicks; c++) {
@@ -820,31 +823,49 @@ export function scheduleRunAudio(bpm, numBars, startAudioT, playMetronome, demoT
 
   // Schedule play-bar metronome clicks OR drum backing groove
   if (playMetronome || demoTargets) {
-    const useDrum = Boolean(!demoTargets && app && app.drumBacking);
-    for (let b = 0; b < safeBars; b++) {
-      if (!demoTargets && isGapBar(b, gapClickMode)) continue;
+    const useDrum = Boolean((!demoTargets || isCrRun) && app && app.drumBacking);
+    for (let b = 0; b < grooveBars; b++) {
+      if (isCrRun) {
+        const inCall = isTimelineBarInCall(crSchedule, b);
+        if (!inCall && !playMetronome) continue;
+        if (!inCall && isGapBar(b, gapClickMode)) continue;
+      } else if (!demoTargets && isGapBar(b, gapClickMode)) {
+        continue;
+      }
       const barStart = startAudioT + countInSec + b * ts.clicksPerBar * clickSec;
       scheduleBarGroove(ctx, barStart, timeSigKey, clickSec, useDrum);
     }
   }
   if (demoTargets) {
+    const targetStartSec = (tgt) => (isCrRun && Number.isFinite(tgt.callTimeSec))
+      ? (startAudioT + tgt.callTimeSec)
+      : (startAudioT + countInSec + tgt.globalSlot * tickSec);
     for (let ti = 0; ti < demoTargets.length; ti++) {
       const tgt = demoTargets[ti];
-      const when = startAudioT + countInSec + tgt.globalSlot * tickSec;
+      const when = targetStartSec(tgt);
       const durSec = tgt.durSlots * tickSec;
       if (tgt.art === "ghost") {
         scheduleGhostNote(ctx, when);
         continue;
       }
       const demoFreq = (tgt.pitch && Number.isFinite(tgt.pitch.freq)) ? tgt.pitch.freq : 73.42;
+      const tgtChunk = isCrRun ? getChunkForBar(crSchedule, tgt.bar) : null;
+      const canJoinNext = (curIdx) => {
+        if (curIdx + 1 >= demoTargets.length) return false;
+        const curT = demoTargets[curIdx];
+        const nxtT = demoTargets[curIdx + 1];
+        if (!curT.slurOut || !nxtT.slurIn || nxtT.art === "ghost") return false;
+        if (tgtChunk && nxtT.bar > tgtChunk.endBar) return false;
+        return true;
+      };
       // Group contiguous slurred notes (slurOut -> slurIn) into one continuous legato voice
-      if (tgt.slurOut && ti + 1 < demoTargets.length && demoTargets[ti + 1].slurIn && demoTargets[ti + 1].art !== "ghost") {
+      if (canJoinNext(ti)) {
         const chain = [{ when, durSec, freq: demoFreq, isStaccato: tgt.art === "staccato" }];
-        while (ti + 1 < demoTargets.length && demoTargets[ti].slurOut && demoTargets[ti + 1].slurIn && demoTargets[ti + 1].art !== "ghost") {
+        while (canJoinNext(ti)) {
           ti += 1;
           const nt = demoTargets[ti];
           chain.push({
-            when: startAudioT + countInSec + nt.globalSlot * tickSec,
+            when: targetStartSec(nt),
             durSec: nt.durSlots * tickSec,
             freq: (nt.pitch && Number.isFinite(nt.pitch.freq)) ? nt.pitch.freq : 73.42,
             isStaccato: nt.art === "staccato",
