@@ -77,15 +77,16 @@ export function buildResultCardText() {
   const dailyDate = snap.dailyDate !== undefined ? snap.dailyDate : app.dailyDate;
   const dailyPlus = snap.dailyPlus !== undefined ? snap.dailyPlus : app.dailyPlus;
   const customMode = snap.customMode !== undefined ? snap.customMode : app.customMode;
+  const customCode = snap.customCode || (customMode && app.phrase && app.phrase.customCode) || "";
   const seedCode = snap.seedCode || currentFullSeedCode();
   const shareUrl = snap.shareUrl || buildShareUrl();
   const streak = snap.streak !== undefined ? snap.streak : (dailyDate ? getDailyStreak(dailyPlus) : 0);
   const rank = computeScoreRank(r);
   const streakTxt = streak > 1 ? ` · 🔥${streak}d` : "";
   const header = dailyDate
-    ? `🎸 Rhythm Sight-Reader — ${dailyPlus ? "🔥 Daily+" : "🏆 Daily"} ${dailyDate}${streakTxt}`
+    ? `🎸 Rhythm Sight-Reader — ${dailyPlus ? "🔥 Daily+" : "🏆 Daily"} ${dailyDate}${streakTxt} · #${seedCode}`
     : (customMode
-      ? `🎸 Rhythm Sight-Reader — ✏️ Custom Score`
+      ? `🎸 Rhythm Sight-Reader — ✏️ Custom Score${customCode ? ` · ${customCode.slice(0, 24)}${customCode.length > 24 ? "…" : ""}` : ""}`
       : `🎸 Rhythm Sight-Reader — #${seedCode}`);
   const meta = customMode
     ? `${timeSig} · ${numBars} bars · ${bpm} BPM · ${mods}`
@@ -134,6 +135,7 @@ export function renderScoreCardPngBlob() {
   const dailyDate = snap.dailyDate !== undefined ? snap.dailyDate : app.dailyDate;
   const dailyPlus = snap.dailyPlus !== undefined ? snap.dailyPlus : app.dailyPlus;
   const customMode = snap.customMode !== undefined ? snap.customMode : app.customMode;
+  const customCode = snap.customCode || (customMode && app.phrase && app.phrase.customCode) || "";
   const seedCode = snap.seedCode || currentFullSeedCode();
   const streak = snap.streak !== undefined ? snap.streak : (dailyDate ? getDailyStreak(dailyPlus) : 0);
 
@@ -173,9 +175,9 @@ export function renderScoreCardPngBlob() {
 
   const badgeText = dailyDate
     ? `${dailyPlus ? "DAILY+ " : "DAILY "}${dailyDate}${streak > 1 ? `  ·  ${streak}-DAY STREAK` : ""}`
-    : (customMode ? "CUSTOM SCORE" : `#${seedCode}`);
+    : (customMode ? "CUSTOM SCORE" : `SEED #${seedCode}`);
   c.font = '700 18px ui-monospace, Menlo, Consolas, monospace';
-  const bw = Math.min(540, c.measureText(badgeText).width + 36);
+  const bw = Math.min(580, c.measureText(badgeText).width + 36);
   drawRoundRect(c, W - 64 - bw, 50, bw, 38, 19);
   c.fillStyle = dailyPlus ? "rgba(249,115,22,0.22)" : (dailyDate ? "rgba(245,158,11,0.22)" : "rgba(59,130,246,0.22)");
   c.fill();
@@ -187,13 +189,23 @@ export function renderScoreCardPngBlob() {
   c.fillText(badgeText, W - 64 - bw / 2, 75, bw - 24);
   c.textAlign = "left";
 
-  // Subtitle: Meter / Level / BPM / Modifiers
+  // Subtitle: Meter / Level / BPM / Modifiers (+ Seed tag right-aligned for Daily & Custom cards)
   const subText = customMode
     ? `${timeSig}  ·  ${numBars} Bars  ·  ${bpm} BPM  ·  [ ${mods} ]`
     : `${timeSig}  ·  Lv${level}${lvFlags}  ·  ${numBars} Bars  ·  ${bpm} BPM  ·  [ ${mods} ]`;
+  const subSeedTag = dailyDate
+    ? `SEED #${seedCode}`
+    : (customMode && customCode ? `CODE ${customCode.length > 28 ? `${customCode.slice(0, 27)}…` : customCode}` : "");
   c.fillStyle = "#94a3b8";
   c.font = '600 19px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  c.fillText(subText, 64, 118, W - 128);
+  c.fillText(subText, 64, 118, subSeedTag ? (W - 128 - 390) : (W - 128));
+  if (subSeedTag) {
+    c.fillStyle = "#7dd3fc";
+    c.font = '700 16px ui-monospace, Menlo, Consolas, monospace';
+    c.textAlign = "right";
+    c.fillText(subSeedTag, W - 64, 118, 380);
+    c.textAlign = "left";
+  }
 
   // Left Hero Box: Giant Rank Tier
   drawRoundRect(c, 64, 142, 220, 194, 20);

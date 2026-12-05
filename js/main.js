@@ -26,7 +26,7 @@ import { JAZZ_KEYS } from "./pitch-gen.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
 } from "./midi-in.js";
-import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
+import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261206b";
 import {
   renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, assignPitchToEditorNote,
@@ -111,7 +111,7 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261206a";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261206b";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,

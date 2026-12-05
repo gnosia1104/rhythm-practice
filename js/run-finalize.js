@@ -6,7 +6,7 @@ import { GRADING_ENGINE_VERSION, formatPlayMods, getTimingThresholds, computeDet
 import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
 import { closeSustainTarget } from "./audio-in.js?v=20261205i";
 import { midiIn } from "./midi-in.js";
-import { buildShareUrl } from "./share-card.js?v=20261202a";
+import { buildShareUrl } from "./share-card.js?v=20261206b";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261205b";
@@ -206,6 +206,7 @@ export function finalizeRun() {
       dailyDate: app.dailyDate,
       dailyPlus: app.dailyPlus,
       customMode: app.customMode,
+      customCode: (app.customMode && app.phrase && app.phrase.customCode) ? app.phrase.customCode : "",
       seedCode: currentFullSeedCode(),
       shareUrl: buildShareUrl(),
       streak: app.dailyDate ? getDailyStreak(app.dailyPlus) : 0,
