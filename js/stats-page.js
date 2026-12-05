@@ -6,7 +6,7 @@ import { initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar } from "
 import {
   loadRankedState, getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
-} from "./ranked.js?v=20261205i";
+} from "./ranked.js?v=20261205j";
 import { getSignedInAccount, hasStoredSupabaseAuthHint } from "./supabase-client.js?v=20261129zf";
 
 const THEME_STORAGE_KEY = "rhythm_practice_theme_v1";

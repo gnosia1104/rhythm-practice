@@ -719,6 +719,9 @@ export async function startRankedMatch() {
 
   try {
     const official = isOfficialRankedSignedIn();
+    if (official && !rankedState.profileSynced) {
+      await syncServerRankedProfiles();
+    }
     const leagueId = getActiveLeagueId();
     const prof = getLeagueProfile(leagueId);
     const effectiveRp = official ? prof.rp : 500;
@@ -1130,8 +1133,35 @@ export function handleRankedAndGhostFinish({
       title: "",
     }).then((srvRes) => {
       if (srvRes && srvRes.ok && srvRes.profile) {
+        const srvPrevRp = Math.max(0, Number(srvRes.profile.rp ?? 500) - Number(srvRes.profile.rp_delta || 0));
+        const srvPrevDiv = getDivisionForRp(srvPrevRp);
         applyServerProfileRow(srvRes.profile);
         saveRankedState();
+        const authProf = getLeagueProfile(leagueId);
+        const srvOutcome = srvRes.outcome || outcome;
+        const srvDelta = Number.isFinite(Number(srvRes.profile.rp_delta)) ? Number(srvRes.profile.rp_delta) : rpDelta;
+        const srvDiv = getDivisionForRp(authProf.rp);
+        const srvPromoted = srvDiv.idx > srvPrevDiv.idx;
+        const srvOutLbl = srvOutcome === "WIN"
+          ? t("ghostResultWin")
+          : (srvOutcome === "LOSE" ? t("ghostResultLose") : t("ghostResultDraw"));
+        const srvScore = (srvRes.graded && Number.isFinite(srvRes.graded.score)) ? srvRes.graded.score : score;
+        const srvOppScore = Number.isFinite(Number(srvRes.oppScore)) ? Number(srvRes.oppScore) : g.score;
+        renderGhostHud(srvScore, srvOppScore, "DONE", {
+          outcome: srvOutcome,
+          outcomeLabel: srvOutLbl,
+          rpDelta: srvDelta,
+          isTrial: false,
+        });
+        if (srvPromoted) {
+          setRankedMsg(t("rankedPromotedMsg", `${srvDiv.icon} ${getDivisionLabel(authProf.rp)}`, authProf.rp), "var(--green)");
+          if (!promoted) cbs.onRankedPromoted({ div: srvDiv, rp: authProf.rp });
+        } else if (srvDelta !== null) {
+          setRankedMsg(
+            t("rankedMatchResultMsg", srvOutLbl, g.nickname, srvDelta >= 0 ? `+${srvDelta}` : `${srvDelta}`, authProf.rp),
+            srvOutcome === "WIN" ? "var(--green)" : (srvOutcome === "DRAW" ? "var(--amber)" : "var(--red)")
+          );
+        }
         renderRankedUi();
         return;
       }
