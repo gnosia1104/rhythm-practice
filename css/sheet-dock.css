@@ -9,6 +9,7 @@
 }
 
 .sheet-header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -74,15 +75,15 @@
 
 .countin-hint {
   position: absolute;
-  top: 6px;
+  top: calc(50% - 4px);
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   z-index: 6;
   pointer-events: none;
-  max-width: calc(100% - 20px);
+  max-width: calc(100% - 8px);
   padding: 5px 13px;
   border-radius: 999px;
-  background: rgba(23, 23, 23, 0.86);
+  background: rgba(23, 23, 23, 0.90);
   color: #f8fafc;
   font-size: 12px;
   font-weight: 600;
