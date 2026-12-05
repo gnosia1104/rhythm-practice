@@ -198,8 +198,8 @@ export const en = {
     {
       target: ".practice-header-center",
       title: "📖 4. Levels, BPM & Advanced Options",
-      body: "Change Lv1–Lv12 and BPM right in the top bar, or open ⚙️ Settings → 🔧 Advanced Options for 5 meters, Triplets, Ghost Notes, Staccato, 🥁 Drum Beat, ♾️ Endless, and 💀 Sudden Death.",
-      chips: ["Lv1–Lv12", "4/4·3/4·2/4·5/4·6/8", "🥁 Drum Beat", "♾️ Endless", "💀 Sudden Death"],
+      body: "Change Lv1–Lv12 and BPM right in the top bar, or open ⚙️ Settings → 🔧 Advanced Options for 9 meters, Triplets, Ghost Notes, Staccato, 🥁 Drum Beat, ♾️ Endless, and 💀 Sudden Death.",
+      chips: ["Lv1–Lv12", "9 Meters (4/4..12/8)", "🥁 Drum Beat", "♾️ Endless", "💀 Sudden Death"],
     },
     {
       target: "#btnQuickInput",

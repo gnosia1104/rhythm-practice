@@ -198,8 +198,8 @@ export const es = {
     {
       target: ".practice-header-center",
       title: "📖 4. Niveles, BPM y opciones avanzadas",
-      body: "Cambia Nv1–Nv6 y el BPM en la barra superior, o abre ⚙️ Ajustes → 🔧 Opciones avanzadas para 5 compases, tresillos, fantasma, staccato, 🥁 Base de batería, ♾️ Infinito y 💀 Muerte Súbita.",
-      chips: ["Nv1–Nv6", "4/4·3/4·2/4·5/4·6/8", "🥁 Batería", "♾️ Infinito", "💀 Muerte Súbita"],
+      body: "Cambia Nv1–Nv12 y el BPM en la barra superior, o abre ⚙️ Ajustes → 🔧 Opciones avanzadas para 9 compases, tresillos, fantasma, staccato, 🥁 Base de batería, ♾️ Infinito y 💀 Muerte Súbita.",
+      chips: ["Nv1–Nv12", "9 Compases (4/4..12/8)", "🥁 Batería", "♾️ Infinito", "💀 Muerte Súbita"],
     },
     {
       target: "#btnQuickInput",
@@ -299,8 +299,8 @@ export const es = {
     {
       target: ".practice-header",
       title: "⚙️ Nivel, BPM y entrada en la barra superior",
-      body: "Ajusta Nv1–Nv6 y BPM arriba, o abre el botón de entrada (/) y ⚙️ Ajustes para interfaz de audio, MIDI, Lectura de notas y ejercicios. Usa los botones ? para ver referencias rápidas.",
-      chips: ["Nv1–Nv6 · BPM", "🎤 Audio · 🎹 MIDI", "⚙️ Ajustes · ? Ayuda"],
+      body: "Ajusta Nv1–Nv12 y BPM arriba, o abre el botón de entrada (/) y ⚙️ Ajustes para interfaz de audio, MIDI, Lectura de notas y ejercicios. Usa los botones ? para ver referencias rápidas.",
+      chips: ["Nv1–Nv12 · BPM", "🎤 Audio · 🎹 MIDI", "⚙️ Ajustes · ? Ayuda"],
     },
   ],
   ctxTourResults: [
