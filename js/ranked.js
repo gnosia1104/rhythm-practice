@@ -692,115 +692,133 @@ export async function startRankedMatch() {
   rankedState.matching = true;
   cancelRankedCountdown(false);
 
-  const official = isOfficialRankedSignedIn();
-  const leagueId = getActiveLeagueId();
-  const prof = getLeagueProfile(leagueId);
-  const effectiveRp = official ? prof.rp : 500;
-  const myDiv = getDivisionForRp(effectiveRp);
-  const myElemIdx = Math.max(0, ELEMENT_RANKS.findIndex((el) => el.id === myDiv.elemId));
-  const myElem = ELEMENT_RANKS[myElemIdx];
-  const tier = myDiv.tier;
+  try {
+    const official = isOfficialRankedSignedIn();
+    const leagueId = getActiveLeagueId();
+    const prof = getLeagueProfile(leagueId);
+    const effectiveRp = official ? prof.rp : 500;
+    const myDiv = getDivisionForRp(effectiveRp);
+    const myElemIdx = Math.max(0, ELEMENT_RANKS.findIndex((el) => el.id === myDiv.elemId));
+    const myElem = ELEMENT_RANKS[myElemIdx];
+    const tier = myDiv.tier;
 
-  const recentSet = new Set((prof.recentKeys || []).slice(-10));
-  const ownPool = buildSlidingRankedPool(myElem.id, leagueId);
-  let ownUnseen = ownPool.filter((item) => !recentSet.has(item.chartKey));
-  if (!ownUnseen.length) {
-    const lastTwo = new Set((prof.recentKeys || []).slice(-2));
-    ownUnseen = ownPool.filter((item) => !lastTwo.has(item.chartKey));
-    if (!ownUnseen.length) ownUnseen = ownPool;
-  }
+    const recentSet = new Set((prof.recentKeys || []).slice(-10));
+    const ownPool = buildSlidingRankedPool(myElem.id, leagueId);
+    let ownUnseen = ownPool.filter((item) => !recentSet.has(item.chartKey));
+    if (!ownUnseen.length) {
+      const lastTwo = new Set((prof.recentKeys || []).slice(-2));
+      ownUnseen = ownPool.filter((item) => !lastTwo.has(item.chartKey));
+      if (!ownUnseen.length) ownUnseen = ownPool;
+    }
 
-  // Also prepare downward fallback pools (1-2 elements below) so matching a lower player uses THEIR easier chart!
-  const lowerEntries = [];
-  for (let d = 1; d <= 2; d++) {
-    if (myElemIdx - d >= 0) {
-      const lowElem = ELEMENT_RANKS[myElemIdx - d];
-      const lowPool = buildSlidingRankedPool(lowElem.id, leagueId);
-      for (const item of lowPool) {
-        if (!recentSet.has(item.chartKey)) lowerEntries.push(item);
+    // Also prepare downward fallback pools (1-2 elements below) so matching a lower player uses THEIR easier chart!
+    const lowerEntries = [];
+    for (let d = 1; d <= 2; d++) {
+      if (myElemIdx - d >= 0) {
+        const lowElem = ELEMENT_RANKS[myElemIdx - d];
+        const lowPool = buildSlidingRankedPool(lowElem.id, leagueId);
+        for (const item of lowPool) {
+          if (!recentSet.has(item.chartKey)) lowerEntries.push(item);
+        }
       }
     }
-  }
-  const allCandidateMap = new Map([...ownPool, ...lowerEntries].map((item) => [item.chartKey, item]));
+    const allCandidateMap = new Map([...ownPool, ...lowerEntries].map((item) => [item.chartKey, item]));
 
-  setRankedMsg(t("rankedMatching"), "var(--accent)");
-  renderRankedUi();
-  cbs.onStateChange();
+    setRankedMsg(t("rankedMatching"), "var(--accent)");
+    renderRankedUi();
+    cbs.onStateChange();
 
-  const approxScore = Math.round(1400 + myElemIdx * 780);
+    const approxScore = Math.round(1400 + myElemIdx * 780);
 
-  // 1) Try player's own element pool first
-  let poolHit = await fetchSupabaseGhostFromPool(ownUnseen.map((u) => u.chartKey), approxScore, leagueId);
-  // 2) If empty, widen downward into 1-2 lower elements (plays on the LOWER opponent's difficulty!)
-  if (!poolHit && lowerEntries.length) {
-    poolHit = await fetchSupabaseGhostFromPool(lowerEntries.slice(0, 32).map((u) => u.chartKey), approxScore, leagueId);
-  }
+    // 1) Try player's own element pool first
+    let poolHit = await fetchSupabaseGhostFromPool(ownUnseen.map((u) => u.chartKey), approxScore, leagueId);
+    // 2) If empty, widen downward into 1-2 lower elements (plays on the LOWER opponent's difficulty!)
+    if (!poolHit && lowerEntries.length) {
+      poolHit = await fetchSupabaseGhostFromPool(lowerEntries.slice(0, 32).map((u) => u.chartKey), approxScore, leagueId);
+    }
 
-  const chosenEntry = (poolHit && allCandidateMap.has(poolHit.chartKey))
-    ? allCandidateMap.get(poolHit.chartKey)
-    : ownUnseen[Math.floor(Math.random() * ownUnseen.length)];
+    const chosenEntry = (poolHit && allCandidateMap.has(poolHit.chartKey))
+      ? allCandidateMap.get(poolHit.chartKey)
+      : ownUnseen[Math.floor(Math.random() * ownUnseen.length)];
 
-  prof.recentKeys = [...(prof.recentKeys || []).filter((k) => k !== chosenEntry.chartKey), chosenEntry.chartKey].slice(-10);
-  saveRankedState();
+    prof.recentKeys = [...(prof.recentKeys || []).filter((k) => k !== chosenEntry.chartKey), chosenEntry.chartKey].slice(-10);
+    saveRankedState();
 
-  rankedState.isRankedMatch = true;
-  rankedState.isTrialRankedMatch = !official;
-  rankedState.lastMatchWasRanked = true;
-  rankedState.rankedChartKey = chosenEntry.chartKey;
-  rankedState.rankedTierId = tier.id;
-  rankedState.rankedLeagueId = leagueId;
+    rankedState.isRankedMatch = true;
+    rankedState.isTrialRankedMatch = !official;
+    rankedState.lastMatchWasRanked = true;
+    rankedState.rankedChartKey = chosenEntry.chartKey;
+    rankedState.rankedTierId = tier.id;
+    rankedState.rankedLeagueId = leagueId;
 
-  // Flash the unseen chart (either my element's spec or the matched lower player's easier spec!)
-  cbs.applyRankedChartSpec({ ...chosenEntry.spec, seed: chosenEntry.seed });
+    // Flash the unseen chart (either my element's spec or the matched lower player's easier spec!)
+    cbs.applyRankedChartSpec({ ...chosenEntry.spec, seed: chosenEntry.seed });
 
-  let onlineGhost = poolHit;
-  if (!onlineGhost) {
-    const maxInfo = computeChartMaxInfo(app.phrase);
-    const fallbackTarget = Math.round(maxInfo.maxScore * Math.min(0.95, 0.70 + myElemIdx * 0.022));
-    onlineGhost = await fetchSupabaseGhostOpponent(chosenEntry.chartKey, fallbackTarget, leagueId);
-  }
+    let onlineGhost = poolHit;
+    if (!onlineGhost) {
+      const maxInfo = computeChartMaxInfo(app.phrase);
+      const fallbackTarget = Math.round(maxInfo.maxScore * Math.min(0.92, 0.66 + myElemIdx * 0.022));
+      onlineGhost = await fetchSupabaseGhostOpponent(chosenEntry.chartKey, fallbackTarget, leagueId);
+    }
 
-  let ghost;
-  if (onlineGhost && app.phrase && onlineGhost.noteErrs.length === app.phrase.targets.length) {
-    const tl = buildGhostTimeline(app.phrase, onlineGhost.noteErrs, onlineGhost.restErrs, onlineGhost.extraHits, onlineGhost.score);
-    ghost = { ...onlineGhost, score: tl.finalScore, maxScore: tl.maxScore, acc: tl.acc, sd: tl.sd, cumScores: tl.cumScores };
-    setRankedMsg(
-      official
-        ? t("rankedMatchedReal", ghost.nickname, getDivisionLabel(ghost.rating), ghost.score.toLocaleString(), ghost.poolSize)
-        : t("rankedTrialMatchedReal", ghost.nickname, getDivisionLabel(ghost.rating), ghost.score.toLocaleString()),
-      official ? "var(--green)" : "var(--amber)"
-    );
-  } else {
-    ghost = buildAiGhostForPhrase(app.phrase, chosenEntry.elemId || myElem.id, chosenEntry.seed + prof.wins + prof.losses);
-    ghost.rating = Math.max(myElem.minRp, Math.min(4999, effectiveRp));
-    setRankedMsg(
-      official
-        ? t("rankedMatchedAi", ghost.nickname, getDivisionLabel(effectiveRp), ghost.score.toLocaleString())
-        : t("rankedTrialMatchedAi", ghost.nickname, getDivisionLabel(effectiveRp), ghost.score.toLocaleString()),
-      official ? "var(--accent)" : "var(--amber)"
-    );
-  }
+    let ghost;
+    if (onlineGhost && app.phrase && onlineGhost.noteErrs.length === app.phrase.targets.length) {
+      const tl = buildGhostTimeline(app.phrase, onlineGhost.noteErrs, onlineGhost.restErrs, onlineGhost.extraHits, onlineGhost.score);
+      ghost = { ...onlineGhost, score: tl.finalScore, maxScore: tl.maxScore, acc: tl.acc, sd: tl.sd, cumScores: tl.cumScores };
+      setRankedMsg(
+        official
+          ? t("rankedMatchedReal", ghost.nickname, getDivisionLabel(ghost.rating), ghost.score.toLocaleString(), ghost.poolSize)
+          : t("rankedTrialMatchedReal", ghost.nickname, getDivisionLabel(ghost.rating), ghost.score.toLocaleString()),
+        official ? "var(--green)" : "var(--amber)"
+      );
+    } else {
+      ghost = buildAiGhostForPhrase(app.phrase, chosenEntry.elemId || myElem.id, chosenEntry.seed + prof.wins + prof.losses);
+      ghost.rating = Math.max(myElem.minRp, Math.min(4999, effectiveRp));
+      setRankedMsg(
+        official
+          ? t("rankedMatchedAi", ghost.nickname, getDivisionLabel(effectiveRp), ghost.score.toLocaleString())
+          : t("rankedTrialMatchedAi", ghost.nickname, getDivisionLabel(effectiveRp), ghost.score.toLocaleString()),
+        official ? "var(--accent)" : "var(--amber)"
+      );
+    }
 
-  rankedState.activeGhost = ghost;
-  rankedState.matching = false;
-  if (official) {
-    savePendingForfeit({
-      leagueId,
-      oppRating: ghost.rating || myElem.minRp,
-      oppSource: ghost.source || "AI",
-      oppNick: ghost.nickname || "Rival",
-      chartKey: chosenEntry.chartKey,
-      ts: Date.now(),
-    });
-  } else {
+    rankedState.activeGhost = ghost;
+    rankedState.matching = false;
+    if (official) {
+      savePendingForfeit({
+        leagueId,
+        oppRating: ghost.rating || myElem.minRp,
+        oppSource: ghost.source || "AI",
+        oppNick: ghost.nickname || "Rival",
+        chartKey: chosenEntry.chartKey,
+        ts: Date.now(),
+      });
+    } else {
+      savePendingForfeit(null);
+    }
+    renderGhostHud(0, 0, "READY");
+    renderRankedUi();
+    trackEvent("ranked_match_armed", { league: leagueId, tier: tier.id, source: ghost.source, trial: !official });
+
+    // Immediately begin 5-second sight-reading preview countdown -> auto-start!
+    beginRankedPreviewCountdown();
+  } catch (err) {
+    console.error("[startRankedMatch]", err);
+    rankedState.isRankedMatch = false;
+    rankedState.isTrialRankedMatch = false;
+    rankedState.matching = false;
     savePendingForfeit(null);
+    clearCountdownTimersOnly();
+    setRankedMsg("", "var(--muted)");
+    renderRankedUi();
+    cbs.onStateChange();
+  } finally {
+    if (rankedState.matching) {
+      rankedState.matching = false;
+      renderRankedUi();
+      cbs.onStateChange();
+    }
   }
-  renderGhostHud(0, 0, "READY");
-  renderRankedUi();
-  trackEvent("ranked_match_armed", { league: leagueId, tier: tier.id, source: ghost.source, trial: !official });
-
-  // Immediately begin 5-second sight-reading preview countdown -> auto-start!
-  beginRankedPreviewCountdown();
 }
 
 export async function armDailyGhostBattle(isPlus = false) {
@@ -812,59 +830,75 @@ export async function armDailyGhostBattle(isPlus = false) {
   rankedState.lastMatchWasRanked = false;
   rankedState.rankedChartKey = "";
 
-  const leagueId = getActiveLeagueId();
-  const prof = getLeagueProfile(leagueId);
-  if (!app.dailyDate || app.dailyDate !== getTodayDateStr() || Boolean(app.dailyPlus) !== Boolean(isPlus)) {
-    cbs.loadDailyChallenge(null, Boolean(isPlus));
-  }
-  const chartKey = `${isPlus ? "dailyplus" : "daily"}:${app.dailyDate || getTodayDateStr()}`;
-  const pbKey = `${chartKey}:${leagueId}`;
-  setRankedMsg(t("rankedMatching"), "var(--accent)");
-  renderRankedUi();
+  try {
+    const leagueId = getActiveLeagueId();
+    const prof = getLeagueProfile(leagueId);
+    if (!app.dailyDate || app.dailyDate !== getTodayDateStr() || Boolean(app.dailyPlus) !== Boolean(isPlus)) {
+      cbs.loadDailyChallenge(null, Boolean(isPlus));
+    }
+    const chartKey = `${isPlus ? "dailyplus" : "daily"}:${app.dailyDate || getTodayDateStr()}`;
+    const pbKey = `${chartKey}:${leagueId}`;
+    setRankedMsg(t("rankedMatching"), "var(--accent)");
+    renderRankedUi();
+    cbs.onStateChange();
 
-  const maxInfo = computeChartMaxInfo(app.phrase);
-  const pb = rankedState.pbGhosts[pbKey] || rankedState.pbGhosts[chartKey];
-  const targetScore = pb ? pb.score : Math.round(maxInfo.maxScore * 0.82);
-  const onlineGhost = await fetchSupabaseGhostOpponent(chartKey, targetScore, leagueId);
+    const maxInfo = computeChartMaxInfo(app.phrase);
+    const pb = rankedState.pbGhosts[pbKey] || rankedState.pbGhosts[chartKey];
+    const targetScore = pb ? pb.score : Math.round(maxInfo.maxScore * 0.78);
+    const onlineGhost = await fetchSupabaseGhostOpponent(chartKey, targetScore, leagueId);
 
-  let ghost = null;
-  if (onlineGhost && app.phrase && onlineGhost.noteErrs.length === app.phrase.targets.length) {
-    const tl = buildGhostTimeline(app.phrase, onlineGhost.noteErrs, onlineGhost.restErrs, onlineGhost.extraHits, onlineGhost.score);
-    ghost = { ...onlineGhost, score: tl.finalScore, maxScore: tl.maxScore, acc: tl.acc, sd: tl.sd, cumScores: tl.cumScores };
-    setRankedMsg(t("rankedMatchedReal", ghost.nickname, getDivisionLabel(ghost.rating), ghost.score.toLocaleString(), ghost.poolSize), "var(--green)");
-  } else if (pb && app.phrase) {
-    const dec = decodeGhostReplayBytes(pb.b64);
-    if (dec && dec.noteErrs.length === app.phrase.targets.length) {
-      const tl = buildGhostTimeline(app.phrase, dec.noteErrs, dec.restErrs, dec.extraHits, pb.score);
-      ghost = {
-        source: "PB",
-        nickname: t("ghostPbName"),
-        tierId: getTierForRp(prof.rp).id,
-        rating: prof.rp,
-        score: tl.finalScore,
-        maxScore: tl.maxScore,
-        acc: tl.acc,
-        sd: tl.sd,
-        noteErrs: dec.noteErrs,
-        restErrs: dec.restErrs,
-        extraHits: dec.extraHits,
-        cumScores: tl.cumScores,
-        poolSize: 1,
-      };
-      setRankedMsg(t("ghostMatchedPb", ghost.score.toLocaleString()), "var(--accent)");
+    let ghost = null;
+    if (onlineGhost && app.phrase && onlineGhost.noteErrs.length === app.phrase.targets.length) {
+      const tl = buildGhostTimeline(app.phrase, onlineGhost.noteErrs, onlineGhost.restErrs, onlineGhost.extraHits, onlineGhost.score);
+      ghost = { ...onlineGhost, score: tl.finalScore, maxScore: tl.maxScore, acc: tl.acc, sd: tl.sd, cumScores: tl.cumScores };
+      setRankedMsg(t("rankedMatchedReal", ghost.nickname, getDivisionLabel(ghost.rating), ghost.score.toLocaleString(), ghost.poolSize), "var(--green)");
+    } else if (pb && app.phrase) {
+      const dec = decodeGhostReplayBytes(pb.b64);
+      if (dec && dec.noteErrs.length === app.phrase.targets.length) {
+        const tl = buildGhostTimeline(app.phrase, dec.noteErrs, dec.restErrs, dec.extraHits, pb.score);
+        ghost = {
+          source: "PB",
+          nickname: t("ghostPbName"),
+          tierId: getTierForRp(prof.rp).id,
+          rating: prof.rp,
+          score: tl.finalScore,
+          maxScore: tl.maxScore,
+          acc: tl.acc,
+          sd: tl.sd,
+          noteErrs: dec.noteErrs,
+          restErrs: dec.restErrs,
+          extraHits: dec.extraHits,
+          cumScores: tl.cumScores,
+          poolSize: 1,
+        };
+        setRankedMsg(t("ghostMatchedPb", ghost.score.toLocaleString()), "var(--accent)");
+      }
+    }
+    if (!ghost && app.phrase) {
+      const myDiv = getDivisionForRp(prof.rp);
+      ghost = buildAiGhostForPhrase(app.phrase, myDiv.elemId, 99);
+      setRankedMsg(t("rankedMatchedAi", ghost.nickname, getDivisionLabel(prof.rp), ghost.score.toLocaleString()), "var(--accent)");
+    }
+
+    rankedState.activeGhost = ghost;
+    rankedState.matching = false;
+    renderGhostHud(0, 0, "READY");
+    renderRankedUi();
+    cbs.onStateChange();
+    if (ghost) cbs.setHitBadge(t("ghostArmedBadge", ghost.nickname, ghost.score.toLocaleString()), "tight");
+  } catch (err) {
+    console.error("[armDailyGhostBattle]", err);
+    rankedState.matching = false;
+    renderGhostHud(0, 0, "READY");
+    renderRankedUi();
+    cbs.onStateChange();
+  } finally {
+    if (rankedState.matching) {
+      rankedState.matching = false;
+      renderRankedUi();
+      cbs.onStateChange();
     }
   }
-  if (!ghost) {
-    const myDiv = getDivisionForRp(prof.rp);
-    ghost = buildAiGhostForPhrase(app.phrase, myDiv.elemId, 99);
-    setRankedMsg(t("rankedMatchedAi", ghost.nickname, getDivisionLabel(prof.rp), ghost.score.toLocaleString()), "var(--accent)");
-  }
-
-  rankedState.activeGhost = ghost;
-  rankedState.matching = false;
-  renderGhostHud(0, 0, "READY");
-  renderRankedUi();
-  cbs.setHitBadge(t("ghostArmedBadge", ghost.nickname, ghost.score.toLocaleString()), "tight");
 }
 
 export function clearActiveGhost(silent = false) {

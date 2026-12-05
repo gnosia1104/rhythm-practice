@@ -41,7 +41,7 @@ import {
 import {
   initRoom, syncRoomLanguage, isRoomActive, isRoomGuest, isRoomSuddenDeath, isRoomPlaying, isRoomCountingDown, getRoomCountdownText,
   refreshRoomAudioBanner, tryStartRoomRoundFromMain, notifyRoomStopped, notifyRoomChartChanged, notifyRoomEndlessProgress,
-} from "./room.js?v=20261202ad";
+} from "./room.js?v=20261205b";
 import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
@@ -64,7 +64,7 @@ import {
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
   handleGoogleSignInClick, handleGoogleSignOutClick,
-} from "./ranked.js?v=20261204f";
+} from "./ranked.js?v=20261205b";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261202aa";
@@ -109,11 +109,11 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205a";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205b";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
-} from "./practice-controls.js?v=20261205a";
+} from "./practice-controls.js?v=20261205b";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -327,36 +327,52 @@ async function startRun(demo = false, keepRushRound = false) {
   }
   setHitBadge(t("statusGetReady"), "");
   syncTransportButtons();
-  const ctx = await ensureAudioCtxReady();
-  if (seq !== app.runSeq) return;
-  app.startAudioT = ctx.currentTime + PRE_DELAY_SEC;
-  app.state = demo ? "DEMO" : "COUNTIN";
-  setHitBadge(demo ? t("badgeDemo") : t("badgeCountIn"), "");
-  if (!demo && rankedState.activeGhost) renderGhostHud(0, 0, "PLAY");
-  syncTransportButtons();
-  app.runTrackOpen = !demo && !audioIn.debugInjected;
-  if (!audioIn.debugInjected) {
-    trackPracticeStart(app, demo, {
-      isRanked: rankedState.isRankedMatch,
-      isTrialRanked: rankedState.isTrialRankedMatch,
-      isRoom: isRoomActive(),
-    });
+  try {
+    const ctx = await ensureAudioCtxReady();
+    if (seq !== app.runSeq) return;
+    if (!ctx || ctx.state !== "running") {
+      // Never trap app.state in a frozen COUNTIN when AudioContext refuses to run
+      app.state = "READY";
+      setHitBadge(t("badgeWait"), "warn");
+      syncTransportButtons();
+      return;
+    }
+    app.startAudioT = ctx.currentTime + PRE_DELAY_SEC;
+    app.state = demo ? "DEMO" : "COUNTIN";
+    setHitBadge(demo ? t("badgeDemo") : t("badgeCountIn"), "");
+    if (!demo && rankedState.activeGhost) renderGhostHud(0, 0, "PLAY");
+    syncTransportButtons();
+    app.runTrackOpen = !demo && !audioIn.debugInjected;
+    if (!audioIn.debugInjected) {
+      trackPracticeStart(app, demo, {
+        isRanked: rankedState.isRankedMatch,
+        isTrialRanked: rankedState.isTrialRankedMatch,
+        isRoom: isRoomActive(),
+      });
+    }
+    if (app.endlessMode && !demo) {
+      startEndlessAudioAndState(app.startAudioT);
+    } else {
+      resetTargets();
+      scheduleRunAudio(
+        app.bpm,
+        (app.phrase && app.phrase.bars ? app.phrase.bars.length : app.numBars),
+        app.startAudioT,
+        demo ? true : app.soundOn,
+        demo ? app.phrase.targets : null,
+        app.timeSig,
+        demo ? "OFF" : app.gapClick
+      );
+    }
+    return app.startAudioT;
+  } catch (err) {
+    console.error("[startRun]", err);
+    if (seq === app.runSeq) {
+      app.state = "READY";
+      setHitBadge(t("badgeStopped"), "warn");
+      syncTransportButtons();
+    }
   }
-  if (app.endlessMode && !demo) {
-    startEndlessAudioAndState(app.startAudioT);
-  } else {
-    resetTargets();
-    scheduleRunAudio(
-      app.bpm,
-      (app.phrase && app.phrase.bars ? app.phrase.bars.length : app.numBars),
-      app.startAudioT,
-      demo ? true : app.soundOn,
-      demo ? app.phrase.targets : null,
-      app.timeSig,
-      demo ? "OFF" : app.gapClick
-    );
-  }
-  return app.startAudioT;
 }
 
 let rankedForfeitConfirmUntil = 0;
@@ -766,6 +782,15 @@ function resolveCountinHintText(showRoomCd, showRankedCd, showPlayNowNudge) {
 }
 
 function frame() {
+  try {
+    frameBody();
+  } catch (err) {
+    console.error("[frame]", err);
+  }
+  requestAnimationFrame(frame);
+}
+
+function frameBody() {
   // Update live audio meter
   if (audioIn.active) {
     const pct = meterPct(audioIn.level);
@@ -1027,8 +1052,6 @@ function frame() {
   } else if (scoreSvg.querySelector(".beat-fade.faded")) {
     clearFadeOutClasses();
   }
-
-  requestAnimationFrame(frame);
 }
 
 // -------------------------------------------------------------------------

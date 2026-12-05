@@ -29,26 +29,36 @@ export function setAudioSessionType(mode) {
   } catch (_) {}
 }
 
+function createFreshAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx;
+  try {
+    ctx = new AC({ latencyHint: "interactive" });
+  } catch (_) {
+    ctx = new AC();
+  }
+  ctx.onstatechange = () => {
+    if (audioCtx === ctx && ctx.state === "running") {
+      audioUnlocked = true;
+    } else if (audioCtx === ctx) {
+      audioUnlocked = false;
+    }
+    notifyAudioStateChange();
+  };
+  return ctx;
+}
+
 export function ensureAudioCtx() {
+  if (audioCtx && audioCtx.state === "closed") {
+    audioCtx = null;
+    audioUnlocked = false;
+  }
   if (audioCtx && audioCtx.state === "running" && audioUnlocked) {
     return audioCtx;
   }
   setAudioSessionType(audioIn && audioIn.active ? "play-and-record" : "playback");
   if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    try {
-      audioCtx = new AC({ latencyHint: "interactive" });
-    } catch (_) {
-      audioCtx = new AC();
-    }
-    audioCtx.onstatechange = () => {
-      if (audioCtx && audioCtx.state === "running") {
-        audioUnlocked = true;
-      } else {
-        audioUnlocked = false;
-      }
-      notifyAudioStateChange();
-    };
+    audioCtx = createFreshAudioCtx();
   }
   if (audioCtx.state !== "running") {
     try {
@@ -75,10 +85,24 @@ export function ensureAudioCtx() {
   return audioCtx;
 }
 
+async function waitForClockAdvance(ctx, maxWaitMs = 360) {
+  const t0 = ctx.currentTime;
+  const wallStart = performance.now();
+  while (ctx.currentTime <= t0 + 0.010 && (performance.now() - wallStart) < maxWaitMs) {
+    await new Promise(r => window.setTimeout(r, 16));
+  }
+  return ctx.currentTime > t0 + 0.004;
+}
+
 export async function ensureAudioCtxReady() {
-  const ctx = ensureAudioCtx();
+  let ctx = ensureAudioCtx();
   if (ctx.state === "running" && ctx.currentTime > 0.05) {
-    return ctx;
+    // Quick sanity check that clock isn't frozen (e.g., after OS sleep / Bluetooth device swap)
+    const tCheck = ctx.currentTime;
+    await new Promise(r => window.setTimeout(r, 20));
+    if (ctx.state === "running" && ctx.currentTime > tCheck + 0.002) {
+      return ctx;
+    }
   }
   if (ctx.state !== "running") {
     try {
@@ -89,15 +113,30 @@ export async function ensureAudioCtxReady() {
     } catch (_) {}
     notifyAudioStateChange();
   }
-  // If still suspended (e.g. WebSocket-triggered start before any user gesture), return immediately instead of stalling
-  if (ctx.state !== "running") {
-    return ctx;
-  }
-  // Wait until AudioContext hardware clock is genuinely ticking (prevents cold-start 1st-beat drift)
-  const t0 = ctx.currentTime;
-  const wallStart = performance.now();
-  while (ctx.currentTime <= t0 + 0.012 && (performance.now() - wallStart) < 420) {
-    await new Promise(r => window.setTimeout(r, 16));
+  let clockAlive = ctx.state === "running" && await waitForClockAdvance(ctx, 360);
+
+  // Self-heal frozen / interrupted / stuck AudioContext (prevents Start button deadlock until refresh!)
+  if (!clockAlive) {
+    const stale = audioCtx;
+    audioCtx = null;
+    audioUnlocked = false;
+    clickMasterGain = null;
+    if (stale && stale.state !== "closed") {
+      try { stale.close().catch(() => {}); } catch (_) {}
+    }
+    ctx = ensureAudioCtx();
+    if (ctx.state !== "running") {
+      try {
+        await Promise.race([
+          ctx.resume().catch(() => {}),
+          new Promise(r => window.setTimeout(r, 350)),
+        ]);
+      } catch (_) {}
+      notifyAudioStateChange();
+    }
+    if (ctx.state === "running") {
+      await waitForClockAdvance(ctx, 360);
+    }
   }
   return ctx;
 }
