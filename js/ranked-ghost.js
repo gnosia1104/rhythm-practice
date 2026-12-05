@@ -1,6 +1,6 @@
 // Ghost Replay Codec, Timeline Simulator, AI Ghost Generator & Supabase Ghost RPCs
-import { app } from "./state.js";
-import { computeChartMaxInfo, computeDetailedScore, computeAttackPrecision } from "./scoring.js";
+import { app, hitWindowSec } from "./state.js";
+import { computeChartMaxInfo, computeDetailedScore, computeAttackPrecision, computeSustainQuality } from "./scoring.js";
 import {
   isSupabaseConfigured, getSupabaseClient, ensureSupabaseAuth, getSignedInAccount,
 } from "./supabase-client.js?v=20261129zf";
@@ -57,26 +57,38 @@ export function decodeGhostReplayBytes(b64) {
   return { restErrs: bytes[0], extraHits: bytes[1], noteErrs };
 }
 
-export function buildGhostTimeline(phrase, noteErrs, restErrs = 0, extraHits = 0, overrideFinalScore = null) {
+export function buildGhostTimeline(phrase, noteErrs, restErrs = 0, extraHits = 0, overrideFinalScore = null, sustainSim = null) {
   const tgts = (phrase && phrase.targets) || [];
   const maxInfo = computeChartMaxInfo(phrase);
   const total = tgts.length;
   const cumScores = [];
   let hits = 0;
   const hitErrs = [];
-  let runningNotePts = 0;
+  let runningPts = 0;
 
   const simTargets = tgts.map((tg, i) => {
     const e = i < noteErrs.length ? noteErrs[i] : null;
     const isHit = e !== null && Number.isFinite(e);
+    const sus = (sustainSim && i < sustainSim.length) ? sustainSim[i] : null;
+    const simTg = {
+      ...tg,
+      hit: isHit,
+      errMs: isHit ? e : null,
+      missed: !isHit,
+      sustainStatus: (isHit && sus) ? sus.status : null,
+      sustainRatio: (isHit && sus) ? sus.ratio : null,
+    };
     if (isHit) {
       hits += 1;
       hitErrs.push(e);
       const w = (maxInfo.weights && maxInfo.weights[i]) ? maxInfo.weights[i] : 1;
-      runningNotePts += w * maxInfo.attackUnitScale * computeAttackPrecision(Math.abs(e), app.bpm);
+      runningPts += w * maxInfo.attackUnitScale * computeAttackPrecision(Math.abs(e), app.bpm);
+      if (maxInfo.hasSustainMode && maxInfo.sustainEligible && maxInfo.sustainEligible[i]) {
+        runningPts += maxInfo.sustainPtsPerNote * computeSustainQuality(simTg);
+      }
     }
-    cumScores.push(Math.round(runningNotePts));
-    return { ...tg, hit: isHit, errMs: isHit ? e : null, missed: !isHit };
+    cumScores.push(Math.round(runningPts));
+    return simTg;
   });
 
   let sd = 0;
@@ -85,7 +97,8 @@ export function buildGhostTimeline(phrase, noteErrs, restErrs = 0, extraHits = 0
     sd = Math.sqrt(hitErrs.reduce((s, v) => s + (v - mean) ** 2, 0) / hitErrs.length);
   }
   const acc = total > 0 ? (hits / total) * 100 : 0;
-  const simFinal = computeDetailedScore({ ...phrase, targets: simTargets }, hits, total, sd, extraHits, restErrs, 0, 0);
+  // Pass null for keyExtraHits/audioExtraHits so scoring.js applies extraHits penalty properly for active inputMode
+  const simFinal = computeDetailedScore({ ...phrase, targets: simTargets }, hits, total, sd, extraHits, restErrs, null, null);
   const finalScore = Number.isFinite(overrideFinalScore) && overrideFinalScore >= 0
     ? Math.min(maxInfo.maxScore, Math.round(overrideFinalScore))
     : simFinal.score;
@@ -105,15 +118,56 @@ export function buildAiGhostForPhrase(phrase, elemOrTierId = "ni", seedSalt = 0)
   const baseRp = elem ? elem.minRp + 100 : tier.minRp + 150;
   const tgts = (phrase && phrase.targets) || [];
   const rand = mulberry32(strHash32(`AI:${elem ? elem.id : tier.id}:${phrase?.seed || 1}:${seedSalt}`));
-  const noteErrs = tgts.map(() => (
-    rand() > aiCfg.hitRate ? null : Math.max(-115, Math.min(115, Math.round(aiCfg.biasMs + gaussianRand(rand) * aiCfg.sdMs)))
-  ));
+  const winMs = Math.round(hitWindowSec() * 1000);
+  const susErrProb = Number.isFinite(aiCfg.sustainErrProb) ? aiCfg.sustainErrProb : 0.28;
+  const extraProb = Number.isFinite(aiCfg.extraHitProb) ? aiCfg.extraHitProb : 0.04;
+
+  const noteErrs = [];
+  const sustainSim = [];
+  let extraHits = 0;
+
+  for (const tg of tgts) {
+    const offbeat = ((tg.globalSlot || 0) % 12) !== 0;
+    const hardArt = tg.art === "staccato" || tg.art === "ghost";
+    const effHitRate = Math.max(0.50, aiCfg.hitRate - (offbeat ? 0.035 : 0) - (hardArt ? 0.04 : 0));
+    if (rand() > effHitRate) {
+      noteErrs.push(null);
+      sustainSim.push(null);
+      continue;
+    }
+    const rawErr = Math.round(aiCfg.biasMs + gaussianRand(rand) * aiCfg.sdMs);
+    if (Math.abs(rawErr) > winMs) {
+      // Out-of-window roll counts as a genuine miss, just like a human player
+      noteErrs.push(null);
+      sustainSim.push(null);
+      continue;
+    }
+    noteErrs.push(Math.max(-125, Math.min(125, rawErr)));
+
+    // Realistic sustain / articulation simulation (eliminates the free 100% sustain bug!)
+    if (tg.art === "staccato") {
+      const ok = rand() > susErrProb;
+      sustainSim.push(ok
+        ? { status: "OK", ratio: 0.38 + rand() * 0.16 }
+        : { status: rand() < 0.75 ? "LONG" : "SHORT", ratio: 0.72 });
+    } else if (tg.art === "ghost") {
+      const ok = rand() > susErrProb;
+      sustainSim.push(ok ? { status: "OK", ratio: 0.24 } : { status: "LONG", ratio: 0.85 });
+    } else {
+      const ok = rand() > susErrProb;
+      sustainSim.push(ok
+        ? { status: "OK", ratio: 0.72 + rand() * 0.22 }
+        : { status: "SHORT", ratio: 0.38 + rand() * 0.20 });
+    }
+    if (rand() < extraProb) extraHits += 1;
+  }
+
   const restCount = (phrase && phrase.rests) ? phrase.rests.length : 0;
   let restErrs = 0;
   for (let i = 0; i < restCount; i++) {
     if (rand() < aiCfg.restErrProb) restErrs += 1;
   }
-  const tl = buildGhostTimeline(phrase, noteErrs, restErrs, 0);
+  const tl = buildGhostTimeline(phrase, noteErrs, restErrs, extraHits, null, sustainSim);
   return {
     source: "AI",
     nickname: aiCfg.name,
@@ -125,7 +179,7 @@ export function buildAiGhostForPhrase(phrase, elemOrTierId = "ni", seedSalt = 0)
     sd: tl.sd,
     noteErrs,
     restErrs,
-    extraHits: 0,
+    extraHits,
     cumScores: tl.cumScores,
     poolSize: 0,
   };

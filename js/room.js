@@ -1076,10 +1076,10 @@ function startBotSimulations(roundId) {
             } else if (botTgt.art === "ghost") {
               botTgt.sustainStatus = Math.random() < prof.skill ? "OK" : "LONG";
               botTgt.sustainRatio = botTgt.sustainStatus === "OK" ? 0.22 : 0.85;
-            } else if (app.audioOn && botTgt.durSec >= 0.30) {
+            } else if (botTgt.durSec >= 0.30 || botTgt.hasRestAfter) {
               const r = Math.random();
               botTgt.sustainStatus = r < prof.skill ? "OK" : "SHORT";
-              botTgt.sustainRatio = botTgt.sustainStatus === "OK" ? (0.80 + Math.random() * 0.18) : (0.42 + Math.random() * 0.18);
+              botTgt.sustainRatio = botTgt.sustainStatus === "OK" ? (0.74 + Math.random() * 0.22) : (0.38 + Math.random() * 0.20);
             }
           } else {
             // Way off timing -> real miss

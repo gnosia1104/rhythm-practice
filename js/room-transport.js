@@ -4,9 +4,9 @@ import { getSupabaseClient } from "./supabase-client.js?v=20261129zf";
 
 export const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes confusing I/O/0/1
 export const BOT_PROFILES = [
-  { name: "ChillRookie", skill: 0.80, restErrProb: 0.12, meanBias: 14,  sd: 44 }, // Easy (C~B)
-  { name: "GrooveCat",   skill: 0.88, restErrProb: 0.07, meanBias: -10, sd: 32 }, // Normal (B~A)
-  { name: "PocketFox",   skill: 0.93, restErrProb: 0.03, meanBias: 5,   sd: 22 }, // Hard (A~S)
+  { name: "ChillRookie", skill: 0.74, restErrProb: 0.18, meanBias: 16,  sd: 48 }, // Easy (C~B)
+  { name: "GrooveCat",   skill: 0.83, restErrProb: 0.11, meanBias: -11, sd: 36 }, // Normal (B~A)
+  { name: "PocketFox",   skill: 0.90, restErrProb: 0.06, meanBias: 6,   sd: 25 }, // Hard (A~S)
 ];
 
 export function gaussianRand() {

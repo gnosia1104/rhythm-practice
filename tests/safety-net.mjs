@@ -29,6 +29,7 @@ import { sanitizeAllEditorTies, insertNoteAtTick, makeDefaultBar } from "../js/e
 import { detectSlurPitchTransition } from "../js/audio-in.js?v=20261204h";
 import { migrateCurriculumState, CURR_REQ_PER_LEVEL } from "../js/home-ui.js";
 import { ELEMENT_RANKS } from "../js/ranked-tiers.js";
+import { buildGhostTimeline, buildAiGhostForPhrase } from "../js/ranked-ghost.js";
 import {
   GRADING_ENGINE_VERSION,
   getRestMuteGraceSec,
@@ -634,6 +635,52 @@ test("12-tick atomic note editor handles syncopation auto-ties, 16ths, triplets,
   bar68 = insertNoteAtTick(bar68, 9, 3, false, null, ts68, 40).bar;
   bar68 = insertNoteAtTick(bar68, 12, 6, false, null, ts68, 43).bar;
   assert.ok(decodeCustomScore(encodeCustomScore("6/8", [bar68])), "12-tick edited 6/8 bar must remain valid C1_");
+});
+
+test("Ranked AI ghost scoring applies extraHits & realistic sustain (no free 100% sustain, human-beatable curve)", () => {
+  app.inputMode = "KEY"; app.keyOn = true; app.audioOn = false; app.midiOn = false;
+  app.soundOn = true; app.showBeatNums = false; app.showCursor = false; app.blindGrade = false;
+  app.gapClick = "OFF"; app.fadeBeats = 0; app.pitchMode = false;
+
+  // 1) buildGhostTimeline must actually penalize extraHits (not pass 0,0)
+  app.bpm = 80; app.timeSig = "4/4";
+  const p = generatePhrase(4, 4, 0, "4/4", 0x3333, false, false, false);
+  const ts = TIME_SIGS["4/4"];
+  const tickSec = ts.clickSec(80) / ts.clickTicks;
+  const countIn = ts.countInClicks * ts.clickSec(80);
+  p.targets.forEach((tg, i) => {
+    const next = p.targets[i + 1];
+    const gap = next ? Math.max(0, next.globalSlot - (tg.globalSlot + tg.durSlots)) : Math.max(0, p.numBars * ts.barTicks - (tg.globalSlot + tg.durSlots));
+    tg.timeSec = countIn + tg.globalSlot * tickSec;
+    tg.durSec = tg.durSlots * tickSec;
+    tg.endSec = tg.timeSec + tg.durSec;
+    tg.hasRestAfter = gap >= 1;
+    tg.restEndSec = tg.endSec + gap * tickSec;
+  });
+  const errs = p.targets.map(() => 18);
+  const cleanTl = buildGhostTimeline(p, errs, 0, 0);
+  const spamTl = buildGhostTimeline(p, errs, 0, 12);
+  assert.ok(spamTl.finalScore < cleanTl.finalScore, `Ghost extraHits must reduce score (${spamTl.finalScore} < ${cleanTl.finalScore})`);
+
+  // 2) AI bot curve across Cu (beginner) vs PM (master) must stay realistic & human-beatable
+  let cuPct = 0, pmPct = 0;
+  for (let i = 0; i < 20; i++) {
+    app.bpm = 70;
+    const pCu = generatePhrase(4, 1, 0, "4/4", 0x4100 + i * 19, false, false, false);
+    pCu.targets.forEach((tg) => { tg.durSec = tg.durSlots * (ts.clickSec(70) / ts.clickTicks); tg.timeSec = 2 + tg.globalSlot * (ts.clickSec(70) / ts.clickTicks); tg.endSec = tg.timeSec + tg.durSec; });
+    const gCu = buildAiGhostForPhrase(pCu, "cu", i);
+    cuPct += (gCu.score / gCu.maxScore) * 100;
+
+    app.bpm = 125;
+    const pPm = generatePhrase(8, 12, 1, "4/4", 0x4200 + i * 19, true, true, false);
+    pPm.targets.forEach((tg) => { tg.durSec = tg.durSlots * (ts.clickSec(125) / ts.clickTicks); tg.timeSec = 2 + tg.globalSlot * (ts.clickSec(125) / ts.clickTicks); tg.endSec = tg.timeSec + tg.durSec; });
+    const gPm = buildAiGhostForPhrase(pPm, "master", i);
+    pmPct += (gPm.score / gPm.maxScore) * 100;
+  }
+  cuPct /= 20; pmPct /= 20;
+  assert.ok(cuPct >= 52 && cuPct <= 76, `Copper bot pct out of friendly range: ${cuPct.toFixed(1)}%`);
+  assert.ok(pmPct >= 85 && pmPct <= 95.5, `PocketMaster bot pct out of human-beatable range: ${pmPct.toFixed(1)}%`);
+  assert.ok(pmPct > cuPct + 15, `Master bot (${pmPct.toFixed(1)}%) must clearly exceed Copper (${cuPct.toFixed(1)}%)`);
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);
