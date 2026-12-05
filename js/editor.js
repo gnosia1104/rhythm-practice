@@ -7,7 +7,7 @@ export { ED_SIMPLE_GROUPS, ED_68_GROUPS, ED_ATOMIC_DURATIONS, createMiniStampSvg
 import { ensureAudioCtx, scheduleBassNote, stopScheduledAudio } from "./audio-out.js";
 import { spellBassMidi, midiToFreq } from "./pitch-gen.js";
 import { stopCalibration } from "./calibration.js";
-import { buildShareUrl, copyToClipboard, flashBtnText } from "./share-card.js?v=20261206b";
+import { buildShareUrl, copyToClipboard, flashBtnText } from "./share-card.js?v=20261206c";
 
 const edCbs = {
   stopRun: () => {},

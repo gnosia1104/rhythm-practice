@@ -189,23 +189,13 @@ export function renderScoreCardPngBlob() {
   c.fillText(badgeText, W - 64 - bw / 2, 75, bw - 24);
   c.textAlign = "left";
 
-  // Subtitle: Meter / Level / BPM / Modifiers (+ Seed tag right-aligned for Daily & Custom cards)
+  // Subtitle: Meter / Level / BPM / Modifiers
   const subText = customMode
     ? `${timeSig}  ·  ${numBars} Bars  ·  ${bpm} BPM  ·  [ ${mods} ]`
     : `${timeSig}  ·  Lv${level}${lvFlags}  ·  ${numBars} Bars  ·  ${bpm} BPM  ·  [ ${mods} ]`;
-  const subSeedTag = dailyDate
-    ? `SEED #${seedCode}`
-    : (customMode && customCode ? `CODE ${customCode.length > 28 ? `${customCode.slice(0, 27)}…` : customCode}` : "");
   c.fillStyle = "#94a3b8";
   c.font = '600 19px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  c.fillText(subText, 64, 118, subSeedTag ? (W - 128 - 390) : (W - 128));
-  if (subSeedTag) {
-    c.fillStyle = "#7dd3fc";
-    c.font = '700 16px ui-monospace, Menlo, Consolas, monospace';
-    c.textAlign = "right";
-    c.fillText(subSeedTag, W - 64, 118, 380);
-    c.textAlign = "left";
-  }
+  c.fillText(subText, 64, 118, W - 128);
 
   // Left Hero Box: Giant Rank Tier
   drawRoundRect(c, 64, 142, 220, 194, 20);
@@ -364,12 +354,20 @@ export function renderScoreCardPngBlob() {
     }
   }
 
-  // Footer viral URL watermark
+  // Footer direct playable URL (includes ?seed= / ?daily= / ?custom= so viewers can play the exact chart)
+  const footerQuery = (customMode && customCode)
+    ? `/?custom=${customCode}&bpm=${Math.round(bpm)}`
+    : (dailyDate
+      ? `/?${dailyPlus ? "dailyplus" : "daily"}=${dailyDate}`
+      : `/?seed=${seedCode}`);
+  const footerUrl = `${SITE_DISPLAY_HOST}${footerQuery}`;
+  c.fillStyle = "#7dd3fc";
+  c.font = '600 15.5px ui-monospace, Menlo, Consolas, monospace';
+  c.fillText(footerUrl, 64, H - 56, W - 470);
   c.fillStyle = "#64748b";
-  c.font = '600 16px ui-monospace, Menlo, Consolas, monospace';
-  c.fillText(SITE_DISPLAY_HOST, 64, H - 56);
+  c.font = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   c.textAlign = "right";
-  c.fillText("Free Online Rhythm & Pitch Sight-Reading Trainer", W - 64, H - 56);
+  c.fillText("Free Online Rhythm & Pitch Sight-Reading", W - 64, H - 56, 330);
   c.textAlign = "left";
 
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
