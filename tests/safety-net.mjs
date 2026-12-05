@@ -14,6 +14,9 @@ import {
   app,
   markCurrentSeedDemoHeard,
   isCurrentSeedPractice,
+  initIntroCursorState,
+  advanceIntroCursorOnValidTake,
+  markIntroCursorManualOverride,
 } from "../js/state.js";
 import {
   TIME_SIGS,
@@ -932,6 +935,51 @@ test("Ranked progressive T/S/G mod pool is monotonic, deterministic, SQL-valid &
   assert.equal(formatElementModPoolTag(ELEMENT_RANKS[5]), "~T1");
   assert.equal(formatElementModPoolTag(ELEMENT_RANKS[8]), "~T1·S·G");
   assert.equal(formatElementModPoolTag(ELEMENT_RANKS[10]), "~T2·S·G");
+});
+
+test("First-visit intro cursor auto-enables for 2 valid takes, ignores 0-hit takes, and graduates cleanly", () => {
+  const prevShow = app.showCursor;
+  const prevAct = app.introCursorActive;
+  const prevDone = app.introCursorDoneTakes;
+  try {
+    app.showCursor = false;
+    app.introCursorActive = false;
+    app.introCursorDoneTakes = 0;
+
+    // 1) Brand-new user (0 history) -> auto-enables intro cursor
+    assert.equal(initIntroCursorState(0), true);
+    assert.equal(app.introCursorActive, true);
+    assert.equal(app.showCursor, true);
+
+    // 2) A 0-hit false start must NOT consume intro cursor takes
+    const zeroRes = advanceIntroCursorOnValidTake(0);
+    assert.equal(zeroRes.status, "waiting");
+    assert.equal(app.introCursorDoneTakes, 0);
+    assert.equal(app.showCursor, true);
+
+    // 3) 1st valid take -> stays ON, 1 take remaining
+    const r1 = advanceIntroCursorOnValidTake(8);
+    assert.equal(r1.status, "active");
+    assert.equal(r1.remaining, 1);
+    assert.equal(app.showCursor, true);
+
+    // 4) 2nd valid take -> graduates & turns cursor OFF automatically!
+    const r2 = advanceIntroCursorOnValidTake(12);
+    assert.equal(r2.status, "graduated");
+    assert.equal(app.introCursorActive, false);
+    assert.equal(app.showCursor, false);
+
+    // 5) Manual override immediately cancels intro auto-off
+    app.introCursorActive = true;
+    app.showCursor = true;
+    markIntroCursorManualOverride();
+    assert.equal(app.introCursorActive, false);
+    assert.equal(advanceIntroCursorOnValidTake(10), null);
+  } finally {
+    app.showCursor = prevShow;
+    app.introCursorActive = prevAct;
+    app.introCursorDoneTakes = prevDone;
+  }
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);

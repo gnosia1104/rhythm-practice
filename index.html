@@ -81,8 +81,8 @@
 <link rel="stylesheet" href="css/drills-pitch.css?v=20261205f" />
 <link rel="stylesheet" href="css/modes.css?v=20261203b" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261205c" />
-<link rel="stylesheet" href="css/theme-night.css?v=20261205e" />
-<link rel="stylesheet" href="css/views.css?v=20261204f" />
+<link rel="stylesheet" href="css/theme-night.css?v=20261205h" />
+<link rel="stylesheet" href="css/views.css?v=20261205h" />
 <script src="js/theme-init.js"></script>
 <script src="js/umami-filter.js?v=20261202a"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false" data-before-send="umamiBeforeSend"></script>
@@ -755,6 +755,18 @@
       <span id="focusDrillText" class="focus-drill-text">🎯 약점 집중 드릴 활성</span>
       <button id="btnFocusDrillClear" type="button" class="focus-drill-clear">해제 ✕</button>
     </div>
+    <div id="firstRunInputStrip" class="first-run-strip hidden" role="region" aria-label="First-run input selector">
+      <div class="first-run-row">
+        <span id="lblFirstRunAsk" class="first-run-lbl">어떻게 연주하시나요?</span>
+        <div class="first-run-btns">
+          <button id="btnFirstInKey" type="button" class="first-run-btn active">⌨️ 키보드 (Space/J/K)</button>
+          <button id="btnFirstInAudio" type="button" class="first-run-btn">🎤 악기 / 마이크</button>
+          <button id="btnFirstInMidi" type="button" class="first-run-btn">🎹 MIDI</button>
+        </div>
+        <button id="btnFirstStripClose" type="button" class="first-run-close" title="닫기">✕</button>
+      </div>
+      <div id="firstRunCursorTip" class="first-run-cursor-tip hidden">💡 첫 2판은 가이드 커서가 켜져 있고, 이후 실전 초견을 위해 자동으로 꺼집니다 (언제든 V 또는 ⚙️ 설정에서 ON/OFF)</div>
+    </div>
     <div class="sheet-header">
       <div class="sheet-meta sheet-meta-left">
         <span id="metaTempo">♩ = 60</span>
@@ -830,6 +842,16 @@
         <svg id="distSvg" class="dist-svg" viewBox="0 0 380 64"></svg>
         <div id="resInsightLine" class="res-insight hidden"></div>
         <div id="resPracticeNote" class="res-practice-note hidden" role="status"></div>
+        <div id="resIntroCursorNote" class="res-cursor-note hidden" role="status"></div>
+        <div id="resZeroInputBox" class="res-zero-input hidden" role="status">
+          <div id="resZeroInputTitle" class="res-zero-title">🤔 입력이 전혀 감지되지 않았습니다</div>
+          <div id="resZeroInputDesc" class="res-zero-desc">키보드는 Space / J / K로 치고, 베이스·기타·드럼 등 실물 악기나 MIDI는 입력 모드를 전환해 주세요.</div>
+          <div class="res-zero-actions">
+            <button id="btnZeroRetryKey" type="button" class="primary">⌨️ Space/J/K로 다시 시작 (커서 ON)</button>
+            <button id="btnZeroSwitchAudio" type="button">🎤 악기 / 마이크 연결</button>
+            <button id="btnZeroSwitchMidi" type="button">🎹 MIDI 연결</button>
+          </div>
+        </div>
         <div id="summaryLine" class="hidden">연주를 마치면 타이밍 분포가 표시됩니다.</div>
       </div>
 
@@ -1173,7 +1195,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261205g"></script>
+<script type="module" src="js/main.js?v=20261205h"></script>
 </body>
 </html>
 

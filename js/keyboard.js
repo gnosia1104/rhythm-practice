@@ -1,6 +1,6 @@
 // Global IME-Independent Keyboard Shortcut & Input Router
 // Zero overlap with Pitch Sight-Reading QWERTY piano keys (Q..P / 1..0).
-import { app, audioIn, edState, tourState, tripletsAllowed } from "./state.js";
+import { app, audioIn, edState, tourState, tripletsAllowed, markIntroCursorManualOverride } from "./state.js";
 import { TIME_SIG_OPTIONS, BAR_OPTIONS } from "./rhythm.js";
 import { getAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone, stopAllKeyHoldTones } from "./audio-out.js";
 import { t } from "./i18n.js";
@@ -214,6 +214,9 @@ export function initKeyboard(cbs) {
         // Preview key feel/sound without accidentally starting the run (only Enter / A starts!)
         if (app.keyOn && hitKind === "NORMAL") {
           startKeyHoldTone(code);
+          if (app.state === "READY" && !cbs.isRoomCountingDown() && !cbs.isRankedCountdown()) {
+            cbs.setHitBadge(t("readyKeyTestBadge") || "✓ 키 입력 OK! Enter 또는 ▶ 시작을 누르세요", "tight");
+          }
         }
       }
       if (keyCheckOn) setShortcutKbdLit(code, true);
@@ -266,6 +269,7 @@ export function initKeyboard(cbs) {
       if (app.level > 1) cbs.setLevel(app.level - 1);
     } else if (code === "KeyV") {
       e.preventDefault();
+      markIntroCursorManualOverride();
       app.showCursor = !app.showCursor;
       cbs.updateMeta();
     } else if (code === "KeyZ") {

@@ -1,6 +1,6 @@
 // Practice Toolbar, Settings Drawer Controls, Theme, Touch Pad Dock & Audio/MIDI Sliders
 import { t } from "./i18n.js";
-import { app, audioIn, edState, tripletsAllowed, deriveInputMode } from "./state.js";
+import { app, audioIn, edState, tripletsAllowed, deriveInputMode, markIntroCursorManualOverride } from "./state.js";
 import { getAudioCtx, ensureAudioCtx, stopScheduledAudio, startKeyHoldTone, stopKeyHoldTone } from "./audio-out.js";
 import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261204h";
 import { midiIn, startMidiInput } from "./midi-in.js";
@@ -11,7 +11,7 @@ import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap, toggleCalBar } from "./calibration.js";
 import { syncPitchUi } from "./pitch-ui.js?v=20261204d";
-import { renderLog, showResultCard } from "./results-ui.js?v=20261204g";
+import { renderLog, showResultCard } from "./results-ui.js?v=20261205h";
 import { renderHomeUi, setAppView } from "./home-ui.js?v=20261204g";
 import { handleHit, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
 
@@ -357,7 +357,7 @@ export function initPracticeControls(callbacks = {}) {
     ["btnGhost", () => { app.ghostOn = !app.ghostOn; cbs.newPhrase(); }],
     ["btnSound", () => { app.soundOn = !app.soundOn; if (!app.soundOn) stopScheduledAudio(); cbs.updateMeta(); }],
     ["btnBeatNums", () => { app.showBeatNums = !app.showBeatNums; app.dirtyScore = true; cbs.updateMeta(); }],
-    ["btnCursor", () => { app.showCursor = !app.showCursor; cbs.updateMeta(); }],
+    ["btnCursor", () => { markIntroCursorManualOverride(); app.showCursor = !app.showCursor; cbs.updateMeta(); }],
     ["btnBlindGrade", () => {
       app.blindGrade = !app.blindGrade;
       app.dirtyScore = true;

@@ -1,7 +1,7 @@
 // Post-Run Finalization (Standard, Daily, Ranked, Room & Endless Game-Over)
 import { t } from "./i18n.js";
 import { getDailyStreak, saveDailyBest, generatePhrase } from "./rhythm.js";
-import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode, isCurrentSeedPractice } from "./state.js";
+import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode, isCurrentSeedPractice, advanceIntroCursorOnValidTake } from "./state.js";
 import { GRADING_ENGINE_VERSION, formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank, evaluateRestCompletion } from "./scoring.js";
 import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
 import { closeSustainTarget } from "./audio-in.js?v=20261204h";
@@ -21,10 +21,10 @@ import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juic
 import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261205c";
 import { clearFadeOutClasses } from "./drills.js?v=20261205f";
 import { setPitchMsg } from "./pitch-ui.js?v=20261204d";
-import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice } from "./results-ui.js?v=20261204g";
+import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice, setResultIntroCursorNotice } from "./results-ui.js?v=20261205h";
 import { recordCurriculumRun } from "./home-ui.js?v=20261204g";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
-import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261205f";
+import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261205h";
 
 let cbs = {
   setHitBadge: () => {},
@@ -115,6 +115,11 @@ export function finalizeRun() {
   });
 
   const isDebugRun = Boolean(audioIn.debugInjected);
+  const isZeroInput = total > 0 && hits === 0 && app.extraHits === 0;
+  const introCursorResult = (!isDebugRun && !isRoomPlaying()) ? advanceIntroCursorOnValidTake(hits) : null;
+  if (introCursorResult && introCursorResult.status === "graduated") {
+    cbs.updateMeta();
+  }
   const isPracticeAfterDemo = isCurrentSeedPractice();
   const curFullSeed = app.customMode ? (app.phrase.customCode || "Custom") : currentFullSeedCode();
   const prevSameSeed = (!isDebugRun && curFullSeed)
@@ -167,6 +172,8 @@ export function finalizeRun() {
     engineVer: GRADING_ENGINE_VERSION,
     debugInjected: isDebugRun,
     practiceAfterDemo: isPracticeAfterDemo,
+    zeroInput: isZeroInput,
+    introCursorResult,
     errs, hits, total, mean, sd, tight,
     extra: app.extraHits,
     keyExtra: app.keyExtraHits,
@@ -216,6 +223,7 @@ export function finalizeRun() {
       isRanked: rankedState.isRankedMatch,
       isTrialRanked: rankedState.isTrialRankedMatch,
       isRoom: isRoomActive(),
+      zeroInput: isZeroInput,
     });
     const activeMuteRests = (app.phrase.rests || []).filter((r) => r.isActiveMuteRest && r.prevTgt && r.prevTgt.hit).length;
     const resolvedPitchKey = (app.phrase && app.phrase.pitchMeta && app.phrase.pitchMeta.key) || app.pitchKey || "";
@@ -313,6 +321,14 @@ export function finalizeRun() {
 
   setResultCurriculumBadge((!isDebugRun && !app.customMode && !isRoomPlaying()) ? recordCurriculumRun(app.level, rank.grade) : null);
   setResultPracticeNotice(isPracticeAfterDemo);
+  setResultIntroCursorNotice(introCursorResult);
+  if (hits > 0 && !app.firstRunStripDismissed) {
+    app.firstRunStripDismissed = true;
+    document.getElementById("firstRunInputStrip")?.classList.add("hidden");
+  }
+  if (introCursorResult && introCursorResult.status === "graduated") {
+    cbs.setHitBadge(t("introCursorGradBadge") || "🎓 적응 완료 · 다음 판부터 커서 OFF (V로 켜기)", "tight");
+  }
   renderLog();
   showResultCard(false);
   if (!isDebugRun && !rankedFinishRes && !isRoomActive()) {

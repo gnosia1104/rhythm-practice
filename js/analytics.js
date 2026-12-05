@@ -112,7 +112,7 @@ export function trackPracticeStart(st, isDemo = false, ctx = null) {
   });
 }
 
-export function trackPracticeComplete(st, { rank, acc, durationSec, mode, auth, isRanked, isTrialRanked, isRoom } = {}) {
+export function trackPracticeComplete(st, { rank, acc, durationSec, mode, auth, isRanked, isTrialRanked, isRoom, zeroInput = false } = {}) {
   sessionCompletedTakes += 1;
   trackEvent("practice_complete", {
     level: st.level,
@@ -126,6 +126,7 @@ export function trackPracticeComplete(st, { rank, acc, durationSec, mode, auth, 
     auth: auth === "user" ? "user" : "guest",
     duration_sec: Math.max(1, Math.round(Number(durationSec) || 1)),
     take_num: sessionCompletedTakes,
+    zero_input: Boolean(zeroInput),
   });
 }
 

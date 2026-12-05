@@ -19,6 +19,9 @@ let cbs = {
   onOpenLeaderboard: () => {},
   onNextScore: () => {},
   onRetryScore: () => {},
+  onZeroRetryKey: () => {},
+  onZeroSwitchAudio: () => {},
+  onZeroSwitchMidi: () => {},
 };
 
 function escapeHtml(str) {
@@ -94,6 +97,39 @@ export function setResultPracticeNotice(isPracticeAfterDemo) {
   el.classList.remove("hidden");
 }
 
+export function setResultIntroCursorNotice(introRes) {
+  const el = document.getElementById("resIntroCursorNote");
+  if (!el) return;
+  if (!introRes || (introRes.status !== "active" && introRes.status !== "graduated")) {
+    el.classList.add("hidden");
+    el.classList.remove("graduated");
+    el.textContent = "";
+    return;
+  }
+  if (introRes.status === "graduated") {
+    el.textContent = t("introCursorGraduated") || "🎓 적응 완료! 다음 판부터 실전 초견을 위해 가이드 커서가 자동으로 꺼집니다. 원하시면 언제든 단축키 V 또는 ⚙️ 설정에서 다시 켤 수 있어요!";
+    el.classList.add("graduated");
+  } else {
+    el.textContent = t("introCursorRemaining", introRes.remaining) || `👀 입문 가이드 커서 켜짐 — ${introRes.remaining}판 더 완료하면 실전 초견을 위해 자동으로 꺼집니다. 원하시면 언제든 V 또는 ⚙️ 설정에서 다시 켤 수 있어요.`;
+    el.classList.remove("graduated");
+  }
+  el.classList.remove("hidden");
+}
+
+export function setResultZeroInputNotice(isZeroInput) {
+  const box = document.getElementById("resZeroInputBox");
+  if (!box) return;
+  const show = Boolean(isZeroInput);
+  box.classList.toggle("hidden", !show);
+  if (!show) return;
+  const setTxt = (id, txt) => { const n = document.getElementById(id); if (n) n.textContent = txt; };
+  setTxt("resZeroInputTitle", t("zeroInputTitle") || "🤔 입력이 전혀 감지되지 않았습니다");
+  setTxt("resZeroInputDesc", t("zeroInputDesc") || "키보드는 Space / J / K로 치고, 베이스·기타·드럼 등 실물 악기나 MIDI는 입력 모드를 전환해 주세요.");
+  setTxt("btnZeroRetryKey", t("zeroInputBtnKey") || "⌨️ Space/J/K로 다시 시작 (커서 ON)");
+  setTxt("btnZeroSwitchAudio", t("zeroInputBtnAudio") || "🎤 악기 / 마이크 연결");
+  setTxt("btnZeroSwitchMidi", t("zeroInputBtnMidi") || "🎹 MIDI 연결");
+}
+
 export function hideResultCard() {
   const card = document.getElementById("resultsCard");
   if (!card) return;
@@ -160,8 +196,9 @@ export function drawDistribution(errs, hits, total, mean, sd, tight, sustainStat
     sdEl.textContent = errs.length > 1 ? `±${sd.toFixed(0)}ms` : "—";
   }
   if (insightEl) {
+    const isZeroInput = total > 0 && hits === 0 && (Number(extraHits) || 0) === 0;
     const pitchStats = app.lastResult ? app.lastResult.pitchStats : null;
-    const ins = buildCoachingInsight({ hits, total, mean, sd, tight, sustainStats, pitchStats, bpm: distBpm });
+    const ins = isZeroInput ? null : buildCoachingInsight({ hits, total, mean, sd, tight, sustainStats, pitchStats, bpm: distBpm });
     if (ins && ins.text) {
       insightEl.textContent = ins.text;
       insightEl.className = `res-insight ${ins.tone}`;
@@ -170,6 +207,7 @@ export function drawDistribution(errs, hits, total, mean, sd, tight, sustainStat
       insightEl.textContent = "";
       insightEl.classList.add("hidden");
     }
+    setResultZeroInputNotice(isZeroInput);
   }
 
   const summary = document.getElementById("summaryLine");
@@ -202,6 +240,8 @@ export function syncResultsCardSummary(autoOpen = false) {
   setTxt("btnResNext", t("resBtnNext"));
   setTxt("btnResRetry", t("resBtnRetry"));
   setResultPracticeNotice(Boolean(app.lastResult && app.lastResult.practiceAfterDemo));
+  setResultIntroCursorNotice(app.lastResult ? app.lastResult.introCursorResult : null);
+  setResultZeroInputNotice(Boolean(app.lastResult && app.lastResult.zeroInput));
 
   const logCard = document.getElementById("logCard");
   const logOpen = Boolean(logCard && logCard.open);
@@ -328,6 +368,27 @@ export function initResultsUi(callbacks = {}) {
     btnResRetry.addEventListener("click", (e) => {
       e.currentTarget.blur();
       cbs.onRetryScore();
+    });
+  }
+  const btnZeroKey = document.getElementById("btnZeroRetryKey");
+  if (btnZeroKey) {
+    btnZeroKey.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      cbs.onZeroRetryKey();
+    });
+  }
+  const btnZeroAudio = document.getElementById("btnZeroSwitchAudio");
+  if (btnZeroAudio) {
+    btnZeroAudio.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      cbs.onZeroSwitchAudio();
+    });
+  }
+  const btnZeroMidi = document.getElementById("btnZeroSwitchMidi");
+  if (btnZeroMidi) {
+    btnZeroMidi.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      cbs.onZeroSwitchMidi();
     });
   }
 

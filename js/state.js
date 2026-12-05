@@ -2,6 +2,8 @@
 import { TIME_SIGS, MIN_TRIPLET_LEVEL, encodeFullSeedCode } from "./rhythm.js";
 
 export const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+export const INTRO_CURSOR_STORAGE_KEY = "rhythm_practice_intro_cursor_v1";
+export const INTRO_CURSOR_TARGET_TAKES = 2;
 
 export const app = {
   bpm: 60,
@@ -21,6 +23,9 @@ export const app = {
   clickVol: 100,    // 0..200 (%) real-time metronome click volume
   showBeatNums: false,
   showCursor: false,
+  introCursorActive: false,    // auto-ON guide cursor for brand-new visitors (first 2 valid takes)
+  introCursorDoneTakes: 0,     // valid takes (hits > 0) completed under intro guide cursor
+  firstRunStripDismissed: false,
   blindGrade: false,
   gapClick: "OFF",  // Special Training BETA: OFF | 1+1 | 2+2 | 1+3
   fadeBeats: 0,     // Special Training BETA: 0 | 1 | 2
@@ -230,4 +235,58 @@ export function deriveInputMode() {
   if (app.audioOn) return "AUDIO";
   if (app.midiOn) return "MIDI";
   return "KEY";
+}
+
+// First-visit Intro Guide Cursor lifecycle:
+// - Brand-new visitors (0 prior takes, no manual override) start with showCursor = true for 2 valid takes (hits > 0).
+// - After 2 valid takes, showCursor turns OFF automatically for real sight-reading, with a clear notice that it can be re-enabled anytime via V or Settings.
+export function initIntroCursorState(historyCount = app.history.length) {
+  let saved = null;
+  try {
+    if (typeof localStorage !== "undefined") saved = localStorage.getItem(INTRO_CURSOR_STORAGE_KEY);
+  } catch (_) {}
+  if (saved === "done" || saved === "manual" || (Number(historyCount) || 0) >= INTRO_CURSOR_TARGET_TAKES) {
+    app.introCursorActive = false;
+    return false;
+  }
+  const doneCount = Math.max(0, Math.min(INTRO_CURSOR_TARGET_TAKES, Number(saved) || 0));
+  if ((Number(historyCount) || 0) > 0 && saved === null) {
+    // Returning user from before this feature existed: respect classic cursor OFF default
+    app.introCursorActive = false;
+    return false;
+  }
+  if (doneCount < INTRO_CURSOR_TARGET_TAKES) {
+    app.introCursorActive = true;
+    app.introCursorDoneTakes = doneCount;
+    app.showCursor = true;
+    return true;
+  }
+  app.introCursorActive = false;
+  return false;
+}
+
+export function markIntroCursorManualOverride() {
+  if (!app.introCursorActive) return;
+  app.introCursorActive = false;
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(INTRO_CURSOR_STORAGE_KEY, "manual");
+  } catch (_) {}
+}
+
+export function advanceIntroCursorOnValidTake(hits) {
+  if (!app.introCursorActive) return null;
+  if (!(Number(hits) > 0)) return { status: "waiting", remaining: Math.max(1, INTRO_CURSOR_TARGET_TAKES - app.introCursorDoneTakes) };
+  app.introCursorDoneTakes += 1;
+  if (app.introCursorDoneTakes >= INTRO_CURSOR_TARGET_TAKES) {
+    app.introCursorActive = false;
+    app.showCursor = false;
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(INTRO_CURSOR_STORAGE_KEY, "done");
+    } catch (_) {}
+    return { status: "graduated", remaining: 0 };
+  }
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(INTRO_CURSOR_STORAGE_KEY, String(app.introCursorDoneTakes));
+  } catch (_) {}
+  return { status: "active", remaining: INTRO_CURSOR_TARGET_TAKES - app.introCursorDoneTakes };
 }

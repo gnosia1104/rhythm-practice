@@ -8,7 +8,7 @@ import {
 import {
   app, audioIn, calState, tourState,
   getTimeSig, tripletsAllowed, isGapBar, hitWindowSec, currentFullSeedCode,
-  markCurrentSeedDemoHeard, isCurrentSeedPractice, deriveInputMode,
+  markCurrentSeedDemoHeard, isCurrentSeedPractice, deriveInputMode, initIntroCursorState,
 } from "./state.js";
 import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
@@ -97,12 +97,12 @@ import {
 import {
   drawDistribution, renderLog, syncResultsCardSummary, initResultsUi,
   showResultCard, hideResultCard, setResultCurriculumBadge,
-} from "./results-ui.js?v=20261204g";
+} from "./results-ui.js?v=20261205h";
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
 } from "./toolbar-menus.js?v=20261205f";
-import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261204g";
+import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261205h";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
 } from "./home-ui.js?v=20261204g";
@@ -110,11 +110,11 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205g";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205h";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
-} from "./practice-controls.js?v=20261205f";
+} from "./practice-controls.js?v=20261205h";
 
 function resetTargets(forceDisableCr = false) {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -549,6 +549,32 @@ function syncBpmInputs(skipFocused = false) {
   }
 }
 
+function renderFirstRunInputStrip() {
+  const strip = document.getElementById("firstRunInputStrip");
+  if (!strip) return;
+  const hasAnyValidTake = app.history.some((h) => h && (Number(h.hits) || 0) > 0);
+  const show = !app.firstRunStripDismissed && !hasAnyValidTake && !app.dailyDate && !app.customMode && !app.endlessMode
+    && !isRoomActive() && !rankedState.open;
+  strip.classList.toggle("hidden", !show);
+  if (!show) return;
+  const setTxt = (id, txt) => { const n = document.getElementById(id); if (n) n.textContent = txt; };
+  setTxt("lblFirstRunAsk", t("firstRunAsk") || "어떻게 연주하시나요?");
+  setTxt("btnFirstInKey", app.showTouchDock ? (t("firstRunPad") || "👆 터치 패드") : (t("firstRunKey") || "⌨️ 키보드 (Space/J/K)"));
+  setTxt("btnFirstInAudio", t("firstRunAudio") || "🎤 악기 / 마이크");
+  setTxt("btnFirstInMidi", t("firstRunMidi") || "🎹 MIDI");
+  document.getElementById("btnFirstInKey")?.classList.toggle("active", app.inputMode === "KEY");
+  document.getElementById("btnFirstInAudio")?.classList.toggle("active", app.inputMode === "AUDIO");
+  document.getElementById("btnFirstInMidi")?.classList.toggle("active", app.inputMode === "MIDI");
+  const curTip = document.getElementById("firstRunCursorTip");
+  if (curTip) {
+    const showTip = Boolean(app.introCursorActive && app.showCursor);
+    curTip.classList.toggle("hidden", !showTip);
+    if (showTip) {
+      curTip.textContent = t("firstRunCursorTip") || "💡 첫 2판은 가이드 커서가 켜져 있고, 이후 실전 초견을 위해 자동으로 꺼집니다 (언제든 V 또는 ⚙️ 설정에서 ON/OFF)";
+    }
+  }
+}
+
 function updateMeta() {
   app.inputMode = deriveInputMode();
   const ts = getTimeSig();
@@ -672,6 +698,7 @@ function updateMeta() {
   syncTransportButtons();
   renderRankedUi();
   notifyRoomChartChanged();
+  renderFirstRunInputStrip();
 }
 
 function applyLanguage(lang) {
@@ -1389,6 +1416,21 @@ initResultsUi({
   setHitBadge,
   onNextScore: handleMainNewAction,
   onRetryScore: handleMainStartAction,
+  onZeroRetryKey: async () => {
+    hideResultCard();
+    app.showCursor = true;
+    await selectInputMode("KEY");
+    updateMeta();
+    handleMainStartAction();
+  },
+  onZeroSwitchAudio: async () => {
+    hideResultCard();
+    await selectInputMode("AUDIO");
+  },
+  onZeroSwitchMidi: async () => {
+    hideResultCard();
+    await selectInputMode("MIDI");
+  },
   onOpenLeaderboard: () => {
     const qs = new URLSearchParams({ tab: "leaderboard" });
     if (app.lastResult && app.lastResult.rankedLeague) {
@@ -1557,6 +1599,25 @@ try {
     }
   }
 } catch (_) {}
+initIntroCursorState(app.history.length);
+document.getElementById("btnFirstInKey")?.addEventListener("click", async (e) => {
+  e.currentTarget.blur();
+  await selectInputMode("KEY");
+  setHitBadge(t("readyKeyTestBadge") || "✓ 키 입력 OK! Enter 또는 ▶ 시작을 누르세요", "tight");
+});
+document.getElementById("btnFirstInAudio")?.addEventListener("click", async (e) => {
+  e.currentTarget.blur();
+  await selectInputMode("AUDIO");
+});
+document.getElementById("btnFirstInMidi")?.addEventListener("click", async (e) => {
+  e.currentTarget.blur();
+  await selectInputMode("MIDI");
+});
+document.getElementById("btnFirstStripClose")?.addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  app.firstRunStripDismissed = true;
+  renderFirstRunInputStrip();
+});
 syncTouchDock();
 drawDistribution([], 0, 0, 0, 0, 0);
 applyLanguage(getCurLang());
