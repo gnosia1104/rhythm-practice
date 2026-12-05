@@ -45,7 +45,8 @@ import {
   getCallResponsePhaseAt,
   isCallInputBlockedAt,
   isTimelineBarInCall,
-} from "../js/drills.js?v=20261205d";
+  applyCallResponseMode,
+} from "../js/drills.js?v=20261205e";
 import {
   GRADING_ENGINE_VERSION,
   getRestMuteGraceSec,
@@ -827,16 +828,34 @@ test("Call & Response (C&R) ear-copy schedule, phase transitions, boundary hit w
   assert.equal(isTimelineBarInCall(s2Odd, 2), false);
   assert.equal(isTimelineBarInCall(s2Odd, 4), true);
 
-  // Mode isolation: C&R must NEVER activate in Daily, Endless, Ranked, Room, Pitch Free-Tempo, or Demo
+  // Mode isolation & C&R Echo (visible score) vs Ear Copy (hidden score) separation
   const prevCr = app.callResponseBars;
+  const prevMode = app.callResponseMode;
+  const prevBlind = app.callResponseBlind;
   const prevDaily = app.dailyDate;
   const prevEnd = app.endlessMode;
   const prevPitch = app.pitchMode;
   const prevFree = app.pitchFreeMode;
   try {
-    app.callResponseBars = 1;
     app.dailyDate = null; app.endlessMode = false; app.pitchMode = false; app.pitchFreeMode = false;
+    applyCallResponseMode("echo", 1);
+    assert.equal(app.callResponseMode, "echo");
+    assert.equal(app.callResponseBars, 1);
+    assert.equal(app.callResponseBlind, false, "C&R Echo must keep score visible for beginners");
     assert.equal(isCallResponseActive(), true);
+
+    applyCallResponseMode("ear", 2);
+    assert.equal(app.callResponseMode, "ear");
+    assert.equal(app.callResponseBars, 2);
+    assert.equal(app.callResponseBlind, true, "Ear Copy mode must hide score until response completes");
+    assert.equal(isCallResponseActive(), true);
+
+    applyCallResponseMode("ear", 0);
+    assert.equal(app.callResponseMode, "off");
+    assert.equal(app.callResponseBars, 0);
+    assert.equal(app.callResponseBlind, false);
+
+    app.callResponseBars = 1; app.callResponseMode = "echo";
     assert.equal(isCallResponseActive({ isRanked: true }), false);
     assert.equal(isCallResponseActive({ isRoom: true }), false);
     assert.equal(isCallResponseActive({ demo: true }), false);
@@ -848,6 +867,8 @@ test("Call & Response (C&R) ear-copy schedule, phase transitions, boundary hit w
     assert.equal(isCallResponseActive(), false);
   } finally {
     app.callResponseBars = prevCr;
+    app.callResponseMode = prevMode;
+    app.callResponseBlind = prevBlind;
     app.dailyDate = prevDaily;
     app.endlessMode = prevEnd;
     app.pitchMode = prevPitch;

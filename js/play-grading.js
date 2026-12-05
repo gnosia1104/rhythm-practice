@@ -7,7 +7,7 @@ import { getRelativeDegreeName } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { midiIn } from "./midi-in.js";
 import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261205b";
-import { isCallInputBlockedAt } from "./drills.js?v=20261205d";
+import { isCallInputBlockedAt } from "./drills.js?v=20261205e";
 import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261203c";
 import { checkSuddenDeathProgress } from "./sudden-death.js?v=20261202aa";
 import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261202u";

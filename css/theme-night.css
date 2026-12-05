@@ -649,8 +649,13 @@ html[data-theme="night"] .cr-veil-txt.is-resp,
 html[data-theme="night"] .cr-bar-badge.is-resp {
   fill: #059669;
 }
-html[data-theme="night"] .hit-badge.cr-listen,
 html[data-theme="night"] .practice-mode-tag.mode-cr {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+html[data-theme="night"] .hit-badge.cr-listen,
+html[data-theme="night"] .practice-mode-tag.mode-ear {
   background: rgba(99, 102, 241, 0.18);
   color: #c7d2fe;
   border-color: rgba(129, 140, 248, 0.4);

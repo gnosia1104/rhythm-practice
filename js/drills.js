@@ -165,33 +165,41 @@ export function clearFadeOutClasses() {
 }
 
 export function syncDrillUi() {
+  if (typeof document === "undefined") return;
   const bar = document.getElementById("drillBar");
   if (!bar) return;
   const barOpen = !bar.classList.contains("hidden");
   const crOn = app.callResponseBars === 1 || app.callResponseBars === 2;
+  const isEcho = crOn && app.callResponseMode !== "ear";
+  const isEar = crOn && app.callResponseMode === "ear";
   const anyActive = (app.gapClick !== "OFF") || (app.fadeBeats > 0) || app.rushOn || crOn;
   document.getElementById("btnDrill").classList.toggle("active", barOpen || anyActive);
   cbs.onUiChange();
   document.getElementById("gapClickSelect").value = app.gapClick;
   document.getElementById("fadeOutSelect").value = String(app.fadeBeats);
   const crSel = document.getElementById("callRespSelect");
-  if (crSel) crSel.value = String(app.callResponseBars || 0);
-  const crBlindBtn = document.getElementById("btnCallRespBlind");
-  if (crBlindBtn) {
-    crBlindBtn.classList.toggle("hidden", !crOn);
-    crBlindBtn.classList.toggle("active", crOn && app.callResponseBlind);
-    crBlindBtn.textContent = app.callResponseBlind
-      ? (t("crBlindOn") || "🙈 악보 숨김")
-      : (t("crBlindOff") || "👁️ 악보 표시");
-  }
+  if (crSel) crSel.value = isEcho ? String(app.callResponseBars) : "0";
+  const earSel = document.getElementById("earCopySelect");
+  if (earSel) earSel.value = isEar ? String(app.callResponseBars) : "0";
+
   const crQuickBtn = document.getElementById("btnCallRespQuick");
   const crQuickTxt = document.getElementById("btnCallRespQuickText");
   if (crQuickBtn) {
-    crQuickBtn.classList.toggle("active", crOn);
+    crQuickBtn.classList.toggle("active", isEcho);
     if (crQuickTxt) {
-      crQuickTxt.textContent = crOn
-        ? (t("crQuickOn", app.callResponseBars) || `🎧 C&R 청음 ${app.callResponseBars}마디`)
-        : (t("crQuickOff") || "🎧 C&R 청음 OFF");
+      crQuickTxt.textContent = isEcho
+        ? (t("crQuickOn", app.callResponseBars) || `🔁 C&R ${app.callResponseBars}마디`)
+        : (t("crQuickOff") || "🔁 C&R 따라치기");
+    }
+  }
+  const earQuickBtn = document.getElementById("btnEarCopyQuick");
+  const earQuickTxt = document.getElementById("btnEarCopyQuickText");
+  if (earQuickBtn) {
+    earQuickBtn.classList.toggle("active", isEar);
+    if (earQuickTxt) {
+      earQuickTxt.textContent = isEar
+        ? (t("earQuickOn", app.callResponseBars) || `👂 청음 ${app.callResponseBars}마디`)
+        : (t("earQuickOff") || "👂 청음 카피");
     }
   }
   const rushBtn = document.getElementById("btnRushToggle");
@@ -208,30 +216,45 @@ export function syncDrillUi() {
   }
 }
 
-export function applyCallResponseBars(nextVal, openDrawer = false) {
-  const v = nextVal === 2 ? 2 : (nextVal === 1 ? 1 : 0);
+export function applyCallResponseMode(mode, bars, openDrawer = false) {
+  const v = bars === 2 ? 2 : (bars === 1 ? 1 : 0);
+  const nextMode = v === 0 ? "off" : (mode === "ear" ? "ear" : "echo");
   app.callResponseBars = v;
+  app.callResponseMode = nextMode;
+  app.callResponseBlind = (nextMode === "ear");
   app.crActivePhase = null;
   app.crActiveChunkIdx = -1;
   app.crRevealedUntilBar = -1;
   if (v > 0 && app.dailyDate) {
-    cbs.newPhrase(); // Exit Daily challenge when entering local C&R practice
+    cbs.newPhrase(); // Exit Daily challenge when entering local C&R / Ear-Copy practice
   }
-  if (v > 0 && openDrawer) {
-    const bar = document.getElementById("drillBar");
-    if (bar) bar.classList.remove("hidden");
-  }
-  const msgEl = document.getElementById("drillMsg");
-  if (msgEl) {
-    msgEl.style.color = v > 0 ? "#4338ca" : "var(--muted)";
-    msgEl.textContent = v > 0
-      ? (t("crActiveMsg", v) || `🎧 ${v}마디 듣고 바로 따라 치기 활성 — Start를 누르면 자동 재생 후 내 차례가 시작됩니다.`)
-      : t("drillIdleMsg");
+  if (typeof document !== "undefined") {
+    if (v > 0 && openDrawer) {
+      const bar = document.getElementById("drillBar");
+      if (bar) bar.classList.remove("hidden");
+    }
+    const msgEl = document.getElementById("drillMsg");
+    if (msgEl) {
+      if (nextMode === "ear") {
+        msgEl.style.color = "#4338ca";
+        msgEl.textContent = t("earActiveMsg", v) || `👂 ${v}마디 청음 카피 활성 — 악보를 가린 채 듣고 따라 치면 구간 종료 시 정답이 공개됩니다.`;
+      } else if (nextMode === "echo") {
+        msgEl.style.color = "#0369a1";
+        msgEl.textContent = t("crActiveMsg", v) || `🔁 ${v}마디 C&R 따라치기 활성 — 악보를 보며 예시를 듣고 바로 따라 치세요.`;
+      } else {
+        msgEl.style.color = "var(--muted)";
+        msgEl.textContent = t("drillIdleMsg");
+      }
+    }
   }
   cbs.onResetTargets();
   app.dirtyScore = true;
   cbs.updateMeta();
   syncDrillUi();
+}
+
+export function applyCallResponseBars(nextVal, openDrawer = false) {
+  applyCallResponseMode("echo", nextVal, openDrawer);
 }
 
 export function initDrills(callbacks = {}) {
@@ -267,24 +290,32 @@ export function initDrills(callbacks = {}) {
   if (crSel) {
     crSel.addEventListener("change", (e) => {
       e.target.blur();
-      applyCallResponseBars(Number(e.target.value) || 0, false);
+      applyCallResponseMode("echo", Number(e.target.value) || 0, false);
     });
   }
-  const crBlindBtn = document.getElementById("btnCallRespBlind");
-  if (crBlindBtn) {
-    crBlindBtn.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      app.callResponseBlind = !app.callResponseBlind;
-      app.dirtyScore = true;
-      syncDrillUi();
+  const earSel = document.getElementById("earCopySelect");
+  if (earSel) {
+    earSel.addEventListener("change", (e) => {
+      e.target.blur();
+      applyCallResponseMode("ear", Number(e.target.value) || 0, false);
     });
   }
   const crQuickBtn = document.getElementById("btnCallRespQuick");
   if (crQuickBtn) {
     crQuickBtn.addEventListener("click", (e) => {
       e.currentTarget.blur();
-      const next = app.callResponseBars === 0 ? 1 : (app.callResponseBars === 1 ? 2 : 0);
-      applyCallResponseBars(next, next > 0);
+      const isEcho = app.callResponseMode === "echo";
+      const next = !isEcho ? 1 : (app.callResponseBars === 1 ? 2 : 0);
+      applyCallResponseMode("echo", next, next > 0);
+    });
+  }
+  const earQuickBtn = document.getElementById("btnEarCopyQuick");
+  if (earQuickBtn) {
+    earQuickBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      const isEar = app.callResponseMode === "ear";
+      const next = !isEar ? 1 : (app.callResponseBars === 1 ? 2 : 0);
+      applyCallResponseMode("ear", next, next > 0);
     });
   }
   document.getElementById("btnRushToggle").addEventListener("click", (e) => {
@@ -310,7 +341,8 @@ export function initDrills(callbacks = {}) {
     app.gapClick = "OFF";
     app.fadeBeats = 0;
     app.callResponseBars = 0;
-    app.callResponseBlind = true;
+    app.callResponseMode = "off";
+    app.callResponseBlind = false;
     app.crSchedule = null;
     app.crActivePhase = null;
     app.crActiveChunkIdx = -1;

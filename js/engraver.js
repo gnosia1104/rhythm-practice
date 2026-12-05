@@ -3,7 +3,7 @@ import { TIME_SIGS } from "./rhythm.js";
 import { app, edState, getTimeSig, isGapBar } from "./state.js";
 import { t } from "./i18n.js";
 import { getTimingThresholds } from "./scoring.js";
-import { isCallResponseActive } from "./drills.js?v=20261205d";
+import { isCallResponseActive } from "./drills.js?v=20261205e";
 import {
   BASS_FLAT_SIG_POS, TREBLE_FLAT_SIG_POS,
   BASS_SHARP_SIG_POS, TREBLE_SHARP_SIG_POS,
@@ -555,7 +555,7 @@ export function renderScore(svg, phrase) {
       // Subtle measure number (shifts cleanly right of Rehearsal Section box when present)
       const isCrActiveBar = Boolean(crActiveChunk && bIdx >= crActiveChunk.startBar && bIdx <= crActiveChunk.endBar
         && (app.state === "PLAY" || app.state === "COUNTIN"));
-      const crBarHidden = Boolean(crVisualActive && app.callResponseBlind && app.state !== "DONE" && bIdx > (app.crRevealedUntilBar ?? -1));
+      const crBarHidden = Boolean(crVisualActive && app.callResponseMode === "ear" && app.state !== "DONE" && bIdx > (app.crRevealedUntilBar ?? -1));
 
       g.appendChild(el("text", {
         x: barX0 + (secBoxW > 0 ? secBoxW + 6 : 3), y: staffTop - (hasPitch ? 50 : 40),

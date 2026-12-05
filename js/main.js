@@ -14,7 +14,7 @@ import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
   linkRestNeighbors, evaluateRestCompletion,
 } from "./scoring.js";
-import { renderScore } from "./engraver.js?v=20261205d";
+import { renderScore } from "./engraver.js?v=20261205e";
 import {
   getAudioCtx, isAudioCtxRunning, onAudioStateChange, ensureAudioCtx, ensureAudioCtxReady,
   stopScheduledAudio, scheduleClick, scheduleRunAudio,
@@ -84,7 +84,7 @@ import {
 import {
   cancelRushTimer, clearFadeOutClasses, syncDrillUi, initDrills,
   isCallResponseActive, buildCallResponseSchedule, getChunkForBar, getCallResponsePhaseAt, isTimelineBarInCall,
-} from "./drills.js?v=20261205d";
+} from "./drills.js?v=20261205e";
 import {
   stopCalibration, recordCalibrationTap, finishCalibration, syncLatency, syncKeyLatency, initCalibration,
 } from "./calibration.js";
@@ -101,7 +101,7 @@ import {
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
-} from "./toolbar-menus.js?v=20261205d";
+} from "./toolbar-menus.js?v=20261205e";
 import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261204g";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
@@ -110,7 +110,7 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205d";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205e";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
@@ -572,7 +572,7 @@ function updateMeta() {
   const relSuffix = app.pitchRelative ? " · 123" : "";
   const pitchTag = app.pitchMode ? ` · ${clefIcon} ${rndPrefix}${(JAZZ_KEYS[resolvedPitchKey] || JAZZ_KEYS.Bb).label}${relSuffix}` : "";
   const crTag = isCallResponseActive({ isRanked: rankedState.isRankedMatch, isRoom: isRoomActive() })
-    ? ` · 🎧 C&R ${app.callResponseBars}B`
+    ? (app.callResponseMode === "ear" ? ` · 👂 Ear ${app.callResponseBars}B` : ` · 🔁 C&R ${app.callResponseBars}B`)
     : "";
   if (app.endlessMode) {
     const isSd = isSdEndless();

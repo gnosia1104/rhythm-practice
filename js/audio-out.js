@@ -1,6 +1,6 @@
 // Web Audio Output Engine (Hardware-Clock Metronome & Bass Synth)
 import { TIME_SIGS } from "./rhythm.js";
-import { isTimelineBarInCall, getChunkForBar } from "./drills.js?v=20261205d";
+import { isTimelineBarInCall, getChunkForBar } from "./drills.js?v=20261205e";
 import { app, audioIn, IS_MOBILE, isGapBar } from "./state.js";
 
 let audioCtx = null;

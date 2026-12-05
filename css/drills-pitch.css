@@ -111,6 +111,11 @@ button.active .beta-tag {
   border-color: #86efac;
 }
 .practice-mode-tag.mode-cr {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #7dd3fc;
+}
+.practice-mode-tag.mode-ear {
   background: #eef2ff;
   color: #4338ca;
   border-color: #c7d2fe;

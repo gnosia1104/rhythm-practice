@@ -50,6 +50,7 @@ const TEXT_BINDINGS = [
   ["lblGapClick", "drillGapLbl"],
   ["lblFadeOut", "drillFadeLbl"],
   ["lblCallResp", "crLbl"],
+  ["lblEarCopy", "earLbl"],
   ["btnDrillReset", "drillReset"],
   ["btnPitchText", "btnPitch"],
   ["lblPitchTitle", "pitchTitle"],
@@ -91,6 +92,7 @@ const SELECT_ARRAY_BINDINGS = [
   ["gapClickSelect", "drillGapOpts"],
   ["fadeOutSelect", "drillFadeOpts"],
   ["callRespSelect", "crOpts"],
+  ["earCopySelect", "earOpts"],
   ["pitchClefSelect", "pitchClefOpts"],
   ["pitchProgSelect", "pitchProgOpts"],
 ];

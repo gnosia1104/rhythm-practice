@@ -78,10 +78,10 @@
 <link rel="stylesheet" href="css/base.css?v=20261129zd" />
 <link rel="stylesheet" href="css/editor-audio.css?v=20261205a" />
 <link rel="stylesheet" href="css/sheet-dock.css?v=20261204c" />
-<link rel="stylesheet" href="css/drills-pitch.css?v=20261205d" />
+<link rel="stylesheet" href="css/drills-pitch.css?v=20261205e" />
 <link rel="stylesheet" href="css/modes.css?v=20261203b" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261205c" />
-<link rel="stylesheet" href="css/theme-night.css?v=20261205d" />
+<link rel="stylesheet" href="css/theme-night.css?v=20261205e" />
 <link rel="stylesheet" href="css/views.css?v=20261204f" />
 <script src="js/theme-init.js"></script>
 <script src="js/umami-filter.js?v=20261202a"></script>
@@ -427,17 +427,22 @@
           <option value="2">2박 전 숨김</option>
         </select>
       </label>
-      <div class="group">
-        <label class="group">
-          <span id="lblCallResp" class="label">🎧 C&amp;R 청음</span>
-          <select id="callRespSelect" title="듣고 바로 따라 치는 Call &amp; Response 청음·리듬 훈련">
-            <option value="0">OFF</option>
-            <option value="1">1마디 문답</option>
-            <option value="2">2마디 문답</option>
-          </select>
-        </label>
-        <button id="btnCallRespBlind" type="button" class="hidden" title="악보를 숨기고 귀로 듣고 따라 치기">🙈 악보 숨김</button>
-      </div>
+      <label class="group">
+        <span id="lblCallResp" class="label">🔁 C&amp;R 따라치기</span>
+        <select id="callRespSelect" title="악보를 보며 1~2마디 듣고 바로 따라 치는 초급 보조 모드">
+          <option value="0">OFF</option>
+          <option value="1">1마디 (악보 보며)</option>
+          <option value="2">2마디 (악보 보며)</option>
+        </select>
+      </label>
+      <label class="group">
+        <span id="lblEarCopy" class="label">👂 청음 카피</span>
+        <select id="earCopySelect" title="악보를 가린 채 듣고 귀로만 따라 치는 청음 훈련 모드">
+          <option value="0">OFF</option>
+          <option value="1">1마디 (악보 숨김)</option>
+          <option value="2">2마디 (악보 숨김)</option>
+        </select>
+      </label>
       <div class="group">
         <button id="btnRushToggle" type="button" title="통과 시 BPM +5 자동 가속 서든 데스">⚡ BPM 러쉬 OFF</button>
         <select id="rushAccSelect" title="BPM 러쉬 통과 기준 정확도">
@@ -1042,8 +1047,9 @@
             <button id="btnBeatNums" type="button" title="마디 위 박자 번호 표기 (단축키 B)">박자표기 OFF</button>
             <button id="btnCursor" type="button" title="입문용 악보 진행 커서 표시 ON/OFF (단축키 V)">커서 OFF</button>
             <button id="btnBlindGrade" type="button" title="채점 시점 전환: 즉시 / 완료후 (단축키 G)">채점: 즉시</button>
-            <button id="btnDrill" type="button" class="settings-span-2" title="특수 훈련 (갭 클릭 · 시야 방해 · C&amp;R 청음 · BPM 러쉬)"><span id="btnDrillText">🧪 특수훈련</span></button>
-            <button id="btnCallRespQuick" type="button" class="settings-span-2" title="1~2마디 듣고 바로 따라 치는 Call &amp; Response 청음·리듬 모드"><span id="btnCallRespQuickText">🎧 C&amp;R 청음 OFF</span></button>
+            <button id="btnDrill" type="button" class="settings-span-2" title="특수 훈련 (갭 클릭 · 시야 방해 · C&amp;R 따라치기 · 청음 카피 · BPM 러쉬)"><span id="btnDrillText">🧪 특수훈련</span></button>
+            <button id="btnCallRespQuick" type="button" title="악보를 보며 1~2마디 듣고 바로 따라 치는 초급 보조 모드"><span id="btnCallRespQuickText">🔁 C&amp;R 따라치기</span></button>
+            <button id="btnEarCopyQuick" type="button" title="악보를 가리고 귀로만 듣고 따라 치는 청음 카피 모드"><span id="btnEarCopyQuickText">👂 청음 카피</span></button>
             <button id="btnEndless" type="button" class="endless-btn settings-span-2" title="2줄 교차 무한 초견 서바이벌 모드"><span id="btnEndlessText">♾️ 엔드리스 OFF</span></button>
             <button id="btnSuddenDeath" type="button" class="settings-span-2" title="3미스 시 즉시 탈락 서든데스 모드"><span id="btnSuddenDeathText">💀 서든데스 (3미스) OFF</span></button>
           </div>
@@ -1175,7 +1181,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261205d"></script>
+<script type="module" src="js/main.js?v=20261205e"></script>
 </body>
 </html>
 

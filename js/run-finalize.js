@@ -19,7 +19,7 @@ import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20
 import { recordLeaderboardRun } from "./leaderboard.js?v=20261204g";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261205c";
-import { saveRushBest, clearFadeOutClasses } from "./drills.js?v=20261205d";
+import { saveRushBest, clearFadeOutClasses } from "./drills.js?v=20261205e";
 import { setPitchMsg } from "./pitch-ui.js?v=20261204d";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice } from "./results-ui.js?v=20261204g";
 import { recordCurriculumRun } from "./home-ui.js?v=20261204g";
@@ -148,6 +148,7 @@ export function finalizeRun() {
       gapClick: app.gapClick,
       fadeBeats: app.fadeBeats,
       callResponse: app.crSchedule ? app.callResponseBars : 0,
+      callResponseMode: app.crSchedule ? app.callResponseMode : "off",
       rushOn: app.rushOn,
       rank: rankNow.grade,
       rankCls: rankNow.cls,

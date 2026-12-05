@@ -2,11 +2,11 @@
 import { app, getTimeSig, tripletsAllowed } from "./state.js";
 import { t } from "./i18n.js";
 import { setClickMasterGainVol, ensureAudioCtx, scheduleClick } from "./audio-out.js";
-import { isCallResponseActive } from "./drills.js?v=20261205d";
+import { isCallResponseActive } from "./drills.js?v=20261205e";
 
 const AUTO_CLOSE_BTN_IDS = new Set([
   "btnRanked", "btnDaily", "btnDailyPlus", "btnRoom", "btnLeaderboard",
-  "btnPitchBeta", "btnEditor", "btnDrill", "btnCallRespQuick", "btnDiagnostics", "btnAchievements",
+  "btnPitchBeta", "btnEditor", "btnDrill", "btnCallRespQuick", "btnEarCopyQuick", "btnDiagnostics", "btnAchievements",
   "btnSyncCal", "btnDrawerAudioWizard", "btnTour", "btnGuide", "btnTopGuide",
   "btnFeedback", "btnPrint", "btnSettingsOpenLog",
 ]);
@@ -86,7 +86,8 @@ export function syncAllDropdownBadges() {
       [rankedOpen, () => t("btnRanked") || "🏆 Ranked", "mode-ranked"],
       [Boolean(app.dailyDate), () => app.dailyPlus ? (t("btnDailyPlus") || "🔥 Daily+") : (t("btnDaily") || "🏆 Daily"), "mode-daily"],
       [app.endlessMode, () => app.suddenDeath ? "💀 SD3" : "♾️ Endless", "mode-endless"],
-      [isCallResponseActive(), () => `🎧 C&R ${app.callResponseBars}B`, "mode-cr"],
+      [isCallResponseActive() && app.callResponseMode === "ear", () => t("earModePill", app.callResponseBars) || `👂 Ear ${app.callResponseBars}B`, "mode-ear"],
+      [isCallResponseActive(), () => t("crModePill", app.callResponseBars) || `🔁 C&R ${app.callResponseBars}B`, "mode-cr"],
       [app.pitchMode, () => t("btnPitch") || "🎼 Pitch", "mode-pitch"],
       [app.customMode, () => "✏️ Custom", "mode-custom"],
     ].find(([cond]) => cond);
