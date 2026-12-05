@@ -714,25 +714,25 @@ export function getDailyChallengeSpec(dateStr = null, isPlus = false) {
   const ds = (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) ? dateStr : getTodayDateStr();
   const [y, m, d] = ds.split("-").map(Number);
   const dow = new Date(y, m - 1, d).getDay(); // 0=Sun..6=Sat
-  // Standard Daily (v2 12-level): approachable 4/4 daily sight-reading (Lv5–10, no triplets; players may raise BPM for risk-reward score)
+  // Standard Daily (v2 12-level): approachable 4/4 everyday warm-up (Lv4–8, no 16ths/triplets; raise BPM for bonus)
   const stdSchedule = [
-    { timeSig: "4/4", level: 7,  bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Sun
-    { timeSig: "4/4", level: 5,  bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Mon
-    { timeSig: "4/4", level: 6,  bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Tue
-    { timeSig: "4/4", level: 7,  bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Wed
-    { timeSig: "4/4", level: 8,  bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Thu
-    { timeSig: "4/4", level: 9,  bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: true  }, // Fri
-    { timeSig: "4/4", level: 10, bpm: 65, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Sat
+    { timeSig: "4/4", level: 6, bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Sun
+    { timeSig: "4/4", level: 4, bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Mon
+    { timeSig: "4/4", level: 5, bpm: 75, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Tue
+    { timeSig: "4/4", level: 6, bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Wed
+    { timeSig: "4/4", level: 7, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Thu
+    { timeSig: "4/4", level: 8, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: true  }, // Fri
+    { timeSig: "4/4", level: 8, bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Sat
   ];
-  // Daily+ (v2 12-level): non-4/4 meters (3/4, 2/4, 5/4, 6/8) at playable Lv7–10 tempos (no triplets)
+  // Daily+ (v2 12-level): advanced odd/compound-meter challenge (Lv7–11 across 3/4, 2/4, 5/4, 6/8)
   const plusSchedule = [
-    { timeSig: "3/4", level: 7,  bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Sun
+    { timeSig: "3/4", level: 8,  bpm: 70, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Sun
     { timeSig: "2/4", level: 7,  bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Mon
     { timeSig: "6/8", level: 7,  bpm: 60, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Tue
     { timeSig: "5/4", level: 8,  bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Wed
     { timeSig: "3/4", level: 9,  bpm: 70, tripletMode: 0, staccatoOn: false, ghostOn: false }, // Thu
-    { timeSig: "6/8", level: 9,  bpm: 60, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Fri
-    { timeSig: "5/4", level: 10, bpm: 65, tripletMode: 0, staccatoOn: false, ghostOn: true  }, // Sat
+    { timeSig: "6/8", level: 10, bpm: 60, tripletMode: 0, staccatoOn: true,  ghostOn: false }, // Fri
+    { timeSig: "5/4", level: 11, bpm: 65, tripletMode: 0, staccatoOn: false, ghostOn: true  }, // Sat
   ];
   const picked = (isPlus ? plusSchedule : stdSchedule)[dow];
   return {
