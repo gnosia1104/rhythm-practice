@@ -497,15 +497,29 @@ export function renderScore(svg, phrase) {
       const slotX = (bt, slot) => tickX(bt * ts.beatTicks + slot);
       barLayouts[bIdx] = { staffTop, barX0, barX1, innerPadL, innerW, barTicks: ts.barTicks, beatsPerBar: ts.beatsPerBar, beatTicks: ts.beatTicks, tickX };
 
-      // Highlight currently selected beat in the Custom Score Editor directly on the sheet music
+      // Highlight currently selected event (tick-exact) in the Custom Score Editor directly on the sheet music
       if (typeof edState !== "undefined" && edState.open && edState.selBar === bIdx) {
-        const hx0 = Math.max(barX0 + 2, tickX(edState.selBeat * ts.beatTicks) - 9);
-        const hx1 = Math.min(barX1 - 2, tickX((edState.selBeat + 1) * ts.beatTicks) - 5);
+        const rawSelTick = Number.isFinite(edState.selTick) ? edState.selTick : (edState.selBeat * ts.beatTicks);
+        let selStart = edState.selBeat * ts.beatTicks;
+        let selEnd = Math.min(ts.barTicks, selStart + ts.beatTicks);
+        for (let bt = 0; bt < beats.length; bt++) {
+          for (const ev of (beats[bt] || [])) {
+            const st = bt * ts.beatTicks + (ev.slot || 0);
+            const en = Math.min(ts.barTicks, st + (ev.dur || ts.beatTicks));
+            if (rawSelTick >= st && rawSelTick < en) {
+              selStart = st;
+              selEnd = en;
+              break;
+            }
+          }
+        }
+        const hx0 = Math.max(barX0 + 2, tickX(selStart) - 9);
+        const hx1 = Math.min(barX1 - 2, tickX(selEnd) - 5);
         g.appendChild(el("rect", {
           x: hx0, y: staffTop - 32,
           width: Math.max(18, hx1 - hx0), height: 86, rx: 6,
-          fill: "rgba(37, 99, 235, 0.10)",
-          stroke: "rgba(37, 99, 235, 0.55)",
+          fill: "rgba(37, 99, 235, 0.11)",
+          stroke: "rgba(37, 99, 235, 0.58)",
           "stroke-width": 1.4,
           "stroke-dasharray": "4 2.5"
         }));

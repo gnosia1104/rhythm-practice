@@ -376,6 +376,62 @@ html[data-theme="night"] .audio-pitch-pill.has-pitch {
   color: var(--muted);
 }
 
+.ed-atomic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ed-atomic-btn {
+  min-width: 56px;
+  padding: 4px 7px 5px !important;
+}
+
+.ed-atomic-btn svg {
+  width: 44px;
+  height: 30px;
+}
+
+.ed-atomic-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.ed-mod-sep {
+  width: 1px;
+  height: 34px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+.ed-mod-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.ed-mod-btn {
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.ed-mod-btn.active {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-color: var(--accent) !important;
+}
+
+@media (max-width: 640px) {
+  .ed-mod-sep { display: none; }
+  .ed-atomic-btn { flex: 1 1 52px; min-width: 50px; }
+  .ed-mod-group { width: 100%; }
+  .ed-mod-btn { flex: 1 1 auto; }
+}
+
 .editing-score #scoreSvg {
   cursor: pointer;
   touch-action: manipulation;

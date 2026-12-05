@@ -14,7 +14,7 @@ import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
   linkRestNeighbors, evaluateRestCompletion,
 } from "./scoring.js";
-import { renderScore } from "./engraver.js?v=20261204h";
+import { renderScore } from "./engraver.js?v=20261205a";
 import {
   getAudioCtx, isAudioCtxRunning, onAudioStateChange, ensureAudioCtx, ensureAudioCtxReady,
   stopScheduledAudio, scheduleClick, scheduleRunAudio,
@@ -30,7 +30,7 @@ import { clearShareQueryUrl, buildShareUrl } from "./share-card.js?v=20261202a";
 import {
   renderEditorUi, toggleEditorBar, applyFullSeedObj, applySeedQueryParams,
   loadCustomFromInput, initEditor, assignPitchToEditorNote,
-} from "./editor.js?v=20261204h";
+} from "./editor.js?v=20261205a";
 import {
   renderTourStep, syncTourButtonsLanguage, openTour, maybeOpenContextTour,
   closeTour, nextTourStep, prevTourStep, initTour, closeHelpPopover,
@@ -109,11 +109,11 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261204h";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205a";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
-} from "./practice-controls.js?v=20261204h";
+} from "./practice-controls.js?v=20261205a";
 
 function resetTargets() {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);

@@ -1,6 +1,6 @@
 // Custom Editor Stamp Palette Data & Mini SVG Renderer (Extracted from editor.js)
 import { getCurLang } from "./i18n.js";
-import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engraver.js?v=20261204h";
+import { SVG_NS, el, drawRest, drawNotehead, drawTuplet, drawFlag } from "./engraver.js?v=20261205a";
 
 const STAMP_LABELS = {
   "4박":      { ko: "4박",      en: "4 Beats",  ja: "全音符",     es: "4 tiempos" },
@@ -23,7 +23,26 @@ const STAMP_LABELS = {
   "점4쉼":    { ko: "점4쉼",    en: "Dot Rest", ja: "付点4休",    es: "Sil. 4." },
   "8-쉼-8":   { ko: "8-쉼-8",   en: "8-R-8",    ja: "8-休-8",    es: "8-S-8" },
   "점8-16-8": { ko: "점8-16-8", en: "8.-16-8",  ja: "付8-16-8",  es: "8.-16-8" },
+  "whole":    { ko: "온음표",   en: "Whole",    ja: "全音符",    es: "Redonda" },
+  "half":     { ko: "2분",      en: "Half",     ja: "2分",       es: "Blanca" },
+  "dotHalf":  { ko: "점2분",    en: "Dot Half", ja: "付2分",     es: "Blanca." },
+  "quarter":  { ko: "4분",      en: "Quarter",  ja: "4分",       es: "Negra" },
+  "dotQtr":   { ko: "점4분",    en: "Dot Qtr",  ja: "付4分",     es: "Negra." },
+  "qtrTri":   { ko: "4분 3연",  en: "4th Trip", ja: "4分3連",    es: "Tres. 4" },
+  "eighth":   { ko: "8분",      en: "8th",      ja: "8分",       es: "Corchea" },
+  "dot8th":   { ko: "점8분",    en: "Dot 8th",  ja: "付8分",     es: "Corchea." },
+  "ethTri":   { ko: "8분 3연",  en: "8th Trip", ja: "8分3連",    es: "Tres. 8" },
+  "sixteenth":{ ko: "16분",     en: "16th",     ja: "16分",      es: "Semicorch." },
 };
+
+// Atomic 12-tick note durations (5 core values + Dot/Rest/Triplet modifiers replace 20+ fragmented combination stamps)
+export const ED_ATOMIC_DURATIONS = [
+  { id: "whole",     baseDur: 48, dotDur: null, triDur: null, triTag: null, lbl: "whole",     dotLbl: null,      triLbl: null },
+  { id: "half",      baseDur: 24, dotDur: 36,   triDur: null, triTag: null, lbl: "half",      dotLbl: "dotHalf", triLbl: null },
+  { id: "quarter",   baseDur: 12, dotDur: 18,   triDur: 8,    triTag: "4t", lbl: "quarter",   dotLbl: "dotQtr",  triLbl: "qtrTri" },
+  { id: "eighth",    baseDur: 6,  dotDur: 9,    triDur: 4,    triTag: "8t", lbl: "eighth",    dotLbl: "dot8th",  triLbl: "ethTri" },
+  { id: "sixteenth", baseDur: 3,  dotDur: null, triDur: null, triTag: null, lbl: "sixteenth", dotLbl: null,      triLbl: null },
+];
 
 export function getStampLabel(rawLbl) {
   const entry = STAMP_LABELS[rawLbl];
@@ -173,6 +192,42 @@ export function createMiniStampSvg(cells, beatTicks) {
     const is4t = flat.some(e => e.tuplet === "4t");
     const allBeamed3 = !is4t && beamGroups.length === 1 && beamGroups[0].length === 3 && !flat.some(e => e.rest);
     drawTuplet(g, x1, x2, stemTopY + 1, !allBeamed3);
+  }
+  return svg;
+}
+
+/**
+ * Clean single-symbol SVG icon for atomic duration buttons (note or rest, with optional dot / triplet "3").
+ */
+export function createSingleNoteSvg(dur, rest = false, tuplet = null) {
+  const svg = el("svg", { viewBox: "0 0 64 46", xmlns: SVG_NS });
+  const g = el("g");
+  svg.appendChild(g);
+  const midY = 34;
+  const stemTopY = 9;
+  const cx = 31;
+  g.appendChild(el("line", { x1: 8, y1: midY, x2: 56, y2: midY, stroke: "#e2e8f0", "stroke-width": 1.2 }));
+
+  if (rest) {
+    drawRest(g, dur, cx, midY - 5);
+  } else {
+    drawNotehead(g, dur, cx, midY, null);
+    if (dur !== 48) {
+      const sx = cx + 4.7;
+      g.appendChild(el("line", { x1: sx, y1: midY - 1.5, x2: sx, y2: stemTopY, stroke: "#111", "stroke-width": 1.5 }));
+      if (dur === 6 || dur === 9 || dur === 4) {
+        drawFlag(g, sx, stemTopY, false);
+      } else if (dur === 3) {
+        drawFlag(g, sx, stemTopY, true);
+      }
+    }
+  }
+  if (tuplet) {
+    g.appendChild(el("text", {
+      x: cx + 16, y: 15, fill: "#2563eb",
+      "font-size": 12, "font-weight": 800, "text-anchor": "middle",
+      "font-family": "ui-sans-serif, system-ui, sans-serif",
+    }, "3"));
   }
   return svg;
 }

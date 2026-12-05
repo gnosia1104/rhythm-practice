@@ -25,7 +25,7 @@ import {
   decodeFullSeedCode,
   getDailyChallengeSpec,
 } from "../js/rhythm.js";
-import { sanitizeAllEditorTies } from "../js/editor.js?v=20261204h";
+import { sanitizeAllEditorTies, insertNoteAtTick, makeDefaultBar } from "../js/editor.js?v=20261205a";
 import { detectSlurPitchTransition } from "../js/audio-in.js?v=20261204h";
 import { migrateCurriculumState, CURR_REQ_PER_LEVEL } from "../js/home-ui.js";
 import { ELEMENT_RANKS } from "../js/ranked-tiers.js";
@@ -582,6 +582,58 @@ test("Slur (Hammer-On/Pull-Off) C1 codec round-trip, tie/slur sanitization & aud
   const pullOffBuf = makeBassBuf(43);
   const pRes = detectSlurPitchTransition(pullOffBuf, sr, 45, 43);
   assert.equal(pRes.matched, true, "Pull-off A2->G2 pitch flip must trigger slur");
+});
+
+test("12-tick atomic note editor handles syncopation auto-ties, 16ths, triplets, 6/8 & C1 round-trip", () => {
+  const ts44 = TIME_SIGS["4/4"];
+  let bar = makeDefaultBar("4/4");
+  // 1) Syncopated 8-4-8 across beat 1 -> beat 2: 6 ticks + 12 ticks (auto-tied!) + 6 ticks
+  let r = insertNoteAtTick(bar, 0, 6, false, null, ts44, 38);
+  assert.ok(r && r.nextTick === 6);
+  bar = r.bar;
+  r = insertNoteAtTick(bar, 6, 12, false, null, ts44, 40);
+  assert.ok(r && r.nextTick === 18);
+  bar = r.bar;
+  // Beat 0 slot 6 (dur 6) must auto-tie into Beat 1 slot 0 (dur 6) with identical midi 40
+  assert.equal(bar[0][1].tiedOut, true);
+  assert.equal(bar[1][0].tiedIn, true);
+  assert.equal(bar[1][0].midi, 40);
+  r = insertNoteAtTick(bar, 18, 6, false, null, ts44, 43);
+  assert.ok(r && r.nextTick === 24);
+  bar = r.bar;
+
+  // 2) Arbitrary 16th + rest combination on beat 3 (16 - 16r - 16 - 16)
+  bar = insertNoteAtTick(bar, 24, 3, false, null, ts44, 38).bar;
+  bar = insertNoteAtTick(bar, 27, 3, true,  null, ts44, null).bar;
+  bar = insertNoteAtTick(bar, 30, 3, false, null, ts44, 40).bar;
+  bar = insertNoteAtTick(bar, 33, 3, false, null, ts44, 43).bar;
+
+  // 3) 8th triplet on beat 4 (4+4+4 ticks), then encode/decode C1_ round-trip
+  bar = insertNoteAtTick(bar, 36, 4, false, "8t", ts44, 45).bar;
+  bar = insertNoteAtTick(bar, 40, 4, true,  "8t", ts44, null).bar;
+  bar = insertNoteAtTick(bar, 44, 4, false, "8t", ts44, 43).bar;
+  const code44 = encodeCustomScore("4/4", [bar], { enabled: true, clef: "bass", key: "C" });
+  const dec44 = decodeCustomScore(code44);
+  assert.ok(dec44, "12-tick edited 4/4 bar must survive C1_ encode/decode");
+
+  // 4) Overwriting a triplet beat back with a regular quarter note leaves zero orphan ticks
+  const overwritten = insertNoteAtTick(bar, 40, 12, false, null, ts44, 38);
+  assert.ok(overwritten && overwritten.nextTick === 48);
+  assert.ok(decodeCustomScore(encodeCustomScore("4/4", [overwritten.bar])), "Triplet->regular overwrite must remain valid C1_");
+
+  // 5) 2-beat quarter triplet ("4t") & 6/8 compound bar
+  let bar4t = makeDefaultBar("4/4");
+  bar4t = insertNoteAtTick(bar4t, 0, 8, false, "4t", ts44, 38).bar;
+  bar4t = insertNoteAtTick(bar4t, 8, 8, false, "4t", ts44, 40).bar;
+  bar4t = insertNoteAtTick(bar4t, 16, 8, false, "4t", ts44, 43).bar;
+  assert.ok(decodeCustomScore(encodeCustomScore("4/4", [bar4t])), "4t quarter-triplet bar must remain valid C1_");
+
+  const ts68 = TIME_SIGS["6/8"];
+  let bar68 = makeDefaultBar("6/8");
+  bar68 = insertNoteAtTick(bar68, 0, 9, false, null, ts68, 38).bar;
+  bar68 = insertNoteAtTick(bar68, 9, 3, false, null, ts68, 40).bar;
+  bar68 = insertNoteAtTick(bar68, 12, 6, false, null, ts68, 43).bar;
+  assert.ok(decodeCustomScore(encodeCustomScore("6/8", [bar68])), "12-tick edited 6/8 bar must remain valid C1_");
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);
