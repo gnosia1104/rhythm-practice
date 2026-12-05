@@ -5,7 +5,7 @@
 //   - endless (Endless & Sudden Death best survived bars)
 //   - rush (BPM Rush peak BPM & rounds)
 //   - daily (Daily & Daily+ completion dates/scores, max 60 recent entries)
-//   - diag (Personal Performance Analytics buckets & 20-run trend)
+//   - diag (Personal Performance Analytics buckets & 60-run trend)
 //
 // Security guarantees:
 // 1. NEVER reads or syncs auth tokens, emails, Google real names, device audio latency, or Ranked RP.
@@ -214,15 +214,18 @@ export function sanitizeDiagData(raw) {
   for (const k of BAND_KEYS) bands[k] = sanitizeDiagBucket(raw && raw.bands && raw.bands[k]);
   const trend = [];
   if (raw && Array.isArray(raw.trend)) {
-    for (const pt of raw.trend.slice(-20)) {
+    for (const pt of raw.trend.slice(-60)) {
       if (!pt || typeof pt !== "object") continue;
-      trend.push({
+      const d = String(pt.date || "").trim();
+      const row = {
         acc: Number(clampNum(pt.acc, 0, 100, 0).toFixed(1)),
         sd: Number(clampNum(pt.sd, 0, 500, 0).toFixed(1)),
         mean: Number(clampNum(pt.mean, -500, 500, 0).toFixed(1)),
         bpm: Math.floor(clampNum(pt.bpm, 40, 240, 60)),
         lv: Math.floor(clampNum(pt.lv, 1, 12, 1)),
-      });
+      };
+      if (DATE_RE.test(d)) row.date = d;
+      trend.push(row);
     }
   }
   return {

@@ -31,6 +31,14 @@ import { migrateCurriculumState, CURR_REQ_PER_LEVEL } from "../js/home-ui.js";
 import { ELEMENT_RANKS } from "../js/ranked-tiers.js";
 import { buildGhostTimeline, buildAiGhostForPhrase } from "../js/ranked-ghost.js";
 import {
+  MAX_TREND_POINTS,
+  computeMovingAverage,
+  buildTrendSeries,
+  computeCumulativeStoreStats,
+  computeTrendSummary,
+} from "../js/diagnostics.js?v=20261205c";
+import { sanitizeDiagData } from "../js/cloud-sync.js?v=20261205c";
+import {
   GRADING_ENGINE_VERSION,
   getRestMuteGraceSec,
   linkRestNeighbors,
@@ -681,6 +689,83 @@ test("Ranked AI ghost scoring applies extraHits & realistic sustain (no free 100
   assert.ok(cuPct >= 52 && cuPct <= 76, `Copper bot pct out of friendly range: ${cuPct.toFixed(1)}%`);
   assert.ok(pmPct >= 85 && pmPct <= 95.5, `PocketMaster bot pct out of human-beatable range: ${pmPct.toFixed(1)}%`);
   assert.ok(pmPct > cuPct + 15, `Master bot (${pmPct.toFixed(1)}%) must clearly exceed Copper (${cuPct.toFixed(1)}%)`);
+});
+
+test("Local Performance Trend Analytics (60-run history, daily rollups, deltas & cloud sanitization)", () => {
+  assert.equal(MAX_TREND_POINTS, 60);
+
+  // 1) Moving average correctness
+  const ma = computeMovingAverage([80, 90, 100, 70], 3);
+  assert.deepEqual(ma, [80, 85, 90, 86.7]);
+
+  // 2) Legacy undated + dated mixed 65-run stream -> capped at 60 in all60, 20 in recent20, daily grouped cleanly
+  const raw = [];
+  for (let i = 0; i < 65; i++) {
+    const improved = i >= 35;
+    const row = {
+      acc: improved ? 92 : 78,
+      mean: improved ? -4.0 : -18.0,
+      sd: improved ? 14.0 : 28.0,
+      bpm: 90 + (i % 20),
+      lv: 5 + (i % 4),
+    };
+    if (i >= 50) {
+      const day = 1 + Math.floor((i - 50) / 5); // 3 distinct days: 2026-12-01..03 (5 runs each)
+      row.date = `2026-12-0${day}`;
+    }
+    raw.push(row);
+  }
+
+  const s20 = buildTrendSeries(raw, "recent20", 65);
+  assert.equal(s20.points.length, 20);
+  assert.equal(s20.points[0].runNo, 46);
+  assert.equal(s20.points[19].runNo, 65);
+
+  const s60 = buildTrendSeries(raw, "all60", 65);
+  assert.equal(s60.points.length, 60);
+  assert.equal(s60.points[0].runNo, 6);
+  assert.equal(s60.hasUndatedLegacy, true);
+
+  const sDaily = buildTrendSeries(raw, "daily", 65);
+  assert.equal(sDaily.datedDays, 3);
+  assert.equal(sDaily.points.length, 3);
+  assert.equal(sDaily.points[0].date, "2026-12-01");
+  assert.equal(sDaily.points[0].count, 5);
+  assert.equal(sDaily.points[2].label, "12-03");
+
+  // 3) Summary deltas + all-time cumulative store stats
+  const fakeStore = {
+    subs: {
+      beat: { hits: 90, misses: 10, sumErr: 450, sumSq: 4500 },
+      and:  { hits: 80, misses: 20, sumErr: -150, sumSq: 5500 },
+    },
+  };
+  const cum = computeCumulativeStoreStats(fakeStore);
+  assert.equal(cum.total, 200);
+  assert.equal(cum.acc, 85.0);
+  assert.ok(Math.abs(cum.mean - (300 / 170)) < 0.15);
+  assert.ok(cum.sd > 0);
+
+  const summary = computeTrendSummary(s60.points, fakeStore);
+  assert.equal(summary.count, 60);
+  assert.equal(summary.windowK, 5);
+  assert.equal(summary.accDelta, 14.0);       // 92 - 78 = +14%p
+  assert.equal(summary.meanAbsDelta, -14.0);  // |4| - |18| = -14ms closer to 0ms!
+  assert.equal(summary.sdDelta, -14.0);       // 14 - 28 = -14ms tighter!
+  assert.equal(summary.cumulative.acc, 85.0);
+
+  // 4) Cloud-sync sanitization retains up to 60 entries & validates YYYY-MM-DD date field
+  const cleanDiag = sanitizeDiagData({
+    runs: 65,
+    totalNotes: 1200,
+    trend: [
+      ...raw,
+      { acc: 99, sd: 10, mean: 1.5, bpm: 100, lv: 6, date: "invalid-xss<>" },
+    ],
+  });
+  assert.equal(cleanDiag.trend.length, 60);
+  assert.equal(cleanDiag.trend[58].date, "2026-12-03");
+  assert.equal(cleanDiag.trend[59].date, undefined, "Invalid date must be stripped by sanitizer");
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);

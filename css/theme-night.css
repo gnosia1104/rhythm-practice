@@ -524,6 +524,108 @@ html[data-theme="night"] .diag-insight.good {
   border-color: rgba(52, 211, 153, 0.3);
   color: #6ee7b7;
 }
+html[data-theme="night"] .diag-seg-group {
+  background: #141821;
+  border-color: #252c3a;
+}
+html[data-theme="night"] .diag-seg-btn {
+  color: #94a3b8;
+}
+html[data-theme="night"] .diag-seg-btn:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="night"] .diag-seg-btn.active {
+  background: #232a38;
+  color: #f8fafc;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="night"] .diag-kpi-card,
+html[data-theme="night"] .diag-trend-panel,
+html[data-theme="night"] .diag-trend-inspector {
+  background: #151922;
+  border-color: #232a37;
+}
+html[data-theme="night"] .diag-kpi-lbl,
+html[data-theme="night"] .diag-trend-panel-foot {
+  color: #94a3b8;
+}
+html[data-theme="night"] .diag-trend-panel-title,
+html[data-theme="night"] .diag-trend-inspector {
+  color: #cbd5e1;
+}
+html[data-theme="night"] .diag-kpi-val.acc,
+html[data-theme="night"] .diag-kpi-val.center,
+html[data-theme="night"] .diag-insp-pill.acc b,
+html[data-theme="night"] .diag-insp-pill.mean.center b {
+  color: #4ade80;
+}
+html[data-theme="night"] .diag-kpi-val.sd,
+html[data-theme="night"] .diag-insp-pill.sd b {
+  color: #818cf8;
+}
+html[data-theme="night"] .diag-kpi-val.rush,
+html[data-theme="night"] .diag-insp-pill.mean.rush b {
+  color: #60a5fa;
+}
+html[data-theme="night"] .diag-kpi-val.drag,
+html[data-theme="night"] .diag-insp-pill.mean.drag b {
+  color: #fbbf24;
+}
+html[data-theme="night"] .diag-kpi-tag.rush {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+html[data-theme="night"] .diag-kpi-tag.drag {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+html[data-theme="night"] .diag-kpi-tag.center,
+html[data-theme="night"] .diag-kpi-delta.good {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+html[data-theme="night"] .diag-kpi-delta.bad {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+html[data-theme="night"] .diag-kpi-delta.flat {
+  background: #232a37;
+  color: #94a3b8;
+}
+html[data-theme="night"] .diag-insp-pill {
+  background: #1b202c;
+  border-color: #2b3344;
+  color: #cbd5e1;
+}
+html[data-theme="night"] .diag-chart-grid {
+  stroke: #262e3d;
+}
+html[data-theme="night"] .diag-chart-zero {
+  stroke: #64748b;
+}
+html[data-theme="night"] .diag-chart-zone-good {
+  fill: rgba(74, 222, 128, 0.1);
+}
+html[data-theme="night"] .diag-chart-axis-lbl {
+  fill: #8f9bb0;
+}
+html[data-theme="night"] .diag-chart-axis-lbl.is-zero {
+  fill: #cbd5e1;
+}
+html[data-theme="night"] .diag-chart-area.acc {
+  fill: rgba(74, 222, 128, 0.14);
+}
+html[data-theme="night"] .diag-chart-pt {
+  stroke: #151922;
+}
+html[data-theme="night"] .diag-chart-pt.is-selected {
+  stroke: #f8fafc;
+}
+html[data-theme="night"] .diag-empty-sub {
+  background: #151922;
+  border-color: #252c3a;
+}
 
 html[data-theme="night"] input[type="text"],
 html[data-theme="night"] input[type="date"],

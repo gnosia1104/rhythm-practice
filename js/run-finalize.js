@@ -11,14 +11,14 @@ import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261205b";
 import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261204g";
-import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261204g";
+import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261205c";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
 } from "./ranked.js?v=20261205b";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261202aa";
 import { recordLeaderboardRun } from "./leaderboard.js?v=20261204g";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
-import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261204g";
+import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261205c";
 import { saveRushBest, clearFadeOutClasses } from "./drills.js";
 import { setPitchMsg } from "./pitch-ui.js?v=20261204d";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice } from "./results-ui.js?v=20261204g";
