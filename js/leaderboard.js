@@ -150,13 +150,17 @@ function isBetterEntry(next, prev, survival) {
   return (next.acc || 0) > (prev.acc || 0);
 }
 
-function getEffectiveNickname() {
+export function getEffectiveLeaderboardNickname() {
   const inp = document.getElementById("lbNickInput");
   const fromInput = inp ? inp.value.trim() : "";
   if (fromInput) return saveNickname(fromInput);
   const saved = loadSavedNickname();
   if (saved) return saved;
   return `Player-${lbState.clientId.slice(-4)}`;
+}
+
+function getEffectiveNickname() {
+  return getEffectiveLeaderboardNickname();
 }
 
 function setLbMsg(text, color = "var(--muted)") {
@@ -316,6 +320,8 @@ export async function recordLeaderboardRun({
   level = 1,
   inputMode = "KEY",
   engineVer = "unknown",
+  skipRemote = false,
+  serverRes = null,
 }) {
   if (!tab) return;
   const survival = isSurvivalTab(tab);
@@ -341,7 +347,7 @@ export async function recordLeaderboardRun({
 
   const entry = {
     board_key: boardKey,
-    nickname: getEffectiveNickname(),
+    nickname: (serverRes && serverRes.nickname) || getEffectiveNickname(),
     title: titleId ? String(titleId).slice(0, 24) : "",
     score: Math.max(0, Math.round(score)),
     max_score: Math.max(0, Math.round(maxScore)),
@@ -357,11 +363,28 @@ export async function recordLeaderboardRun({
   };
 
   const prev = lbState.localBestByBoard[boardKey];
-  if (!isBetterEntry(entry, prev, survival)) {
+  if (isBetterEntry(entry, prev, survival)) {
+    lbState.localBestByBoard[boardKey] = entry;
+    persistLocalBests();
+  } else if (!skipRemote) {
     return;
   }
-  lbState.localBestByBoard[boardKey] = entry;
-  persistLocalBests();
+
+  if (skipRemote) {
+    if (serverRes && serverRes.ok) {
+      lbState.mode = "online";
+      lbState.lastSubmittedByBoard.set(boardKey, Date.now());
+      trackEvent("leaderboard_submit", { board: boardKey.split(":")[0], mode: entry.input_mode, verified: true });
+      if (serverRes.nicknameSanitized) {
+        setLbMsg(t("lbNickSanitized", serverRes.nickname), "var(--amber)");
+      }
+      if (lbState.open) {
+        await fetchLeaderboardTab(lbState.tab, lbState.inputFilter);
+        if (serverRes.nicknameSanitized) setLbMsg(t("lbNickSanitized", serverRes.nickname), "var(--amber)");
+      }
+    }
+    return;
+  }
 
   const res = await submitEntryToSupabase(entry);
   if (res.ok && res.nicknameSanitized) {

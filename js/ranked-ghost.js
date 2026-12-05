@@ -240,6 +240,7 @@ async function querySupabaseGhostRpc(rpcName, params, requireChartKey = false) {
       noteErrs: decoded.noteErrs,
       restErrs: decoded.restErrs,
       extraHits: decoded.extraHits,
+      replayB64: String(row.replay_b64 || ""),
       poolSize: Math.max(1, Number(row.pool_size) || 1),
     };
   } catch (_) {

@@ -71,6 +71,8 @@ export const app = {
   heldKeyCodes: new Set(),
   runInputSources: new Set(),
   activeMidiSustain: null,
+  runEventLog: [],          // raw { t, rel, stillHeld, kind, src } events for server re-grading
+  serverGradingSession: null, // active Stage 2 server grading nonce session
   extraHits: 0,
   keyExtraHits: 0,
   audioExtraHits: 0,

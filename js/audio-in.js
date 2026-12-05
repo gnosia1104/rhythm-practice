@@ -926,6 +926,13 @@ export function closeSustainTarget(tgt, endSec, stillRingingAtEnd, isLegatoSlur 
   }
 
   tgt.sustainDone = true;
+  if (tgt._logEv) {
+    tgt._logEv.rel = Number(endSec.toFixed(4));
+    tgt._logEv.stillHeld = Boolean(stillRingingAtEnd);
+    if (tgt.sustainStatus) tgt._logEv.susStatus = tgt.sustainStatus;
+    if (Number.isFinite(tgt.sustainRatio)) tgt._logEv.susRatio = Number(tgt.sustainRatio.toFixed(3));
+    if (Number.isFinite(tgt.bleedMs) && tgt.bleedMs > 0) tgt._logEv.bleedMs = Math.round(tgt.bleedMs);
+  }
   if (app.activeSustainTgt === tgt) app.activeSustainTgt = null;
   if (!app.blindGrade) app.dirtyScore = true;
 }

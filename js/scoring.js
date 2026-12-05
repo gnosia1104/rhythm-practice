@@ -156,7 +156,7 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   const isKey = (c.inputMode === "KEY");
   const isPad = (c.inputMode === "PAD");
   const isAudio = (c.inputMode === "AUDIO" || c.inputMode === "BOTH");
-  const isMidi = (c.inputMode === "MIDI" || Boolean(app.midiOn));
+  const isMidi = (c.inputMode === "MIDI" || Boolean(cfg ? c.midiOn : app.midiOn));
   const hasSustainMode = isKey || isPad || isAudio || isMidi;
   let modMult = 1.0;
   const modTags = [];
@@ -170,8 +170,8 @@ export function computeChartMaxInfo(phrase = app.phrase, cfg = null) {
   if (c.fadeBeats === 1) { modMult *= 1.08; modTags.push("Fade1b ×1.08"); }
   else if (c.fadeBeats === 2) { modMult *= 1.15; modTags.push("Fade2b ×1.15"); }
 
-  const hasPitch = Boolean(app.pitchMode && phrase && phrase.pitchMeta);
-  const isPitchFree = Boolean(hasPitch && app.pitchFreeMode);
+  const hasPitch = Boolean((cfg ? c.pitchMode : app.pitchMode) && phrase && phrase.pitchMeta);
+  const isPitchFree = Boolean(hasPitch && (cfg ? c.pitchFreeMode : app.pitchFreeMode));
   const sustainEligible = tgts.map(t => {
     if (isPitchFree || !hasSustainMode) return false;
     if (t.art === "staccato" || t.art === "ghost") return true;
@@ -313,8 +313,9 @@ export function computeAttackPrecision(absMs, bpm = app.bpm) {
   return Math.max(0.25, 0.56 - ((ae - tw.ok) / Math.max(1, 150 - tw.ok)) * 0.31);
 }
 
-export function computeDetailedScore(phrase, hits, total, sd, extraHits, restErrs, keyExtraHits = null, audioExtraHits = null) {
-  const info = computeChartMaxInfo(phrase);
+export function computeDetailedScore(phrase, hits, total, sd, extraHits, restErrs, keyExtraHits = null, audioExtraHits = null, cfg = null) {
+  const info = computeChartMaxInfo(phrase, cfg);
+  const bpmRef = (cfg && Number.isFinite(Number(cfg.bpm))) ? Number(cfg.bpm) : app.bpm;
   if (!total || !info.maxScore) {
     return {
       score: 0, maxScore: info.maxScore, noteScore: 0, noteMax: info.noteMax,
@@ -330,7 +331,7 @@ export function computeDetailedScore(phrase, hits, total, sd, extraHits, restErr
   for (let i = 0; i < phrase.targets.length; i++) {
     const tgt = phrase.targets[i];
     if (!tgt.hit || tgt.errMs === null) continue;
-    let atkRatio = computeAttackPrecision(Math.abs(tgt.errMs));
+    let atkRatio = computeAttackPrecision(Math.abs(tgt.errMs), bpmRef);
     if (!info.hasSustainMode) {
       // KEY / PAD: staccato release / ghost key accuracy scales attack note directly
       if (tgt.sustainStatus === "SHORT") atkRatio *= 0.88;

@@ -1,22 +1,25 @@
 // Post-Run Finalization (Standard, Daily, Ranked, Room & Endless Game-Over)
 import { t } from "./i18n.js";
-import { getDailyStreak, saveDailyBest, generatePhrase } from "./rhythm.js";
+import { getDailyStreak, getTodayDateStr, saveDailyBest, generatePhrase } from "./rhythm.js";
 import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode, isCurrentSeedPractice, advanceIntroCursorOnValidTake } from "./state.js";
 import { GRADING_ENGINE_VERSION, formatPlayMods, getTimingThresholds, computeDetailedScore, computeScoreRank, evaluateRestCompletion } from "./scoring.js";
 import { getAudioCtx, stopScheduledAudio } from "./audio-out.js";
-import { closeSustainTarget } from "./audio-in.js?v=20261204h";
+import { closeSustainTarget } from "./audio-in.js?v=20261205i";
 import { midiIn } from "./midi-in.js";
 import { buildShareUrl } from "./share-card.js?v=20261202a";
 import { maybeOpenContextTour } from "./tour.js?v=20261202ab";
 import { trackPracticeComplete } from "./analytics.js";
 import { isRoomActive, isRoomPlaying, notifyRoomFinish, notifyRoomEndlessOut } from "./room.js?v=20261205b";
-import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./achievements.js?v=20261204g";
+import { evaluateStandardRunAchievements, evaluateEndlessAchievements, getEquippedTitleAndBadges } from "./achievements.js?v=20261204g";
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261205c";
 import {
-  rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
-} from "./ranked.js?v=20261205g";
+  rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId,
+  isOfficialRankedSignedIn, getTierForRp, getLeagueProfile, getRankedDisplayNickname,
+} from "./ranked.js?v=20261205i";
+import { submitGhostReplayOnline } from "./ranked-ghost.js?v=20261205i";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261205f";
-import { recordLeaderboardRun } from "./leaderboard.js?v=20261204g";
+import { recordLeaderboardRun, getEffectiveLeaderboardNickname } from "./leaderboard.js?v=20261205i";
+import { submitServerGradingSession } from "./server-grading.js?v=20261205i";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261205c";
 import { clearFadeOutClasses } from "./drills.js?v=20261205f";
@@ -260,15 +263,71 @@ export function finalizeRun() {
       usedSources: [...app.runInputSources],
     });
 
-    if (app.dailyDate && !isRoomPlaying() && !isPracticeAfterDemo) {
-      recordLeaderboardRun({
-        tab: app.dailyPlus ? "dailyplus" : "daily",
+    const runEvents = Array.isArray(app.runEventLog) ? app.runEventLog.slice(0, 600) : [];
+    const restErrIndices = [];
+    const curRests = app.phrase.rests || [];
+    for (let ri = 0; ri < curRests.length; ri++) {
+      if (curRests[ri] && curRests[ri].error) restErrIndices.push(ri);
+    }
+
+    const isTodayDaily = Boolean(app.dailyDate && app.dailyDate === getTodayDateStr() && !isRoomPlaying() && !isPracticeAfterDemo && !rankedState.isRankedMatch);
+    if (isTodayDaily) {
+      const dailyTab = app.dailyPlus ? "dailyplus" : "daily";
+      const dailyChartKey = `${dailyTab}:${app.dailyDate}`;
+      const dailySnap = {
+        tab: dailyTab,
         dateStr: app.dailyDate,
         score: scoreDetail.score,
         maxScore: scoreDetail.maxScore,
         bars: app.numBars,
         acc, sd, rank: rank.grade, bpm: app.bpm, level: app.level, inputMode: app.inputMode,
         engineVer: GRADING_ENGINE_VERSION,
+        targets: app.phrase.targets.map((tg) => ({ hit: tg.hit, errMs: tg.errMs })),
+        restErrs,
+        extraHits: app.extraHits,
+      };
+      const { titleId } = getEquippedTitleAndBadges();
+      submitServerGradingSession({
+        expectedKind: dailyTab,
+        expectedChartKey: dailyChartKey,
+        events: runEvents,
+        restErrIndices,
+        nickname: getEffectiveLeaderboardNickname(),
+        title: titleId ? String(titleId).slice(0, 32) : "",
+      }).then((srvRes) => {
+        if (srvRes && srvRes.ok && srvRes.verified && srvRes.graded) {
+          recordLeaderboardRun({
+            ...dailySnap,
+            score: srvRes.graded.score,
+            maxScore: srvRes.graded.maxScore,
+            acc: srvRes.graded.acc,
+            sd: srvRes.graded.sd,
+            rank: srvRes.graded.rank,
+            skipRemote: true,
+            serverRes: srvRes,
+          });
+        } else if (srvRes && srvRes.fallback) {
+          recordLeaderboardRun(dailySnap);
+          const lgProf = getLeagueProfile(getActiveLeagueId());
+          submitGhostReplayOnline({
+            chartKey: dailyChartKey,
+            score: dailySnap.score,
+            maxScore: dailySnap.maxScore,
+            acc: dailySnap.acc,
+            sd: dailySnap.sd,
+            bpm: dailySnap.bpm,
+            level: dailySnap.level,
+            inputMode: dailySnap.inputMode,
+            targets: dailySnap.targets,
+            restErrs: dailySnap.restErrs,
+            extraHits: dailySnap.extraHits,
+            tierId: getTierForRp(lgProf.rp).id,
+            rating: lgProf.rp,
+            nickname: getRankedDisplayNickname(),
+            isOfficial: isOfficialRankedSignedIn(),
+          });
+        }
+        // If srvRes.rejected === true -> active anti-cheat block; do NOT fall back to legacy RPC!
       });
     }
 
@@ -280,6 +339,9 @@ export function finalizeRun() {
         targets: app.phrase.targets, restErrs, extraHits: app.extraHits,
         engineVer: GRADING_ENGINE_VERSION,
         isPractice: isPracticeAfterDemo,
+        runEvents,
+        restErrIndices,
+        skipDailyGhostRemote: isTodayDaily,
       });
       if (rankedFinishRes && (rankedFinishRes.rpDelta !== null || rankedFinishRes.isTrial) && app.lastResult) {
         app.lastResult.rankedLeague = rankedFinishRes.leagueId || getActiveLeagueId();

@@ -3,7 +3,7 @@ import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
 import { applyLanguageDom } from "./i18n-dom.js";
 import {
   BAR_OPTIONS, LEVEL_TITLES, PRE_DELAY_SEC, DAILY_V2_CUTOVER_DATE,
-  decodeFullSeedCode, getDailyChallengeSpec, getDailyStreak, generatePhrase,
+  decodeFullSeedCode, getDailyChallengeSpec, getDailyStreak, getTodayDateStr, generatePhrase,
 } from "./rhythm.js";
 import {
   app, audioIn, calState, tourState,
@@ -21,7 +21,7 @@ import {
 } from "./audio-out.js";
 import {
   registerAudioInCallbacks, populateAudioDevices, populateChannelSelect, startAudioInput, stopAudioInput,
-} from "./audio-in.js?v=20261204h";
+} from "./audio-in.js?v=20261205i";
 import { JAZZ_KEYS } from "./pitch-gen.js";
 import {
   midiIn, registerMidiCallbacks, startMidiInput, stopMidiInput,
@@ -64,13 +64,13 @@ import {
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
   handleGoogleSignInClick, handleGoogleSignOutClick,
-} from "./ranked.js?v=20261205g";
+} from "./ranked.js?v=20261205i";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261205f";
 import {
   initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
-} from "./leaderboard.js?v=20261204g";
+} from "./leaderboard.js?v=20261205i";
 import {
   initJuice, syncJuiceUi, resetJuiceCombo, onJuiceMiss, animateScoreRollup, celebrateRankReveal,
 } from "./juice.js?v=20261202u";
@@ -103,6 +103,7 @@ import {
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
 } from "./toolbar-menus.js?v=20261205f";
 import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261205h";
+import { startServerGradingSession, clearServerGradingSession } from "./server-grading.js?v=20261205i";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
 } from "./home-ui.js?v=20261204g";
@@ -110,7 +111,7 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205h";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205i";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
@@ -209,6 +210,7 @@ function resetTargets(forceDisableCr = false) {
   app.heldKeyCodes.clear();
   releaseAllTouchPads(false);
   app.activeMidiSustain = null;
+  app.runEventLog = [];
   app.extraHits = 0;
   app.keyExtraHits = 0;
   app.audioExtraHits = 0;
@@ -383,9 +385,29 @@ async function startRun(demo = false) {
       });
     }
     if (app.endlessMode && !demo) {
+      clearServerGradingSession();
       startEndlessAudioAndState(app.startAudioT);
     } else {
       resetTargets(demo);
+      if (!demo && !audioIn.debugInjected && !isRoomPlaying() && app.dailyDate && app.dailyDate === getTodayDateStr() && !isCurrentSeedPractice() && !rankedState.isRankedMatch) {
+        const dailyKind = app.dailyPlus ? "dailyplus" : "daily";
+        startServerGradingSession({
+          kind: dailyKind,
+          chartKey: `${dailyKind}:${app.dailyDate}`,
+          bpm: app.bpm,
+          inputMode: app.inputMode,
+          opts: {
+            soundOn: app.soundOn,
+            showBeatNums: app.showBeatNums,
+            showCursor: app.showCursor,
+            blindGrade: app.blindGrade,
+            gapClick: app.gapClick,
+            fadeBeats: app.fadeBeats,
+          },
+        });
+      } else if (!rankedState.isRankedMatch) {
+        clearServerGradingSession();
+      }
       const useCr = Boolean(!demo && app.crSchedule);
       scheduleRunAudio(
         app.bpm,

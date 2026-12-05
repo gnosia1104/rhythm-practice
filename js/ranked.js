@@ -24,10 +24,13 @@ import {
   bytesToBase64Url, encodeGhostReplayBytes, decodeGhostReplayBytes,
   buildGhostTimeline, buildAiGhostForPhrase, parseFriendGhostParam,
   fetchSupabaseGhostOpponent, fetchSupabaseGhostFromPool, submitGhostReplayOnline,
-} from "./ranked-ghost.js";
+} from "./ranked-ghost.js?v=20261205i";
 import {
   setRankedMsg, renderGhostHudView, renderRankedUiView, syncRankedStaticTexts,
 } from "./ranked-ui.js";
+import {
+  startServerGradingSession, submitServerGradingSession, forfeitServerRankedSession, clearServerGradingSession,
+} from "./server-grading.js?v=20261205i";
 
 export {
   RANKED_TIERS, TIER_MAP, ELEMENT_RANKS, ELEM_MAP, RANKED_DIVISIONS,
@@ -237,14 +240,29 @@ function applyOfficialRankedForfeit(meta = null, isRecoveredDisconnect = false) 
   rankedState.isTrialRankedMatch = false;
   saveRankedState();
 
-  recordRankedMatchOnline({
-    leagueId,
-    outcome: "LOSE",
+  forfeitServerRankedSession({
+    sessionId: (meta && meta.sessionId) || "",
+    league: leagueId,
     oppRating,
     oppSource,
-    chartKey,
-  }).then((serverRow) => {
-    if (serverRow) renderRankedUi();
+    nickname: getRankedDisplayNickname(),
+  }).then((srvRes) => {
+    if (srvRes && srvRes.ok && srvRes.profile) {
+      applyServerProfileRow(srvRes.profile);
+      renderRankedUi();
+      return;
+    }
+    if (srvRes && srvRes.fallback) {
+      recordRankedMatchOnline({
+        leagueId,
+        outcome: "LOSE",
+        oppRating,
+        oppSource,
+        chartKey,
+      }).then((serverRow) => {
+        if (serverRow) renderRankedUi();
+      });
+    }
   });
 
   if (g && !isRecoveredDisconnect) {
@@ -464,6 +482,24 @@ export async function syncServerRankedProfiles() {
   }
 }
 
+function applyServerProfileRow(data) {
+  if (!data || typeof data !== "object") return false;
+  const lg = data.league === "inst" ? "inst" : "tap";
+  const prevRecent = (rankedState.leagues[lg]?.recentKeys || []).slice(-10);
+  rankedState.leagues[lg] = {
+    rp: Math.max(0, Math.min(5000, Math.round(Number(data.rp ?? 500)))),
+    peakRp: Math.max(0, Math.min(5000, Math.round(Number(data.peak_rp ?? 500)))),
+    wins: Math.max(0, Number(data.wins) || 0),
+    losses: Math.max(0, Number(data.losses) || 0),
+    draws: Math.max(0, Number(data.draws) || 0),
+    streak: Math.max(0, Number(data.streak) || 0),
+    bestStreak: Math.max(0, Number(data.best_streak) || 0),
+    recentKeys: prevRecent,
+  };
+  rankedState.profileSynced = true;
+  return true;
+}
+
 async function recordRankedMatchOnline({ leagueId, outcome, oppRating, oppSource, chartKey }) {
   if (!isOfficialRankedSignedIn() || !isSupabaseConfigured()) return null;
   try {
@@ -479,19 +515,7 @@ async function recordRankedMatchOnline({ leagueId, outcome, oppRating, oppSource
       p_chart_key: chartKey || "",
     });
     if (error || !data || typeof data !== "object") return null;
-    const lg = data.league === "inst" ? "inst" : "tap";
-    const prevRecent = (rankedState.leagues[lg]?.recentKeys || []).slice(-10);
-    rankedState.leagues[lg] = {
-      rp: Math.max(0, Math.min(5000, Math.round(Number(data.rp ?? 500)))),
-      peakRp: Math.max(0, Math.min(5000, Math.round(Number(data.peak_rp ?? 500)))),
-      wins: Math.max(0, Number(data.wins) || 0),
-      losses: Math.max(0, Number(data.losses) || 0),
-      draws: Math.max(0, Number(data.draws) || 0),
-      streak: Math.max(0, Number(data.streak) || 0),
-      bestStreak: Math.max(0, Number(data.best_streak) || 0),
-      recentKeys: prevRecent,
-    };
-    rankedState.profileSynced = true;
+    applyServerProfileRow(data);
     return data;
   } catch (_) {
     return null;
@@ -786,15 +810,40 @@ export async function startRankedMatch() {
     rankedState.activeGhost = ghost;
     rankedState.matching = false;
     if (official) {
-      savePendingForfeit({
+      const srvSess = startServerGradingSession({
+        kind: "ranked",
+        chartKey: chosenEntry.chartKey,
+        bpm: chosenEntry.spec.bpm,
+        inputMode: app.inputMode,
+        opts: {
+          soundOn: app.soundOn,
+          showBeatNums: app.showBeatNums,
+          showCursor: app.showCursor,
+          blindGrade: app.blindGrade,
+          gapClick: app.gapClick,
+          fadeBeats: app.fadeBeats,
+        },
+        oppReplayB64: ghost.source === "REAL" ? (ghost.replayB64 || "") : "",
+      });
+      const forfeitMeta = {
         leagueId,
         oppRating: ghost.rating || myElem.minRp,
         oppSource: ghost.source || "AI",
         oppNick: ghost.nickname || "Rival",
         chartKey: chosenEntry.chartKey,
+        sessionId: "",
         ts: Date.now(),
-      });
+      };
+      savePendingForfeit(forfeitMeta);
+      if (srvSess && srvSess.promise) {
+        srvSess.promise.then((resolved) => {
+          if (resolved && resolved.sessionId && rankedState.isRankedMatch && rankedState.rankedChartKey === chosenEntry.chartKey) {
+            savePendingForfeit({ ...forfeitMeta, sessionId: resolved.sessionId });
+          }
+        });
+      }
     } else {
+      clearServerGradingSession();
       savePendingForfeit(null);
     }
     renderGhostHud(0, 0, "READY");
@@ -980,7 +1029,11 @@ export function renderGhostHud(myScore = 0, ghostScore = 0, mode = "READY", resu
   });
 }
 
-export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits, engineVer = "unknown", isPractice = false }) {
+export function handleRankedAndGhostFinish({
+  score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits,
+  engineVer = "unknown", isPractice = false,
+  runEvents = [], restErrIndices = [], skipDailyGhostRemote = false,
+}) {
   clearCountdownTimersOnly();
   const leagueId = rankedState.isRankedMatch ? rankedState.rankedLeagueId : getActiveLeagueId();
   const prof = getLeagueProfile(leagueId);
@@ -1007,8 +1060,9 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
       };
       saveRankedState();
     }
-    // Daily/Daily+ replays upload for everyone; Ranked replays upload ONLY for official signed-in matches!
-    if (!chartKey.startsWith("ranked:") || wasOfficialRanked) {
+    // Daily/Daily+ replays upload via server re-grading when active (skipDailyGhostRemote=true);
+    // Ranked replays upload together with Ranked settlement below!
+    if (!chartKey.startsWith("ranked:") && !skipDailyGhostRemote) {
       const leagueProf = getLeagueProfile(leagueId);
       submitGhostReplayOnline({
         chartKey, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits,
@@ -1065,15 +1119,48 @@ export function handleRankedAndGhostFinish({ score, maxScore, acc, sd, bpm, leve
     }
     const nextDiv = getDivisionForRp(prof.rp);
     promoted = nextDiv.idx > prevDiv.idx;
-    // Persist & reconcile authoritatively on Supabase ranked_profiles (non-blocking)
-    recordRankedMatchOnline({
-      leagueId,
-      outcome,
-      oppRating,
-      oppSource: g.source || "AI",
-      chartKey,
-    }).then((serverRow) => {
-      if (serverRow) renderRankedUi();
+    // Stage 2: Submit raw events for server-authoritative re-grading & RP/ghost settlement.
+    // Falls back to legacy RPCs ONLY when Edge Function is not yet deployed (never on active anti-cheat rejection!).
+    submitServerGradingSession({
+      expectedKind: "ranked",
+      expectedChartKey: chartKey,
+      events: runEvents,
+      restErrIndices,
+      nickname: getRankedDisplayNickname(),
+      title: "",
+    }).then((srvRes) => {
+      if (srvRes && srvRes.ok && srvRes.profile) {
+        applyServerProfileRow(srvRes.profile);
+        saveRankedState();
+        renderRankedUi();
+        return;
+      }
+      if (srvRes && srvRes.rejected) {
+        // Active server anti-cheat rejection: reconcile back to authoritative DB profile (never fall back!)
+        syncServerRankedProfiles();
+        return;
+      }
+      if (srvRes && srvRes.fallback) {
+        recordRankedMatchOnline({
+          leagueId,
+          outcome,
+          oppRating,
+          oppSource: g.source || "AI",
+          chartKey,
+        }).then((serverRow) => {
+          if (serverRow) renderRankedUi();
+        });
+        if (!blockGhostSubmit && chartKey && targets && targets.length) {
+          const leagueProf = getLeagueProfile(leagueId);
+          submitGhostReplayOnline({
+            chartKey, score, maxScore, acc, sd, bpm, level, inputMode, targets, restErrs, extraHits,
+            tierId: getTierForRp(leagueProf.rp).id,
+            rating: leagueProf.rp,
+            nickname: getRankedDisplayNickname(),
+            isOfficial: isOfficialRankedSignedIn(),
+          });
+        }
+      }
     });
     // Consume the one-shot official sight-reading attempt
     rankedState.isRankedMatch = false;

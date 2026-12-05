@@ -2,7 +2,7 @@
 import { app, audioIn, getTimeSig, hitWindowSec } from "./state.js";
 import { getTimingThresholds, computeDetailedScore, isRestOwnedByEarlyNextNote } from "./scoring.js";
 import { getAudioCtx } from "./audio-out.js";
-import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261204h";
+import { closeSustainTarget, schedulePitchCheck } from "./audio-in.js?v=20261205i";
 import { getRelativeDegreeName } from "./pitch-gen.js";
 import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { midiIn } from "./midi-in.js";
@@ -128,6 +128,12 @@ export function closeKeyStaccato(releaseElapsed) {
     ? "LONG"
     : ((tgt.durSec >= 0.50 && ratio < 0.22) ? "SHORT" : "OK");
   tgt.sustainDone = true;
+  if (tgt._logEv) {
+    tgt._logEv.rel = Number(releaseElapsed.toFixed(4));
+    tgt._logEv.stillHeld = false;
+    tgt._logEv.susStatus = tgt.sustainStatus;
+    tgt._logEv.susRatio = Number(ratio.toFixed(3));
+  }
   app.dirtyScore = true;
 }
 
@@ -197,6 +203,17 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
   if (elapsed < countIn - win) return;
   if (app.crSchedule && isCallInputBlockedAt(app.crSchedule, elapsed, win)) return;
 
+  const evEntry = {
+    t: Number(elapsed.toFixed(4)),
+    rel: null,
+    stillHeld: false,
+    kind: hitKind === "GHOST" ? "GHOST" : (hitKind === "SLUR" ? "SLUR" : "NORMAL"),
+    src: source || "KEY",
+  };
+  if (Array.isArray(app.runEventLog) && app.runEventLog.length < 600) {
+    app.runEventLog.push(evEntry);
+  }
+
   let best = null;
   let bestAbs = 999;
   const slurOnly = (hitKind === "SLUR");
@@ -243,6 +260,7 @@ export function handleHit(hitAudioT, source, hitKind = "NORMAL", keyCode = null,
     best.hitSource = source;
     best.hitTimeSec = elapsed;
     best.errMs = (elapsed - best.timeSec) * 1000;
+    best._logEv = evEntry;
     if (hitKind === "SLUR") best.slurTriggered = true;
 
     // Prevent double-penalizing an Early note right after a rest: if an immediately preceding rest
