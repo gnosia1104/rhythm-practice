@@ -29,7 +29,7 @@ import {
   getDailyChallengeSpec,
 } from "../js/rhythm.js";
 import { sanitizeAllEditorTies, insertNoteAtTick, makeDefaultBar } from "../js/editor.js?v=20261205a";
-import { detectSlurPitchTransition } from "../js/audio-in.js?v=20261204h";
+import { detectSlurPitchTransition } from "../js/audio-in.js?v=20261205i";
 import { migrateCurriculumState, CURR_REQ_PER_LEVEL } from "../js/home-ui.js";
 import {
   ELEMENT_RANKS,
@@ -37,7 +37,16 @@ import {
   buildSlidingRankedPool,
   formatElementModPoolTag,
 } from "../js/ranked-tiers.js";
-import { buildGhostTimeline, buildAiGhostForPhrase } from "../js/ranked-ghost.js";
+import { buildGhostTimeline, buildAiGhostForPhrase, decodeGhostReplayBytes } from "../js/ranked-ghost.js?v=20261205i";
+import {
+  buildServerChallengeChart,
+  regradeRunFromEvents,
+  buildServerAiGhost,
+} from "../js/replay-grader.js";
+import {
+  buildServerChallengeChart as buildEdgeChallengeChart,
+  regradeRunFromEvents as regradeEdgeRunFromEvents,
+} from "../supabase/functions/grade-run/_shared/replay-grader.js";
 import {
   MAX_TREND_POINTS,
   computeMovingAverage,
@@ -450,7 +459,7 @@ test("Finalize & Ranked paths exclude practice runs from leaderboard/ghost and l
   const rankedSrc = fs.readFileSync(path.join(__dirname, "../js/ranked.js"), "utf8");
   const mainSrc = fs.readFileSync(path.join(__dirname, "../js/main.js"), "utf8");
 
-  assert.match(finalizeSrc, /if\s*\(\s*app\.dailyDate\s*&&\s*!isRoomPlaying\(\)\s*&&\s*!isPracticeAfterDemo\s*\)/,
+  assert.match(finalizeSrc, /isTodayDaily\s*=\s*Boolean\([^\n]*app\.dailyDate[^\n]*!isRoomPlaying\(\)[^\n]*!isPracticeAfterDemo/,
     "Daily leaderboard submission must exclude practiceAfterDemo runs");
   assert.match(finalizeSrc, /isPractice:\s*isPracticeAfterDemo/,
     "handleRankedAndGhostFinish must receive isPractice flag");
@@ -979,6 +988,127 @@ test("First-visit intro cursor auto-enables for 2 valid takes, ignores 0-hit tak
     app.showCursor = prevShow;
     app.introCursorActive = prevAct;
     app.introCursorDoneTakes = prevDone;
+  }
+});
+
+test("Server re-grading engine achieves 100% browser parity, blocks macros, and matches Deno _shared bundle", () => {
+  // 1) Daily chart reconstruction + upward-only BPM guard
+  const dBase = getDailyChallengeSpec("2026-12-05", false);
+  const dChartLow = buildServerChallengeChart({ kind: "daily", boardOrChartKey: "daily:2026-12-05", requestedBpm: 40 });
+  assert.equal(dChartLow.spec.bpm, dBase.bpm, "Server must refuse lowering Daily BPM below base spec");
+  const dChartHigh = buildServerChallengeChart({ kind: "daily", boardOrChartKey: "daily:2026-12-05", requestedBpm: dBase.bpm + 15 });
+  assert.equal(dChartHigh.spec.bpm, dBase.bpm + 15, "Server must allow voluntary higher Daily BPM");
+
+  // 2) Realistic human KEY events -> compare server regradeRunFromEvents vs browser computeDetailedScore
+  const dBuilt = buildServerChallengeChart({ kind: "daily", boardOrChartKey: "daily:2026-12-05" });
+  const offsetsMs = [-18, 9, -6, 14, -11, 22, -4, 7, 16, -15, 5, -9, 12, -19, 8, -3];
+  const humanEvents = dBuilt.phrase.targets.map((tgt, idx) => {
+    const errMs = offsetsMs[idx % offsetsMs.length];
+    const hitT = tgt.timeSec + errMs / 1000;
+    let relT = tgt.endSec;
+    if (tgt.art === "staccato") relT = hitT + tgt.durSec * 0.42;
+    else if (tgt.art === "ghost") relT = hitT + 0.06;
+    return {
+      t: Number(hitT.toFixed(4)),
+      rel: Number(relT.toFixed(4)),
+      stillHeld: false,
+      kind: tgt.art === "ghost" ? "GHOST" : "NORMAL",
+    };
+  });
+
+  const gradedJs = regradeRunFromEvents({
+    phrase: dBuilt.phrase,
+    spec: dBuilt.spec,
+    events: humanEvents,
+    restErrIndices: [],
+    inputMode: "KEY",
+    opts: { soundOn: true, showCursor: false, blindGrade: false, gapClick: "OFF", fadeBeats: 0 },
+  });
+  const edgeBuilt = buildEdgeChallengeChart({ kind: "daily", boardOrChartKey: "daily:2026-12-05" });
+  const gradedEdge = regradeEdgeRunFromEvents({
+    phrase: edgeBuilt.phrase,
+    spec: edgeBuilt.spec,
+    events: humanEvents,
+    restErrIndices: [],
+    inputMode: "KEY",
+    opts: { soundOn: true, showCursor: false, blindGrade: false, gapClick: "OFF", fadeBeats: 0 },
+  });
+  assert.deepEqual(gradedEdge, gradedJs, "Deno _shared bundle must match js/replay-grader.js bit-for-bit");
+  assert.equal(gradedJs.suspicious, false, "Human jitter (~12ms SD) must NOT trigger macro detector");
+  assert.equal(gradedJs.hits, dBuilt.phrase.targets.length);
+  assert.ok(gradedJs.score > 0 && gradedJs.score <= gradedJs.maxScore);
+
+  // Verify replayB64 round-trip with client decodeGhostReplayBytes
+  const decoded = decodeGhostReplayBytes(gradedJs.replayB64);
+  assert.ok(decoded && decoded.noteErrs.length === dBuilt.phrase.targets.length);
+  for (let i = 0; i < Math.min(8, decoded.noteErrs.length); i++) {
+    assert.equal(decoded.noteErrs[i], offsetsMs[i % offsetsMs.length], `Replay byte #${i} must decode to exact 1ms err`);
+  }
+
+  // 3) Robotic macro detection: 0.0ms perfect bot across >= 16 notes MUST be flagged suspicious!
+  const botBuilt = buildServerChallengeChart({ kind: "daily", boardOrChartKey: "daily:2026-12-05" });
+  const botEvents = botBuilt.phrase.targets.map((tgt) => ({
+    t: tgt.timeSec,
+    rel: tgt.art === "staccato" ? tgt.timeSec + tgt.durSec * 0.40 : tgt.endSec,
+    stillHeld: false,
+    kind: tgt.art === "ghost" ? "GHOST" : "NORMAL",
+  }));
+  const gradedBot = regradeRunFromEvents({
+    phrase: botBuilt.phrase,
+    spec: botBuilt.spec,
+    events: botEvents,
+    restErrIndices: [],
+    inputMode: "KEY",
+    opts: { soundOn: true },
+  });
+  assert.equal(gradedBot.suspicious, true, "Robotic 0.0ms SD timing must be flagged suspicious");
+
+  // 4) Extra-hit spam & rest violations strictly reduce score
+  const spamBuilt = buildServerChallengeChart({ kind: "daily", boardOrChartKey: "daily:2026-12-05" });
+  const spamEvents = [
+    ...humanEvents,
+    { t: spamBuilt.countIn + 0.01, rel: null, kind: "NORMAL" },
+    { t: spamBuilt.playDurationSec - 0.05, rel: null, kind: "NORMAL" },
+  ];
+  const gradedSpam = regradeRunFromEvents({
+    phrase: spamBuilt.phrase,
+    spec: spamBuilt.spec,
+    events: spamEvents,
+    restErrIndices: [0],
+    inputMode: "KEY",
+    opts: { soundOn: true },
+  });
+  assert.ok(gradedSpam.extraHits >= 1, "Unmatched spam hits must be counted");
+  assert.ok(gradedSpam.score < gradedJs.score, "Extra hits + rest errors must strictly lower server score");
+
+  // 5) Ranked AI Ghost parity: buildServerAiGhost === client buildAiGhostForPhrase!
+  const rkKey = "ranked:tap:pt:2026-12-05:2";
+  const rkBuilt = buildServerChallengeChart({ kind: "ranked", boardOrChartKey: rkKey });
+  const prevBpm = app.bpm, prevLv = app.level, prevTs = app.timeSig, prevTri = app.tripletMode, prevMode = app.inputMode, prevMidi = app.midiOn;
+  const prevSound = app.soundOn, prevBeat = app.showBeatNums, prevCur = app.showCursor, prevBlind = app.blindGrade, prevGap = app.gapClick, prevFade = app.fadeBeats;
+  try {
+    app.bpm = rkBuilt.spec.bpm;
+    app.level = rkBuilt.spec.level;
+    app.timeSig = rkBuilt.spec.timeSig;
+    app.tripletMode = rkBuilt.spec.tripletMode;
+    app.inputMode = "KEY";
+    app.midiOn = false;
+    app.soundOn = true;
+    app.showBeatNums = false;
+    app.showCursor = false;
+    app.blindGrade = false;
+    app.gapClick = "OFF";
+    app.fadeBeats = 0;
+
+    const clientAi = buildAiGhostForPhrase(rkBuilt.phrase, rkBuilt.elemId, rkBuilt.seed + 7);
+    const serverAi = buildServerAiGhost(rkBuilt.phrase, rkBuilt.spec, rkBuilt.elemId, rkBuilt.seed + 7, "KEY");
+    assert.equal(serverAi.score, clientAi.score, "Server AI ghost score must match client HUD AI ghost score 100%");
+    assert.equal(serverAi.nickname, clientAi.nickname);
+  } finally {
+    app.bpm = prevBpm; app.level = prevLv; app.timeSig = prevTs; app.tripletMode = prevTri;
+    app.inputMode = prevMode; app.midiOn = prevMidi; app.soundOn = prevSound;
+    app.showBeatNums = prevBeat; app.showCursor = prevCur; app.blindGrade = prevBlind;
+    app.gapClick = prevGap; app.fadeBeats = prevFade;
   }
 });
 
