@@ -668,7 +668,7 @@ function collectCumulativeMilestones(toUnlock, inputMode, hits, timeSig = "", is
     if (inputMode === "PAD" || srcSet.has("PAD")) toUnlock.push("first_pad_take");
     if (inputMode === "AUDIO") toUnlock.push("first_audio_take");
     if (inputMode === "MIDI") toUnlock.push("first_midi_take");
-    if (timeSig === "5/4" || timeSig === "6/8") toUnlock.push("odd_meter_clear");
+    if (["5/4", "6/4", "7/4", "6/8", "9/8", "12/8"].includes(timeSig)) toUnlock.push("odd_meter_clear");
     if (isNightTheme) toUnlock.push("hidden_night_theme");
     const hasAllFour = FOUR_INPUT_IDS.every((id) => Boolean(achState.unlocked[id]) || toUnlock.includes(id));
     if (hasAllFour) toUnlock.push("all_four_inputs");

@@ -3,11 +3,15 @@
 //   1. LHL-family metrical syncopation (Longuet-Higgins & Lee metrical salience crossing + rest-induced syncopation)
 //   2. IOI distribution complexity (inter-onset interval Shannon entropy + rhythmic subdivision fineness)
 const METER_SPECS = {
-  "4/4": { beatsPerBar: 4, beatTicks: 12, barTicks: 48, compound: false },
-  "3/4": { beatsPerBar: 3, beatTicks: 12, barTicks: 36, compound: false },
-  "2/4": { beatsPerBar: 2, beatTicks: 12, barTicks: 24, compound: false },
-  "5/4": { beatsPerBar: 5, beatTicks: 12, barTicks: 60, compound: false },
-  "6/8": { beatsPerBar: 2, beatTicks: 18, barTicks: 36, compound: true },
+  "4/4":  { beatsPerBar: 4, beatTicks: 12, barTicks: 48, compound: false },
+  "3/4":  { beatsPerBar: 3, beatTicks: 12, barTicks: 36, compound: false },
+  "2/4":  { beatsPerBar: 2, beatTicks: 12, barTicks: 24, compound: false },
+  "5/4":  { beatsPerBar: 5, beatTicks: 12, barTicks: 60, compound: false },
+  "6/4":  { beatsPerBar: 6, beatTicks: 12, barTicks: 72, compound: false },
+  "7/4":  { beatsPerBar: 7, beatTicks: 12, barTicks: 84, compound: false },
+  "6/8":  { beatsPerBar: 2, beatTicks: 18, barTicks: 36, compound: true },
+  "9/8":  { beatsPerBar: 3, beatTicks: 18, barTicks: 54, compound: true },
+  "12/8": { beatsPerBar: 4, beatTicks: 18, barTicks: 72, compound: true },
 };
 
 function resolveMeterSpec(timeSigOrKey) {
@@ -23,8 +27,8 @@ function resolveMeterSpec(timeSigOrKey) {
 function metricalWeight(tick, ts) {
   if (tick === 0) return 0;
   if (ts.compound) {
-    // 6/8: 36 ticks/bar, 18 ticks/beat (dotted quarter), 6 ticks/8th, 3 ticks/16th
-    if (tick === 18) return -1;
+    // Compound meters (6/8, 9/8, 12/8): 18 ticks/beat (dotted quarter), 6 ticks/8th, 3 ticks/16th
+    if (tick % 18 === 0) return (ts.beatsPerBar === 4 && tick === 36) || ts.beatsPerBar === 2 ? -1 : -1.5;
     if (tick % 6 === 0) return -2;
     if (tick % 3 === 0) return -4;
     return -4.5;
@@ -35,6 +39,8 @@ function metricalWeight(tick, ts) {
   if (slot === 0) {
     if (ts.beatsPerBar === 4 && bt === 2) return -1;
     if (ts.beatsPerBar === 5 && bt === 3) return -1;
+    if (ts.beatsPerBar === 6 && bt === 3) return -1;
+    if (ts.beatsPerBar === 7 && bt === 4) return -1;
     return -2;
   }
   if (slot === 6) return -3;           // 8th off-beat ("&")

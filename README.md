@@ -22,7 +22,7 @@ A zero-install, browser-based **competitive rhythm game** and **real-instrument 
 
 ## Musician & Sight-Reading Features
 
-- **12-Level Sight-Reading Curriculum (5 Tiers × 12 Levels)**: Print-quality vector SVG sheet music with organic 4-bar musical phrase forms (`AA'BC`, `ABAC`, `ABA'C`, etc.), LHL + IOI calibrated difficulty bands & `MaxScore` (`Engine v2.2.0`), 5 time signatures (`4/4`, `3/4`, `2/4`, `5/4`, `6/8`), 2–32 bars, independent Triplets (`T1`/`T2`), Staccato (`•`), Ghost Notes (`×`), Ties, and Legato Slurs (`H`/`P`).
+- **12-Level Sight-Reading Curriculum (5 Tiers × 12 Levels)**: Print-quality vector SVG sheet music with organic 4-bar musical phrase forms (`AA'BC`, `ABAC`, `ABA'C`, etc.), LHL + IOI calibrated difficulty bands & `MaxScore` (`Engine v2.2.0`), 9 time signatures (`4/4`, `3/4`, `2/4`, `5/4`, `6/4`, `7/4`, `6/8`, `9/8`, `12/8`), 2–32 bars, independent Triplets (`T1`/`T2`), Staccato (`•`), Ghost Notes (`×`), Ties, and Legato Slurs (`H`/`P`).
 - **Call & Response Echo & Blind Ear-Copy Modes**: Two independent real-time phrase-copy drills — **C&R Echo** (visible score for beginners) and **Ear-Copy** (veiled score revealed after each response) — with full timing, sustain, rest, pitch, and slur grading.
 - **Real-Instrument Audio Engine (Up to 16-Channel Audio Interface / Mic)**:
   - Multi-resolution YIN pitch detection down to 5-string **Low B0 (30.87 Hz)** with zero-padding-free post-attack slicing.

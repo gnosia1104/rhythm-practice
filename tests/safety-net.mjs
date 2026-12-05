@@ -1145,4 +1145,38 @@ test("Tiered Ranked Elo formula is gently asymmetric below 1000 RP and symmetric
   }
 });
 
+test("Extended time signatures (6/4, 7/4, 9/8, 12/8) generate valid bar durations, V2 seeds & C1 custom codes", () => {
+  const newMeters = ["6/4", "7/4", "9/8", "12/8"];
+  for (const m of newMeters) {
+    const ts = TIME_SIGS[m];
+    assert.ok(ts, `Missing TIME_SIGS entry for ${m}`);
+    for (const lv of [1, 4, 8, 12]) {
+      const phr = generatePhrase(4, lv, 0, m, 0x3300 + lv * 17, false, false, false);
+      assert.equal(phr.bars.length, 4);
+      for (const bar of phr.bars) {
+        assert.equal(bar.length, ts.beatsPerBar, `${m} Lv${lv} bar beat count mismatch`);
+        let sum = 0;
+        for (const bt of bar) for (const ev of bt) sum += ev.dur;
+        assert.equal(sum, ts.barTicks, `${m} Lv${lv} bar ticks (${sum}) !== ${ts.barTicks}`);
+      }
+      const maxInfo = computeChartMaxInfo(phr, {
+        timeSig: m, bpm: 80, inputMode: "KEY", soundOn: true,
+        showBeatNums: false, showCursor: false, blindGrade: false, gapClick: "OFF", fadeBeats: 0,
+      });
+      assert.ok(maxInfo.maxScore >= 400, `${m} Lv${lv} maxScore must be valid`);
+    }
+
+    // V2 Seed round-trip
+    const code = encodeFullSeedCode({ timeSig: m, level: 7, tripletMode: 0, staccatoOn: false, ghostOn: false, numBars: 4, bpm: 85, seed: 0x4B21 });
+    const dec = decodeFullSeedCode(code);
+    assert.ok(dec && dec.timeSig === m && dec.level === 7 && dec.seed === 0x4B21, `V2 seed round-trip failed for ${m}`);
+
+    // C1 Custom Score round-trip
+    const samplePhr = generatePhrase(2, 6, 0, m, 0x5151, false, false, false);
+    const c1 = encodeCustomScore(m, samplePhr.bars);
+    const decC1 = decodeCustomScore(c1);
+    assert.ok(decC1 && decC1.timeSig === m && decC1.bars.length === 2, `C1 custom round-trip failed for ${m}`);
+  }
+});
+
 console.log(`\nPassed ${passed} safety-net checks.`);

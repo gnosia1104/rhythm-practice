@@ -702,20 +702,28 @@ export function scheduleBarGroove(ctx, barStartSec, timeSigKey, clickSec, useDru
   }
 
   // Drum backing groove tailored to each time signature (routed through clickMasterGain!)
-  if (timeSigKey === "6/8") {
-    for (let c = 0; c < 6; c++) {
+  if (ts.compound) {
+    // 6/8 (2×3), 9/8 (3×3), 12/8 (4×3 blues shuffle)
+    const compKicks = timeSigKey === "12/8" ? [0, 6] : [0];
+    const compSnares = timeSigKey === "12/8" ? [3, 9] : (timeSigKey === "9/8" ? [3, 6] : [3]);
+    for (let c = 0; c < ts.clicksPerBar; c++) {
       const w = barStartSec + c * clickSec;
-      scheduleDrumHat(ctx, w, (c === 0 || c === 3) ? 0.14 : 0.08);
-      if (c === 0) scheduleDrumKick(ctx, w, 0.44);
-      if (c === 3) scheduleDrumSnare(ctx, w, 0.28);
+      scheduleDrumHat(ctx, w, (c % 3 === 0) ? 0.14 : 0.08);
+      if (compKicks.includes(c)) scheduleDrumKick(ctx, w, c === 0 ? 0.44 : 0.36);
+      if (compSnares.includes(c)) scheduleDrumSnare(ctx, w, 0.28);
     }
     return;
   }
 
   const kicks = timeSigKey === "4/4" ? [0, 2]
-    : (timeSigKey === "5/4" ? [0, 3] : [0]);
+    : (timeSigKey === "5/4" ? [0, 3]
+      : (timeSigKey === "6/4" ? [0, 3]
+        : (timeSigKey === "7/4" ? [0, 2, 4] : [0])));
   const snares = timeSigKey === "4/4" ? [1, 3]
-    : (timeSigKey === "5/4" ? [2, 4] : (timeSigKey === "3/4" ? [2] : [1]));
+    : (timeSigKey === "5/4" ? [2, 4]
+      : (timeSigKey === "6/4" ? [2, 5]
+        : (timeSigKey === "7/4" ? [1, 3, 5]
+          : (timeSigKey === "3/4" ? [2] : [1]))));
 
   for (let c = 0; c < ts.clicksPerBar; c++) {
     const w = barStartSec + c * clickSec;

@@ -14,7 +14,7 @@ import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
   linkRestNeighbors, evaluateRestCompletion,
 } from "./scoring.js";
-import { renderScore } from "./engraver.js?v=20261205f";
+import { renderScore } from "./engraver.js?v=20261206a";
 import {
   getAudioCtx, isAudioCtxRunning, onAudioStateChange, ensureAudioCtx, ensureAudioCtxReady,
   stopScheduledAudio, scheduleClick, scheduleRunAudio,
@@ -46,16 +46,16 @@ import {
   endlessState, isSdEndless, initEndless, setEndlessMode, setEndlessStreamSeed, syncEndlessLanguage, renderEndlessHud,
   buildEndlessPreviewPhrase, startEndlessAudioAndState, stepEndlessFrame,
   onEndlessMiss, onEndlessRestPassed, onEndlessRestError, saveEndlessBest, reloadEndlessBestFromStorage,
-} from "./endless.js?v=20261203c";
+} from "./endless.js?v=20261206a";
 import {
   achState, initAchievements, syncAchievementsLanguage, reloadAchievementsFromStorage,
   evaluateRoomFinishAchievements, evaluateRoomEventAchievement, evaluateRankedGhostAchievements,
   evaluateSuddenDeathOutAchievements, evaluatePitchFreeAchievements, evaluateMiscAchievement,
   recordSettingTweak, recordHelpExplored,
-} from "./achievements.js?v=20261204g";
+} from "./achievements.js?v=20261206a";
 import {
   syncCloudSaveForAccount, scheduleCloudSavePush, setCloudSyncSignedOut,
-} from "./cloud-sync.js?v=20261205c";
+} from "./cloud-sync.js?v=20261206a";
 import {
   rankedState, initRanked, syncRankedLanguage, renderRankedUi, loadRankedState,
   updateLiveGhostHud, renderGhostHud, onPhraseReplacedExternally, armFriendGhostFromParam, getRankedSummaryForCard,
@@ -111,7 +111,7 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205k";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261206a";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,

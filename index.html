@@ -68,7 +68,7 @@
     "1v1 Ranked Match with 12 Element Tiers (45 steps from Copper to Osmium + Pocket Master), 5-second sight-read countdown, and fair Dual Leagues (Tap KEY/PAD vs Instrument AUDIO/MIDI)",
     "Global Daily & Daily+ Challenges with past-date archive browser, Endless 3-Heart Survival, Call & Response / Ear Copy, and Live Multiplayer Challenge Rooms",
     "Millisecond (ms) timing accuracy grading, scatter plot diagnostics, S+ to C ranks, 72 unlockable achievements & titles, and shareable 1200x630 PNG Score Brag Cards",
-    "6 progressive rhythm levels (quarter notes to 16th-note syncopation), 5 time signatures (4/4, 3/4, 2/4, 5/4, 6/8), Triplets, Staccato, and Ghost Notes",
+    "12 progressive rhythm levels (quarter notes to 16th-note syncopation), 9 time signatures (4/4, 3/4, 2/4, 5/4, 6/4, 7/4, 6/8, 9/8, 12/8), Triplets, Staccato, Ghost Notes, and Slurs",
     "30-key Pitch Sight-Reading (Bass & Treble clefs, Free-Tempo pitch-only scoring, Movable Do) plus interactive learn.html beginner guide",
     "Keyboard, USB MIDI, mobile touch pads, and real instrument audio interface input with onset, sustain & rest-mute grading, plus Studio Night Mode and PDF print"
   ],
@@ -373,8 +373,12 @@
         <option value="4/4">4/4</option>
         <option value="3/4">3/4</option>
         <option value="2/4">2/4</option>
-        <option value="6/8">6/8</option>
         <option value="5/4">5/4</option>
+        <option value="6/4">6/4</option>
+        <option value="7/4">7/4</option>
+        <option value="6/8">6/8</option>
+        <option value="9/8">9/8</option>
+        <option value="12/8">12/8</option>
       </select>
       <div class="ed-bar-stepper">
         <button id="btnEdBarMinus" type="button" class="icon-btn" aria-label="Remove bar">−</button>
@@ -1031,7 +1035,11 @@
               <option value="3/4">3/4</option>
               <option value="2/4">2/4</option>
               <option value="5/4">5/4</option>
+              <option value="6/4">6/4</option>
+              <option value="7/4">7/4</option>
               <option value="6/8">6/8</option>
+              <option value="9/8">9/8</option>
+              <option value="12/8">12/8</option>
             </select>
             <select id="barsSelect" title="마디 수 (단축키 L)">
               <option value="2">2마디</option>
@@ -1195,7 +1203,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261205k"></script>
+<script type="module" src="js/main.js?v=20261206a"></script>
 </body>
 </html>
 

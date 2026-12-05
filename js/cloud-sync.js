@@ -13,7 +13,7 @@
 //    Google account on the same browser NEVER merges the previous user's local records into the new account!
 // 3. Strict schema sanitization on both upload & download (prototype-pollution & XSS safe).
 import { isSupabaseConfigured, getSupabaseClient } from "./supabase-client.js?v=20261129zf";
-import { ACHIEVEMENTS } from "./achievements.js?v=20261204g";
+import { ACHIEVEMENTS } from "./achievements.js?v=20261206a";
 
 const OWNER_UID_KEY = "rhythm_cloud_owner_uid_v1";
 const ACH_KEY = "rhythm_practice_achievements_v1";
@@ -24,7 +24,7 @@ const RUSH_KEY = "rhythm_practice_rush_best";
 const DIAG_KEY = "rhythm_diag_v1";
 
 const VALID_ACH_IDS = new Set(ACHIEVEMENTS.map((a) => a.id));
-const VALID_TS = new Set(["4/4", "3/4", "2/4", "5/4", "6/8"]);
+const VALID_TS = new Set(["4/4", "3/4", "2/4", "5/4", "6/4", "7/4", "6/8", "9/8", "12/8"]);
 const VALID_RANKS = new Set(["S+", "S", "A", "B", "C", "D"]);
 const VALID_RANK_CLS = new Set(["rank-sp", "rank-s", "rank-a", "rank-b", "rank-c", "rank-d"]);
 const VALID_MODES = new Set(["KEY", "AUDIO", "MIDI", "PAD", "BOTH"]);

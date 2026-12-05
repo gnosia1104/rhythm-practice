@@ -8,7 +8,7 @@ import { comparePitchClass } from "./pitch-detect.js?v=20261202v";
 import { midiIn } from "./midi-in.js";
 import { isRoomPlaying, notifyRoomLiveProgress } from "./room.js?v=20261205b";
 import { isCallInputBlockedAt } from "./drills.js?v=20261205f";
-import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261203c";
+import { onEndlessHit, onEndlessRestError, onEndlessExtraHit } from "./endless.js?v=20261206a";
 import { checkSuddenDeathProgress } from "./sudden-death.js?v=20261205f";
 import { onJuiceHit, onJuiceExtraHit } from "./juice.js?v=20261202u";
 import { getActivePitchKeyId, releaseMidiPolyNote, clearAllPitchPianoVoices } from "./pitch-ui.js?v=20261204d";

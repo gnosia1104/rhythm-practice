@@ -97,7 +97,11 @@ export function formatPlayModsCompact(h) {
 // -------------------------------------------------------------------------
 // Difficulty-Weighted Precision Scoring Engine (Chart Max + Mod + Groove)
 // -------------------------------------------------------------------------
-export const METER_SCORE_MULT = { "4/4": 1.00, "2/4": 1.05, "3/4": 1.05, "6/8": 1.12, "5/4": 1.22 };
+export const METER_SCORE_MULT = {
+  "4/4": 1.00, "2/4": 1.05, "3/4": 1.05,
+  "6/8": 1.12, "9/8": 1.18, "12/8": 1.15,
+  "5/4": 1.22, "6/4": 1.15, "7/4": 1.28,
+};
 
 export function getNoteDifficultyWeight(tgt, prevTgt) {
   const slot = tgt.slotInBeat || 0;

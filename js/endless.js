@@ -93,7 +93,7 @@ export function saveEndlessBest(bars) {
 
 function chooseSlotBars() {
   const isNarrow = window.innerWidth <= 640;
-  if (isNarrow || app.timeSig === "5/4") return 2;
+  if (isNarrow || ["5/4", "6/4", "7/4", "9/8", "12/8"].includes(app.timeSig)) return 2;
   return 4;
 }
 

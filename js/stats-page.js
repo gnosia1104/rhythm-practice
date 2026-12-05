@@ -1,6 +1,6 @@
 // Dedicated Stats Hub Controller (stats.html: Leaderboard · Personal Analytics · Achievements)
 import { I18N, getCurLang, setCurLang, t } from "./i18n.js";
-import { initAchievements, syncAchievementsLanguage, renderAchievementsUi } from "./achievements.js?v=20261204g";
+import { initAchievements, syncAchievementsLanguage, renderAchievementsUi } from "./achievements.js?v=20261206a";
 import { initDiagnostics, syncDiagnosticsLanguage, renderDiagnosticsUi } from "./diagnostics.js?v=20261205c";
 import { initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar } from "./leaderboard.js?v=20261205i";
 import {

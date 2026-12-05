@@ -6,7 +6,7 @@ import { populateAudioDevices, startAudioInput } from "./audio-in.js?v=20261205i
 import { midiIn, startMidiInput } from "./midi-in.js";
 import { makeDefaultBar, applyCustomToApp, renderEditorUi, pushEdUndo } from "./editor.js?v=20261205a";
 import { isRoomCountingDown } from "./room.js?v=20261205b";
-import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=20261203c";
+import { renderEndlessHud, buildEndlessPreviewPhrase } from "./endless.js?v=20261206a";
 import { resetSuddenDeathRunState, renderSdLivesHud } from "./sudden-death.js?v=20261205f";
 import { onAudioNoiseCalDone } from "./audio-wizard.js";
 import { recordCalibrationTap, toggleCalBar } from "./calibration.js";

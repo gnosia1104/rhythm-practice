@@ -52,6 +52,7 @@ export function drawTrebleClef(g, x, staffTop) {
 }
 
 export function drawTimeSig(g, x, staffTop, num = 4, den = 4) {
+  const numFont = num >= 10 ? "20" : "24";
   const common = {
     "font-family": 'Georgia, "Times New Roman", serif',
     "font-weight": "700",
@@ -59,7 +60,7 @@ export function drawTimeSig(g, x, staffTop, num = 4, den = 4) {
     fill: "#111",
     "text-anchor": "middle",
   };
-  g.appendChild(el("text", { ...common, x, y: staffTop + 18.5 }, String(num)));
+  g.appendChild(el("text", { ...common, "font-size": numFont, x, y: staffTop + 18.5 }, String(num)));
   g.appendChild(el("text", { ...common, x, y: staffTop + 38.5 }, String(den)));
 }
 
@@ -310,13 +311,17 @@ export function renderScore(svg, phrase) {
   const keyAcc = hasPitch ? getKeySignatureAcc(phrase.pitchMeta.key) : null;
   const hasDenseNotes = hasPitch && phrase.bars.some(bar => bar.some(bt => bt.some(ev => !ev.rest && ev.dur <= 4)));
 
-  const isWideNeed = phrase.timeSig === "5/4" || hasDenseNotes || (hasPitch && pitchSigCount >= 5);
+  const isExtraWideMeter = ts.barTicks >= 72 || phrase.timeSig === "9/8"; // 6/4, 7/4, 9/8, 12/8
+  const isWideMeter = phrase.timeSig === "5/4" || isExtraWideMeter;
+  const isWideNeed = isWideMeter || hasDenseNotes || (hasPitch && pitchSigCount >= 5);
   let barsPerSystem;
   if (phrase.endless && phrase.endlessSlotBars) {
     // Double-buffered Endless Mode ALWAYS renders exactly 2 lines (Slot 0 top, Slot 1 bottom)
     barsPerSystem = phrase.endlessSlotBars;
   } else if (isNarrow) {
-    barsPerSystem = phrase.timeSig === "5/4" ? 1 : Math.min(numBars, 2);
+    barsPerSystem = isWideMeter ? 1 : Math.min(numBars, 2);
+  } else if (isExtraWideMeter) {
+    barsPerSystem = Math.min(numBars, 2);
   } else {
     // Desktop ALWAYS keeps clean 4-bar phrases per system (never awkward 3-bar wraps!)
     barsPerSystem = Math.min(numBars, 4);

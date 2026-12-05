@@ -9,13 +9,17 @@ export const BAR_OPTIONS = [2, 4, 8, 12, 16, 24, 32];
 export const TICKS_PER_BEAT = 12;
 export const TICKS_PER_BAR = 48;
 
-export const TIME_SIG_OPTIONS = ["4/4", "3/4", "2/4", "5/4", "6/8"];
+export const TIME_SIG_OPTIONS = ["4/4", "3/4", "2/4", "5/4", "6/4", "7/4", "6/8", "9/8", "12/8"];
 export const TIME_SIGS = {
-  "4/4": { num: 4, den: 4, beatsPerBar: 4, beatTicks: 12, barTicks: 48, clicksPerBar: 4, clickTicks: 12, countInClicks: 4, subAcc: [],  compound: false, clickSec: (bpm) => 60 / bpm },
-  "3/4": { num: 3, den: 4, beatsPerBar: 3, beatTicks: 12, barTicks: 36, clicksPerBar: 3, clickTicks: 12, countInClicks: 3, subAcc: [],  compound: false, clickSec: (bpm) => 60 / bpm },
-  "2/4": { num: 2, den: 4, beatsPerBar: 2, beatTicks: 12, barTicks: 24, clicksPerBar: 2, clickTicks: 12, countInClicks: 2, subAcc: [],  compound: false, clickSec: (bpm) => 60 / bpm },
-  "5/4": { num: 5, den: 4, beatsPerBar: 5, beatTicks: 12, barTicks: 60, clicksPerBar: 5, clickTicks: 12, countInClicks: 5, subAcc: [3], compound: false, clickSec: (bpm) => 60 / bpm },
-  "6/8": { num: 6, den: 8, beatsPerBar: 2, beatTicks: 18, barTicks: 36, clicksPerBar: 6, clickTicks: 6,  countInClicks: 6, subAcc: [3], compound: true,  clickSec: (bpm) => (60 / bpm) / 3 },
+  "4/4":  { num: 4,  den: 4, beatsPerBar: 4, beatTicks: 12, barTicks: 48, clicksPerBar: 4,  clickTicks: 12, countInClicks: 4, subAcc: [],        compound: false, clickSec: (bpm) => 60 / bpm },
+  "3/4":  { num: 3,  den: 4, beatsPerBar: 3, beatTicks: 12, barTicks: 36, clicksPerBar: 3,  clickTicks: 12, countInClicks: 3, subAcc: [],        compound: false, clickSec: (bpm) => 60 / bpm },
+  "2/4":  { num: 2,  den: 4, beatsPerBar: 2, beatTicks: 12, barTicks: 24, clicksPerBar: 2,  clickTicks: 12, countInClicks: 2, subAcc: [],        compound: false, clickSec: (bpm) => 60 / bpm },
+  "5/4":  { num: 5,  den: 4, beatsPerBar: 5, beatTicks: 12, barTicks: 60, clicksPerBar: 5,  clickTicks: 12, countInClicks: 5, subAcc: [3],       compound: false, clickSec: (bpm) => 60 / bpm },
+  "6/4":  { num: 6,  den: 4, beatsPerBar: 6, beatTicks: 12, barTicks: 72, clicksPerBar: 6,  clickTicks: 12, countInClicks: 6, subAcc: [3],       compound: false, clickSec: (bpm) => 60 / bpm },
+  "7/4":  { num: 7,  den: 4, beatsPerBar: 7, beatTicks: 12, barTicks: 84, clicksPerBar: 7,  clickTicks: 12, countInClicks: 7, subAcc: [4],       compound: false, clickSec: (bpm) => 60 / bpm },
+  "6/8":  { num: 6,  den: 8, beatsPerBar: 2, beatTicks: 18, barTicks: 36, clicksPerBar: 6,  clickTicks: 6,  countInClicks: 6, subAcc: [3],       compound: true,  clickSec: (bpm) => (60 / bpm) / 3 },
+  "9/8":  { num: 9,  den: 8, beatsPerBar: 3, beatTicks: 18, barTicks: 54, clicksPerBar: 9,  clickTicks: 6,  countInClicks: 6, subAcc: [3, 6],    compound: true,  clickSec: (bpm) => (60 / bpm) / 3 },
+  "12/8": { num: 12, den: 8, beatsPerBar: 4, beatTicks: 18, barTicks: 72, clicksPerBar: 12, clickTicks: 6,  countInClicks: 6, subAcc: [3, 6, 9], compound: true,  clickSec: (bpm) => (60 / bpm) / 3 },
 };
 
 function scale16thPool(rawPool) {
@@ -432,12 +436,22 @@ function patternIsAllRest(cells) {
 }
 
 function beatStartAllowed(cells, starts, bt, beatsPerBar, isCompound) {
-  if (isCompound) return starts.includes(bt);
-  if (cells.length === 1) return true; // any 1-beat pattern allowed on any beat (0..4)
+  if (isCompound) {
+    if (beatsPerBar === 2) return starts.includes(bt); // preserves 6/8 exact behavior
+    if (cells.length === 1) return true;
+    if (beatsPerBar === 3 && cells.length === 2) return bt === 0 || bt === 1;
+    if (beatsPerBar === 4 && cells.length === 2) return bt === 0 || bt === 2;
+    return starts.includes(bt);
+  }
+  if (cells.length === 1) return true; // any 1-beat pattern allowed on any beat
   if (starts.includes(bt)) return true;
-  // Allow 2-beat patterns on beat 3 (4th beat) in 5/4 (3+2 grouping), and 3-beat patterns on beat 2 in 5/4
+  // Grouping-aware multi-beat placement for 5/4 (3+2), 6/4 (3+3), and 7/4 (4+3)
   if (beatsPerBar === 5 && cells.length === 2 && bt === 3) return true;
   if (beatsPerBar === 5 && cells.length === 3 && bt === 2) return true;
+  if (beatsPerBar === 6 && cells.length === 2 && (bt === 3 || bt === 4)) return true;
+  if (beatsPerBar === 6 && cells.length === 3 && bt === 3) return true;
+  if (beatsPerBar === 7 && cells.length === 2 && (bt === 4 || bt === 5)) return true;
+  if (beatsPerBar === 7 && cells.length === 3 && bt === 4) return true;
   return false;
 }
 
@@ -496,8 +510,14 @@ export function buildPhraseFromBars(bars, timeSigKey, seed = 0, isCustom = false
 // Serverless Compact Custom Score Serializer (v1, URL-safe Base64 prefixed with "C1_")
 export const DUR_TO_CH = { 3: "3", 4: "4", 6: "6", 8: "8", 9: "9", 12: "c", 18: "i", 24: "o", 36: "w", 48: "Z" };
 export const CH_TO_DUR = { "3": 3, "4": 4, "6": 6, "8": 8, "9": 9, "c": 12, "i": 18, "o": 24, "w": 36, "Z": 48 };
-export const TS_TO_CODE = { "4/4": "44", "3/4": "34", "2/4": "24", "5/4": "54", "6/8": "68" };
-export const CODE_TO_TS = { "44": "4/4", "34": "3/4", "24": "2/4", "54": "5/4", "68": "6/8" };
+export const TS_TO_CODE = {
+  "4/4": "44", "3/4": "34", "2/4": "24", "5/4": "54", "6/4": "64", "7/4": "74",
+  "6/8": "68", "9/8": "98", "12/8": "128",
+};
+export const CODE_TO_TS = {
+  "44": "4/4", "34": "3/4", "24": "2/4", "54": "5/4", "64": "6/4", "74": "7/4",
+  "68": "6/8", "98": "9/8", "128": "12/8",
+};
 
 export function encodeCustomScore(timeSigKey, bars, pitchCfg = null) {
   const tsCode = TS_TO_CODE[timeSigKey] || "44";
@@ -661,7 +681,7 @@ export function encodeFullSeedCode(cfg) {
 export function decodeFullSeedCode(raw) {
   if (!raw || typeof raw !== "string") return null;
   const s = raw.trim().replace(/^seed\s*/i, "").replace(/^#/, "").toUpperCase();
-  const m = s.match(/^(V2-)?(44|34|24|54|68)-L(1[0-2]|[1-9])(T[12])?(S)?(G)?-(\d{1,2})B-(\d{2,3})-([0-9A-F]{1,8})(?:-P([BT])-([A-Z]{1,3})-([A-Z0-9]{2}))?$/);
+  const m = s.match(/^(V2-)?(44|34|24|54|64|74|68|98|128)-L(1[0-2]|[1-9])(T[12])?(S)?(G)?-(\d{1,2})B-(\d{2,3})-([0-9A-F]{1,8})(?:-P([BT])-([A-Z]{1,3})-([A-Z0-9]{2}))?$/);
   if (!m) return null;
   const isV2 = m[1] === "V2-";
   const timeSig = CODE_TO_TS[m[2]];
@@ -938,7 +958,11 @@ export function generatePhrase(numBars, level, tripletMode = 0, timeSigKey = "4/
   // Meter-adjusted target difficulty band (keeps adjacent level inversion ~10–15% while preserving full in-band variety)
   const meterOffset = ts.compound
     ? null
-    : (timeSigKey === "3/4" ? -2.0 : (timeSigKey === "2/4" ? (lvId <= 3 ? -7.0 : -3.5) : (timeSigKey === "5/4" ? 1.5 : 0)));
+    : (timeSigKey === "3/4" ? -2.0
+      : (timeSigKey === "2/4" ? (lvId <= 3 ? -7.0 : -3.5)
+        : (timeSigKey === "5/4" ? 1.5
+          : (timeSigKey === "6/4" ? 2.0
+            : (timeSigKey === "7/4" ? 3.0 : 0)))));
   const useDiffBand = Boolean(
     meterOffset !== null && !focusSpec && activeTriMode === 0 && !staccatoOn && !ghostOn &&
     numBars >= 4 && Array.isArray(lvSpec.diffBand)
