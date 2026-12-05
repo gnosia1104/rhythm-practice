@@ -40,6 +40,12 @@ create index if not exists idx_grading_sessions_expires
 -- Strict RLS with ZERO client policies: only Edge Function (service_role) can read/write
 alter table public.grading_sessions enable row level security;
 revoke all on table public.grading_sessions from public, anon, authenticated;
+grant all on table public.grading_sessions to service_role;
+
+-- Ensure Edge Function (service_role) has explicit table privileges on all authoritative tables
+grant all on table public.leaderboard_scores to service_role;
+grant all on table public.ghost_replays to service_role;
+grant all on table public.ranked_profiles to service_role;
 
 -- Allow Edge Function (service_role) to call nickname moderation helper directly
 grant execute on function public.is_clean_nickname(text, integer) to service_role;

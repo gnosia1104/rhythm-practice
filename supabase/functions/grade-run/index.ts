@@ -382,7 +382,8 @@ Deno.serve(async (req: Request) => {
         .single();
 
       if (insErr || !inserted) {
-        return jsonRes({ ok: false, error: "session_create_failed" }, 500);
+        console.error("[grade-run:start:daily] insert failed", insErr);
+        return jsonRes({ ok: false, error: "session_create_failed", dbCode: insErr?.code || "" }, 500);
       }
       return jsonRes({
         ok: true,
@@ -492,7 +493,8 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (insErr || !inserted) {
-      return jsonRes({ ok: false, error: "session_create_failed" }, 500);
+      console.error("[grade-run:start:ranked] insert failed", insErr);
+      return jsonRes({ ok: false, error: "session_create_failed", dbCode: insErr?.code || "" }, 500);
     }
 
     return jsonRes({
@@ -680,7 +682,8 @@ Deno.serve(async (req: Request) => {
       .eq("league", league);
 
     if (updErr) {
-      return jsonRes({ ok: false, error: "profile_update_failed" }, 500);
+      console.error("[grade-run:submit:ranked] update failed", updErr);
+      return jsonRes({ ok: false, error: "profile_update_failed", dbCode: updErr?.code || "" }, 500);
     }
 
     const newTierId = getTierForRpValue(nextStats.rp).id;
