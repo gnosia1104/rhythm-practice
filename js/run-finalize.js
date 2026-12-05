@@ -15,7 +15,7 @@ import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261205c";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId,
   isOfficialRankedSignedIn, getTierForRp, getLeagueProfile, getRankedDisplayNickname,
-} from "./ranked.js?v=20261205j";
+} from "./ranked.js?v=20261205k";
 import { submitGhostReplayOnline } from "./ranked-ghost.js?v=20261205i";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261205f";
 import { recordLeaderboardRun, getEffectiveLeaderboardNickname } from "./leaderboard.js?v=20261205i";

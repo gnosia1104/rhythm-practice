@@ -131,6 +131,9 @@ declare
   v_row        public.ranked_profiles%rowtype;
   v_gap        integer := 0;
   v_elo        integer := 0;
+  v_expected   numeric := 0.5;
+  v_actual     numeric := 0.0;
+  v_raw_delta  integer := 0;
   v_streak_bon integer := 0;
   v_delta      integer := 0;
   v_new_rp     integer := 500;
@@ -189,11 +192,6 @@ begin
     raise exception 'rate_limited' using errcode = 'P0001';
   end if;
 
-  -- Clamp client-supplied opponent rating near caller's own RP so nobody can spoof 5000 RP opponents
-  v_opp_rating := greatest(0, least(v_row.rp + 250, v_opp_rating));
-  v_gap := v_opp_rating - v_row.rp;
-  v_elo := greatest(-8, least(12, round(v_gap::numeric / 45.0)::integer));
-
   v_new_wins   := v_row.wins;
   v_new_losses := v_row.losses;
   v_new_draws  := v_row.draws;
@@ -202,28 +200,52 @@ begin
   v_new_gw     := v_row.ghost_wins;
   v_new_rgw    := v_row.real_ghost_wins;
 
-  if v_outcome = 'WIN' then
-    v_new_wins   := v_row.wins + 1;
-    v_new_streak := v_row.streak + 1;
-    v_new_best   := greatest(v_row.best_streak, v_new_streak);
-    v_streak_bon := least(10, (v_new_streak - 1) * 3);
-    v_delta      := greatest(18, least(45, 26 + v_elo + v_streak_bon));
-    v_new_rp     := least(5000, v_row.rp + v_delta);
-    v_new_gw     := v_row.ghost_wins + 1;
-    if v_src in ('REAL', 'FRIEND') then
-      v_new_rgw  := v_row.real_ghost_wins + 1;
+  -- Tiered Elo (mirrors ranked-tiers.js computeRankedRpDelta & grade-run Edge Function):
+  --   < 1000 RP (Cu..Ti): gentle asymmetric climb (+22 / -12, streak up to +6, draw +4)
+  --   >= 1000 RP (Ag..PM): classic symmetric Elo (K=36 -> even ±18, draw 0, no streak inflation)
+  if v_row.rp < 1000 then
+    v_opp_rating := greatest(0, least(v_row.rp + 250, v_opp_rating));
+    v_gap := v_opp_rating - v_row.rp;
+    v_elo := greatest(-6, least(8, round(v_gap::numeric / 50.0)::integer));
+    if v_outcome = 'WIN' then
+      v_new_wins   := v_row.wins + 1;
+      v_new_streak := v_row.streak + 1;
+      v_new_best   := greatest(v_row.best_streak, v_new_streak);
+      v_streak_bon := least(6, (v_new_streak - 1) * 2);
+      v_delta      := greatest(14, least(34, 22 + v_elo + v_streak_bon));
+      v_new_gw     := v_row.ghost_wins + 1;
+      if v_src in ('REAL', 'FRIEND') then v_new_rgw := v_row.real_ghost_wins + 1; end if;
+    elsif v_outcome = 'DRAW' then
+      v_new_draws := v_row.draws + 1;
+      v_delta     := 4;
+    else
+      v_new_losses := v_row.losses + 1;
+      v_new_streak := 0;
+      v_delta      := -greatest(7, least(16, 12 - round(v_elo::numeric / 2.0)::integer));
     end if;
-  elsif v_outcome = 'DRAW' then
-    v_new_draws := v_row.draws + 1;
-    v_delta     := 8;
-    v_new_rp    := least(5000, v_row.rp + v_delta);
   else
-    v_new_losses := v_row.losses + 1;
-    v_new_streak := 0;
-    v_delta      := -greatest(8, least(18, 14 - round(v_elo::numeric / 2.0)::integer));
-    v_new_rp     := greatest(0, v_row.rp + v_delta);
+    v_opp_rating := greatest(greatest(0, v_row.rp - 300), least(v_row.rp + 300, v_opp_rating));
+    v_expected   := 1.0 / (1.0 + power(10.0, (v_opp_rating - v_row.rp)::numeric / 400.0));
+    v_actual     := case when v_outcome = 'WIN' then 1.0 when v_outcome = 'DRAW' then 0.5 else 0.0 end;
+    v_raw_delta  := round(36.0 * (v_actual - v_expected))::integer;
+    if v_outcome = 'WIN' then
+      v_new_wins   := v_row.wins + 1;
+      v_new_streak := v_row.streak + 1;
+      v_new_best   := greatest(v_row.best_streak, v_new_streak);
+      v_delta      := greatest(10, least(26, v_raw_delta));
+      v_new_gw     := v_row.ghost_wins + 1;
+      if v_src in ('REAL', 'FRIEND') then v_new_rgw := v_row.real_ghost_wins + 1; end if;
+    elsif v_outcome = 'DRAW' then
+      v_new_draws := v_row.draws + 1;
+      v_delta     := greatest(-4, least(4, v_raw_delta));
+    else
+      v_new_losses := v_row.losses + 1;
+      v_new_streak := 0;
+      v_delta      := -greatest(10, least(26, -v_raw_delta));
+    end if;
   end if;
 
+  v_new_rp   := greatest(0, least(5000, v_row.rp + v_delta));
   v_new_peak := greatest(v_row.peak_rp, v_new_rp);
 
   update public.ranked_profiles

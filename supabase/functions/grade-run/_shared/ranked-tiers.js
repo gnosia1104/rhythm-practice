@@ -327,3 +327,44 @@ export function buildSlidingRankedPool(elemOrTierId, leagueId = "tap") {
   }
   return pool;
 }
+
+/**
+ * Tiered Elo RP delta calculator (shared verbatim by Browser client, Node tests & Deno Edge Function):
+ * - Entry / Growth tiers (< 1,000 RP, Cu..Ti): gentle asymmetric climb (+22 / -12, streak up to +6, draw +4)
+ * - Competitive tiers (>= 1,000 RP, Ag..Pocket Master): classic symmetric Elo (K=36 -> even ±18, draw 0, no streak inflation)
+ */
+export function computeRankedRpDelta(curRp, outcome, oppRating, prevStreak = 0) {
+  const rp = Math.max(0, Math.min(5000, Math.round(Number(curRp ?? 500))));
+  const out = String(outcome || "LOSE").toUpperCase();
+  const opp = Math.max(0, Math.min(5000, Math.round(Number(oppRating ?? rp))));
+  const nextStreak = out === "WIN" ? (Math.max(0, Math.floor(Number(prevStreak) || 0)) + 1) : (out === "DRAW" ? Math.max(0, Math.floor(Number(prevStreak) || 0)) : 0);
+
+  let delta = 0;
+  if (rp < 1000) {
+    const clampedOpp = Math.max(0, Math.min(rp + 250, opp));
+    const eloFactor = Math.max(-6, Math.min(8, Math.round((clampedOpp - rp) / 50)));
+    if (out === "WIN") {
+      const streakBonus = Math.min(6, (nextStreak - 1) * 2);
+      delta = Math.max(14, Math.min(34, 22 + eloFactor + streakBonus));
+    } else if (out === "DRAW") {
+      delta = 4;
+    } else {
+      delta = -Math.max(7, Math.min(16, 12 - Math.round(eloFactor / 2)));
+    }
+  } else {
+    const clampedOpp = Math.max(Math.max(0, rp - 300), Math.min(rp + 300, opp));
+    const expected = 1 / (1 + Math.pow(10, (clampedOpp - rp) / 400));
+    const actual = out === "WIN" ? 1 : (out === "DRAW" ? 0.5 : 0);
+    const rawDelta = Math.round(36 * (actual - expected));
+    if (out === "WIN") {
+      delta = Math.max(10, Math.min(26, rawDelta));
+    } else if (out === "DRAW") {
+      delta = Math.max(-4, Math.min(4, rawDelta));
+    } else {
+      delta = -Math.max(10, Math.min(26, -rawDelta));
+    }
+  }
+
+  const newRp = Math.max(0, Math.min(5000, rp + delta));
+  return { delta, newRp, nextStreak };
+}

@@ -36,7 +36,9 @@ import {
   buildRankedChartSpecForKey,
   buildSlidingRankedPool,
   formatElementModPoolTag,
+  computeRankedRpDelta,
 } from "../js/ranked-tiers.js";
+import { computeRankedRpDelta as computeEdgeRankedRpDelta } from "../supabase/functions/grade-run/_shared/ranked-tiers.js";
 import { buildGhostTimeline, buildAiGhostForPhrase, decodeGhostReplayBytes } from "../js/ranked-ghost.js?v=20261205i";
 import {
   buildServerChallengeChart,
@@ -1109,6 +1111,37 @@ test("Server re-grading engine achieves 100% browser parity, blocks macros, and 
     app.inputMode = prevMode; app.midiOn = prevMidi; app.soundOn = prevSound;
     app.showBeatNums = prevBeat; app.showCursor = prevCur; app.blindGrade = prevBlind;
     app.gapClick = prevGap; app.fadeBeats = prevFade;
+  }
+});
+
+test("Tiered Ranked Elo formula is gently asymmetric below 1000 RP and symmetric K=36 at 1000+ RP", () => {
+  // Entry / Growth band (< 1000 RP): +22 / -12 / +4, streak cap +6
+  assert.equal(computeRankedRpDelta(500, "WIN", 500, 0).delta, 22);
+  assert.equal(computeRankedRpDelta(500, "WIN", 500, 3).delta, 28, "4th streak win adds +6 cap");
+  assert.equal(computeRankedRpDelta(500, "WIN", 500, 10).delta, 28, "Streak bonus stays capped at +6");
+  assert.equal(computeRankedRpDelta(500, "DRAW", 500, 2).delta, 4);
+  assert.equal(computeRankedRpDelta(500, "LOSE", 500, 4).delta, -12);
+  assert.equal(computeRankedRpDelta(500, "LOSE", 500, 4).nextStreak, 0);
+
+  // Competitive band (>= 1000 RP): classic symmetric Elo (K=36 -> even ±18, draw 0, zero streak inflation)
+  const w1 = computeRankedRpDelta(1200, "WIN", 1200, 0);
+  const w5 = computeRankedRpDelta(1200, "WIN", 1200, 5);
+  const d0 = computeRankedRpDelta(1200, "DRAW", 1200, 2);
+  const l1 = computeRankedRpDelta(1200, "LOSE", 1200, 3);
+  assert.equal(w1.delta, 18);
+  assert.equal(w5.delta, 18, "No streak inflation at 1000+ RP");
+  assert.equal(d0.delta, 0, "Even draw at 1000+ RP yields 0 RP");
+  assert.equal(l1.delta, -18, "Even loss at 1000+ RP is strictly symmetric (-18)");
+
+  // Upset win vs higher opponent pays more; upset loss vs lower opponent costs more
+  const upsetWin = computeRankedRpDelta(1200, "WIN", 1450, 0);
+  const favWin = computeRankedRpDelta(1200, "WIN", 950, 0);
+  assert.ok(upsetWin.delta > 18 && upsetWin.delta <= 26, `Expected upset win 19..26, got ${upsetWin.delta}`);
+  assert.ok(favWin.delta >= 10 && favWin.delta < 18, `Expected favored win 10..17, got ${favWin.delta}`);
+
+  // Deno _shared parity
+  for (const [rp, out, opp, st] of [[500, "WIN", 572, 2], [999, "LOSE", 950, 0], [1000, "WIN", 1000, 4], [1500, "DRAW", 1700, 1]]) {
+    assert.deepEqual(computeEdgeRankedRpDelta(rp, out, opp, st), computeRankedRpDelta(rp, out, opp, st));
   }
 });
 

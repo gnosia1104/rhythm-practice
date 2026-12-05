@@ -18,7 +18,7 @@ import {
 import {
   RANKED_TIERS, TIER_MAP, ELEMENT_RANKS, ELEM_MAP, RANKED_DIVISIONS,
   getTierForRpValue, getDivisionForRpValue, getTierName, getElementName,
-  buildRankedChartSpecForKey, buildSlidingRankedPool,
+  buildRankedChartSpecForKey, buildSlidingRankedPool, computeRankedRpDelta,
 } from "./ranked-tiers.js";
 import {
   bytesToBase64Url, encodeGhostReplayBytes, decodeGhostReplayBytes,
@@ -228,13 +228,11 @@ function applyOfficialRankedForfeit(meta = null, isRecoveredDisconnect = false) 
   const oppSource = (meta && meta.oppSource) || (g && g.source) || "AI";
   const oppNick = (meta && meta.oppNick) || (g && g.nickname) || "Rival";
   const chartKey = (meta && meta.chartKey) || rankedState.rankedChartKey || "ranked:forfeit";
-  const ratingGap = oppRating - prof.rp;
-  const eloFactor = Math.max(-8, Math.min(12, Math.round(ratingGap / 45)));
-  const rpDelta = -Math.max(8, Math.min(18, 14 - Math.round(eloFactor / 2)));
+  const { delta: rpDelta, newRp } = computeRankedRpDelta(prof.rp, "LOSE", oppRating, prof.streak);
 
   prof.losses += 1;
   prof.streak = 0;
-  prof.rp = Math.max(0, prof.rp + rpDelta);
+  prof.rp = newRp;
 
   rankedState.isRankedMatch = false;
   rankedState.isTrialRankedMatch = false;
@@ -1099,26 +1097,20 @@ export function handleRankedAndGhostFinish({
 
   if (wasOfficialRanked) {
     const oppRating = g.rating || prevTier.minRp;
-    const ratingGap = oppRating - prof.rp;
-    const eloFactor = Math.max(-8, Math.min(12, Math.round(ratingGap / 45)));
+    const resDelta = computeRankedRpDelta(prof.rp, outcome, oppRating, prof.streak);
+    rpDelta = resDelta.delta;
+    prof.rp = resDelta.newRp;
     if (outcome === "WIN") {
       prof.wins += 1;
-      prof.streak += 1;
+      prof.streak = resDelta.nextStreak;
       if (prof.streak > prof.bestStreak) prof.bestStreak = prof.streak;
-      const streakBonus = Math.min(10, (prof.streak - 1) * 3);
-      rpDelta = Math.max(18, Math.min(45, 26 + eloFactor + streakBonus));
-      prof.rp = Math.min(5000, prof.rp + rpDelta);
       if (prof.rp > prof.peakRp) prof.peakRp = prof.rp;
     } else if (outcome === "DRAW") {
       prof.draws += 1;
-      rpDelta = 8;
-      prof.rp = Math.min(5000, prof.rp + rpDelta);
       if (prof.rp > prof.peakRp) prof.peakRp = prof.rp;
     } else {
       prof.losses += 1;
       prof.streak = 0;
-      rpDelta = -Math.max(8, Math.min(18, 14 - Math.round(eloFactor / 2)));
-      prof.rp = Math.max(0, prof.rp + rpDelta);
     }
     const nextDiv = getDivisionForRp(prof.rp);
     promoted = nextDiv.idx > prevDiv.idx;

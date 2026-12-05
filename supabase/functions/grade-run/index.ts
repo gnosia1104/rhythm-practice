@@ -23,6 +23,7 @@ import {
   getDivisionForRpValue,
   getTierForRpValue,
   buildSlidingRankedPool,
+  computeRankedRpDelta,
 } from "./_shared/ranked-tiers.js";
 
 const CORS_HEADERS = {
@@ -142,38 +143,25 @@ async function getOrCreateRankedProfile(admin: ReturnType<typeof createClient>, 
 
 function computeRankedDelta(row: Record<string, number>, outcome: "WIN" | "LOSE" | "DRAW", oppRating: number, oppSource: string) {
   const curRp = Number(row.rp ?? 500);
-  const clampedOpp = Math.max(0, Math.min(curRp + 250, Math.round(oppRating || 500)));
-  const gap = clampedOpp - curRp;
-  const elo = Math.max(-8, Math.min(12, Math.round(gap / 45)));
+  const prevStreak = Number(row.streak || 0);
+  const { delta, newRp, nextStreak } = computeRankedRpDelta(curRp, outcome, oppRating, prevStreak);
 
   let wins = Number(row.wins || 0);
   let losses = Number(row.losses || 0);
   let draws = Number(row.draws || 0);
-  let streak = Number(row.streak || 0);
   let bestStreak = Number(row.best_streak || 0);
   let ghostWins = Number(row.ghost_wins || 0);
   let realGhostWins = Number(row.real_ghost_wins || 0);
-  let delta = 0;
-  let newRp = curRp;
 
   if (outcome === "WIN") {
     wins += 1;
-    streak += 1;
-    bestStreak = Math.max(bestStreak, streak);
-    const streakBon = Math.min(10, (streak - 1) * 3);
-    delta = Math.max(18, Math.min(45, 26 + elo + streakBon));
-    newRp = Math.min(5000, curRp + delta);
+    bestStreak = Math.max(bestStreak, nextStreak);
     ghostWins += 1;
     if (oppSource === "REAL" || oppSource === "FRIEND") realGhostWins += 1;
   } else if (outcome === "DRAW") {
     draws += 1;
-    delta = 8;
-    newRp = Math.min(5000, curRp + delta);
   } else {
     losses += 1;
-    streak = 0;
-    delta = -Math.max(8, Math.min(18, 14 - Math.round(elo / 2)));
-    newRp = Math.max(0, curRp + delta);
   }
   const peakRp = Math.max(Number(row.peak_rp ?? 500), newRp);
   return {
@@ -183,7 +171,7 @@ function computeRankedDelta(row: Record<string, number>, outcome: "WIN" | "LOSE"
     wins,
     losses,
     draws,
-    streak,
+    streak: nextStreak,
     best_streak: bestStreak,
     ghost_wins: ghostWins,
     real_ghost_wins: realGhostWins,
