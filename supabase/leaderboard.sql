@@ -1,16 +1,23 @@
 -- =============================================================================
--- Rhythm Sight-Reader — Hardened Global Leaderboard Schema & RPCs (v2)
+-- [1/6] Rhythm Sight-Reader — Hardened Global Leaderboard Schema & RPCs (v3)
 -- =============================================================================
--- Prerequisites in Supabase Dashboard:
---   Authentication -> Providers -> Anonymous Sign-Ins -> Enable ("Allow anonymous sign-ins")
+-- Execution order for fresh setup:
+--   1. leaderboard.sql       (this file: leaderboard_scores + is_clean_nickname)
+--   2. ranked_profiles.sql   (ranked_profiles + Google-only Ranked RPCs)
+--   3. ghost_replays.sql     (ghost_replays + read RPCs)
+--   4. server_grading.sql    (grading_sessions + Stage 2 Edge Function lockdown)
+--   5. cloud_saves.sql       (Google-only user_cloud_saves)
+--   6. feedback.sql          (write-only in-app feedback)
 --
 -- Security guarantees:
 --   1. Anonymous Auth (auth.uid()): no client-supplied user/client IDs; nobody can hijack #1.
---   2. Zero direct table access: RLS enabled + all direct grants revoked from anon/authenticated.
+--   2. Zero direct table access: RLS enabled + all direct grants revoked from anon/authenticated
+--      (explicit service_role grant for `grade-run` Edge Function).
 --   3. Read RPC (get_leaderboard) NEVER exposes user_id; returns server-computed is_me boolean.
---   4. Write RPC (submit_leaderboard_score) enforces strict score/max_score/acc/sd/rank/date
---      bounds, per-board rate limiting, KO/EN/JA nickname profanity filter, and best-score lock.
---   5. Input-mode filtering (ALL / KEY / AUDIO / MIDI / PAD) supported at index & RPC level.
+--   4. Write RPC (submit_leaderboard_score) accepts Endless boards ONLY (`endless:all`,
+--      `endless_sd3:all`). Daily & Daily+ MUST go through the `grade-run` Edge Function
+--      (server-authoritative raw-event re-grading).
+--   5. Input-mode filtering (ALL / KEY / AUDIO / MIDI) supported at index & RPC level.
 -- =============================================================================
 
 -- Clean up old RPC signatures (idempotent; preserves existing leaderboard_scores rows!)
@@ -73,9 +80,10 @@ create index if not exists idx_lb_daily_mode_rank
 create index if not exists idx_lb_survival_mode_rank
   on public.leaderboard_scores (board_key, input_mode, bars desc, acc desc, bpm desc);
 
--- 3) Strict RLS & zero direct table exposure (prevents user_id scraping or direct writes)
+-- 3) Strict RLS & zero direct table exposure (service_role only for Edge Function writes)
 alter table public.leaderboard_scores enable row level security;
 revoke all on public.leaderboard_scores from public, anon, authenticated;
+grant all on table public.leaderboard_scores to service_role;
 
 -- 4) Internal KO/EN/JA nickname moderation helper (not directly callable by clients)
 -- Uses word boundaries (\m...\M) for short/substring-prone English words so normal names
@@ -137,6 +145,7 @@ end;
 $$;
 
 revoke all on function public.is_clean_nickname(text, integer) from public, anon, authenticated;
+grant execute on function public.is_clean_nickname(text, integer) to service_role;
 
 -- 5) Public Read RPC — NEVER returns user_id; returns server-computed is_me boolean
 drop function if exists public.get_leaderboard(text, text, integer);
@@ -224,7 +233,7 @@ $$;
 
 grant execute on function public.get_leaderboard(text, text, integer) to anon, authenticated;
 
--- 6) Authenticated Write RPC — uses auth.uid() ONLY, full anti-cheat + rate limit + non-destructive nickname fallback
+-- 6) Authenticated Write RPC — Endless Survival ONLY (Daily / Daily+ require `grade-run` Edge Function!)
 drop function if exists public.submit_leaderboard_score(
   text, text, text, integer, integer, integer, numeric, numeric, text, integer, integer, text
 );
@@ -249,10 +258,7 @@ security definer
 set search_path = public
 as $$
 declare
-  v_uid            uuid;
-  v_survival       boolean;
-  v_board_date     date;
-  v_max_cap        integer;
+  v_uid            uuid := auth.uid();
   v_nick           text;
   v_nick_sanitized boolean := false;
   v_title          text;
@@ -263,24 +269,13 @@ declare
   v_sd             numeric(6,1);
   v_last_upd       timestamptz;
 begin
-  -- Cryptographic identity from Supabase Anonymous Auth (cannot be spoofed by client)
-  v_uid := auth.uid();
   if v_uid is null then
     raise exception 'auth_required';
   end if;
 
-  -- Board key format & date-window validation
-  if p_board_key ~ '^(daily|dailyplus):\d{4}-\d{2}-\d{2}$' then
-    v_survival := false;
-    v_board_date := split_part(p_board_key, ':', 2)::date;
-    -- Allow ±1 day window around UTC date (covers UTC-12 to UTC+14 local "today" cleanly)
-    if v_board_date < (current_date - 1) or v_board_date > (current_date + 1) then
-      raise exception 'invalid_board_date';
-    end if;
-  elsif p_board_key in ('endless:all', 'endless_sd3:all') then
-    v_survival := true;
-  else
-    raise exception 'invalid_board_key';
+  -- Daily & Daily+ MUST go through the `grade-run` Edge Function (server re-grading)!
+  if p_board_key not in ('endless:all', 'endless_sd3:all') then
+    raise exception 'server_grading_required' using errcode = '42501';
   end if;
 
   -- Per-user per-board rate limiting (reject rapid console spam < 2s)
@@ -293,8 +288,7 @@ begin
   end if;
 
   -- Nickname sanitization: if flagged, fall back to Player-XXXX so the player NEVER loses their score!
-  v_nick := regexp_replace(btrim(coalesce(p_nickname, '')), '\s+', ' ', 'g');
-  v_nick := left(v_nick, 16);
+  v_nick := left(regexp_replace(btrim(coalesce(p_nickname, '')), '\s+', ' ', 'g'), 16);
   if v_nick = '' or not public.is_clean_nickname(v_nick, 16) then
     if v_nick <> '' then
       v_nick_sanitized := true;
@@ -302,7 +296,7 @@ begin
     v_nick := 'Player-' || upper(left(replace(v_uid::text, '-', ''), 4));
   end if;
 
-  -- Title whitelist: only accept official achievement IDs (72 total) so viewers see titles in their own language (KO/EN/JA/ES)
+  -- Title whitelist: only accept official achievement IDs (72 total)
   v_title := left(btrim(coalesce(p_title, '')), 32);
   if v_title not in (
     'first_take', 'notes_100', 'notes_1000', 'notes_5000', 'notes_20000', 'streak_3',
@@ -327,67 +321,29 @@ begin
     v_engine_ver := 'unknown';
   end if;
 
-  -- Strict whitelists & numeric bounds (reject tampered values instead of silently clamping)
   v_rank := upper(btrim(coalesce(p_rank_grade, '')));
-  if v_rank not in ('S+', 'S', 'A', 'B', 'C', 'D') then
-    raise exception 'invalid_rank_grade';
-  end if;
+  if v_rank not in ('S+', 'S', 'A', 'B', 'C', 'D') then raise exception 'invalid_rank_grade'; end if;
 
   v_mode := upper(btrim(coalesce(p_input_mode, 'KEY')));
-  if v_mode not in ('KEY', 'AUDIO', 'MIDI', 'PAD', 'BOTH') then
-    raise exception 'invalid_input_mode';
-  end if;
+  if v_mode not in ('KEY', 'AUDIO', 'MIDI', 'PAD', 'BOTH') then raise exception 'invalid_input_mode'; end if;
 
-  if p_bpm is null or p_bpm < 40 or p_bpm > 180 then
-    raise exception 'invalid_bpm';
-  end if;
-
-  if p_level is null or p_level < 1 or p_level > 12 then
-    raise exception 'invalid_level';
-  end if;
-
-  if p_acc is null or p_acc < 0 or p_acc > 100 then
-    raise exception 'invalid_acc';
-  end if;
-
-  if p_sd_ms is null or p_sd_ms < 0 or p_sd_ms > 500 then
-    raise exception 'invalid_sd_ms';
-  end if;
+  if p_bpm is null or p_bpm < 40 or p_bpm > 180 then raise exception 'invalid_bpm'; end if;
+  if p_level is null or p_level < 1 or p_level > 12 then raise exception 'invalid_level'; end if;
+  if p_acc is null or p_acc < 0 or p_acc > 100 then raise exception 'invalid_acc'; end if;
+  if p_sd_ms is null or p_sd_ms < 0 or p_sd_ms > 500 then raise exception 'invalid_sd_ms'; end if;
+  if p_bars is null or p_bars <= 0 or p_bars > 2000 then raise exception 'invalid_bars'; end if;
+  if p_score is null or p_score < 0 or p_score > (p_bars * 200 + 20000) then raise exception 'invalid_survival_score'; end if;
 
   v_acc := round(p_acc::numeric, 1);
   v_sd  := round(p_sd_ms::numeric, 1);
-
-  -- Board-specific score / max_score / bars sanity caps
-  if v_survival then
-    if p_bars is null or p_bars <= 0 or p_bars > 2000 then
-      raise exception 'invalid_bars';
-    end if;
-    if p_score is null or p_score < 0 or p_score > (p_bars * 200 + 20000) then
-      raise exception 'invalid_survival_score';
-    end if;
-  else
-    -- Daily (4/4, 8 bars) max possible ~45,000; Daily+ (5/4 or 6/8, 8 bars) max possible ~55,000
-    v_max_cap := case when p_board_key like 'dailyplus:%' then 55000 else 45000 end;
-    if p_max_score is null or p_max_score < 400 or p_max_score > v_max_cap then
-      raise exception 'invalid_max_score';
-    end if;
-    if p_score is null or p_score <= 0 or p_score > p_max_score then
-      raise exception 'invalid_score';
-    end if;
-    -- Rank consistency sanity check
-    if v_rank = 'S+' and (v_acc < 99.0 or p_score < floor(p_max_score * 0.94)) then
-      raise exception 'inconsistent_rank';
-    end if;
-  end if;
 
   insert into public.leaderboard_scores (
     board_key, user_id, nickname, title,
     score, max_score, bars, acc, sd_ms,
     rank_grade, bpm, level, input_mode, engine_ver, updated_at
-  )
-  values (
+  ) values (
     p_board_key, v_uid, v_nick, v_title,
-    p_score, greatest(0, coalesce(p_max_score, 0)), greatest(0, coalesce(p_bars, 0)),
+    p_score, greatest(0, coalesce(p_max_score, 0)), p_bars,
     v_acc, v_sd, v_rank, p_bpm, p_level, v_mode, v_engine_ver, now()
   )
   on conflict (board_key, user_id) do update
@@ -396,114 +352,54 @@ begin
     title      = excluded.title,
     updated_at = now(),
     score = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.score else leaderboard_scores.score end,
     max_score = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.max_score else leaderboard_scores.max_score end,
     bars = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.bars else leaderboard_scores.bars end,
     acc = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.acc else leaderboard_scores.acc end,
     sd_ms = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.sd_ms else leaderboard_scores.sd_ms end,
     rank_grade = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.rank_grade else leaderboard_scores.rank_grade end,
     bpm = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.bpm else leaderboard_scores.bpm end,
     level = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.level else leaderboard_scores.level end,
     input_mode = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.input_mode else leaderboard_scores.input_mode end,
     engine_ver = case when (
-      (v_survival and (
-        excluded.bars > leaderboard_scores.bars
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
-        or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
-      )) or (not v_survival and (
-        excluded.score > leaderboard_scores.score
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms < leaderboard_scores.sd_ms)
-        or (excluded.score = leaderboard_scores.score and excluded.sd_ms = leaderboard_scores.sd_ms and excluded.acc > leaderboard_scores.acc)
-      ))
+      excluded.bars > leaderboard_scores.bars
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc > leaderboard_scores.acc)
+      or (excluded.bars = leaderboard_scores.bars and excluded.acc = leaderboard_scores.acc and excluded.bpm > leaderboard_scores.bpm)
     ) then excluded.engine_ver else leaderboard_scores.engine_ver end;
 
   return jsonb_build_object(

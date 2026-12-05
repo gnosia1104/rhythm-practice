@@ -1,7 +1,7 @@
 -- ============================================================================
--- Rhythm Sight-Reader: Hardened Google-Account Cloud Save Sync
+-- [5/6] Rhythm Sight-Reader — Hardened Google-Account Cloud Save Sync
 -- ============================================================================
--- Run ONCE in Supabase SQL Editor (alongside ranked_profiles.sql).
+-- Run AFTER [2/6] ranked_profiles.sql.
 --
 -- Security guarantees:
 -- 1. Real Google/OAuth accounts ONLY (auth.users.is_anonymous = false).
@@ -9,7 +9,7 @@
 -- 2. Zero direct table access: RLS enabled + all direct grants revoked.
 -- 3. Zero IDOR: both RPCs operate strictly on auth.uid() (no p_user_id arg).
 -- 4. Server-side key allowlist: stores ONLY the 6 game-progress keys
---    (achievements, history, endless, rush, daily, diag). Never stores PII,
+--    (achievements, history, endless, rush[legacy compat], daily, diag). Never stores PII,
 --    emails, tokens, or authoritative Ranked RP (which lives in ranked_profiles).
 -- 5. Hard DoS limits: 48 KB max payload per user + 3-second write cooldown.
 -- ============================================================================
@@ -24,6 +24,7 @@ create table if not exists public.user_cloud_saves (
 
 alter table public.user_cloud_saves enable row level security;
 revoke all on table public.user_cloud_saves from public, anon, authenticated;
+grant all on table public.user_cloud_saves to service_role;
 
 -- 1) Read caller's own cloud save (real non-anonymous account only)
 create or replace function public.get_my_cloud_save()

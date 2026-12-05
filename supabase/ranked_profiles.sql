@@ -1,15 +1,15 @@
 -- ============================================================================
--- Rhythm Sight-Reader: Server-Authoritative Ranked Profiles (Google Auth Only)
+-- [2/6] Rhythm Sight-Reader — Server-Authoritative Ranked Profiles (v2)
 -- ============================================================================
--- Run this ONCE in Supabase SQL Editor (alongside leaderboard.sql & ghost_replays.sql).
+-- Run AFTER [1/6] leaderboard.sql (requires public.is_clean_nickname).
 --
 -- Security design:
 -- 1. Only real authenticated accounts (auth.users.is_anonymous = false, e.g. Google OAuth)
 --    can read/write official Ranked RP, wins, losses, and streaks.
--- 2. First login starts cleanly and fairly at 500 RP (Ni 3) for both leagues (tap & inst).
--- 3. All RP math (Elo + win-streak bonus) runs server-side inside SECURITY DEFINER RPC
---    so client-side localStorage tampering is impossible.
--- 4. Zero direct table access for anon/authenticated (RLS enabled, grants revoked).
+-- 2. First login starts cleanly at 500 RP (Ni 3) for both leagues (tap & inst).
+-- 3. Official match settlement runs exclusively inside the `grade-run` Edge Function
+--    (`service_role`). Direct client execution of `record_ranked_match` is revoked.
+-- 4. Zero direct table access for anon/authenticated (RLS enabled, service_role only).
 -- ============================================================================
 
 create table if not exists public.ranked_profiles (
@@ -43,6 +43,7 @@ create index if not exists idx_ranked_profiles_league_rp
 alter table public.ranked_profiles enable row level security;
 
 revoke all on table public.ranked_profiles from public, anon, authenticated;
+grant all on table public.ranked_profiles to service_role;
 
 -- 1) Read/Initialize caller's official Ranked profiles (tap & inst, fresh 500 RP = Ni 3)
 create or replace function public.get_my_ranked_profiles()
@@ -356,11 +357,14 @@ $$;
 revoke all on function public.get_my_ranked_profiles() from public, anon, authenticated;
 grant execute on function public.get_my_ranked_profiles() to authenticated;
 
+-- Locked to service_role only: clients MUST settle Ranked matches via `grade-run` Edge Function!
 revoke all on function public.record_ranked_match(text, text, text, integer, text, text) from public, anon, authenticated;
-grant execute on function public.record_ranked_match(text, text, text, integer, text, text) to authenticated;
+grant execute on function public.record_ranked_match(text, text, text, integer, text, text) to service_role;
 
 revoke all on function public.update_ranked_nickname(text) from public, anon, authenticated;
 grant execute on function public.update_ranked_nickname(text) to authenticated;
 
 revoke all on function public.get_ranked_leaderboard(text, integer) from public, anon, authenticated;
 grant execute on function public.get_ranked_leaderboard(text, integer) to anon, authenticated;
+
+notify pgrst, 'reload schema';

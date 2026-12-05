@@ -1,18 +1,16 @@
 -- =============================================================================
--- Rhythm Sight-Reader — Hybrid Real-Player Ghost Replay Schema & RPCs (v1)
+-- [3/6] Rhythm Sight-Reader — Hybrid Real-Player Ghost Replay Schema & RPCs (v2)
 -- =============================================================================
--- Prerequisites:
---   1. Run supabase/leaderboard.sql first (provides public.is_clean_nickname helper
---      and assumes Anonymous Sign-Ins are enabled in Supabase Auth Providers).
+-- Run AFTER [1/6] leaderboard.sql and [2/6] ranked_profiles.sql.
 --
 -- Security & Free-Plan guarantees:
---   1. Zero direct table access: RLS enabled + all direct grants revoked.
---   2. Read RPC (get_ghost_opponent) is callable by anon/authenticated WITHOUT
---      creating an anonymous account (0 MAU burn when browsing/matching) and
---      NEVER returns user_id.
---   3. Write RPC (submit_ghost_replay) requires auth.uid() (lazy anonymous auth
---      on run completion only), enforces strict anti-cheat bounds + 2s cooldown
---      + nickname profanity/phishing filter with non-destructive fallback.
+--   1. Zero direct table access: RLS enabled + grants revoked from anon/authenticated
+--      (explicit service_role grant for `grade-run` Edge Function).
+--   2. Read RPCs (get_ghost_opponent / get_ghost_from_pool) are callable by
+--      anon/authenticated WITHOUT creating an anonymous account (0 MAU burn) and
+--      NEVER return user_id.
+--   3. Ghost writes run exclusively through the `grade-run` Edge Function (server
+--      re-grading). Direct client execution of `submit_ghost_replay` is revoked.
 --   4. Compact Base64URL per-note errMs payloads (~50-80 bytes per replay).
 -- =============================================================================
 
@@ -63,9 +61,10 @@ alter table public.ghost_replays
 create index if not exists idx_ghost_replays_match
   on public.ghost_replays (chart_key, score desc, updated_at desc);
 
--- Strict RLS & zero direct exposure
+-- Strict RLS & zero direct exposure (service_role only for Edge Function writes)
 alter table public.ghost_replays enable row level security;
 revoke all on public.ghost_replays from public, anon, authenticated;
+grant all on table public.ghost_replays to service_role;
 
 -- 2) Read RPC: returns 1 real-player ghost opponent near p_target_score (excluding caller) + pool_size
 --    p_league: 'all' | 'tap' (KEY/PAD) | 'inst' (AUDIO/BOTH/MIDI)
@@ -437,9 +436,12 @@ grant execute on function public.get_ghost_opponent(text, integer, text) to anon
 revoke all on function public.get_ghost_from_pool(text[], integer, text) from public;
 grant execute on function public.get_ghost_from_pool(text[], integer, text) to anon, authenticated;
 
+-- Locked to service_role only: clients MUST submit ghosts via `grade-run` Edge Function!
 revoke all on function public.submit_ghost_replay(
   text, text, text, integer, integer, integer, numeric, numeric, integer, integer, text, text, integer
-) from public;
+) from public, anon, authenticated;
 grant execute on function public.submit_ghost_replay(
   text, text, text, integer, integer, integer, numeric, numeric, integer, integer, text, text, integer
-) to authenticated;
+) to service_role;
+
+notify pgrst, 'reload schema';

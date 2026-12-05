@@ -1,5 +1,5 @@
 -- =============================================================================
--- Rhythm Sight-Reader — Write-Only In-App Feedback Schema & RPC
+-- [6/6] Rhythm Sight-Reader — Write-Only In-App Feedback Schema & RPC
 -- =============================================================================
 -- Security guarantees:
 --   1. Zero public reads: only the project owner (Supabase Dashboard) can view feedback
@@ -29,6 +29,7 @@ create index if not exists idx_fb_client_recent on public.feedback_messages (cli
 
 alter table public.feedback_messages enable row level security;
 revoke all on public.feedback_messages from public, anon, authenticated;
+grant all on table public.feedback_messages to service_role;
 
 create or replace function public.submit_feedback(
   p_category   text,
