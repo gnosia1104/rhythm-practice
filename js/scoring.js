@@ -70,7 +70,7 @@ export function evaluateRestCompletion(rst) {
   return Boolean(rst.prevTgt && rst.prevTgt.hit);
 }
 
-export function formatPlayMods(soundOn, showBeatNums, showCursor, blindGrade, inputMode, gapClick = app.gapClick, fadeBeats = app.fadeBeats, rushOn = app.rushOn) {
+export function formatPlayMods(soundOn, showBeatNums, showCursor, blindGrade, inputMode, gapClick = app.gapClick, fadeBeats = app.fadeBeats) {
   const parts = [inputMode === "AUDIO" ? "AUD" : inputMode];
   if (!soundOn) parts.push("M×");
   else if (gapClick && gapClick !== "OFF") parts.push(`Gap${gapClick}`);
@@ -78,7 +78,6 @@ export function formatPlayMods(soundOn, showBeatNums, showCursor, blindGrade, in
   if (showBeatNums) parts.push("+B");
   if (showCursor) parts.push("+C");
   if (fadeBeats > 0) parts.push(`Fade${fadeBeats}b`);
-  if (rushOn) parts.push("Rush");
   return parts.join(" · ");
 }
 

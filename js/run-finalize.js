@@ -1,4 +1,4 @@
-// Post-Run Finalization (Standard, Daily, Ranked, Room, BPM Rush & Endless Game-Over)
+// Post-Run Finalization (Standard, Daily, Ranked, Room & Endless Game-Over)
 import { t } from "./i18n.js";
 import { getDailyStreak, saveDailyBest, generatePhrase } from "./rhythm.js";
 import { app, audioIn, getTimeSig, tripletsAllowed, isGapBar, currentFullSeedCode, isCurrentSeedPractice } from "./state.js";
@@ -15,16 +15,16 @@ import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261205c";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
 } from "./ranked.js?v=20261205b";
-import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261202aa";
+import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261205f";
 import { recordLeaderboardRun } from "./leaderboard.js?v=20261204g";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";
 import { recordDiagnosticsRun, getDiagnosticsGrowthSnapshot } from "./diagnostics.js?v=20261205c";
-import { saveRushBest, clearFadeOutClasses } from "./drills.js?v=20261205e";
+import { clearFadeOutClasses } from "./drills.js?v=20261205f";
 import { setPitchMsg } from "./pitch-ui.js?v=20261204d";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice } from "./results-ui.js?v=20261204g";
 import { recordCurriculumRun } from "./home-ui.js?v=20261204g";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
-import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261205b";
+import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261205f";
 
 let cbs = {
   setHitBadge: () => {},
@@ -149,7 +149,6 @@ export function finalizeRun() {
       fadeBeats: app.fadeBeats,
       callResponse: app.crSchedule ? app.callResponseBars : 0,
       callResponseMode: app.crSchedule ? app.callResponseMode : "off",
-      rushOn: app.rushOn,
       rank: rankNow.grade,
       rankCls: rankNow.cls,
       score: scoreDetail.score,
@@ -347,33 +346,7 @@ export function finalizeRun() {
     }
   }
 
-  if (app.rushOn && !app.dailyDate && !app.customMode) {
-    if (acc >= app.rushMinAcc) {
-      app.rushRound += 1;
-      saveRushBest(app.bpm, app.rushRound);
-      const nextBpm = Math.min(180, app.bpm + 5);
-      drillMsgEl.style.color = "var(--green)";
-      drillMsgEl.textContent = t("drillRushClear", app.rushRound, acc, nextBpm);
-      cbs.setHitBadge(t("drillRushBadge", app.rushRound, nextBpm), "tight");
-      const rushSeq = app.runSeq;
-      app.rushTimerId = window.setTimeout(() => {
-        app.rushTimerId = null;
-        if (!app.rushOn || rushSeq !== app.runSeq) return;
-        app.bpm = nextBpm;
-        app.takeId += 1;
-        app.phrase = generatePhrase(app.numBars, app.level, app.tripletMode, app.timeSig, null, app.staccatoOn, app.ghostOn);
-        cbs.resetTargets();
-        cbs.updateMeta();
-        cbs.startRun(false, true);
-      }, 1500);
-    } else {
-      const peakBpm = app.rushRound > 0 ? Math.max(40, app.bpm - 5) : app.bpm;
-      drillMsgEl.style.color = "var(--red)";
-      drillMsgEl.textContent = t("drillRushFail", app.rushRound, peakBpm, acc, app.rushMinAcc);
-      cbs.setHitBadge(`💥 RUSH ${app.rushRound}R · ${peakBpm}BPM`, "err");
-      app.rushRound = 0;
-    }
-  } else if (app.suddenDeath && !app.endlessMode && !isRoomPlaying() && !app.suddenDeathOut) {
+  if (app.suddenDeath && !app.endlessMode && !isRoomPlaying() && !app.suddenDeathOut) {
     const left = Math.max(1, (app.suddenDeathMax || 3) - ((total - hits) + restErrs));
     cbs.setHitBadge(t("sdClearBadge", left), "tight");
   } else if (app.blindGrade) {
@@ -443,7 +416,6 @@ export function finalizeEndlessGameOver(stats) {
     blindGrade: app.blindGrade,
     gapClick: app.gapClick,
     fadeBeats: app.fadeBeats,
-    rushOn: false,
     rank: rk.grade,
     rankCls: rk.cls,
     score: endlessScore,

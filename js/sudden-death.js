@@ -14,7 +14,6 @@ let cbs = {
   isRoomActive: () => false,
   isRoomSuddenDeath: () => false,
   isRoomPlaying: () => false,
-  cancelRushTimer: () => {},
   clearFadeOutClasses: () => {},
   abortActiveRunTracking: () => {},
   drawDistribution: () => {},
@@ -96,7 +95,6 @@ export function triggerSoloSuddenDeathOut() {
     ? Math.max(0, Math.floor((ctxBeforeStop.currentTime - app.startAudioT) / barSec))
     : 0;
   app.suddenDeathOut = true;
-  cbs.cancelRushTimer(true);
   stopScheduledAudio();
   cbs.clearFadeOutClasses();
   app.state = "DONE";
@@ -142,7 +140,6 @@ export function triggerSoloSuddenDeathOut() {
     blindGrade: app.blindGrade,
     gapClick: app.gapClick,
     fadeBeats: app.fadeBeats,
-    rushOn: app.rushOn,
     rank: "💀 OUT",
     rankCls: "rank-c",
     score: scoreDetail.score,

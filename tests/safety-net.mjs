@@ -46,7 +46,7 @@ import {
   isCallInputBlockedAt,
   isTimelineBarInCall,
   applyCallResponseMode,
-} from "../js/drills.js?v=20261205e";
+} from "../js/drills.js?v=20261205f";
 import {
   GRADING_ENGINE_VERSION,
   getRestMuteGraceSec,

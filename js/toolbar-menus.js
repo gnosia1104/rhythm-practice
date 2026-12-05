@@ -2,7 +2,7 @@
 import { app, getTimeSig, tripletsAllowed } from "./state.js";
 import { t } from "./i18n.js";
 import { setClickMasterGainVol, ensureAudioCtx, scheduleClick } from "./audio-out.js";
-import { isCallResponseActive } from "./drills.js?v=20261205e";
+import { isCallResponseActive } from "./drills.js?v=20261205f";
 
 const AUTO_CLOSE_BTN_IDS = new Set([
   "btnRanked", "btnDaily", "btnDailyPlus", "btnRoom", "btnLeaderboard",
@@ -98,7 +98,7 @@ export function syncAllDropdownBadges() {
   }
 
   // Settings gear active indicator dot
-  const drillActive = app.gapClick !== "OFF" || app.fadeBeats > 0 || app.rushOn;
+  const drillActive = app.gapClick !== "OFF" || app.fadeBeats > 0 || app.callResponseBars > 0;
   const anySpecial =
     drillActive || app.pitchMode || app.endlessMode || app.suddenDeath ||
     app.staccatoOn || app.ghostOn || effTri > 0 || !app.soundOn || app.blindGrade;

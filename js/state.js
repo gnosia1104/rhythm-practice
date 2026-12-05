@@ -31,10 +31,6 @@ export const app = {
   crActivePhase: null,     // "COUNTIN" | "CALL" | "RESPONSE" | "DONE" | null
   crActiveChunkIdx: -1,    // active chunk index during PLAY
   crRevealedUntilBar: -1,  // bars <= this index revealed during blind C&R
-  rushOn: false,    // Special Training BETA: BPM Rush sudden death
-  rushMinAcc: 90,   // 85 | 90 | 95
-  rushRound: 0,
-  rushTimerId: null,
   suddenDeath: false,   // Solo 3-miss Sudden Death elimination mode
   suddenDeathMax: 3,
   suddenDeathOut: false,

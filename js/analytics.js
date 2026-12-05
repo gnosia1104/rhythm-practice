@@ -90,7 +90,7 @@ export function getPracticeModeTag(st, ctx = null) {
   if (st.suddenDeath) return "sudden_death";
   if (st.endlessMode) return "endless";
   if (st.focusDrill) return "focus_drill";
-  if (st.rushOn) return "rush";
+  if (st.crSchedule) return st.callResponseMode === "ear" ? "ear_copy" : "call_response";
   if (st.gapClick && st.gapClick !== "OFF") return "gap";
   if (st.fadeBeats > 0) return "fade";
   if (st.pitchMode) return st.pitchFreeMode ? "pitch_free" : "pitch";

@@ -3,7 +3,7 @@ import { TIME_SIGS } from "./rhythm.js";
 import { app, edState, getTimeSig, isGapBar } from "./state.js";
 import { t } from "./i18n.js";
 import { getTimingThresholds } from "./scoring.js";
-import { isCallResponseActive } from "./drills.js?v=20261205e";
+import { isCallResponseActive } from "./drills.js?v=20261205f";
 import {
   BASS_FLAT_SIG_POS, TREBLE_FLAT_SIG_POS,
   BASS_SHARP_SIG_POS, TREBLE_SHARP_SIG_POS,

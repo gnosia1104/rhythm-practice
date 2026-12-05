@@ -1,4 +1,4 @@
-/* Special Training BETA Drawer (Gap Click · Look-ahead Fade-out · BPM Rush) */
+/* Special Training Drawer (Gap Click · Look-ahead Fade-out · C&R Echo · Ear Copy) */
 .beta-tag {
   display: inline-block;
   margin-left: 3px;
@@ -37,16 +37,6 @@ button.active .beta-tag {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-}
-
-.drill-best {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #7c3aed;
-  background: #ede9fe;
-  padding: 2px 8px;
-  border-radius: 999px;
 }
 
 .drill-msg {

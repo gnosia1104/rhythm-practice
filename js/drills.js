@@ -1,4 +1,4 @@
-// Special Training Module (Gap Click · Look-ahead Fade-out · Call & Response Ear-Copy · BPM Rush)
+// Special Training Module (Gap Click · Look-ahead Fade-out · C&R Echo · Ear Copy)
 import { app } from "./state.js";
 import { t } from "./i18n.js";
 
@@ -130,36 +130,6 @@ export function isTimelineBarInCall(schedule, timelineBarIdx) {
   return false;
 }
 
-export function cancelRushTimer(resetRound = false) {
-  if (app.rushTimerId) {
-    window.clearTimeout(app.rushTimerId);
-    app.rushTimerId = null;
-  }
-  if (resetRound) app.rushRound = 0;
-}
-
-export function loadRushBest() {
-  try {
-    const raw = localStorage.getItem("rhythm_practice_rush_best");
-    if (raw) {
-      const p = JSON.parse(raw);
-      if (p && Number.isFinite(p.peakBpm)) return { peakBpm: p.peakBpm, rounds: p.rounds || 0 };
-    }
-  } catch (_) {}
-  return null;
-}
-
-export function saveRushBest(bpm, rounds) {
-  const prev = loadRushBest();
-  const next = {
-    peakBpm: prev ? Math.max(prev.peakBpm, bpm) : bpm,
-    rounds: prev ? Math.max(prev.rounds, rounds) : rounds,
-  };
-  try { localStorage.setItem("rhythm_practice_rush_best", JSON.stringify(next)); } catch (_) {}
-  syncDrillUi();
-  return next;
-}
-
 export function clearFadeOutClasses() {
   document.querySelectorAll("#scoreSvg .beat-fade.faded").forEach((n) => n.classList.remove("faded"));
 }
@@ -172,7 +142,7 @@ export function syncDrillUi() {
   const crOn = app.callResponseBars === 1 || app.callResponseBars === 2;
   const isEcho = crOn && app.callResponseMode !== "ear";
   const isEar = crOn && app.callResponseMode === "ear";
-  const anyActive = (app.gapClick !== "OFF") || (app.fadeBeats > 0) || app.rushOn || crOn;
+  const anyActive = (app.gapClick !== "OFF") || (app.fadeBeats > 0) || crOn;
   document.getElementById("btnDrill").classList.toggle("active", barOpen || anyActive);
   cbs.onUiChange();
   document.getElementById("gapClickSelect").value = app.gapClick;
@@ -201,18 +171,6 @@ export function syncDrillUi() {
         ? (t("earQuickOn", app.callResponseBars) || `👂 청음 ${app.callResponseBars}마디`)
         : (t("earQuickOff") || "👂 청음 카피");
     }
-  }
-  const rushBtn = document.getElementById("btnRushToggle");
-  rushBtn.textContent = app.rushOn ? t("drillRushOn") : t("drillRushOff");
-  rushBtn.classList.toggle("active", app.rushOn);
-  document.getElementById("rushAccSelect").value = String(app.rushMinAcc);
-  const bestEl = document.getElementById("rushBestBadge");
-  const best = loadRushBest();
-  if (best && best.rounds > 0) {
-    bestEl.textContent = t("drillRushBest", best.peakBpm, best.rounds);
-    bestEl.classList.remove("hidden");
-  } else {
-    bestEl.classList.add("hidden");
   }
 }
 
@@ -318,26 +276,8 @@ export function initDrills(callbacks = {}) {
       applyCallResponseMode("ear", next, next > 0);
     });
   }
-  document.getElementById("btnRushToggle").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    app.rushOn = !app.rushOn;
-    cancelRushTimer(true);
-    if (app.rushOn && (app.dailyDate || app.customMode)) {
-      cbs.newPhrase(); // Exit Daily/Custom so Rush can generate fresh phrases each round
-    }
-    const msgEl = document.getElementById("drillMsg");
-    msgEl.style.color = "var(--muted)";
-    msgEl.textContent = t("drillIdleMsg");
-    cbs.updateMeta();
-    syncDrillUi();
-  });
-  document.getElementById("rushAccSelect").addEventListener("change", (e) => {
-    app.rushMinAcc = Number(e.target.value) || 90;
-    e.target.blur();
-  });
   document.getElementById("btnDrillReset").addEventListener("click", (e) => {
     e.currentTarget.blur();
-    cancelRushTimer(true);
     app.gapClick = "OFF";
     app.fadeBeats = 0;
     app.callResponseBars = 0;
@@ -347,7 +287,6 @@ export function initDrills(callbacks = {}) {
     app.crActivePhase = null;
     app.crActiveChunkIdx = -1;
     app.crRevealedUntilBar = -1;
-    app.rushOn = false;
     clearFadeOutClasses();
     const msgEl = document.getElementById("drillMsg");
     msgEl.style.color = "var(--muted)";

@@ -14,7 +14,7 @@ import {
   formatPlayMods, computeChartMaxInfo, getTimingThresholds, computeScoreRank,
   linkRestNeighbors, evaluateRestCompletion,
 } from "./scoring.js";
-import { renderScore } from "./engraver.js?v=20261205e";
+import { renderScore } from "./engraver.js?v=20261205f";
 import {
   getAudioCtx, isAudioCtxRunning, onAudioStateChange, ensureAudioCtx, ensureAudioCtxReady,
   stopScheduledAudio, scheduleClick, scheduleRunAudio,
@@ -67,7 +67,7 @@ import {
 } from "./ranked.js?v=20261205b";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
-} from "./sudden-death.js?v=20261202aa";
+} from "./sudden-death.js?v=20261205f";
 import {
   initLeaderboard, syncLeaderboardLanguage, toggleLeaderboardBar,
 } from "./leaderboard.js?v=20261204g";
@@ -82,9 +82,9 @@ import {
   initAudioWizard, onAudioBarShown, syncAudioWizardLanguage,
 } from "./audio-wizard.js";
 import {
-  cancelRushTimer, clearFadeOutClasses, syncDrillUi, initDrills,
+  clearFadeOutClasses, syncDrillUi, initDrills,
   isCallResponseActive, buildCallResponseSchedule, getChunkForBar, getCallResponsePhaseAt, isTimelineBarInCall,
-} from "./drills.js?v=20261205e";
+} from "./drills.js?v=20261205f";
 import {
   stopCalibration, recordCalibrationTap, finishCalibration, syncLatency, syncKeyLatency, initCalibration,
 } from "./calibration.js";
@@ -101,7 +101,7 @@ import {
 import {
   syncAllDropdownBadges, syncToolsMenuBadge, syncClickVol, syncGuideUi, initToolbarMenus,
   isSettingsDrawerOpen, setSettingsDrawerOpen, syncSettingsInputContext,
-} from "./toolbar-menus.js?v=20261205e";
+} from "./toolbar-menus.js?v=20261205f";
 import { initKeyboard, syncKeyCheckLanguage, invalidateKbdCache } from "./keyboard.js?v=20261204g";
 import {
   initHomeUi, setAppView, renderHomeUi, shouldStartOnHome, getCurriculumStatus,
@@ -110,11 +110,11 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205e";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205f";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
-} from "./practice-controls.js?v=20261205b";
+} from "./practice-controls.js?v=20261205f";
 
 function resetTargets(forceDisableCr = false) {
   const ts = getTimeSig(app.phrase ? app.phrase.timeSig : app.timeSig);
@@ -267,7 +267,6 @@ function newPhrase(forcedSeed = null, keepDaily = false, keepRanked = false) {
     app.consecutiveNewSkips = 0;
   }
   abortActiveRunTracking("new");
-  cancelRushTimer(true);
   app.runSeq += 1;
   if (app.state === "CAL") stopCalibration(false);
   stopScheduledAudio();
@@ -301,9 +300,7 @@ function newPhrase(forcedSeed = null, keepDaily = false, keepRanked = false) {
 }
 
 function loadDailyChallenge(dateStr = null, isPlus = false) {
-  cancelRushTimer(true);
   clearFocusDrill();
-  if (app.rushOn) { app.rushOn = false; syncDrillUi(); }
   const spec = getDailyChallengeSpec(dateStr, isPlus);
   app.dailyDate = spec.dateStr;
   app.dailyPlus = spec.isPlus;
@@ -332,7 +329,7 @@ function isPitchFreeActive() {
   return Boolean(app.pitchMode && app.pitchFreeMode && !app.endlessMode && !isRoomActive());
 }
 
-async function startRun(demo = false, keepRushRound = false) {
+async function startRun(demo = false) {
   hideResultCard();
   if (demo) {
     markCurrentSeedDemoHeard();
@@ -344,7 +341,6 @@ async function startRun(demo = false, keepRushRound = false) {
     document.activeElement.blur();
   }
   abortActiveRunTracking("retry");
-  cancelRushTimer(!keepRushRound);
   const seq = ++app.runSeq;
   ensureAudioCtx(); // Synchronously unlock/resume inside user tap gesture on mobile
   if (app.state === "CAL") stopCalibration(false);
@@ -431,9 +427,7 @@ function clearRankedForfeitConfirm() {
 
 function stopRun(fromRoom = false) {
   clearRankedForfeitConfirm();
-  const hadRushTimer = Boolean(app.rushTimerId);
   const hadRankedCountdown = isRankedCountdown();
-  cancelRushTimer(true);
   let rankedForfeited = false;
   if (hadRankedCountdown || rankedState.isRankedMatch) {
     rankedForfeited = Boolean(cancelRankedCountdown(true));
@@ -445,7 +439,7 @@ function stopRun(fromRoom = false) {
     stopCalibration(true);
     return;
   }
-  if (app.state !== "COUNTIN" && app.state !== "PLAY" && app.state !== "DEMO" && !hadRushTimer) {
+  if (app.state !== "COUNTIN" && app.state !== "PLAY" && app.state !== "DEMO") {
     if (hadRankedCountdown) {
       if (!rankedForfeited) setHitBadge(t("badgeStopped"), "");
       syncTransportButtons();
@@ -787,7 +781,6 @@ function setBpm(val) {
     return;
   }
   abortActiveRunTracking("bpm");
-  cancelRushTimer(true);
   if (app.state === "CAL") stopCalibration(true);
   app.bpm = Math.max(40, Math.min(180, n));
   stopScheduledAudio();
@@ -1341,7 +1334,6 @@ initPitchUi({
       blindGrade: false,
       gapClick: "OFF",
       fadeBeats: 0,
-      rushOn: false,
       daily: false,
       dailyPlus: false,
       dailyDate: null,
@@ -1711,7 +1703,6 @@ initSuddenDeath({
   isRoomActive,
   isRoomSuddenDeath,
   isRoomPlaying,
-  cancelRushTimer,
   clearFadeOutClasses,
   abortActiveRunTracking,
   drawDistribution,
@@ -1805,7 +1796,6 @@ initRanked({
   applyRankedChartSpec: (spec) => {
     if (isRoomPlaying() || isRoomGuest()) return;
     if (app.endlessMode) setEndlessMode(false);
-    if (app.rushOn) { app.rushOn = false; syncDrillUi(); }
     if (app.pitchMode) { app.pitchMode = false; syncPitchUi(); }
     toggleEditorBar(false);
     app.dailyDate = null;

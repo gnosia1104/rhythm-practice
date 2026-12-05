@@ -30,7 +30,7 @@
 <meta property="og:locale:alternate" content="es_ES" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Rhythm Sight-Reader — Free Browser Rhythm Game &amp; Sight-Reading Trainer" />
-<meta name="twitter:description" content="Competitive 1v1 Ranked rhythm duels (Tap &amp; Instrument dual leagues), Daily Challenges, Endless Survival, BPM Rush &amp; millisecond sight-reading in your browser." />
+<meta name="twitter:description" content="Competitive 1v1 Ranked rhythm duels (Tap &amp; Instrument dual leagues), Daily Challenges, Endless Survival, Call &amp; Response &amp; millisecond sight-reading in your browser." />
 <meta name="twitter:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=3" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171717'/%3E%3Cellipse cx='26' cy='44' rx='10' ry='7.2' transform='rotate(-22 26 44)' fill='%23ffffff'/%3E%3Crect x='33' y='14' width='4.2' height='29' rx='2' fill='%23ffffff'/%3E%3Cpath d='M35 14 C44 16 49 21 47 30 C45 24 41 21 35 20 Z' fill='%2322c55e'/%3E%3C/svg%3E" />
 <script type="application/ld+json">
@@ -66,7 +66,7 @@
   "keywords": "rhythm game online, browser rhythm game, rhythm timing test, 1v1 ranked rhythm game, rhythm sight reading, pitch sight reading, syncopation practice, 16th note rhythm, triplet trainer, staccato, ghost notes, gap click metronome, daily rhythm challenge, endless survival, custom rhythm editor, 웹 리듬게임, 박자감 테스트, 리듬 초견, ブラウザ音ゲー, リズム初見, juego de ritmo online, lectura ritmica",
   "featureList": [
     "1v1 Ranked Match with 12 Element Tiers (45 steps from Copper to Osmium + Pocket Master), 5-second sight-read countdown, and fair Dual Leagues (Tap KEY/PAD vs Instrument AUDIO/MIDI)",
-    "Global Daily & Daily+ Challenges with past-date archive browser, Endless 3-Heart Survival, BPM Rush sudden death, and Live Multiplayer Challenge Rooms",
+    "Global Daily & Daily+ Challenges with past-date archive browser, Endless 3-Heart Survival, Call & Response / Ear Copy, and Live Multiplayer Challenge Rooms",
     "Millisecond (ms) timing accuracy grading, scatter plot diagnostics, S+ to C ranks, 72 unlockable achievements & titles, and shareable 1200x630 PNG Score Brag Cards",
     "6 progressive rhythm levels (quarter notes to 16th-note syncopation), 5 time signatures (4/4, 3/4, 2/4, 5/4, 6/8), Triplets, Staccato, and Ghost Notes",
     "30-key Pitch Sight-Reading (Bass & Treble clefs, Free-Tempo pitch-only scoring, Movable Do) plus interactive learn.html beginner guide",
@@ -78,7 +78,7 @@
 <link rel="stylesheet" href="css/base.css?v=20261129zd" />
 <link rel="stylesheet" href="css/editor-audio.css?v=20261205a" />
 <link rel="stylesheet" href="css/sheet-dock.css?v=20261204c" />
-<link rel="stylesheet" href="css/drills-pitch.css?v=20261205e" />
+<link rel="stylesheet" href="css/drills-pitch.css?v=20261205f" />
 <link rel="stylesheet" href="css/modes.css?v=20261203b" />
 <link rel="stylesheet" href="css/ranked-analytics.css?v=20261205c" />
 <link rel="stylesheet" href="css/theme-night.css?v=20261205e" />
@@ -443,19 +443,10 @@
           <option value="2">2마디 (악보 숨김)</option>
         </select>
       </label>
-      <div class="group">
-        <button id="btnRushToggle" type="button" title="통과 시 BPM +5 자동 가속 서든 데스">⚡ BPM 러쉬 OFF</button>
-        <select id="rushAccSelect" title="BPM 러쉬 통과 기준 정확도">
-          <option value="85">85%↑</option>
-          <option value="90" selected>90%↑</option>
-          <option value="95">95%↑</option>
-        </select>
-        <span id="rushBestBadge" class="drill-best hidden"></span>
-      </div>
       <button id="btnDrillReset" type="button">초기화</button>
       <button id="btnDrillClose" type="button" class="cal-close" title="닫기">✕</button>
     </div>
-    <span id="drillMsg" class="drill-msg">특수 초견 훈련: 갭 클릭(내적 박자), 시야 방해(선독 강제), BPM 러쉬(통과 시 +5 BPM 가속)를 조합해 보세요.</span>
+    <span id="drillMsg" class="drill-msg">특수 훈련: 갭 클릭(내적 박자), 시야 방해(선독), C&amp;R 따라치기(악보 보며 문답), 청음 카피(악보 숨김)를 조합해 보세요.</span>
   </div>
 
   <!-- Pitch Sight-Reading Drawer (30 Keys + Octave-Agnostic Audio/MIDI/QWERTY Pitch Detection) -->
@@ -1047,7 +1038,7 @@
             <button id="btnBeatNums" type="button" title="마디 위 박자 번호 표기 (단축키 B)">박자표기 OFF</button>
             <button id="btnCursor" type="button" title="입문용 악보 진행 커서 표시 ON/OFF (단축키 V)">커서 OFF</button>
             <button id="btnBlindGrade" type="button" title="채점 시점 전환: 즉시 / 완료후 (단축키 G)">채점: 즉시</button>
-            <button id="btnDrill" type="button" class="settings-span-2" title="특수 훈련 (갭 클릭 · 시야 방해 · C&amp;R 따라치기 · 청음 카피 · BPM 러쉬)"><span id="btnDrillText">🧪 특수훈련</span></button>
+            <button id="btnDrill" type="button" class="settings-span-2" title="특수 훈련 (갭 클릭 · 시야 방해 · C&amp;R 따라치기 · 청음 카피)"><span id="btnDrillText">🧪 특수훈련</span></button>
             <button id="btnCallRespQuick" type="button" title="악보를 보며 1~2마디 듣고 바로 따라 치는 초급 보조 모드"><span id="btnCallRespQuickText">🔁 C&amp;R 따라치기</span></button>
             <button id="btnEarCopyQuick" type="button" title="악보를 가리고 귀로만 듣고 따라 치는 청음 카피 모드"><span id="btnEarCopyQuickText">👂 청음 카피</span></button>
             <button id="btnEndless" type="button" class="endless-btn settings-span-2" title="2줄 교차 무한 초견 서바이벌 모드"><span id="btnEndlessText">♾️ 엔드리스 OFF</span></button>
@@ -1181,7 +1172,7 @@
 <!-- Steam-Style Achievement Unlock Toast Stack -->
 <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
 
-<script type="module" src="js/main.js?v=20261205e"></script>
+<script type="module" src="js/main.js?v=20261205f"></script>
 </body>
 </html>
 
