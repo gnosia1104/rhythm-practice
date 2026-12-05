@@ -64,7 +64,7 @@ import {
   getDivisionForRp, getDivisionLabel, getActiveLeagueId, getLeagueProfile,
   isOfficialRankedSignedIn, getRankedDisplayNickname, saveRankedNickname,
   handleGoogleSignInClick, handleGoogleSignOutClick,
-} from "./ranked.js?v=20261205b";
+} from "./ranked.js?v=20261205g";
 import {
   initSuddenDeath, resetSuddenDeathRunState, renderSdLivesHud, checkSuddenDeathProgress,
 } from "./sudden-death.js?v=20261205f";
@@ -110,7 +110,7 @@ import {
   initPlayGrading, handleMidiNoteOff, handleMidiAllNotesOff, updateMidiSustainAndRests,
   closeKeySustain, updateKeySustainAndRests, closeKeyStaccato, pushLiveRoomProgress, handleHit,
 } from "./play-grading.js";
-import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205f";
+import { initRunFinalize, finalizeRun, finalizeEndlessGameOver } from "./run-finalize.js?v=20261205g";
 import {
   initPracticeControls, meterPct, setLevel, isNightTheme, syncThemeButton, applyTheme,
   syncTouchDock, syncGain, syncThreshold, syncDrawerMidiStatus, releaseAllTouchPads,
@@ -1809,6 +1809,23 @@ initRanked({
     app.staccatoOn = Boolean(spec.staccatoOn);
     app.ghostOn = Boolean(spec.ghostOn);
     newPhrase(spec.seed || null, false, true);
+  },
+  applyPracticeTierSpec: (spec) => {
+    if (isRoomPlaying() || isRoomGuest()) return;
+    if (app.endlessMode) setEndlessMode(false);
+    if (app.pitchMode) { app.pitchMode = false; syncPitchUi(); }
+    toggleEditorBar(false);
+    app.dailyDate = null;
+    app.dailyPlus = false;
+    app.customMode = false;
+    app.timeSig = spec.timeSig || "4/4";
+    app.level = spec.level || 2;
+    app.numBars = spec.numBars || 4;
+    app.bpm = spec.bpm || 80;
+    app.tripletMode = spec.tripletMode || 0;
+    app.staccatoOn = Boolean(spec.staccatoOn);
+    app.ghostOn = Boolean(spec.ghostOn);
+    newPhrase(null, false, false);
   },
   loadDailyChallenge,
   unlockAudio: () => ensureAudioCtx(),

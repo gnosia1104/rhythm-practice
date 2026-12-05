@@ -103,6 +103,7 @@ export function getRankedDisplayNickname() {
 
 let cbs = {
   applyRankedChartSpec: () => {},
+  applyPracticeTierSpec: () => {},
   loadDailyChallenge: () => {},
   unlockAudio: () => {},
   playCountdownBeep: () => {},
@@ -1239,6 +1240,23 @@ export function initRanked(callbacks = {}) {
     ["btnRankedSaveNick", () => saveRankedNickname(nickInput ? nickInput.value : "")],
     ["btnRankedCancelNick", () => { rankedState.editingNick = false; renderRankedUi(); }],
     ["btnRankedMatch", () => startRankedMatch()],
+    ["btnRankedPracticeSpec", () => {
+      if (isRankedLocked()) return;
+      const official = isOfficialRankedSignedIn();
+      const prof = getLeagueProfile(getActiveLeagueId());
+      const divInfo = getDivisionForRp(official ? prof.rp : 500);
+      const elem = ELEM_MAP.get(divInfo.elemId) || ELEMENT_RANKS[2];
+      clearActiveGhost();
+      toggleRankedBar(false);
+      cbs.applyPracticeTierSpec(elem.spec, elem);
+      const sp = elem.spec;
+      const mTag = `${sp.tripletMode === 2 ? "T2" : (sp.tripletMode === 1 ? "T1" : "")}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
+      cbs.setHitBadge(
+        t("rankedPracticeSpecApplied", getElementName(elem), sp.level, mTag, sp.bpm)
+          || `🎯 ${getElementName(elem)} 티어 연습 (Lv${sp.level}${mTag} · ${sp.bpm} BPM)`,
+        "tight"
+      );
+    }],
     ["btnRankedOpenLb", () => cbs.onOpenRankedLeaderboard(getActiveLeagueId())],
     ["btnRankedTierGuide", () => { rankedState.guideOpen = !rankedState.guideOpen; renderRankedUi(); }],
     ["btnRankedExitPractice", () => {

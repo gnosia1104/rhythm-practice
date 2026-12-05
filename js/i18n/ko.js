@@ -547,6 +547,8 @@ export const ko = {
   lbRankedHint: "Google 로그인 후 공식 랭크 매치를 1판 이상 완료하면 글로벌 TOP 50에 자동 반영됩니다 (실명 비공개 · 닉네임 표시).",
   lbRankedStats: (w, l, d, wr, peak) => `${w}승 ${l}패${d > 0 ? ` ${d}무` : ""} · 승률 ${wr}% · 최고 ${peak.toLocaleString()} RP`,
   btnRankedOpenLb: "📊 순위표",
+  btnRankedPracticeSpec: "🎯 티어 연습",
+  rankedPracticeSpecApplied: (nm, lv, mod, bpm) => `🎯 ${nm} 티어 스펙 연습 (Lv${lv}${mod} · ${bpm} BPM)`,
   btnRankedTierGuide: "ℹ️ 등급표",
   btnRankedExitPractice: "🎵 일반 연습",
   rankedPracticeReturnBadge: "🎵 일반 연습 모드 — Enter로 자유 연습",
@@ -555,6 +557,7 @@ export const ko = {
   rankedGuideCurTag: "현재",
   rankedGuideRules: [
     "⌨️/🎸 듀얼 리그 분리",
+    "🎲 Ag(T1)→Pd(S)→Pt(G)→Os(T2) 시드별 점진 믹스",
     "👀 5초 초견 자동 시작",
     "↵ <kbd>Enter</kbd> 연속 매칭",
     "🔒 실명 비공개 · 닉네임 자유 변경",

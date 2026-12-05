@@ -1,6 +1,6 @@
 // Ranked Panel & 1v1 Live Ghost HUD DOM Renderer
 import { t } from "./i18n.js";
-import { TIER_MAP, ELEMENT_RANKS, ELEM_MAP, getElementName } from "./ranked-tiers.js";
+import { TIER_MAP, ELEMENT_RANKS, ELEM_MAP, getElementName, formatElementModPoolTag } from "./ranked-tiers.js";
 
 const byId = (id) => document.getElementById(id);
 const setTxt = (id, txt) => { const el = byId(id); if (el) el.textContent = txt; };
@@ -10,6 +10,7 @@ const RANKED_TXT_BINDINGS = [
   ["btnRankedText", "btnRanked"],
   ["lblRankedTitle", "rankedTitle"],
   ["btnRankedOpenLb", "btnRankedOpenLb"],
+  ["btnRankedPracticeSpec", "btnRankedPracticeSpec"],
   ["btnRankedDailyGhost", "rankedDailyGhostBtn"],
   ["btnRankedDailyPlusGhost", "rankedDailyPlusGhostBtn"],
   ["btnGhostClear", "ghostClearBtn"],
@@ -92,14 +93,14 @@ export function renderRankedTierGuide(activeElemId = "ni", guideOpen = false) {
       const isCur = el.id === activeElemId;
       const nm = getElementName(el);
       const sp = el.spec;
-      const modTag = `${sp.tripletMode ? "T1" : ""}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
+      const poolTag = formatElementModPoolTag(el);
       const rpRange = el.apex ? `${el.minRp.toLocaleString()}+ RP` : `${el.minRp.toLocaleString()}–${(el.minRp + 199).toLocaleString()} RP`;
       const symLabel = el.apex ? `${el.icon} ${nm}` : `${el.icon} ${nm}(${el.sym})`;
       const curTag = isCur ? `<span class="rl-cur-tag">${t("rankedGuideCurTag")}</span>` : "";
       return `<div class="rl-card${isCur ? " is-cur" : ""}${el.apex ? " is-apex" : ""}" style="--el-c:${el.color}">
         <div class="rl-top"><span class="rl-name">${symLabel}</span>${curTag}</div>
         <div class="rl-rp">${rpRange}</div>
-        <div class="rl-spec">Lv${sp.level}${modTag} · ${sp.bpm} BPM · ${sp.numBars}B</div>
+        <div class="rl-spec">Lv${sp.level} · ${sp.bpm} BPM · ${sp.numBars}B${poolTag ? ` · ${poolTag}` : ""}</div>
       </div>`;
     }).join("");
   }
@@ -191,9 +192,10 @@ export function renderRankedUiView({
     ? t("rankedRecordStats", prof.wins, prof.losses, prof.draws, prof.bestStreak, state.ghostWins)
     : t("rankedTrialNextHint"));
 
-  const sp = ELEM_MAP.get(divInfo.elemId)?.spec || tier.spec;
-  const modTag = `${sp.tripletMode ? "T1" : ""}${sp.staccatoOn ? "S" : ""}${sp.ghostOn ? "G" : ""}`;
-  setTxt("rankedSpecText", `Lv${sp.level}${modTag} · ${sp.bpm} BPM · ${sp.numBars}B`);
+  const curElem = ELEM_MAP.get(divInfo.elemId) || tier;
+  const sp = curElem.spec;
+  const poolTag = formatElementModPoolTag(curElem);
+  setTxt("rankedSpecText", `Lv${sp.level} · ${sp.bpm} BPM · ${sp.numBars}B${poolTag ? ` · ${poolTag}` : ""}`);
 
   const matchBtn = byId("btnRankedMatch");
   if (matchBtn) {
@@ -201,6 +203,11 @@ export function renderRankedUiView({
     matchBtn.textContent = state.matching
       ? t("rankedMatchingBtn")
       : (countdown ? `⏳ ${state.countdownSec}s...` : (official ? t("rankedMatchBtn") : t("rankedTrialMatchBtn")));
+  }
+  const pracSpecBtn = byId("btnRankedPracticeSpec");
+  if (pracSpecBtn) {
+    pracSpecBtn.disabled = locked;
+    pracSpecBtn.textContent = t("btnRankedPracticeSpec") || "🎯 티어 연습";
   }
   setHidden("btnGhostClear", !state.activeGhost);
 

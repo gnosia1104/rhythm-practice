@@ -14,7 +14,7 @@ import { evaluateStandardRunAchievements, evaluateEndlessAchievements } from "./
 import { scheduleCloudSavePush } from "./cloud-sync.js?v=20261205c";
 import {
   rankedState, handleRankedAndGhostFinish, getRankedSummaryForCard, getActiveLeagueId, isOfficialRankedSignedIn,
-} from "./ranked.js?v=20261205b";
+} from "./ranked.js?v=20261205g";
 import { renderSdLivesHud, playSuddenDeathFailSfx } from "./sudden-death.js?v=20261205f";
 import { recordLeaderboardRun } from "./leaderboard.js?v=20261204g";
 import { resetJuiceCombo, animateScoreRollup, celebrateRankReveal } from "./juice.js?v=20261202u";

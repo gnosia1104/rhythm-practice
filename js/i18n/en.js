@@ -547,6 +547,8 @@ export const en = {
   lbRankedHint: "Play 1+ official Ranked Match signed in with Google to appear on the Global Top 50 (custom handle only, real name private).",
   lbRankedStats: (w, l, d, wr, peak) => `${w}W ${l}L${d > 0 ? ` ${d}D` : ""} · ${wr}% WR · Peak ${peak.toLocaleString()} RP`,
   btnRankedOpenLb: "📊 Rankings",
+  btnRankedPracticeSpec: "🎯 Practice Tier",
+  rankedPracticeSpecApplied: (nm, lv, mod, bpm) => `🎯 Practicing ${nm} tier spec (Lv${lv}${mod} · ${bpm} BPM)`,
   btnRankedTierGuide: "ℹ️ Tier Guide",
   btnRankedExitPractice: "🎵 Practice Mode",
   rankedPracticeReturnBadge: "🎵 Normal Practice Mode — Press Enter to play unrated",
@@ -555,6 +557,7 @@ export const en = {
   rankedGuideCurTag: "YOU",
   rankedGuideRules: [
     "⌨️/🎸 Separate Tap &amp; Inst Leagues",
+    "🎲 Gradual pool mix: Ag(T1) → Pd(S) → Pt(G) → Os(T2)",
     "👀 5s Sight-Read Auto-Start",
     "↵ <kbd>Enter</kbd> Quick Rematch",
     "🔒 Real Name Hidden · Custom Handle",

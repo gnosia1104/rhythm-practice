@@ -547,6 +547,8 @@ export const ja = {
   lbRankedHint: "Googleログインで公式ランクマッチを1戦以上プレイするとグローバルTOP 50に自動反映されます（本名非公開・ニックネーム表示）。",
   lbRankedStats: (w, l, d, wr, peak) => `${w}勝${l}敗${d > 0 ? `${d}分` : ""} · 勝率${wr}% · 最高 ${peak.toLocaleString()} RP`,
   btnRankedOpenLb: "📊 ランキング",
+  btnRankedPracticeSpec: "🎯 ティア練習",
+  rankedPracticeSpecApplied: (nm, lv, mod, bpm) => `🎯 ${nm}ティア仕様で練習 (Lv${lv}${mod} · ${bpm} BPM)`,
   btnRankedTierGuide: "ℹ️ 等級表",
   btnRankedExitPractice: "🎵 通常練習",
   rankedPracticeReturnBadge: "🎵 通常練習モード — Enterで自由に練習できます",
@@ -555,6 +557,7 @@ export const ja = {
   rankedGuideCurTag: "現在",
   rankedGuideRules: [
     "⌨️/🎸 タップ・楽器リーグ分離",
+    "🎲 Ag(T1)→Pd(S)→Pt(G)→Os(T2) 段階的に確率ミックス",
     "👀 5秒初見オート開始",
     "↵ <kbd>Enter</kbd> 連続マッチ",
     "🔒 本名非公開・ニックネーム自由",

@@ -547,6 +547,8 @@ export const es = {
   lbRankedHint: "Juega al menos 1 Ranked oficial con Google para entrar al Top 50 global (solo se muestra tu apodo).",
   lbRankedStats: (w, l, d, wr, peak) => `${w}V ${l}D${d > 0 ? ` ${d}E` : ""} · ${wr}% vic. · Máx ${peak.toLocaleString()} RP`,
   btnRankedOpenLb: "📊 Ranking",
+  btnRankedPracticeSpec: "🎯 Practicar rango",
+  rankedPracticeSpecApplied: (nm, lv, mod, bpm) => `🎯 Practicando rango ${nm} (Nv${lv}${mod} · ${bpm} BPM)`,
   btnRankedTierGuide: "ℹ️ Rangos",
   btnRankedExitPractice: "🎵 Práctica libre",
   rankedPracticeReturnBadge: "🎵 Modo práctica libre — Pulsa Enter para practicar sin RP",
@@ -555,6 +557,7 @@ export const es = {
   rankedGuideCurTag: "TÚ",
   rankedGuideRules: [
     "⌨️/🎸 Ligas Tap e Instrumento",
+    "🎲 Mezcla progresiva: Ag(T1) → Pd(S) → Pt(G) → Os(T2)",
     "👀 5s lectura previa",
     "↵ <kbd>Enter</kbd> revancha rápida",
     "🔒 Nombre privado · Apodo libre",

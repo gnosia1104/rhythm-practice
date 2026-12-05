@@ -28,7 +28,12 @@ import {
 import { sanitizeAllEditorTies, insertNoteAtTick, makeDefaultBar } from "../js/editor.js?v=20261205a";
 import { detectSlurPitchTransition } from "../js/audio-in.js?v=20261204h";
 import { migrateCurriculumState, CURR_REQ_PER_LEVEL } from "../js/home-ui.js";
-import { ELEMENT_RANKS } from "../js/ranked-tiers.js";
+import {
+  ELEMENT_RANKS,
+  buildRankedChartSpecForKey,
+  buildSlidingRankedPool,
+  formatElementModPoolTag,
+} from "../js/ranked-tiers.js";
 import { buildGhostTimeline, buildAiGhostForPhrase } from "../js/ranked-ghost.js";
 import {
   MAX_TREND_POINTS,
@@ -874,6 +879,59 @@ test("Call & Response (C&R) ear-copy schedule, phase transitions, boundary hit w
     app.pitchMode = prevPitch;
     app.pitchFreeMode = prevFree;
   }
+});
+
+test("Ranked progressive T/S/G mod pool is monotonic, deterministic, SQL-valid & 6/8-safe", () => {
+  const SQL_CHART_KEY_RE = /^ranked:(tap|inst):(cu|fe|ni|co|ti|ag|pd|au|pt|ir|os|bronze|silver|gold|platinum|master):[0-9]{4}-[0-9]{2}-[0-9]{2}:[0-9]$/;
+
+  // 1) Monotonic progression across all 12 elements (no Au->Pt Staccato regression!)
+  let prevTriTot = 0, prevStac = 0, prevGhost = 0, prevT2 = 0;
+  for (const el of ELEMENT_RANKS) {
+    const mp = el.modPool;
+    assert.ok(mp, `Missing modPool on ${el.id}`);
+    const triTot = mp.t1 + mp.t2;
+    assert.ok(triTot >= prevTriTot - 1e-9, `Triplet prob regressed on ${el.id}`);
+    assert.ok(mp.t2 >= prevT2 - 1e-9, `T2 prob regressed on ${el.id}`);
+    assert.ok(mp.stac >= prevStac - 1e-9, `Staccato prob regressed on ${el.id}`);
+    assert.ok(mp.ghost >= prevGhost - 1e-9, `Ghost prob regressed on ${el.id}`);
+    prevTriTot = triTot; prevT2 = mp.t2; prevStac = mp.stac; prevGhost = mp.ghost;
+  }
+
+  // 2) Sliding pool uses SQL-valid slots 2..3 and is 100% deterministic per chartKey
+  const poolPt = buildSlidingRankedPool("pt", "tap");
+  assert.equal(poolPt.length, 16);
+  for (const item of poolPt) {
+    assert.ok(SQL_CHART_KEY_RE.test(item.chartKey), `Invalid SQL chartKey: ${item.chartKey}`);
+    assert.ok(item.chartKey.endsWith(":2") || item.chartKey.endsWith(":3"), `Expected slot 2 or 3: ${item.chartKey}`);
+    assert.deepEqual(buildRankedChartSpecForKey("pt", item.chartKey), item);
+    if (item.spec.timeSig === "6/8") {
+      assert.equal(item.spec.tripletMode, 0, "6/8 must never set tripletMode > 0");
+    }
+  }
+
+  // 3) Statistical check across 80 keys: Cu..Ti pure rhythm; Ag introduces T1; Pd introduces S; Pt introduces G; Os introduces T2
+  const sampleStats = (id) => {
+    let t1 = 0, t2 = 0, stac = 0, ghost = 0;
+    for (let i = 0; i < 80; i++) {
+      const sp = buildRankedChartSpecForKey(id, `ranked:tap:${id}:2026-12-${String((i % 28) + 1).padStart(2, "0")}:${2 + (i % 2)}`).spec;
+      if (sp.tripletMode === 1) t1++;
+      if (sp.tripletMode === 2) t2++;
+      if (sp.staccatoOn) stac++;
+      if (sp.ghostOn) ghost++;
+    }
+    return { t1, t2, stac, ghost };
+  };
+  const cu = sampleStats("cu"), ti = sampleStats("ti"), ag = sampleStats("ag"), pd = sampleStats("pd"), pt = sampleStats("pt"), os = sampleStats("os");
+  assert.deepEqual(cu, { t1: 0, t2: 0, stac: 0, ghost: 0 });
+  assert.deepEqual(ti, { t1: 0, t2: 0, stac: 0, ghost: 0 });
+  assert.ok(ag.t1 > 0 && ag.stac === 0 && ag.ghost === 0, "Ag introduces T1 only");
+  assert.ok(pd.t1 > 0 && pd.stac > 0 && pd.ghost === 0, "Pd introduces S alongside T1");
+  assert.ok(pt.t1 > 0 && pt.stac > 0 && pt.ghost > 0 && pt.t2 === 0, "Pt introduces G alongside T1 & S");
+  assert.ok(os.t2 > 0 && os.stac > 0 && os.ghost > 0, "Os unlocks T2 alongside S & G");
+  assert.equal(formatElementModPoolTag(ELEMENT_RANKS[0]), "");
+  assert.equal(formatElementModPoolTag(ELEMENT_RANKS[5]), "~T1");
+  assert.equal(formatElementModPoolTag(ELEMENT_RANKS[8]), "~T1·S·G");
+  assert.equal(formatElementModPoolTag(ELEMENT_RANKS[10]), "~T2·S·G");
 });
 
 console.log(`\nPassed ${passed} safety-net checks.`);
