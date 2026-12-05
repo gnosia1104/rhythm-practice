@@ -650,48 +650,52 @@ export function renderEditorUi() {
       });
     }
 
-    // Tie toggle from previous beat (supports both intra-bar and cross-barline ties!)
-    if ((edState.selBeat > 0 || edState.selBar > 0) && curEvs.length) {
-      const prev = edState.selBeat > 0
-        ? curBar[edState.selBeat - 1]
-        : (edState.bars[edState.selBar - 1] ? edState.bars[edState.selBar - 1][ts.beatsPerBar - 1] : null);
+    // Tie toggle from previous beat (always shown when beat has notes; disabled on M1·B1 or after rest/tuplet)
+    if (notes.length) {
+      const hasPrevBeat = (edState.selBeat > 0 || edState.selBar > 0);
+      const prev = !hasPrevBeat
+        ? null
+        : (edState.selBeat > 0
+          ? curBar[edState.selBeat - 1]
+          : (edState.bars[edState.selBar - 1] ? edState.bars[edState.selBar - 1][ts.beatsPerBar - 1] : null));
       const prevEv = prev && prev.length ? prev[prev.length - 1] : null;
       const firstEv = curEvs[0];
-      const canTie = prevEv && !prevEv.rest && !firstEv.rest && !prevEv.tuplet && !firstEv.tuplet &&
-        (prevEv.slot + prevEv.dur === ts.beatTicks) && firstEv.slot === 0;
-      if (canTie) {
-        const tieBtn = document.createElement("button");
-        tieBtn.type = "button";
-        tieBtn.className = "ed-note-chip" + (firstEv.tiedIn ? " active" : "");
-        tieBtn.textContent = t("edTiePrev");
-        tieBtn.addEventListener("click", (e) => {
-          e.currentTarget.blur();
-          pushEdUndo();
-          const next = !firstEv.tiedIn;
-          prevEv.tiedOut = next;
-          firstEv.tiedIn = next;
-          if (next) {
-            prevEv.art = null;
-            firstEv.art = null;
-            prevEv.slurOut = false;
-            firstEv.slurIn = false;
-            if (Number.isFinite(prevEv.midi)) firstEv.midi = prevEv.midi;
-          }
-          sanitizeAllEditorTies(edState.bars, ts);
-          applyCustomToApp();
-          renderEditorUi();
-        });
-        tools.appendChild(tieBtn);
-      }
-    }
+      const canTie = Boolean(
+        prevEv && firstEv && !prevEv.rest && !firstEv.rest && !prevEv.tuplet && !firstEv.tuplet &&
+        (prevEv.slot + prevEv.dur === ts.beatTicks) && firstEv.slot === 0
+      );
+      const tieBtn = document.createElement("button");
+      tieBtn.type = "button";
+      tieBtn.className = "ed-note-chip" + (canTie && firstEv.tiedIn ? " active" : "");
+      tieBtn.textContent = t("edTiePrev");
+      tieBtn.disabled = !canTie;
+      tieBtn.addEventListener("click", (e) => {
+        if (!canTie) return;
+        e.currentTarget.blur();
+        pushEdUndo();
+        const next = !firstEv.tiedIn;
+        prevEv.tiedOut = next;
+        firstEv.tiedIn = next;
+        if (next) {
+          prevEv.art = null;
+          firstEv.art = null;
+          prevEv.slurOut = false;
+          firstEv.slurIn = false;
+          if (Number.isFinite(prevEv.midi)) firstEv.midi = prevEv.midi;
+        }
+        sanitizeAllEditorTies(edState.bars, ts);
+        applyCustomToApp();
+        renderEditorUi();
+      });
+      tools.appendChild(tieBtn);
 
-    // Slur (Hammer-On / Pull-Off) toggle in Pitch Mode: works intra-beat, cross-beat, and cross-barline
-    if (app.pitchMode && curEvs.length) {
+      // Slur (Hammer-On / Pull-Off) toggle: always visible so users discover it; enabled in Pitch Mode when a contiguous prior note exists
       const playableList = curEvs.filter((e) => !e.rest && !e.tiedIn);
       const selIdx = Math.max(0, Math.min(playableList.length - 1, edState.selNoteIdx || 0));
       const selEv = playableList[selIdx] || null;
+      let prevItem = null;
+      let currItem = null;
       if (selEv && selEv.art !== "ghost") {
-        // Locate immediately preceding event across all bars/beats
         const flat = [];
         let selFlatIdx = -1;
         for (let b = 0; b < edState.bars.length; b++) {
@@ -703,43 +707,43 @@ export function renderEditorUi() {
             }
           }
         }
-        const prevItem = selFlatIdx > 0 ? flat[selFlatIdx - 1] : null;
-        const currItem = selFlatIdx >= 0 ? flat[selFlatIdx] : null;
-        const canSlur = Boolean(
-          prevItem && currItem &&
-          !prevItem.ev.rest && prevItem.ev.art !== "ghost" &&
-          prevItem.gEnd === currItem.gStart
-        );
-        if (canSlur) {
-          const slurBtn = document.createElement("button");
-          slurBtn.type = "button";
-          slurBtn.className = "ed-note-chip" + (selEv.slurIn ? " active" : "");
-          slurBtn.textContent = t("edSlurPrev");
-          slurBtn.addEventListener("click", (e) => {
-            e.currentTarget.blur();
-            pushEdUndo();
-            const next = !selEv.slurIn;
-            const prevEv = prevItem.ev;
-            prevEv.slurOut = next;
-            selEv.slurIn = next;
-            if (next) {
-              prevEv.tiedOut = false;
-              selEv.tiedIn = false;
-              const { min: pMin, max: pMax, center: pCenter } = getEditorPitchRange();
-              const prevMidi = Number.isFinite(prevEv.midi) ? prevEv.midi : pCenter;
-              const currMidi = Number.isFinite(selEv.midi) ? selEv.midi : prevMidi;
-              if (currMidi === prevMidi) {
-                selEv.midi = (prevMidi + 2 <= pMax) ? (prevMidi + 2) : Math.max(pMin, prevMidi - 2);
-              }
-              previewEditorMidi(selEv.midi);
-            }
-            sanitizeAllEditorTies(edState.bars, ts);
-            applyCustomToApp();
-            renderEditorUi();
-          });
-          tools.appendChild(slurBtn);
-        }
+        prevItem = selFlatIdx > 0 ? flat[selFlatIdx - 1] : null;
+        currItem = selFlatIdx >= 0 ? flat[selFlatIdx] : null;
       }
+      const canSlur = Boolean(
+        app.pitchMode && selEv && prevItem && currItem &&
+        !prevItem.ev.rest && prevItem.ev.art !== "ghost" &&
+        prevItem.gEnd === currItem.gStart
+      );
+      const slurBtn = document.createElement("button");
+      slurBtn.type = "button";
+      slurBtn.className = "ed-note-chip" + (canSlur && selEv.slurIn ? " active" : "");
+      slurBtn.textContent = t("edSlurPrev");
+      slurBtn.disabled = !canSlur;
+      slurBtn.addEventListener("click", (e) => {
+        if (!canSlur) return;
+        e.currentTarget.blur();
+        pushEdUndo();
+        const next = !selEv.slurIn;
+        const pEv = prevItem.ev;
+        pEv.slurOut = next;
+        selEv.slurIn = next;
+        if (next) {
+          pEv.tiedOut = false;
+          selEv.tiedIn = false;
+          const { min: pMin, max: pMax, center: pCenter } = getEditorPitchRange();
+          const prevMidi = Number.isFinite(pEv.midi) ? pEv.midi : pCenter;
+          const currMidi = Number.isFinite(selEv.midi) ? selEv.midi : prevMidi;
+          if (currMidi === prevMidi) {
+            selEv.midi = (prevMidi + 2 <= pMax) ? (prevMidi + 2) : Math.max(pMin, prevMidi - 2);
+          }
+          previewEditorMidi(selEv.midi);
+        }
+        sanitizeAllEditorTies(edState.bars, ts);
+        applyCustomToApp();
+        renderEditorUi();
+      });
+      tools.appendChild(slurBtn);
     }
   }
 

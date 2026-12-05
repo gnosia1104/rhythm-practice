@@ -24,7 +24,7 @@ import { setPitchMsg } from "./pitch-ui.js?v=20261204d";
 import { drawDistribution, renderLog, showResultCard, setResultCurriculumBadge, setResultPracticeNotice } from "./results-ui.js?v=20261204g";
 import { recordCurriculumRun } from "./home-ui.js?v=20261204g";
 import { closeMidiSustain, closeKeySustain, closeKeyStaccato } from "./play-grading.js";
-import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204g";
+import { maybeHintBluetoothLagAfterRun, releaseAllTouchPads } from "./practice-controls.js?v=20261204h";
 
 let cbs = {
   setHitBadge: () => {},
