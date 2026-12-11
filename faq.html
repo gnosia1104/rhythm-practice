@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.umami.is https://*.umami.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>FAQ — Rhythm Practice, Bluetooth Latency, Audio/MIDI &amp; Grading | Rhythm Sight-Reader</title>
+<meta name="description" content="Frequently asked questions about Rhythm Sight-Reader: millisecond timing &amp; sustain grading, Bluetooth headphone offset compensation, real instrument &amp; USB MIDI setup, 16th-note syncopation drills, 1v1 Ranked dual leagues, and teacher exams (EN/KO/JA/ES)." />
+<meta name="keywords" content="rhythm practice faq, bluetooth audio delay rhythm game, millisecond timing test, gap click practice, audio interface sight reading, midi rhythm trainer, teacher sight reading exam, 리듬 연습 자주 묻는 질문, 블루투스 지연 보정, 박자감 테스트, 오디오 인터페이스 악보 연습, リズム練習 よくある質問, Bluetooth 遅延補正, preguntas frecuentes practica ritmo" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/faq.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Rhythm Sight-Reader" />
+<meta property="og:url" content="https://gnosia1104.github.io/rhythm-practice/faq.html" />
+<meta property="og:title" content="FAQ — Rhythm Practice, Bluetooth Offset, Audio/MIDI &amp; Grading | Rhythm Sight-Reader" />
+<meta property="og:description" content="Answers on millisecond rhythm grading, Bluetooth latency offset &amp; eye-ear check, real-instrument &amp; MIDI setup, 1v1 Ranked dual leagues, and teacher exams (EN/KO/JA/ES)." />
+<meta property="og:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="FAQ — Rhythm Sight-Reader" />
+<meta name="twitter:description" content="Answers on millisecond timing grading, Bluetooth offset compensation, Audio/MIDI setup, 1v1 Ranked, and teacher exams." />
+<meta name="twitter:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does millisecond rhythm, sustain, and rest grading work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every attack is timed against the Web Audio hardware clock to show early/late error in milliseconds (ms), timing consistency (SD), sustain duration, staccato/ghost articulation, and rest muting across 12 progressive levels and 9 time signatures."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I improve 16th-note subdivisions, syncopation, and internal pulse?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Combine progressive Lv1–Lv12 sight-reading with Gap Click (silent metronome bars), Fade-Out look-ahead, Call & Response ear copy, and the interactive Staff & Rhythm Basics Guide (learn.html) to lock in 1-e-&-a subdivisions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I practice with Bluetooth headphones on mobile?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. In keyboard and touch-pad modes, automatic Shadow Alignment detects constant Bluetooth delay (+100ms to +320ms), offers 1-click offset compensation with visual cursor/LED sync and automatic hit-sound mute (preventing delayed auditory feedback), and includes a hands-free Eye-Ear Sync check. For microphone or audio-interface input, wired speakers or headphones are recommended."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I connect a real bass, guitar, microphone, or USB MIDI controller?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Switch the input selector to Audio (mic/interface) or MIDI. Audio mode runs an AudioWorklet onset & low-B0 pitch engine locally in your browser with a 3-step setup wizard and multi-channel interface selector. USB MIDI works plug-and-play in Chrome/Edge with full Note-On/Off sustain grading."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How are 1v1 Ranked Dual Leagues and Teacher Exams kept fair?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "1v1 Ranked separates Tap League (keyboard/touch pads) from Instrument League (audio/MIDI). Official Daily, Ranked, and Teacher Assignment/Exam submissions are authoritatively re-graded on the server from raw note/release timestamps with anti-macro checks and single-use session tokens."
+      }
+    }
+  ]
+}
+</script>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#f6f3ea" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Rhythm SR" />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<style>
+  .faq-page { max-width: 820px; margin: 0 auto; padding: 18px 16px 52px; }
+  .faq-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 16px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .faq-head { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--border, #e2e8f0); padding-bottom: 14px; }
+  .faq-head h2 { margin: 0; font-size: 21px; line-height: 1.3; letter-spacing: -0.02em; }
+  .faq-sub { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted, #64748b); }
+  .faq-group { display: flex; flex-direction: column; gap: 8px; }
+  .faq-group-title { margin: 0; font-size: 13px; font-weight: 800; color: var(--muted, #64748b); letter-spacing: -0.01em; text-transform: uppercase; }
+  .faq-item {
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 12px;
+    background: #fafafa;
+    padding: 12px 15px;
+    transition: border-color 0.14s ease;
+  }
+  .faq-item[open] { background: var(--card, #ffffff); border-color: #94a3b8; }
+  .faq-item summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink, #0f172a);
+    line-height: 1.45;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; font-size: 16px; font-weight: 700; color: var(--muted, #64748b); flex-shrink: 0; }
+  .faq-item[open] summary::after { content: "−"; }
+  .faq-item p { margin: 9px 0 2px; font-size: 13.5px; line-height: 1.65; color: var(--ink, #1e293b); }
+  .faq-links {
+    display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px;
+    border-top: 1px solid var(--border, #e2e8f0);
+  }
+  .faq-link-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+    border: 1px solid var(--border, #e2e8f0); background: var(--card, #ffffff);
+    color: var(--ink, #0f172a); text-decoration: none;
+  }
+  .faq-link-pill:hover { border-color: #64748b; }
+  .faq-link-pill.primary { background: #18181b; color: #fff; border-color: #18181b; }
+  html[data-theme="night"] .faq-card { background: #141821; border-color: #262e3d; }
+  html[data-theme="night"] .faq-head,
+  html[data-theme="night"] .faq-links { border-color: #262e3d; }
+  html[data-theme="night"] .faq-item { background: #10141c; border-color: #232b3a; }
+  html[data-theme="night"] .faq-item[open] { background: #161c27; border-color: #3b4b68; }
+  html[data-theme="night"] .faq-item summary { color: #e2e8f0; }
+  html[data-theme="night"] .faq-item p { color: #cbd5e1; }
+  html[data-theme="night"] .faq-link-pill { background: #161c27; border-color: #2c3648; color: #e2e8f0; }
+  html[data-theme="night"] .faq-link-pill.primary { background: #22c55e; color: #052e16; border-color: #22c55e; }
+</style>
+<script src="js/theme-init.js"></script>
+<script src="js/umami-filter.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-before-send="umamiBeforeSend"></script>
+  <script type="module" crossorigin src="./assets/faq-B4eyew2Q.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/style-nERFcSvu.css">
+</head>
+<body>
+<div class="app faq-page">
+  <header class="stats-top">
+    <div class="stats-top-left">
+      <a id="lnkFaqBack" href="index.html" class="back-home-btn stats-back-link">← Home</a>
+      <h1 class="sheet-title stats-brand">Rhythm Sight-Reader</h1>
+    </div>
+    <div class="stats-top-right">
+      <button id="btnFaqTheme" type="button" class="home-icon-btn" title="Toggle Dark Mode">🌙</button>
+      <select id="faqLangSelect" class="lang-select" aria-label="Language">
+        <option value="ko">🌐 한국어</option>
+        <option value="en">🌐 English</option>
+        <option value="ja">🌐 日本語</option>
+        <option value="es">🌐 Español</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="faqContent" class="faq-card" aria-live="polite">
+    <div class="faq-head">
+      <h2>Frequently Asked Questions (FAQ)</h2>
+      <p class="faq-sub">Everything about millisecond rhythm grading, Bluetooth latency offset, real-instrument &amp; MIDI setup, 1v1 Ranked, and teacher exams.</p>
+    </div>
+    <section class="faq-group">
+      <h3 class="faq-group-title">Practice &amp; Timing Grading</h3>
+      <details class="faq-item" open>
+        <summary>How does millisecond rhythm, sustain, and rest grading work?</summary>
+        <p>Every attack is timed against the Web Audio hardware clock to show early/late error in milliseconds (ms), timing consistency (SD), sustain duration, staccato/ghost articulation, and rest muting across 12 progressive levels and 9 time signatures.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I improve 16th-note subdivisions, syncopation, and internal pulse?</summary>
+        <p>Combine progressive Lv1–Lv12 sight-reading with Gap Click (silent metronome bars), Fade-Out look-ahead, Call &amp; Response ear copy, and the interactive Staff &amp; Rhythm Basics Guide to lock in 1-e-&amp;-a subdivisions.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why does the guide cursor turn off automatically after 2 runs?</summary>
+        <p>New visitors get an introductory guide cursor for their first 2 completed takes so the timeline feels intuitive right away, then it turns off to train real look-ahead sight-reading. Press V or open Settings anytime to toggle it manually.</p>
+      </details>
+    </section>
+    <section class="faq-group">
+      <h3 class="faq-group-title">Bluetooth, Audio, MIDI &amp; Mobile</h3>
+      <details class="faq-item">
+        <summary>Can I practice with Bluetooth headphones on mobile?</summary>
+        <p>Yes. In keyboard and touch-pad modes, automatic Shadow Alignment detects constant Bluetooth audio delay, offers 1-click offset compensation with visual LED/cursor sync and automatic hit-sound mute (to prevent delayed auditory feedback rushing), and lets you verify alignment with a hands-free Eye-Ear Sync check. For microphone or audio-interface input, wired speakers or headphones are recommended.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I connect a real instrument, audio interface, or USB MIDI?</summary>
+        <p>Switch the input mode to Audio (mic/interface) or MIDI. Audio mode runs an AudioWorklet onset &amp; low-B0 pitch detector locally in your browser with a 3-step setup wizard and multi-channel interface selector. USB MIDI works plug-and-play in Chrome/Edge with full Note-On/Off sustain grading.</p>
+      </details>
+      <details class="faq-item">
+        <summary>No sound on iPhone silent switch or want to install as an app?</summary>
+        <p>Rhythm Sight-Reader configures the playback audio session so metronome audio plays cleanly on iOS even with the silent switch on. You can also use Share → Add to Home Screen to install it as an offline-ready PWA.</p>
+      </details>
+    </section>
+    <section class="faq-group">
+      <h3 class="faq-group-title">1v1 Ranked, Teacher Exams &amp; Privacy</h3>
+      <details class="faq-item">
+        <summary>How are 1v1 Ranked Dual Leagues and Teacher Exams kept fair?</summary>
+        <p>1v1 Ranked separates Tap League (keyboard/touch pads) from Instrument League (audio/MIDI). Official Daily, Ranked, and Teacher Assignment/Exam submissions are authoritatively re-graded on the server from raw note/release timestamps with anti-macro checks and single-use tokens.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is my microphone audio uploaded anywhere?</summary>
+        <p>In regular practice, Daily, and Ranked modes, microphone audio is analyzed strictly locally in your browser and never leaves your device. Only when a teacher explicitly enables opt-in exam recording (shown before starting) is a short private clip uploaded for teacher review.</p>
+      </details>
+    </section>
+    <div class="faq-links">
+      <a href="index.html" class="faq-link-pill primary">▶ Start Practicing</a>
+      <a href="learn.html" class="faq-link-pill">📖 Staff &amp; Rhythm Basics Guide</a>
+      <a href="stats.html" class="faq-link-pill">🏆 Leaderboard &amp; Analytics</a>
+      <a href="privacy.html" class="faq-link-pill">🔒 Privacy &amp; Data Notice</a>
+    </div>
+  </main>
+</div>
+</body>
+</html>

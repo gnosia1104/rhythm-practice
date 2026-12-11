@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/ https://cloud.umami.is https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src 'self' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: https://fdpnrxkohvfrcesoxpwo.supabase.co; connect-src 'self' https://fdpnrxkohvfrcesoxpwo.supabase.co wss://fdpnrxkohvfrcesoxpwo.supabase.co https://cdn.jsdelivr.net/npm/ https://*.umami.is https://*.umami.dev https://accounts.google.com/gsi/; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="google-site-verification" content="xEk6qUh5Gqa-MZwSuYThDKT_GtdN7JEgimP4F_JKVB4" />
+<title>Rhythm Sight-Reader — Online Rhythm Practice, Audio Input &amp; Printable PDF Worksheets</title>
+<meta name="description" content="Free browser rhythm sight-reading &amp; timing trainer with real microphone/audio interface input, millisecond sustain &amp; rest-mute detection for bass, guitar &amp; MIDI, printable 32-bar PDF worksheets, MIDI/MusicXML import, and ear-copy drills." />
+<meta name="keywords" content="rhythm sight reading, rhythm practice online, audio input rhythm trainer, microphone rhythm trainer, sustain detection rhythm practice, bass guitar sight reading, printable pdf rhythm worksheet, rhythm worksheet generator, midi musicxml sight reading import, ear training rhythm copy, timing accuracy test, syncopation practice, 16th note rhythm exercises, triplet trainer, gap click metronome, custom rhythm editor, daily rhythm challenge, 1v1 ranked rhythm game, 리듬 연습 사이트, 악기 오디오 입력 리듬 초견, 리듬 초견 PDF 연습지, 서스테인 판정, 박자감 테스트, リズム初見, オーディオ入力 リズム練習, リズム練習PDF, practica de ritmo online gratis, lectura ritmica audio, hojas pdf ritmo" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/" />
+<link rel="alternate" hreflang="en" href="https://gnosia1104.github.io/rhythm-practice/" />
+<link rel="alternate" hreflang="ko" href="https://gnosia1104.github.io/rhythm-practice/ko/" />
+<link rel="alternate" hreflang="ja" href="https://gnosia1104.github.io/rhythm-practice/ja/" />
+<link rel="alternate" hreflang="es" href="https://gnosia1104.github.io/rhythm-practice/es/" />
+<link rel="alternate" hreflang="x-default" href="https://gnosia1104.github.io/rhythm-practice/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Rhythm Sight-Reader" />
+<meta property="og:url" content="https://gnosia1104.github.io/rhythm-practice/" />
+<meta property="og:title" content="Rhythm Sight-Reader — Online Rhythm Practice, Audio Input &amp; Printable PDF Worksheets" />
+<meta property="og:description" content="Train rhythm &amp; pitch sight-reading in your browser with microphone/audio interface input, ms attack &amp; sustain detection, printable 32-bar PDF worksheets, MIDI/MusicXML import, and ear-copy drills." />
+<meta property="og:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<meta property="og:image:alt" content="Rhythm Sight-Reader — Rhythm and Pitch Sight-Reading Trainer with real-time audio input, sustain detection &amp; printable PDF worksheets" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="ko_KR" />
+<meta property="og:locale:alternate" content="ja_JP" />
+<meta property="og:locale:alternate" content="es_ES" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Rhythm Sight-Reader — Online Rhythm Practice, Audio Input &amp; Printable PDF Worksheets" />
+<meta name="twitter:description" content="Free browser rhythm sight-reading with real microphone/audio input, sustain &amp; rest-mute grading (bass, guitar, MIDI), printable 32-bar PDF worksheets, and MIDI/MusicXML import." />
+<meta name="twitter:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<meta name="twitter:image:alt" content="Rhythm Sight-Reader — Rhythm and Pitch Sight-Reading Studio" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#f6f3ea" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Rhythm SR" />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Rhythm Sight-Reader",
+  "alternateName": ["Rhythm Sight Reader", "리듬 초견 트레이너", "リズム初見トレーナー"],
+  "url": "https://gnosia1104.github.io/rhythm-practice/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["WebApplication", "SoftwareApplication"],
+  "name": "Rhythm Sight-Reader",
+  "alternateName": ["Online Rhythm Sight-Reading & Audio Input Trainer", "Printable PDF Rhythm Worksheet Generator", "악기 오디오 입력 리듬 초견 · PDF 연습지", "無料リズム初見・PDF練習シート", "Práctica de Ritmo Online con Audio y PDF"],
+  "url": "https://gnosia1104.github.io/rhythm-practice/",
+  "screenshot": "https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4",
+  "image": "https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4",
+  "applicationCategory": "EducationalApplication",
+  "applicationSubCategory": "Music Sight-Reading & Rhythm Trainer",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "browserRequirements": "Requires modern web browser with Web Audio API",
+  "inLanguage": ["en", "ko", "ja", "es"],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "keywords": "rhythm sight reading, audio input rhythm trainer, microphone sustain detection, bass guitar sight reading, printable pdf rhythm worksheet, midi musicxml import, ear copy rhythm training, timing accuracy trainer, daily rhythm challenge",
+  "featureList": [
+    "Real microphone & audio interface input (up to 16 channels) with AudioWorklet millisecond attack, sustain duration, rest-mute & Low B0 bass pitch grading",
+    "Printable 2–32 bar vector SVG PDF rhythm worksheets across 9 time signatures (4/4, 3/4, 2/4, 5/4, 6/4, 7/4, 6/8, 9/8, 12/8) in Treble & Bass clefs",
+    "Client-side MIDI (.mid) & MusicXML (.xml/.mxl) score importer plus 12-tick Custom Rhythm & Pitch Editor with serverless URL sharing",
+    "Blind Ear-Copy & Call-and-Response rhythm training, Gap Click metronome, Look-ahead Fade-out, and 8-beat drum groove backing",
+    "30-key Pitch Sight-Reading (Bass & Treble clefs, guitar/bass fret range filters, Free-Tempo mode, Movable Do) plus interactive learn.html beginner guide",
+    "Keyboard, hold-sustain touch pads, USB MIDI & audio input parity, Daily Challenges, 1v1 Ranked duels, Endless Survival, and Teacher Exam assignments"
+  ],
+  "description": "Free zero-install browser rhythm sight-reading trainer with real microphone and audio interface input, millisecond sustain and rest-mute detection for bass, guitar, and USB MIDI, printable 32-bar PDF worksheets, MIDI/MusicXML import, and blind ear-copy rhythm drills in EN, KO, JA, and ES."
+}
+</script>
+<script src="js/theme-init.js"></script>
+<script src="js/umami-filter.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false" data-before-send="umamiBeforeSend"></script>
+  <script type="module" crossorigin src="./assets/main-7j6yk-oH.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/scoring-BTtiBO9o.js">
+  <link rel="modulepreload" crossorigin href="./assets/diagnostics-_qX0A-Lm.js">
+  <link rel="modulepreload" crossorigin href="./assets/midi-in-DmUR2fsD.js">
+  <link rel="stylesheet" crossorigin href="./assets/style-nERFcSvu.css">
+</head>
+<body>
+<div class="app">
+  <!-- 1. Home Screen (Mode Picker + Lv1–Lv12 S-Rank Curriculum) -->
+  <section id="homeView" class="home-view" aria-label="Home">
+    <header class="home-top">
+      <div class="home-top-bar">
+        <h1 class="sheet-title">Rhythm Sight-Reader</h1>
+        <div class="home-top-right">
+          <div id="homeAuthWrap" class="home-auth-wrap">
+            <button id="btnHomeAuth" type="button" class="top-guide-btn home-auth-btn" aria-haspopup="menu" aria-expanded="false" title="선택 사항 · 클라우드 저장 &amp; 공식 랭크">🔐 로그인</button>
+            <div id="homeAuthMenu" class="home-auth-menu hidden" role="menu">
+              <div class="home-auth-menu-head">
+                <strong id="homeAuthMenuName" class="home-auth-menu-name">Player</strong>
+                <span id="homeAuthMenuSub" class="home-auth-menu-sub">Google 계정 연결됨</span>
+              </div>
+              <button id="btnHomeAuthProfile" type="button" class="home-auth-menu-item" role="menuitem">🏆 랭크 프로필 · 닉네임</button>
+              <button id="btnHomeAuthSignOut" type="button" class="home-auth-menu-item danger" role="menuitem">🚪 로그아웃</button>
+            </div>
+          </div>
+          <button id="btnHomeGuide" type="button" class="top-guide-btn" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
+          <button id="btnHomeTheme" type="button" class="home-icon-btn" title="다크 모드 전환">🌙</button>
+          <select id="homeLangSelect" class="lang-select" aria-label="Language">
+            <option value="ko">🌐 한국어</option>
+            <option value="en">🌐 English</option>
+            <option value="ja">🌐 日本語</option>
+            <option value="es">🌐 Español</option>
+          </select>
+        </div>
+      </div>
+      <p id="homeSub" class="home-sub">오디오 인터페이스·MIDI 직결 · 어택·서스테인·쉼표 뮤트 실시간 초견 채점</p>
+    </header>
+
+    <div id="homeStatsStrip" class="home-stats-strip" aria-live="polite"></div>
+
+    <!-- Hero Primary Card: Continue Practicing / Lv1-Lv12 Curriculum -->
+    <div id="homeCardContinue" class="home-hero-card" role="button" tabindex="0">
+      <div class="home-hero-main">
+        <div class="home-hero-icon" aria-hidden="true">▶</div>
+        <div class="home-hero-text">
+          <div id="homeHeroTitle" class="home-hero-title">이어서 연습</div>
+          <div id="homeHeroSub" class="home-hero-sub">Lv1 · 4분·2분 정박 · S 랭크 0/2</div>
+        </div>
+        <div class="home-hero-arrow" aria-hidden="true">→</div>
+      </div>
+      <div class="home-curr-track"><div id="homeCurrFill" class="home-curr-fill" style="width:0%"></div></div>
+    </div>
+    <a id="homeBasicsLink" href="learn.html" class="home-basics-link hidden">📖 오선보 · 음표 기초 먼저 보기 →</a>
+
+    <!-- Mode Cards Grid (2x2) -->
+    <div class="home-grid">
+      <div id="homeCardDaily" class="home-mode-card" role="button" tabindex="0">
+        <div class="home-card-top">
+          <span class="home-card-ico" aria-hidden="true">📅</span>
+          <div class="home-card-body">
+            <div id="homeDailyTitle" class="home-card-title">오늘의 초견</div>
+            <div id="homeDailySub" class="home-card-sub">전 세계 공통 8마디 챌린지</div>
+          </div>
+          <button id="homeDailyPlusChip" type="button" class="home-sub-chip">🔥 초견+</button>
+        </div>
+      </div>
+
+      <div id="homeCardRanked" class="home-mode-card" role="button" tabindex="0">
+        <div class="home-card-top">
+          <span class="home-card-ico" aria-hidden="true">🏆</span>
+          <div class="home-card-body">
+            <div id="homeRankedTitle" class="home-card-title">랭크 매치</div>
+            <div id="homeRankedSub" class="home-card-sub">🧪 체험 모드</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="homeCardRoom" class="home-mode-card" role="button" tabindex="0">
+        <div class="home-card-top">
+          <span class="home-card-ico" aria-hidden="true">⚔️</span>
+          <div class="home-card-body">
+            <div id="homeRoomTitle" class="home-card-title">친구랑 방 대결</div>
+            <div id="homeRoomSub" class="home-card-sub">4자리 코드 · 실시간 멀티 대결</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="homeCardFree" class="home-mode-card home-free-card" role="button" tabindex="0">
+        <div class="home-card-top">
+          <span class="home-card-ico" aria-hidden="true">🎛️</span>
+          <div class="home-card-body">
+            <div id="homeFreeTitle" class="home-card-title">자유 연습</div>
+            <div id="homeFreeSub" class="home-card-sub">12레벨 · 9박자표 · 자유 설정</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Home Quick Tools & Special Modes Strip -->
+    <div class="home-sec-group">
+      <div id="lblHomeSecTools" class="home-sec-kicker">빠른 도구 · 확장 모드</div>
+      <div class="home-tools-strip">
+        <button id="homeQuickPitch" type="button" class="home-tool-btn"><span id="homeQuickPitchTxt">🎼 음정 초견</span><span class="pro-tag">PRO</span></button>
+        <button id="homeQuickEditor" type="button" class="home-tool-btn">✏️ 에디터 · MIDI</button>
+        <button id="homeQuickEndless" type="button" class="home-tool-btn">♾️ 엔드리스</button>
+        <button id="homeQuickDrill" type="button" class="home-tool-btn">🧪 특수훈련</button>
+        <button id="btnHomeAssignments" type="button" class="home-tool-btn home-foot-assign"><span id="lblHomeAssign">🎓 강사 · 수행평가</span><span class="edu-tag">EDU·BETA</span></button>
+      </div>
+    </div>
+
+    <!-- Home Records & Learning Strip -->
+    <div class="home-sec-group">
+      <div id="lblHomeSecHub" class="home-sec-kicker">기록 · 통계 · 학습</div>
+      <div class="home-footer-strip">
+        <a id="homeFootLb" href="stats.html?tab=leaderboard" class="home-foot-btn">🏆 리더보드</a>
+        <a id="homeFootDiag" href="stats.html?tab=analytics" class="home-foot-btn">📊 연주 분석</a>
+        <a id="homeFootAch" href="stats.html?tab=achievements" class="home-foot-btn">🏅 도전과제 (0/72)</a>
+        <a id="homeFootLearn" href="learn.html" class="home-foot-btn">📖 오선보·음표 기초</a>
+      </div>
+    </div>
+
+    <!-- Minimal Legal Footer -->
+    <div class="home-legal-foot">
+      <span class="home-legal-brand">Rhythm Sight-Reader</span>
+      <div class="home-legal-links">
+        <a id="homeFootFaq" href="faq.html" class="home-legal-link">❓ 자주 묻는 질문</a>
+        <a id="homeFootPrivacy" href="privacy.html" class="home-legal-link">🔒 개인정보 안내</a>
+      </div>
+    </div>
+
+    <!-- Below-the-Fold Static SEO Overview (zero Above-the-Fold footprint) -->
+    <details class="home-seo-about">
+      <summary class="home-seo-summary">About Rhythm Sight-Reader — Audio Input, Sustain Detection, PDF Worksheets &amp; MIDI Import</summary>
+      <div class="home-seo-body">
+        <p><strong>Rhythm Sight-Reader</strong> is a free, zero-install browser sight-reading and timing trainer built for bassists, guitarists, pianists, drummers, music teachers, and rhythm gamers. Practice directly with a computer keyboard, mobile hold-sustain touch pads, USB MIDI controller, or a real instrument plugged into a microphone or audio interface.</p>
+        <h3>Real Instrument Audio Input &amp; Sustain Detection</h3>
+        <p>Powered by a dedicated Web Audio <code>AudioWorklet</code> engine supporting up to 16 interface channels, the trainer grades millisecond attack accuracy, full note sustain duration, staccato cutoffs, and active rest mutes—including 5-string bass Low B0 (30.87 Hz) pitch tracking, ringing open-string re-plucks, and hammer-on/pull-off slurs.</p>
+        <h3>Printable 32-Bar PDF Rhythm Worksheets &amp; Custom Score Import</h3>
+        <p>Generate crisp vector SVG practice sheets from 2 to 32 bars across 12 progressive levels and 9 time signatures (4/4, 3/4, 2/4, 5/4, 6/4, 7/4, 6/8, 9/8, 12/8) in both Treble and Bass clefs, then print clean PDF worksheets for offline study or lessons. Import your own <code>.mid</code> (MIDI) or <code>.xml</code>/<code>.mxl</code> (MusicXML) files locally in the browser, edit rhythms in the 12-tick score editor, and share charts with a single link.</p>
+        <h3>Ear-Copy Rhythm Drills, Pitch Sight-Reading &amp; Daily Challenges</h3>
+        <p>Build internal pulse and ear skills using blind Ear-Copy and Call-and-Response phrase drills, Gap Click silent bars, Look-ahead Fade-out, and an 8-beat drum groove metronome. Explore 30-key Pitch Sight-Reading, global Daily Challenges, 1v1 Ranked matches, and Teacher Exam assignments—all in English, Korean, Japanese, and Spanish.</p>
+        <p class="home-seo-locales">
+          <a href="./">English</a> · <a href="ko/">한국어 (리듬 초견·PDF 연습지)</a> · <a href="ja/">日本語 (リズム初見・PDF練習)</a> · <a href="es/">Español (Lectura Rítmica·PDF)</a>
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 2. Practice Screen (Focused 1-Row Header + Hero Sheet Music + Contextual Result Card) -->
+  <div id="practiceView" class="practice-view hidden">
+    <header class="practice-header">
+      <div class="practice-header-left">
+        <button id="btnBackHome" type="button" class="back-home-btn" title="홈 화면으로 돌아가기">← 홈</button>
+        <span id="practiceModeTag" class="practice-mode-tag hidden"></span>
+      </div>
+
+      <div class="practice-header-center">
+        <span id="lblLevel" class="sr-only">난이도</span>
+        <select id="levelSelect" class="header-level-select" title="난이도 (단축키 ↑↓)">
+          <option value="1" selected>Lv1 · 2분·4분음표</option>
+          <option value="2">Lv2 · 4분쉼표 입문</option>
+          <option value="3">Lv3 · 4분 계열 자유</option>
+          <option value="4">Lv4 · 8분음표 쌍</option>
+          <option value="5">Lv5 · 점4분 + 8분</option>
+          <option value="6">Lv6 · 8분쉼표 엇박</option>
+          <option value="7">Lv7 · 박 경계 타이 입문</option>
+          <option value="8">Lv8 · 8분 싱코페이션</option>
+          <option value="9">Lv9 · 16분 기본 셀</option>
+          <option value="10">Lv10 · 점8분+16분·16분쉼표</option>
+          <option value="11">Lv11 · 16분 당김음+타이</option>
+          <option value="12">Lv12 · 전 패턴 종합</option>
+        </select>
+
+        <div class="bpm-stepper" title="BPM (40–180 · 클릭해서 직접 입력)">
+          <span class="bpm-lbl">♩</span>
+          <button id="btnBpmDown" type="button" class="bpm-step-btn" title="- (−5 BPM)">−</button>
+          <input id="bpmVal" class="bpm-val" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="60" aria-label="BPM" autocomplete="off" />
+          <button id="btnBpmUp" type="button" class="bpm-step-btn" title="+ (+5 BPM)">+</button>
+        </div>
+      </div>
+
+      <div class="practice-header-right">
+        <button id="btnQuickInput" type="button" class="quick-input-chip" title="입력 방식 전환 (단축키 /)">
+          <span id="inputMenuLabel">⌨️ 키</span>
+        </button>
+        <button id="btnSettingsDrawer" type="button" class="settings-gear-btn" aria-haspopup="dialog" aria-expanded="false" title="연습 설정 · 악보 · 입력 · 특수훈련 · 모드">
+          <span id="btnSettingsText">⚙️ 설정</span>
+          <span id="toolsActiveDot" class="tools-dot hidden"></span>
+        </button>
+      </div>
+    </header>
+
+  <!-- Optional Latency Calibration Bar (hidden unless user clicks ⏱ 보정) -->
+  <div id="calBar" class="cal-bar hidden">
+    <strong id="lblCalTitle">⏱ 싱크 보정</strong>
+    <button id="btnOpenAvSync" type="button" class="primary av-sync-open-btn">👁️ 눈·귀 보정</button>
+    <button id="btnCalRun" type="button">▶ 16박 측정</button>
+    <div id="calDots" class="cal-dots" aria-label="Calibration beats">
+      <span class="cal-dot warmup"></span>
+      <span class="cal-dot warmup"></span>
+      <span class="cal-dot warmup"></span>
+      <span class="cal-dot warmup"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+    </div>
+    <label class="group">
+      <span id="lblKeyLat" class="label">KEY</span>
+      <input id="keyLatSlider" type="range" min="-50" max="450" step="5" value="0" style="width:74px" />
+      <span id="keyLatVal">0ms</span>
+    </label>
+    <label class="group">
+      <span id="lblAudLat" class="label">AUD</span>
+      <input id="calAudLatSlider" type="range" min="0" max="300" step="5" value="25" style="width:74px" />
+      <span id="calAudLatVal">25ms</span>
+    </label>
+    <button id="btnCalReset" type="button">초기화</button>
+    <button id="btnCalClose" type="button" class="cal-close" title="닫기">✕</button>
+    <span id="calBtMuteNote" class="cal-bt-mute-note hidden">🔇 블루투스 지연 방지를 위해 타격음 꺼짐</span>
+    <span id="calMsg" class="cal-msg">키보드·패드는 👁️ 눈·귀 보정을 권장합니다. 실물 악기(오디오) 입력 지연은 ▶ 16박 측정으로 맞추세요.</span>
+  </div>
+
+  <!-- Audio Input Monitor (shown when AUDIO) -->
+  <div id="audioBar" class="audio-bar hidden">
+    <strong id="lblAudioTitle">🎤 오디오 입력</strong>
+    <button id="audioSummaryPill" type="button" class="audio-summary-pill" title="오디오 설정 펼치기">2x · 16% · 25ms</button>
+    <button id="btnHelpAudio" type="button" class="help-q-btn audio-detail" data-help-pop="audio" aria-expanded="false" aria-label="오디오 설정 도움말" title="오디오 설정 도움말">?</button>
+    <button id="btnAudioWizard" type="button" class="aw-toggle-btn audio-detail" title="처음 오디오 인터페이스 연결 시 3단계 실시간 셋업 가이드">🧭 셋업 가이드</button>
+    <select id="audioDeviceSelect" class="audio-detail" title="오디오 입력 장치 선택">
+      <option value="">기본 입력 장치</option>
+    </select>
+    <select id="audioChSelect" class="audio-detail" title="모니터링 채널 선택">
+      <option value="ALL">전체 채널</option>
+    </select>
+    <button id="btnAudioReconnect" type="button" class="audio-detail" title="오디오 장치 목록 새로고침 및 재연결">↻ 재연결</button>
+    <button id="btnNoiseCal" type="button" class="audio-detail" title="연주하지 않은 상태에서 0.6초간 노이즈를 측정해 임계값을 자동 설정">🔇 노이즈 보정</button>
+    <div id="meterTrack" class="meter-track" title="실시간 입력 음량 (빨간선 = 어택 임계값 / 파란선 = 서스테인 유지선)">
+      <div id="meterFill" class="meter-fill"></div>
+      <div id="meterSusThr" class="meter-sus-thr"></div>
+      <div id="meterThr" class="meter-thr"></div>
+    </div>
+    <span id="audioLevelText" class="audio-level">무음</span>
+    <span id="audioPitchReadout" class="audio-pitch-pill" title="실시간 감지 음정 (저음 E1/B0 포함)">🎵 —</span>
+    <button id="btnAudioCollapse" type="button" class="bar-collapse-btn" aria-expanded="true" title="오디오 설정 접기/펼치기">▴</button>
+    <label class="group audio-detail">
+      <span id="lblGain" class="label">게인</span>
+      <input id="gainSlider" type="range" min="1" max="20" step="1" value="2" style="width:68px" />
+      <span id="gainVal">2x</span>
+    </label>
+    <label class="group audio-detail">
+      <span id="lblThr" class="label">임계값</span>
+      <input id="thrSlider" type="range" min="2" max="48" step="1" value="16" style="width:68px" />
+      <span id="thrVal">16%</span>
+    </label>
+    <label class="group audio-detail">
+      <span id="lblLat" class="label">지연보정</span>
+      <input id="latSlider" type="range" min="0" max="300" step="5" value="25" style="width:68px" />
+      <span id="latVal">25ms</span>
+    </label>
+    <span id="audioMsg" class="audio-msg audio-detail">헤드폰/오인페 라인 입력 권장 (스피커 메트로놈 유입 방지)</span>
+    <!-- Interactive 3-Step First-Time Audio Interface Setup Wizard -->
+    <div id="audioWizard" class="aw-box hidden">
+      <div class="aw-head">
+        <div class="group">
+          <strong id="lblAwTitle">🧭 오디오 인터페이스 3단계 빠른 셋업</strong>
+          <span id="awProgress" class="aw-progress">0 / 3</span>
+        </div>
+        <button id="btnAwClose" type="button" class="cal-close" title="닫기">✕</button>
+      </div>
+      <div class="aw-steps">
+        <div id="awStep1" class="aw-step">
+          <div id="lblAwStep1" class="aw-step-title">1. 권한 &amp; 인터페이스 선택</div>
+          <div id="awStep1Desc" class="aw-step-desc"></div>
+          <div class="aw-step-actions">
+            <button id="btnAwStep1" type="button" class="primary">🎤 권한 요청 / 재연결</button>
+            <button id="btnAwUseBuiltin" type="button" class="hidden">이대로 사용</button>
+          </div>
+        </div>
+        <div id="awStep2" class="aw-step">
+          <div id="lblAwStep2" class="aw-step-title">2. 바닥 노이즈 측정</div>
+          <div id="awStep2Desc" class="aw-step-desc"></div>
+          <div class="aw-step-actions">
+            <button id="btnAwNoiseCal" type="button" class="primary">🔇 노이즈 자동 보정</button>
+            <button id="btnAwSkipNoise" type="button">건너뛰기</button>
+          </div>
+        </div>
+        <div id="awStep3" class="aw-step">
+          <div id="lblAwStep3" class="aw-step-title">3. 한 음 튕겨서 게인 확인</div>
+          <div class="aw-meter">
+            <div id="awMeterFill" class="aw-meter-fill"></div>
+            <div id="awMeterThr" class="aw-meter-thr"></div>
+          </div>
+          <div id="awStep3Desc" class="aw-step-desc"></div>
+          <div class="aw-step-actions">
+            <button id="btnAwGainUp" type="button" class="primary hidden">+2x 게인 올리기</button>
+            <button id="btnAwGainDown" type="button" class="danger hidden">-2x 게인 낮추기</button>
+            <button id="btnAwFinish" type="button" class="primary hidden">🎉 셋업 완료</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Rhythm Score Editor (hidden unless user clicks ✏️ 에디터) -->
+  <div id="editorBar" class="editor-bar hidden">
+    <div class="ed-row ed-head-row">
+      <div class="group">
+        <strong id="lblEdTitle">✏️ 커스텀 악보 에디터</strong>
+        <span class="beta-tag">BETA</span>
+      </div>
+      <div class="ed-head-actions">
+        <button id="btnEdDemo" type="button" title="작성한 악보 미리듣기">🔊 듣기</button>
+        <button id="btnEdPlay" type="button" class="primary" title="에디터를 닫고 바로 연주 시작">▶ 연주</button>
+        <button id="btnEdClose" type="button" class="cal-close" title="닫기">✕</button>
+      </div>
+    </div>
+    <div class="ed-row ed-ctrl-row">
+      <select id="edTimeSigSelect" class="ed-ts-select" aria-label="Time signature">
+        <option value="4/4">4/4</option>
+        <option value="3/4">3/4</option>
+        <option value="2/4">2/4</option>
+        <option value="5/4">5/4</option>
+        <option value="6/4">6/4</option>
+        <option value="7/4">7/4</option>
+        <option value="6/8">6/8</option>
+        <option value="9/8">9/8</option>
+        <option value="12/8">12/8</option>
+      </select>
+      <div class="ed-bar-stepper">
+        <button id="btnEdBarMinus" type="button" class="icon-btn" aria-label="Remove bar">−</button>
+        <span id="edBarsVal" class="label">4마디</span>
+        <button id="btnEdBarPlus" type="button" class="icon-btn" aria-label="Add bar">+</button>
+      </div>
+      <button id="btnEdPitchToggle" type="button" title="음표별 음정(높낮이) 직접 편집">🎼 음정 OFF</button>
+      <button id="btnEdUndo" type="button" disabled title="실행취소 (Ctrl/⌘+Z)">↩ 실행취소</button>
+      <button id="btnEdDupBar" type="button" title="현재 마디를 다음 마디로 복제">📋 마디복사</button>
+      <button id="btnEdImportCur" type="button">현재 악보 가져오기</button>
+      <button id="btnEdImportFile" type="button" class="ed-import-btn" title="MIDI(.mid) / MusicXML(.xml, .mxl) 파일 불러오기">📂 MIDI / XML</button>
+      <button id="btnEdClear" type="button">초기화</button>
+    </div>
+    <div class="ed-beat-nav">
+      <div class="ed-stepper-group">
+        <button id="btnEdPrevBeat" type="button" class="icon-btn ed-step-btn" title="이전 박자">◀</button>
+        <span id="edCurPosBadge" class="ed-pos-badge">M1 · 1박</span>
+        <button id="btnEdNextBeat" type="button" class="icon-btn ed-step-btn" title="다음 박자">▶</button>
+      </div>
+      <div id="edBeatStrip" class="ed-beats"></div>
+    </div>
+    <div id="edCatTabs" class="ed-cat-tabs" role="tablist" aria-label="Rhythm categories"></div>
+    <div id="edPalette" class="ed-palette"></div>
+    <div id="edNoteTools" class="ed-note-tools"></div>
+    <div class="ed-row ed-share-row">
+      <input id="edCodeInput" class="ed-code-input" type="text" placeholder="커스텀 코드 또는 공유 URL 붙여넣기..." />
+      <button id="btnEdCopyUrl" type="button" class="primary">🔗 커스텀 링크 복사</button>
+      <button id="btnEdLoadCode" type="button">📥 코드 불러오기</button>
+    </div>
+    <span id="edMsg" class="ed-msg">마디의 박자를 클릭한 뒤 리듬 패턴을 찍어 나만의 악보를 만들고 링크로 공유하세요 (서버 없이 URL에 저장됨).</span>
+  </div>
+
+  <!-- Special Training Drawer (hidden unless user clicks 🧪 특수훈련) -->
+  <div id="drillBar" class="drill-bar hidden">
+    <div class="drill-row">
+      <strong><span id="lblDrillTitle">🧪 특수 훈련</span></strong>
+      <label class="group">
+        <span id="lblGapClick" class="label">🔇 갭 클릭</span>
+        <select id="gapClickSelect" title="일부 마디 메트로놈 음소거 (내적 박자 훈련)">
+          <option value="OFF">OFF</option>
+          <option value="1+1">1+1 (1 ON · 1 무음)</option>
+          <option value="2+2">2+2 (2 ON · 2 무음)</option>
+          <option value="1+3">1+3 (1 ON · 3 무음)</option>
+        </select>
+      </label>
+      <label class="group">
+        <span id="lblFadeOut" class="label">👻 시야 방해</span>
+        <select id="fadeOutSelect" title="연주 직전 음표 투명화 (선독 훈련)">
+          <option value="0">OFF</option>
+          <option value="1">1박 전 숨김</option>
+          <option value="2">2박 전 숨김</option>
+        </select>
+      </label>
+      <label class="group">
+        <span id="lblCallResp" class="label">🔁 C&amp;R 따라치기</span>
+        <select id="callRespSelect" title="악보를 보며 1~2마디 듣고 바로 따라 치는 초급 보조 모드">
+          <option value="0">OFF</option>
+          <option value="1">1마디 (악보 보며)</option>
+          <option value="2">2마디 (악보 보며)</option>
+        </select>
+      </label>
+      <label class="group">
+        <span id="lblEarCopy" class="label">👂 청음 카피</span>
+        <select id="earCopySelect" title="악보를 가린 채 듣고 귀로만 따라 치는 청음 훈련 모드">
+          <option value="0">OFF</option>
+          <option value="1">1마디 (악보 숨김)</option>
+          <option value="2">2마디 (악보 숨김)</option>
+        </select>
+      </label>
+      <button id="btnDrillReset" type="button">초기화</button>
+      <button id="btnDrillClose" type="button" class="cal-close" title="닫기">✕</button>
+    </div>
+    <span id="drillMsg" class="drill-msg">특수 훈련: 갭 클릭(내적 박자), 시야 방해(선독), C&amp;R 따라치기(악보 보며 문답), 청음 카피(악보 숨김)를 조합해 보세요.</span>
+  </div>
+
+  <!-- Pitch Sight-Reading Drawer (30 Keys + Octave-Agnostic Audio/MIDI/QWERTY Pitch Detection) -->
+  <div id="pitchBar" class="pitch-bar hidden">
+    <div class="pitch-head">
+      <div class="pitch-head-left">
+        <strong id="lblPitchTitle">🎼 음정 초견</strong>
+        <span class="pro-tag">PRO</span>
+        <span class="pro-preview-pill">🧪 베타 · 무료 체험 중</span>
+        <span id="pitchSummaryPill" class="pitch-summary-pill hidden"></span>
+      </div>
+      <div class="pitch-head-right">
+        <button id="btnPitchToggle" type="button">🎼 음정 OFF</button>
+        <button id="btnPitchCollapse" type="button" class="pitch-collapse-btn" aria-expanded="true" title="접기/펼치기">▴</button>
+        <button id="btnPitchClose" type="button" class="cal-close" title="닫기">✕</button>
+      </div>
+    </div>
+    <div class="pitch-row pitch-primary-row">
+      <select id="pitchClefSelect" title="음자리표 선택 (낮은음자리표 / 높은음자리표)">
+        <option value="bass" selected>낮은음자리표</option>
+        <option value="treble">높은음자리표</option>
+      </select>
+      <div class="pitch-key-pair">
+        <label class="group">
+          <span id="lblPitchKey" class="sr-only">조표(♭/♯)</span>
+          <select id="pitchKeySelect" title="조표 선택 (랜덤 또는 0♭~7♭ · 1♯~7♯)">
+            <optgroup label="Random">
+              <option value="RND">🎲 랜덤 (전체 ♭·♯)</option>
+              <option value="RND_FLAT">🎲 랜덤 플랫 (0♭~7♭)</option>
+              <option value="RND_SHARP">🎲 랜덤 샵 (1♯~7♯)</option>
+            </optgroup>
+            <optgroup label="Flat (0♭–7♭)">
+              <option value="C">0 · C / Am</option>
+              <option value="F">1♭ · F / Dm</option>
+              <option value="Bb" selected>2♭ · B♭ / Gm</option>
+              <option value="Eb">3♭ · E♭ / Cm</option>
+              <option value="Ab">4♭ · A♭ / Fm</option>
+              <option value="Db">5♭ · D♭ / B♭m</option>
+              <option value="Gb">6♭ · G♭ / E♭m</option>
+              <option value="Cb">7♭ · C♭ / A♭m</option>
+            </optgroup>
+            <optgroup label="Sharp (1♯–7♯)">
+              <option value="G">1♯ · G / Em</option>
+              <option value="D">2♯ · D / Bm</option>
+              <option value="A">3♯ · A / F♯m</option>
+              <option value="E">4♯ · E / C♯m</option>
+              <option value="B">5♯ · B / G♯m</option>
+              <option value="Fs">6♯ · F♯ / D♯m</option>
+              <option value="Cs">7♯ · C♯ / A♯m</option>
+            </optgroup>
+          </select>
+        </label>
+        <button id="btnPitchQuality" type="button" title="같은 조표의 나란한조 전환 (Major ↔ Minor 화성·으뜸음)">Major</button>
+      </div>
+      <button id="btnPitchFreeMode" type="button" title="박자 없이 한 음씩 천천히 누르며 음정 초견 연습 (자유 템포 ↔ 박자 연동)">⏱ 박자 연동</button>
+      <button id="btnPitchMore" type="button" class="pitch-more-btn" aria-expanded="false">세부 옵션 ▾</button>
+    </div>
+    <div id="pitchMoreRow" class="pitch-row pitch-more-row hidden">
+      <label class="group">
+        <span id="lblPitchRange" class="sr-only">음역대 · 프렛 범위</span>
+        <select id="pitchRangeSelect" title="출제 음역대 · 프렛 범위 선택">
+          <option value="std" selected>🎸 기본 (E1–D3)</option>
+          <option value="fret_0_5">🎸 4현 0–5프렛 (E1–C3)</option>
+          <option value="fret_5_12">🎸 4현 5–12프렛 (A1–G3)</option>
+          <option value="bass_5str">🎸 5현 Low B0 (B0–D3)</option>
+        </select>
+      </label>
+      <label class="group">
+        <span id="lblPitchProg" class="sr-only">코드 진행</span>
+        <select id="pitchProgSelect" title="재즈 화성 진행 스타일 선택">
+          <option value="auto">Auto (재즈 화성 블록)</option>
+          <option value="ii-V-I">ii - V - I</option>
+          <option value="tritone">ii - ♭II7 - I (트라이톤 대리)</option>
+          <option value="backdoor">IV - iv - ♭VII7 - I (백도어)</option>
+          <option value="I-vi-ii-V">I - vi - ii - V</option>
+          <option value="blues">Jazz Blues</option>
+          <option value="modal">1-Chord (Modal)</option>
+        </select>
+      </label>
+      <button id="btnPitchRelMode" type="button" title="키보드·MIDI 입력 기준 전환: 절대음(C=도) ↔ 상대음/이동도(E=으뜸음 1도). 오디오 입력은 항상 절대음으로 판정됩니다.">🎹 절대음</button>
+      <button id="btnPitchHints" type="button" title="음표 위/아래 음이름(B♭, D, F...) 힌트 표시">음이름 OFF</button>
+    </div>
+    <span id="pitchMsg" class="pitch-msg hidden"></span>
+  </div>
+
+  <!-- Real-Time Multiplayer Room Panel (Gartic Phone / Kahoot Style) -->
+  <div id="roomBar" class="room-bar hidden">
+    <div class="room-head">
+      <div class="group">
+        <strong><span id="lblRoomTitle">⚔️ 실시간 방 대결</span> <span class="beta-tag">MULTI</span></strong>
+      </div>
+      <div class="group room-head-right">
+        <button id="btnRoomLeave" type="button" class="danger room-leave-btn hidden">나가기</button>
+        <button id="btnRoomClose" type="button" class="cal-close" title="닫기">✕</button>
+      </div>
+    </div>
+
+    <div id="roomEntryView" class="room-entry-row">
+      <div class="room-entry-pair">
+        <input id="roomNickInput" class="room-input" type="text" maxlength="16" placeholder="닉네임 (예: GrooveKing)" />
+        <button id="btnRoomCreate" type="button" class="primary">🏠 방 만들기</button>
+      </div>
+      <span class="room-sep-or">or</span>
+      <div class="room-entry-pair">
+        <input id="roomCodeInput" class="room-input room-code-in" type="text" maxlength="6" pattern="[A-Za-z0-9]{3,6}" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="방 코드" />
+        <button id="btnRoomJoin" type="button">🚪 입장</button>
+      </div>
+    </div>
+
+    <div id="roomActiveView" class="room-active hidden">
+      <div class="room-active-bar">
+        <div class="group room-info-group">
+          <span id="roomCodeBadge" class="room-code-badge">#0000</span>
+          <span id="roomModeBadge" class="room-mode-pill local">LOCAL TAB</span>
+          <button id="btnRoomCopyLink" type="button">🔗 초대 링크</button>
+          <button id="btnRoomMuteChat" type="button" title="채팅 전체 끄기/켜기">💬 채팅 ON</button>
+        </div>
+        <div id="roomHostControls" class="group">
+          <select id="roomRuleSelect" title="대전 룰 선택">
+            <option value="score">🎯 스코어 어택</option>
+            <option value="sd3">💀 서든데스 (3미스 탈락)</option>
+            <option value="endless">♾️ 엔드리스 서바이벌</option>
+          </select>
+          <button id="btnRoomAddBot" type="button" title="혼자 테스트용 봇 추가/초기화">🤖 +봇 (0/3)</button>
+          <button id="btnRoomNewScore" type="button">🎲 새 악보</button>
+          <button id="btnRoomStart" type="button" class="primary">▶ 라운드 시작</button>
+          <button id="btnRoomEndNow" type="button" class="hidden">🏁 마감</button>
+        </div>
+      </div>
+
+      <button id="btnRoomAudioUnlock" type="button" class="room-audio-banner hidden">🔇 브라우저 소리 차단됨 — 여기를 클릭해 메트로놈 소리를 켜세요</button>
+      <div id="roomChartSummary" class="room-chart-summary"></div>
+      <div id="roomCountdownBanner" class="room-countdown-banner hidden" aria-live="assertive"></div>
+      <div id="roomPodium" class="room-podium hidden"></div>
+      <div id="roomSplit" class="room-split">
+        <div id="roomLeaderboard" class="room-leaderboard"></div>
+        <div id="roomChatPanel" class="room-chat">
+          <div class="room-chat-head">
+            <span id="lblRoomChatTitle">💬 방 채팅</span>
+            <button id="btnRoomUnblockAll" type="button" class="room-unblock-btn hidden">차단 해제 (0)</button>
+          </div>
+          <div id="roomChatLog" class="room-chat-log" aria-live="polite"></div>
+          <div class="room-chat-bar">
+            <div class="room-reacts">
+              <button type="button" class="room-react-btn" data-react="👋" title="인사">👋</button>
+              <button type="button" class="room-react-btn" data-react="🔥" title="파이팅">🔥</button>
+              <button type="button" class="room-react-btn" data-react="👏" title="박수">👏</button>
+              <button type="button" class="room-react-btn" data-react="😂" title="웃음">😂</button>
+            </div>
+            <input id="roomChatInput" class="room-chat-input" type="text" maxlength="120" placeholder="채팅 입력 후 Enter..." />
+            <button id="btnRoomChatSend" type="button" class="primary">전송</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <span id="roomMsg" class="room-msg">닉네임을 입력하고 방을 만들거나 4자리 코드로 바로 입장하세요.</span>
+  </div>
+
+  <!-- Endless 2-Line Double-Buffered Arcade Survival HUD -->
+  <div id="endlessBar" class="endless-bar hidden">
+    <div class="endless-head">
+      <div class="group">
+        <strong id="lblEndlessTitle">♾️ 엔드리스 서바이벌</strong>
+      </div>
+      <button id="btnEndlessClose" type="button" class="cal-close" title="엔드리스 종료">✕</button>
+    </div>
+    <div class="endless-row">
+      <div class="endless-hp-box" title="정확한 어택·쉼표 통과 시 회복 / 미스·쉼표 에러 시 감소">
+        <span class="endless-hp-icon">❤️</span>
+        <div class="endless-hp-track">
+          <div id="endlessHpFill" class="endless-hp-fill" style="width:100%"></div>
+        </div>
+        <span id="endlessHpVal" class="endless-hp-val">100%</span>
+      </div>
+      <div class="endless-pills">
+        <span id="endlessBarsVal" class="endless-pill bars">생존 0마디</span>
+        <span id="endlessComboVal" class="endless-pill combo">0 COMBO</span>
+        <span id="endlessBestVal" class="endless-pill best">🏆 최고 0마디</span>
+      </div>
+    </div>
+    <span id="endlessMsg" class="endless-msg">2줄 교차 무한 초견: 아랫줄 절반을 지나면 지나간 윗줄이 자동으로 새 악보로 바뀝니다. HP가 0이 될 때까지 최대한 많은 마디를 생존하세요!</span>
+  </div>
+
+  <!-- Quick In-App Feedback Drawer (Write-Only Supabase RPC, Zero Login) -->
+  <div id="feedbackBar" class="fb-bar hidden">
+    <div class="fb-head">
+      <strong id="lblFbTitle">💬 피드백 보내기</strong>
+      <button id="btnFbClose" type="button" class="cal-close" title="닫기">✕</button>
+    </div>
+    <div class="fb-cats" role="group" aria-label="Feedback category">
+      <button type="button" class="fb-cat-btn" data-fb-cat="bug">🐛 버그 제보</button>
+      <button type="button" class="fb-cat-btn active" data-fb-cat="idea">💡 기능 제안</button>
+      <button type="button" class="fb-cat-btn" data-fb-cat="audio">🎤 악기 · 오디오</button>
+    </div>
+    <textarea id="fbText" class="fb-textarea" rows="3" maxlength="800" placeholder="불편한 점, 원하는 기능, 악기 연결 이슈 등을 자유롭게 남겨주세요 (로그인 불필요 · Ctrl/⌘+Enter 전송)"></textarea>
+    <div class="fb-foot">
+      <div class="fb-foot-left">
+        <input id="fbContact" class="room-input fb-contact-in" type="text" maxlength="80" placeholder="회신받을 이메일 (선택)" />
+        <span id="fbEnvHint" class="fb-env-hint">기기 · 입력모드 자동 첨부</span>
+      </div>
+      <div class="fb-foot-right">
+        <span id="fbCharCount" class="fb-char-count">0 / 800</span>
+        <button id="btnFbSend" type="button" class="primary">📨 보내기</button>
+      </div>
+    </div>
+    <span id="fbMsg" class="fb-msg"></span>
+  </div>
+
+  <!-- Ranked Rating & Hybrid 1v1 Ghost Match Drawer -->
+  <div id="rankedBar" class="ranked-bar hidden">
+    <div class="ranked-head">
+      <div class="group ranked-head-left">
+        <strong id="lblRankedTitle">🏆 랭크 매치</strong>
+        <span id="rankedLeaguePill" class="ranked-league-pill league-tap">⌨️ 탭 리그</span>
+        <span id="rankedTierPill" class="ranked-tier-pill">🎸 니켈(Ni) 3 · 체험</span>
+        <button id="btnHelpRanked" type="button" class="help-q-btn" data-help-pop="ranked" aria-expanded="false" aria-label="랭크 티어·RP 도움말" title="랭크 티어·RP 도움말">?</button>
+      </div>
+      <div class="group ranked-auth-group">
+        <span id="rankedAuthBadge" class="ranked-auth-badge guest">🧪 체험 모드 (RP 미반영)</span>
+        <button id="btnRankedEditNick" type="button" class="ranked-nick-btn hidden" title="랭킹/고스트에 표시될 닉네임 변경">✏️ 닉네임</button>
+        <span id="rankedNickEditor" class="ranked-nick-editor hidden">
+          <input id="rankedNickInput" type="text" maxlength="16" placeholder="닉네임 (실명 비공개)" autocomplete="off" />
+          <button id="btnRankedSaveNick" type="button" class="primary">저장</button>
+          <button id="btnRankedCancelNick" type="button">취소</button>
+        </span>
+        <button id="btnRankedGoogleSignIn" type="button" class="ranked-google-btn">🔐 Google 로그인</button>
+        <button id="btnRankedSignOut" type="button" class="ranked-signout-btn hidden">로그아웃</button>
+        <button id="btnRankedCollapse" type="button" class="bar-collapse-btn" aria-expanded="true" title="랭크 패널 접기/펼치기">▴</button>
+        <button id="btnRankedClose" type="button" class="cal-close" title="닫기">✕</button>
+      </div>
+    </div>
+    <div id="rankedProgressRow" class="ranked-progress-row">
+      <div class="ranked-progress-track">
+        <div id="rankedProgressFill" class="ranked-progress-fill" style="width:50%"></div>
+      </div>
+      <span id="rankedNextLbl" class="ranked-next-lbl">실버까지 500 RP</span>
+    </div>
+    <div class="ranked-meta-strip">
+      <span id="rankedStatsText" class="ranked-stats">Google 로그인 시 Ni 3 (500 RP)부터 공식 승급</span>
+      <span id="rankedOtherLeague" class="ranked-other-league hidden">🎸 악기 🎸Ni3 (500)</span>
+      <span id="rankedSpecText" class="ranked-spec">Lv2 · 80 BPM · 4마디</span>
+    </div>
+    <div class="ranked-actions">
+      <div class="group ranked-actions-main">
+        <button id="btnRankedMatch" type="button" class="primary">⚔️ 랭크 매치 시작</button>
+        <button id="btnRankedPracticeSpec" type="button" title="현재 랭크 티어의 레벨·BPM·해금 옵션(T/S/G)으로 자유 연습">🎯 티어 연습</button>
+        <button id="btnRankedOpenLb" type="button">📊 순위표</button>
+        <button id="btnRankedTierGuide" type="button">ℹ️ 등급표</button>
+      </div>
+      <div class="group ranked-actions-ghost">
+        <button id="btnGhostClear" type="button" class="subtle-btn hidden">✕ 고스트 해제</button>
+      </div>
+    </div>
+    <span id="rankedMsg" class="ranked-msg hidden"></span>
+    <div id="rankedGuideBox" class="ranked-guide-box hidden">
+      <div class="ranked-guide-head">
+        <strong id="lblRankedGuideTitle">🏅 랭크 매치 원소 등급표 &amp; 규칙</strong>
+        <span id="rankedGuideSub" class="ranked-guide-sub">원소별 4단계(50 RP) · 총 45스텝 · Google 로그인 시 니켈(Ni) 3 (500 RP) 출발</span>
+      </div>
+      <div id="rankedLadderGrid" class="ranked-ladder-grid"></div>
+      <ul id="rankedGuideRules" class="ranked-guide-rules"></ul>
+    </div>
+  </div>
+
+  <!-- Sticky Practice Transport + Metronome LED Bar (Always visible above the sheet when scrolling) -->
+  <div class="practice-sticky-bar">
+    <div class="practice-actions">
+      <button id="btnStart" class="primary practice-start-btn" title="Enter / A">▶ 시작 / 재시도</button>
+      <button id="btnStop" class="danger practice-stop-btn hidden" title="Esc" disabled>■ 정지</button>
+      <button id="btnDemo" class="practice-sec-btn" title="H">♪ 정답 듣기</button>
+      <button id="btnNew" class="practice-sec-btn" title="N">새 악보</button>
+    </div>
+    <div class="sheet-status-bar">
+      <div class="sheet-status-left">
+        <div class="led-ring led-ring-sm" aria-label="Metronome LED">
+          <div id="ledCore" class="led-core"></div>
+        </div>
+        <span id="statusMain" class="status-main">준비 완료</span>
+        <span id="statusSub" class="sr-only">1박 초록 · 나머지 박 노랑 · 커서 OFF</span>
+      </div>
+      <div class="status-badges">
+        <div id="comboBadge" class="combo-badge hidden">🔥 0 COMBO</div>
+        <div id="hitBadge" class="hit-badge">대기 중</div>
+      </div>
+    </div>
+    <div id="btOffsetChip" class="bt-offset-chip hidden" role="status" aria-live="polite">
+      <span id="btOffsetChipText" class="bt-offset-chip-text">🎧 +185ms 보정 중</span>
+      <div class="bt-offset-chip-actions">
+        <button id="btnBtOffsetCheck" type="button" class="bt-offset-chip-btn">확인</button>
+        <button id="btnBtOffsetReset" type="button" class="bt-offset-chip-btn danger">해제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF-Style Vector Sheet Music -->
+  <div class="sheet-paper">
+    <div id="ghostHud" class="ghost-hud hidden" aria-live="polite">
+      <div class="ghost-hud-side me">
+        <div class="ghost-hud-top">
+          <span class="ghost-hud-who">🧑 YOU</span>
+          <span id="ghostHudMyScore" class="ghost-hud-score">준비</span>
+        </div>
+        <div class="ghost-bar-track"><div id="ghostHudMyBar" class="ghost-bar-fill me" style="width:0%"></div></div>
+      </div>
+      <div class="ghost-hud-center">
+        <span id="ghostHudDelta" class="ghost-delta-pill ready">VS</span>
+      </div>
+      <div class="ghost-hud-side opp">
+        <div class="ghost-hud-top">
+          <span id="ghostHudOppName" class="ghost-hud-who">👻 Rival</span>
+          <span id="ghostHudSrc" class="ghost-src-pill src-ai">🤖 AI</span>
+          <span id="ghostHudOppScore" class="ghost-hud-score">0 pts</span>
+          <button id="btnGhostHudClose" type="button" class="ghost-hud-close" title="고스트 대결 해제">✕</button>
+        </div>
+        <div class="ghost-bar-track"><div id="ghostHudOppBar" class="ghost-bar-fill opp" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div id="focusDrillBanner" class="focus-drill-banner hidden" role="status">
+      <span id="focusDrillText" class="focus-drill-text">🎯 약점 집중 드릴 활성</span>
+      <button id="btnFocusDrillClear" type="button" class="focus-drill-clear">해제 ✕</button>
+    </div>
+    <div id="dailyStatusBar" class="daily-status-bar hidden" role="status" aria-live="polite">
+      <span id="dailyStatusText" class="daily-status-text">⏳ 다음 챌린지까지 00:00:00</span>
+      <button id="btnDailyRefreshToday" type="button" class="daily-refresh-btn hidden">🔄 오늘의 챌린지 불러오기</button>
+    </div>
+    <!-- Student Classroom Assignment / Sight-Reading Exam Banner -->
+    <div id="assignStudentBar" class="assign-student-bar hidden" role="region" aria-label="Classroom assignment">
+      <div class="assign-st-top">
+        <div class="assign-st-head">
+          <span id="assignModeBadge" class="assign-mode-badge is-hw">📘 과제</span>
+          <strong id="assignStudentTitle" class="assign-st-title">과제 제목</strong>
+        </div>
+        <button id="btnAssignExit" type="button" class="assign-exit-btn">나가기 ✕</button>
+      </div>
+      <div id="assignRulesRow" class="assign-rules-row"></div>
+      <div id="assignAuthGate" class="assign-auth-gate hidden">
+        <span id="assignAuthGateText" class="assign-auth-text">🔐 이 평가는 본인 확인을 위해 Google 로그인이 필요합니다.</span>
+        <button id="btnAssignStudentLogin" type="button" class="primary assign-login-btn">🔐 Google 로그인</button>
+      </div>
+      <div class="assign-st-form">
+        <input id="assignStudentName" class="assign-in" type="text" maxlength="32" placeholder="이름 (필수)" autocomplete="name" />
+        <input id="assignStudentId" class="assign-in assign-in-id" type="text" maxlength="24" placeholder="학번/반 (선택)" autocomplete="off" />
+        <input id="assignStudentPin" class="assign-in assign-in-pin hidden" type="password" maxlength="20" placeholder="🔑 입장 PIN" autocomplete="off" />
+        <button id="btnAssignStart" type="button" class="primary assign-start-btn">▶ 과제 시작</button>
+      </div>
+      <div id="assignStudentMsg" class="assign-student-msg hidden" aria-live="polite"></div>
+    </div>
+    <div id="firstRunInputStrip" class="first-run-strip hidden" role="region" aria-label="First-run input selector">
+      <div class="first-run-row">
+        <span id="lblFirstRunAsk" class="first-run-lbl">어떻게 연주하시나요?</span>
+        <div class="first-run-btns">
+          <button id="btnFirstInKey" type="button" class="first-run-btn active">⌨️ 키보드 (Space/J/K)</button>
+          <button id="btnFirstInAudio" type="button" class="first-run-btn">🎤 악기 / 마이크</button>
+          <button id="btnFirstInMidi" type="button" class="first-run-btn">🎹 MIDI</button>
+        </div>
+        <button id="btnFirstStripClose" type="button" class="first-run-close" title="닫기">✕</button>
+      </div>
+      <div id="firstRunCursorTip" class="first-run-cursor-tip hidden">💡 첫 2판은 가이드 커서가 켜져 있고, 이후 실전 초견을 위해 자동으로 꺼집니다 (언제든 V 또는 ⚙️ 설정에서 ON/OFF)</div>
+    </div>
+    <div class="sheet-header">
+      <div class="sheet-meta sheet-meta-left">
+        <span id="metaTempo">♩ = 60</span>
+        <span id="metaLevel">4/4 · Lv1 Quarter &amp; Rest Basics</span>
+      </div>
+      <div class="sheet-meta sheet-meta-pills">
+        <span id="metaMaxScore" class="meta-max-pill" title="현재 악보·옵션 기준 이론상 만점">Max 0</span>
+        <span id="metaSdLives" class="meta-sd-pill hidden" title="서든데스 남은 목숨 (3미스 시 즉시 탈락)">💀 ❤️❤️❤️</span>
+      </div>
+      <div class="sheet-meta sheet-meta-right">
+        <span id="metaSeed">Seed #0000</span>
+        <button id="btnShareUrl" type="button" class="meta-share-btn" title="현재 악보 공유 링크 복사">🔗 공유</button>
+      </div>
+      <div id="countinHint" class="countin-hint hidden" aria-live="polite"></div>
+    </div>
+    <div id="pdfPrintFooter" class="pdf-print-header" data-qr-state="hidden" aria-hidden="true">
+      <div class="pdf-print-meta">
+        <div class="pdf-print-brand">
+          <strong>Rhythm Sight-Reader</strong>
+          <span class="pdf-print-dot">·</span>
+          <span id="pdfQrHost" class="pdf-qr-host">gnosia1104.github.io/rhythm-practice</span>
+        </div>
+        <div class="pdf-print-title-row">
+          <strong id="pdfPrintTempo" class="pdf-print-tempo">♩ = 60</strong>
+          <span id="pdfPrintLevel" class="pdf-print-level">4/4 · Lv1</span>
+        </div>
+        <div class="pdf-print-sub-row">
+          <span id="pdfQrCodeRef" class="pdf-qr-code-ref"></span>
+          <span id="pdfPrintSubDot" class="pdf-print-dot">·</span>
+          <span id="pdfQrCaption" class="pdf-qr-caption">Scan to hear rhythm playback &amp; practice with audio</span>
+        </div>
+      </div>
+      <div id="pdfQrSvgBox" class="pdf-qr-box hidden"></div>
+    </div>
+    <div class="score-wrap">
+      <svg id="scoreSvg" viewBox="0 0 1120 160" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="assignExamVeil" class="assign-exam-veil hidden" aria-live="polite">
+        <div class="assign-veil-card">
+          <div class="assign-veil-ico" aria-hidden="true">🔒</div>
+          <strong id="assignVeilTitle" class="assign-veil-title">실전 수행평가 대기 중</strong>
+          <p id="assignVeilDesc" class="assign-veil-desc">이름을 입력하고 [시험 시작]을 누르면 초견 미리보기 후 자동 시작됩니다.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <div class="sheet-footer-bar">
+        <div id="tapHintBrief" class="tap-hint sc-chip-list">
+          <span class="sc-chip"><kbd>Space</kbd><span class="sc-or">/</span><kbd>J</kbd><span class="sc-or">/</span><kbd>K</kbd> 입력</span>
+          <span class="sc-chip"><kbd>Enter</kbd><span class="sc-or">/</span><kbd>A</kbd> 시작·재시도</span>
+          <span class="sc-chip"><kbd>Esc</kbd> 정지</span>
+          <span class="sc-chip"><kbd>N</kbd> 새 악보</span>
+          <span class="sc-chip"><kbd>H</kbd> 정답 듣기</span>
+        </div>
+        <div class="sheet-footer-actions">
+          <button id="btnSheetGuide" type="button" class="help-q-btn sheet-help-pill" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
+          <button id="btnFooterHelpShortcuts" type="button" class="help-q-btn sheet-help-pill" data-help-pop="shortcuts" aria-expanded="false">? 단축키</button>
+          <button id="btnFooterHelpGrading" type="button" class="help-q-btn sheet-help-pill" data-help-pop="grading" aria-expanded="false">? 판정 기준</button>
+        </div>
+        <button id="sheetFooterResult" type="button" class="sheet-footer-result hidden" title="상세 결과 보기">
+          <span id="sheetFooterRank" class="sheet-footer-rank rank-pill">S</span>
+          <span id="sheetFooterScore" class="sheet-footer-score">0 / 0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Playable Pitch Sight-Reading Keyboard (Positioned naturally directly below the Sheet Music) -->
+  <div id="pitchPianoBar" class="pitch-piano-bar hidden">
+    <div id="pitchPiano" class="pitch-piano" role="group" aria-label="QWERTY Pitch Keyboard"></div>
+  </div>
+
+  <!-- 3. Non-Blocking Post-Run Result Card (Hidden until run finishes — never covers the sheet music!) -->
+  <section id="resultsCard" class="result-sheet hidden" aria-label="Practice Result">
+    <div class="res-top-bar">
+      <div class="res-rank-group">
+        <span id="rankBadge" class="rank-pill hidden">S</span>
+        <div class="res-score-col">
+          <span id="scoreBadge" class="score-pill hidden"></span>
+          <span id="resCurrPill" class="res-curr-pill hidden"></span>
+        </div>
+      </div>
+      <div class="res-top-actions">
+        <button id="btnHelpGrading" type="button" class="help-q-btn" data-help-pop="grading" aria-expanded="false" aria-label="채점 기준표" title="채점 기준표">?</button>
+        <button id="btnResultClose" type="button" class="cal-close" title="닫기 (Esc)">✕</button>
+      </div>
+    </div>
+
+    <div class="res-main-body">
+      <div id="resOffsetBanner" class="res-offset-banner hidden" role="status" aria-live="polite"></div>
+      <div class="res-kpi-row">
+        <div class="res-kpi">
+          <span id="resAccLbl" class="res-kpi-lbl">정확도</span>
+          <strong id="resAccVal" class="res-kpi-val">—</strong>
+        </div>
+        <div class="res-kpi">
+          <span id="resMeanLbl" class="res-kpi-lbl">평균 오차</span>
+          <strong id="resMeanVal" class="res-kpi-val">—</strong>
+        </div>
+        <div class="res-kpi">
+          <span id="resSdLbl" class="res-kpi-lbl">일관성 (SD)</span>
+          <strong id="resSdVal" class="res-kpi-val">—</strong>
+        </div>
+      </div>
+
+      <div class="res-dist-wrap">
+        <svg id="distSvg" class="dist-svg" viewBox="0 0 380 64"></svg>
+        <div id="resInsightLine" class="res-insight hidden"></div>
+        <div id="resPracticeNote" class="res-practice-note hidden" role="status"></div>
+        <div id="resIntroCursorNote" class="res-cursor-note hidden" role="status"></div>
+        <div id="resZeroInputBox" class="res-zero-input hidden" role="status">
+          <div id="resZeroInputTitle" class="res-zero-title">🤔 입력이 전혀 감지되지 않았습니다</div>
+          <div id="resZeroInputDesc" class="res-zero-desc">키보드는 Space / J / K로 치고, 베이스·기타·드럼 등 실물 악기나 MIDI는 입력 모드를 전환해 주세요.</div>
+          <div class="res-zero-actions">
+            <button id="btnZeroRetryKey" type="button" class="primary">⌨️ Space/J/K로 다시 시작 (커서 ON)</button>
+            <button id="btnZeroSwitchAudio" type="button">🎤 악기 / 마이크 연결</button>
+            <button id="btnZeroSwitchMidi" type="button">🎹 MIDI 연결</button>
+          </div>
+        </div>
+        <div id="summaryLine" class="hidden">연주를 마치면 타이밍 분포가 표시됩니다.</div>
+      </div>
+
+      <div id="resDailyBanner" class="res-daily-banner hidden" role="status" aria-live="polite">
+        <span id="resDailyBannerText" class="res-daily-banner-text">⏳ 다음 챌린지까지 00:00:00</span>
+        <button id="btnResDailyRefreshToday" type="button" class="daily-refresh-btn hidden">🔄 오늘의 챌린지 불러오기</button>
+      </div>
+
+      <div class="res-action-row">
+        <div class="res-loop-btns">
+          <button id="btnResNext" type="button" class="primary">▶ 다음 악보 (N)</button>
+          <button id="btnResRetry" type="button">↻ 다시 치기 (Enter)</button>
+        </div>
+        <div class="res-share-btns">
+          <button id="btnReplayLastTake" type="button" class="res-replay-btn hidden" title="방금 녹음된 오디오 연주 다시 듣기 (브라우저 메모리 임시 보관 · 서버 저장 없음)">🎧 방금 연주 듣기</button>
+          <button id="btnOpenLbFromResult" type="button" class="hidden">🏆 랭킹 보기</button>
+          <button id="btnShareGhost" type="button" class="hidden">👻 고스트 도전장</button>
+          <button id="btnShareResult" type="button" class="hidden">📋 텍스트 자랑</button>
+          <button id="btnBragCard" type="button" class="hidden">🖼️ 이미지 자랑</button>
+        </div>
+      </div>
+    </div>
+
+    <details id="logCard" class="res-log-accordion">
+      <summary class="log-card-summary">
+        <div class="log-summary-left">
+          <span id="logSummaryTitle" class="card-title" style="margin-bottom:0">📋 최근 연습 로그</span>
+          <span id="logCountPill" class="results-summary-pill hidden"></span>
+        </div>
+        <div class="log-summary-right">
+          <button id="btnLogDetailsToggle" type="button" class="log-details-btn hidden">세부 수치 ▾</button>
+          <span id="logToggleHint" class="guide-toggle-hint">펼치기 ▾</span>
+        </div>
+      </summary>
+      <div class="log-card-body">
+        <div id="logContainer" class="log-empty">아직 완료된 기록이 없습니다.</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Mobile Two-Finger Touch Pad Dock + Fixed Transport Bar -->
+  <div id="touchDock" class="touch-dock" aria-label="Mobile controls and two-finger touch pads">
+    <div class="dock-controls">
+      <button id="btnDockStart" class="primary" type="button">▶ 시작</button>
+      <button id="btnDockStop" type="button" disabled>■ 정지</button>
+      <button id="btnDockNew" type="button">새 악보</button>
+    </div>
+    <div id="dockPads" class="dock-pads">
+      <button id="padGhost" class="tap-pad ghost-pad hidden" type="button">
+        <span>× GHOST</span>
+        <small id="padGhostSub">뮤트 · F/D</small>
+      </button>
+      <button id="padLeft" class="tap-pad" type="button">
+        <span>TAP L</span>
+        <small id="padLeftSub">검지 · J</small>
+      </button>
+      <button id="padRight" class="tap-pad" type="button">
+        <span>TAP R</span>
+        <small id="padRightSub">중지 · K</small>
+      </button>
+    </div>
+    <div id="dockPitchPiano" class="dock-pitch-piano hidden" role="group" aria-label="Touch Piano Pad"></div>
+  </div>
+  </div><!-- /#practiceView -->
+</div><!-- /.app -->
+
+<!-- Unified ⚙️ Settings Slide-Over Drawer (Score / Input / Practice & Drills / Modes & Tools) -->
+<div id="settingsBackdrop" class="settings-backdrop hidden"></div>
+<aside id="settingsDrawer" class="settings-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="lblSettingsTitle">
+  <div class="settings-head">
+    <div class="settings-head-left">
+      <strong id="lblSettingsTitle">⚙️ 연습 설정</strong>
+      <span id="diffSummaryBadge" class="diff-pill-val">Lv1 · 4/4 · 4B</span>
+    </div>
+    <button id="btnSettingsClose" type="button" class="cal-close" title="닫기 (Esc)">✕</button>
+  </div>
+
+  <div class="settings-body">
+    <!-- Section 1: Core Settings (Always Exposed: Difficulty, BPM, Input Mode + Contextual Options, Metronome) -->
+    <section id="settingsSecCore" class="settings-section">
+      <h3 id="lblSettingsSecCore" class="settings-sec-title">🎯 핵심 설정</h3>
+      <div class="settings-core-row">
+        <select id="drawerLevelSelect" class="drawer-level-select" title="난이도 (단축키 ↑↓)" aria-label="Difficulty">
+          <option value="1" selected>Lv1 · 2분·4분음표</option>
+          <option value="2">Lv2 · 4분쉼표 입문</option>
+          <option value="3">Lv3 · 4분 계열 자유</option>
+          <option value="4">Lv4 · 8분음표 쌍</option>
+          <option value="5">Lv5 · 점4분 + 8분</option>
+          <option value="6">Lv6 · 8분쉼표 엇박</option>
+          <option value="7">Lv7 · 박 경계 타이 입문</option>
+          <option value="8">Lv8 · 8분 싱코페이션</option>
+          <option value="9">Lv9 · 16분 기본 셀</option>
+          <option value="10">Lv10 · 점8분+16분·16분쉼표</option>
+          <option value="11">Lv11 · 16분 당김음+타이</option>
+          <option value="12">Lv12 · 전 패턴 종합</option>
+        </select>
+        <div class="bpm-stepper drawer-bpm-stepper" title="BPM (40–180)">
+          <span class="bpm-lbl">♩</span>
+          <button id="btnDrawerBpmDown" type="button" class="bpm-step-btn" title="- (−5 BPM)">−</button>
+          <input id="drawerBpmVal" class="bpm-val" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="60" aria-label="BPM" autocomplete="off" />
+          <button id="btnDrawerBpmUp" type="button" class="bpm-step-btn" title="+ (+5 BPM)">+</button>
+        </div>
+      </div>
+
+      <div id="settingsSecInput" class="settings-input-block">
+        <div class="settings-input-seg" role="radiogroup" aria-label="Input mode">
+          <button id="btnInKey" type="button" class="active" role="radio" aria-checked="true" title="키보드 · 터치 패드 입력 (Space/J/K)">⌨️ 키·패드</button>
+          <button id="btnInAudio" type="button" role="radio" aria-checked="false" title="오디오 인터페이스 / 마이크 입력">🎤 오디오</button>
+          <button id="btnInMidi" type="button" role="radio" aria-checked="false" title="USB MIDI 건반 / 패드 입력 (Web MIDI)">🎹 MIDI</button>
+        </div>
+
+        <!-- Contextual Panel: KEY / PAD -->
+        <div id="settingsCtxKey" class="settings-ctx-box">
+          <div class="settings-ctx-row settings-grid-2">
+            <button id="btnHitSfx" type="button" class="active" title="키보드·터치 패드 타격음 ON/OFF">🪵 타격음 ON</button>
+            <button id="btnTouchPad" type="button" aria-pressed="false" title="화면 하단 터치 패드 표시 ON/OFF">👆 패드 OFF</button>
+          </div>
+          <div id="drawerKeyTip" class="settings-ctx-tip">Space / J / K · 길게 눌러 서스테인</div>
+        </div>
+
+        <!-- Contextual Panel: AUDIO (Shown ONLY when AUDIO mode is active) -->
+        <div id="settingsCtxAudio" class="settings-ctx-box hidden">
+          <div class="settings-ctx-head">
+            <span id="lblDrawerAudioTitle" class="settings-ctx-title">🎤 오디오 설정</span>
+            <span id="drawerAudioPitch" class="audio-pitch-pill">🎵 —</span>
+          </div>
+          <div class="settings-grid-3">
+            <button id="btnDrawerAudioWizard" type="button">🧭 셋업</button>
+            <button id="btnDrawerNoiseCal" type="button">🔇 노이즈</button>
+            <button id="btnDrawerAudioReconnect" type="button">↻ 재연결</button>
+          </div>
+          <div class="settings-ctx-sliders">
+            <label class="settings-ctx-slider-row">
+              <span id="lblDrawerGain" class="label">게인</span>
+              <input id="drawerGainSlider" type="range" min="1" max="20" step="1" value="2" />
+              <span id="drawerGainVal" class="settings-slider-val">2x</span>
+            </label>
+            <label class="settings-ctx-slider-row">
+              <span id="lblDrawerThr" class="label">임계값</span>
+              <input id="drawerThrSlider" type="range" min="2" max="48" step="1" value="16" />
+              <span id="drawerThrVal" class="settings-slider-val">16%</span>
+            </label>
+            <label class="settings-ctx-slider-row">
+              <span id="lblDrawerLat" class="label">지연보정</span>
+              <input id="drawerLatSlider" type="range" min="0" max="300" step="5" value="25" />
+              <span id="drawerLatVal" class="settings-slider-val">25ms</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Contextual Panel: MIDI (Shown ONLY when MIDI mode is active) -->
+        <div id="settingsCtxMidi" class="settings-ctx-box hidden">
+          <div class="settings-ctx-head">
+            <span id="drawerMidiStatus" class="settings-midi-status">🎹 MIDI 장치 대기 중</span>
+            <button id="btnDrawerMidiReconnect" type="button" class="settings-ctx-mini-btn">↻ 재연결</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-grid-2">
+        <button id="btnSound" type="button" class="active" title="M">🔊 메트로놈 ON</button>
+        <button id="btnSyncCal" type="button" title="타이밍 지연 보정 (블루투스 이어폰 / 오디오 인터페이스)">⏱ 보정</button>
+        <button id="btnDrumBacking" type="button" class="active" title="메트로놈 클릭 대신 심플 드럼 백킹 비트 재생">🥁 드럼 비트 ON</button>
+        <button id="btnClefToggle" type="button" title="음자리표 전환 (낮은음자리표 ↔ 높은음자리표)">낮은음자리표</button>
+      </div>
+      <label class="group click-vol-group settings-vol-row" title="메트로놈 클릭 볼륨 (0~200%)">
+        <span id="lblClickVol" class="label">🔊 클릭</span>
+        <input id="clickVolSlider" type="range" min="0" max="200" step="5" value="100" />
+        <span id="clickVolVal" class="click-vol-val">100%</span>
+      </label>
+    </section>
+
+    <!-- Fold 1: Advanced Score & Practice Options (Collapsed by default) -->
+    <details id="settingsAdvFold" class="settings-fold">
+      <summary class="settings-fold-sum">
+        <span id="lblSettingsFoldAdv">🔧 고급 설정</span>
+        <span id="settingsAdvBadge" class="settings-fold-badge hidden"></span>
+      </summary>
+      <div class="settings-fold-body settings-fold-stack">
+        <section id="settingsSecScore" class="settings-sub-sec">
+          <h4 id="lblSettingsSecScore" class="settings-sub-title">🎼 악보</h4>
+          <div class="settings-row-2">
+            <select id="timeSigSelect" title="박자표 (단축키 S)">
+              <option value="4/4" selected>4/4</option>
+              <option value="3/4">3/4</option>
+              <option value="2/4">2/4</option>
+              <option value="5/4">5/4</option>
+              <option value="6/4">6/4</option>
+              <option value="7/4">7/4</option>
+              <option value="6/8">6/8</option>
+              <option value="9/8">9/8</option>
+              <option value="12/8">12/8</option>
+            </select>
+            <select id="barsSelect" title="마디 수 (단축키 L)">
+              <option value="2">2마디</option>
+              <option value="4" selected>4마디 (1줄)</option>
+              <option value="8">8마디 (2줄)</option>
+              <option value="12">12마디 (3줄)</option>
+              <option value="16">16마디 (4줄)</option>
+              <option value="24">24마디 (6줄)</option>
+              <option value="32">32마디 (8줄)</option>
+            </select>
+          </div>
+          <div class="settings-grid-3">
+            <button id="btnTriplets" type="button" title="3연음(셋잇단음표) 포함 ON/OFF (단축키 Z)">3연음 OFF</button>
+            <button id="btnGhost" type="button" title="고스트 노트(× 데드노트) 훈련 ON/OFF (단축키 X · 입력 F/D)">× 고스트 OFF</button>
+            <button id="btnStaccato" type="button" title="스타카토(.) 역서스테인 훈련 ON/OFF (단축키 C)">• 스타카토 OFF</button>
+          </div>
+          <div class="settings-grid-2">
+            <button id="btnPitchBeta" type="button" title="전 조표(♭/♯) 5선보 음정 초견 (PRO · 베타 무료 체험 중)"><span id="btnPitchText">🎼 음정 초견</span><span class="pro-tag">PRO·BETA</span></button>
+            <button id="btnEditor" type="button" title="커스텀 악보 에디터 (무료 · 베타)"><span id="btnEditorText">✏️ 에디터</span><span class="beta-tag">BETA</span></button>
+          </div>
+        </section>
+
+        <section id="settingsSecPractice" class="settings-sub-sec">
+          <h4 id="lblSettingsSecPractice" class="settings-sub-title">🎯 연습 옵션 · 특수훈련</h4>
+          <div class="settings-grid-2">
+            <button id="btnBeatNums" type="button" title="마디 위 박자 번호 표기 (단축키 B)">박자표기 OFF</button>
+            <button id="btnCursor" type="button" title="입문용 악보 진행 커서 표시 ON/OFF (단축키 V)">커서 OFF</button>
+            <button id="btnBlindGrade" type="button" class="settings-span-2" title="채점 시점 전환: 즉시 / 완료후 (단축키 G)">채점: 즉시</button>
+            <button id="btnDrill" type="button" class="settings-span-2" title="특수 훈련 (갭 클릭 · 시야 방해 · C&amp;R 따라치기 · 청음 카피)"><span id="btnDrillText">🧪 특수훈련</span></button>
+            <button id="btnCallRespQuick" type="button" title="악보를 보며 1~2마디 듣고 바로 따라 치는 초급 보조 모드"><span id="btnCallRespQuickText">🔁 C&amp;R 따라치기</span></button>
+            <button id="btnEarCopyQuick" type="button" title="악보를 가리고 귀로만 듣고 따라 치는 청음 카피 모드"><span id="btnEarCopyQuickText">👂 청음 카피</span></button>
+            <button id="btnEndless" type="button" class="endless-btn settings-span-2" title="2줄 교차 무한 초견 서바이벌 모드"><span id="btnEndlessText">♾️ 엔드리스 OFF</span></button>
+            <button id="btnSuddenDeath" type="button" class="settings-span-2" title="3미스 시 즉시 탈락 서든데스 모드"><span id="btnSuddenDeathText">💀 서든데스 (3미스) OFF</span></button>
+          </div>
+        </section>
+      </div>
+    </details>
+
+    <!-- Fold 2: Display, Language & Account -->
+    <details id="settingsDisplayFold" class="settings-fold">
+      <summary id="lblSettingsSecModes" class="settings-fold-sum">⚙️ 화면 · 계정</summary>
+      <div id="settingsSecModes" class="settings-fold-body settings-fold-stack">
+        <div id="proDrawerNote" class="pro-drawer-note">✨ PRO 기능(음정 초견 · 연주 분석)을 포함한 모든 베타 기능을 현재 무료로 체험할 수 있습니다.</div>
+        <div id="settingsAuthRow" class="settings-auth-row">
+          <button id="btnSettingsSignIn" type="button" class="settings-signin-btn">🔐 로그인</button>
+          <div id="settingsAuthUser" class="settings-auth-user hidden">
+            <span id="settingsAuthName" class="settings-auth-name">👤 Player</span>
+            <button id="btnSettingsSignOut" type="button" class="settings-signout-btn">🚪 로그아웃</button>
+          </div>
+        </div>
+        <div class="settings-grid-2">
+          <button id="btnDarkMode" type="button" title="스튜디오 나이트 모드">🌙 다크 모드</button>
+          <button id="btnPrint" type="button" title="PDF 저장 / 인쇄">🖨 PDF</button>
+          <button id="btnSettingsOpenLog" type="button">📋 최근 연습 기록</button>
+          <button id="btnTopGuide" type="button" title="사용설명서 · 판정 기준 · 튜토리얼 · 단축키">📖 가이드</button>
+          <button id="btnFeedback" type="button" class="settings-span-2" title="버그 제보 · 기능 제안 · 악기/오디오 피드백 보내기">💬 피드백</button>
+          <a id="btnFaqPage" href="faq.html" class="tools-link">❓ 자주 묻는 질문</a>
+          <a id="btnPrivacyPage" href="privacy.html" class="tools-link">🔒 개인정보 안내</a>
+          <select id="langSelect" class="lang-select settings-span-2" title="Language / 언어 / 言語 / Idioma">
+            <option value="ko">🌐 한국어</option>
+            <option value="en">🌐 English</option>
+            <option value="ja">🌐 日本語</option>
+            <option value="es">🌐 Español</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <!-- Fold 3: Other Modes & Stats Shortcuts -->
+    <details id="settingsShortcutsFold" class="settings-fold">
+      <summary id="lblSettingsFoldModes" class="settings-fold-sum">🧭 다른 모드 · 통계 바로가기</summary>
+      <div class="settings-fold-body">
+        <div class="settings-grid-2">
+          <button id="btnRanked" type="button" class="ranked-btn settings-span-2" title="랭크 매치 &amp; 1:1 고스트 대결"><span id="btnRankedText">🏆 랭크 매치</span> <span id="rankedMenuBadge" class="ranked-mini-badge">🧪 체험</span></button>
+          <button id="btnDaily" type="button" class="daily-btn" title="오늘의 4/4 초견 챌린지 (고정 8마디)">🏆 오늘의 초견</button>
+          <button id="btnDailyPlus" type="button" class="daily-plus-btn" title="변박·고급 초견+ 챌린지">🔥 초견+</button>
+          <button id="btnRoom" type="button" class="room-btn" title="실시간 멀티플레이어 방 대결">⚔️ 방 대결</button>
+          <button id="btnOpenAssignments" type="button" class="assign-menu-btn settings-span-2" title="강사용 과제 출제 · 실전 수행평가 · 엑셀 CSV 리포트"><span id="lblDrawerAssign">🎓 강사 과제 · 수행평가</span> <span class="edu-tag">EDU·BETA</span></button>
+          <a id="btnLeaderboard" href="stats.html?tab=leaderboard" class="tools-link" title="오늘의 초견 · 엔드리스 · 랭크 매치 글로벌 랭킹"><span id="btnLbText">🏆 리더보드</span></a>
+          <a id="btnDiagnostics" href="stats.html?tab=analytics" class="tools-link" title="박 위치별 러시·드래그, BPM별 정확도, 쉼표 실패율 분석 (PRO · 베타 무료 체험 중)"><span id="btnDiagText">📊 연주 분석</span><span class="pro-tag">PRO·BETA</span></a>
+          <a id="btnAchievements" href="stats.html?tab=achievements" class="tools-link" title="달성 과제 · 칭호"><span id="btnAchText">🏅 도전과제</span> <span id="achCountBadge" class="tools-badge">0/68</span></a>
+          <a id="btnLearnPage" href="learn.html" class="tools-link settings-span-2">📖 오선보·음표 기초</a>
+        </div>
+      </div>
+    </details>
+  </div>
+</aside>
+
+<!-- Hand-Free Eye-Ear (Audio-Visual) Sync Verification Modal (M-3) -->
+<div id="avSyncOverlay" class="av-sync-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="avSyncTitle">
+  <div class="av-sync-card">
+    <div class="av-sync-head">
+      <strong id="avSyncTitle">👁️ 눈·귀 동시성 확인</strong>
+      <button id="btnAvSyncClose" type="button" class="cal-close" aria-label="Close">✕</button>
+    </div>
+    <p id="avSyncDesc" class="av-sync-desc">손으로 치지 마세요! 움직이는 막대가 중앙선에 닿아 빛나는 순간과 메트로놈 소리가 정확히 겹치도록 ± 버튼으로 맞추세요.</p>
+    <div class="av-sync-stage" aria-hidden="true">
+      <div id="avSyncTarget" class="av-sync-target"></div>
+      <div id="avSyncMarker" class="av-sync-marker"></div>
+    </div>
+    <div class="av-sync-readout">
+      <strong id="avSyncVal" class="av-sync-val">0ms</strong>
+      <input id="avSyncSlider" class="av-sync-slider" type="range" min="-50" max="450" step="5" value="0" aria-label="Audio offset ms" />
+      <span id="avSyncMuteNote" class="cal-bt-mute-note hidden">🔇 블루투스 지연 방지를 위해 타격음 꺼짐</span>
+    </div>
+    <div class="av-sync-controls">
+      <button type="button" class="av-step-btn" data-av-step="-20">-20ms</button>
+      <button type="button" class="av-step-btn" data-av-step="-10">-10ms</button>
+      <button type="button" class="av-step-btn" data-av-step="-5">-5ms</button>
+      <button type="button" class="av-step-btn" data-av-step="5">+5ms</button>
+      <button type="button" class="av-step-btn" data-av-step="10">+10ms</button>
+      <button type="button" class="av-step-btn" data-av-step="20">+20ms</button>
+    </div>
+    <div class="av-sync-tap-box">
+      <div class="av-sync-tap-head">
+        <span id="avSyncTapTitle" class="av-sync-tap-title">🥁 최종 탭 확인 (선택 · 4박)</span>
+        <div id="avSyncTapDots" class="av-sync-tap-dots" aria-hidden="true">
+          <span class="av-tap-dot"></span>
+          <span class="av-tap-dot"></span>
+          <span class="av-tap-dot"></span>
+          <span class="av-tap-dot"></span>
+        </div>
+      </div>
+      <button id="btnAvSyncTap" type="button" class="av-sync-tap-pad">
+        <span id="avSyncTapPadLabel">박자에 맞춰 4번 탭 · Space / J / K</span>
+        <span id="avSyncTapLive" class="av-sync-tap-live hidden"></span>
+      </button>
+      <div id="avSyncTapResult" class="av-sync-tap-result hidden" role="status" aria-live="polite"></div>
+    </div>
+    <div class="av-sync-footer">
+      <button id="btnAvSyncReset" type="button" class="av-foot-btn">0ms</button>
+      <button id="btnAvSyncApply" type="button" class="primary av-foot-btn">✓ 적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive First-Visit Onboarding Spotlight Tour -->
+<div id="tourOverlay" class="tour-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div id="tourBackdrop" class="tour-backdrop"></div>
+  <div id="tourSpotlight" class="tour-spotlight hidden"></div>
+  <div id="tourCard" class="tour-card centered">
+    <div class="tour-head">
+      <span id="tourStepBadge" class="tour-step-badge">1 / 8</span>
+      <div class="tour-head-right">
+        <button type="button" class="tour-lang-btn" data-tour-lang="ko">KO</button>
+        <button type="button" class="tour-lang-btn" data-tour-lang="en">EN</button>
+        <button type="button" class="tour-lang-btn" data-tour-lang="ja">JA</button>
+        <button type="button" class="tour-lang-btn" data-tour-lang="es">ES</button>
+        <button id="btnTourClose" type="button" class="tour-close-btn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div id="tourModeTabs" class="tour-mode-tabs" role="tablist">
+      <button type="button" class="tour-mode-tab active" data-tour-mode="tour">🧭 튜토리얼</button>
+      <button type="button" class="tour-mode-tab" data-tour-mode="guide">📖 사용설명서</button>
+      <button type="button" class="tour-mode-tab" data-tour-mode="grading">🎯 판정 기준</button>
+      <button type="button" class="tour-mode-tab" data-tour-mode="shortcuts">⌨️ 단축키</button>
+      <a id="lnkTourLearn" href="learn.html" class="tour-mode-tab tour-learn-tab">🎼 오선보 기초 ↗</a>
+    </div>
+    <h2 id="tourTitle" class="tour-title"></h2>
+    <p id="tourBody" class="tour-body"></p>
+    <div id="tourChips" class="tour-chips hidden"></div>
+    <div id="tourChoices" class="tour-choices hidden">
+      <button id="btnTourGoLearn" type="button" class="tour-choice-btn learn">📖 아니요, 처음이에요 — 기초 페이지로 이동 →</button>
+      <button id="btnTourKnowBasics" type="button" class="tour-choice-btn know">✅ 네, 알고 있어요 — 튜토리얼 계속하기</button>
+    </div>
+    <div id="tourPwaBox" class="tour-pwa-box hidden">
+      <button id="btnTourPwaInstall" type="button" class="primary tour-pwa-btn">📲 지금 앱(PWA)으로 설치하기</button>
+    </div>
+    <div class="tour-footer">
+      <div id="tourDots" class="tour-dots"></div>
+      <div class="tour-actions">
+        <button id="btnTourSkip" type="button" class="tour-skip-btn">건너뛰기</button>
+        <button id="btnTourPrev" type="button">이전</button>
+        <button id="btnTourNext" type="button" class="primary">다음 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Home Account Profile & Nickname Modal (No jump to Practice screen) -->
+<div id="profileModalOverlay" class="gauth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+  <div class="gauth-card profile-card">
+    <div class="gauth-head">
+      <strong id="profileModalTitle" class="gauth-title">👤 내 프로필 · 닉네임</strong>
+      <button id="btnProfileClose" type="button" class="gauth-close" aria-label="Close">✕</button>
+    </div>
+    <div class="profile-nick-sec">
+      <label id="lblProfileNick" class="profile-lbl" for="profileNickInput">공개 닉네임 (실명 비공개)</label>
+      <div class="profile-nick-row">
+        <input id="profileNickInput" class="profile-nick-in" type="text" maxlength="16" placeholder="GrooveKing" autocomplete="off" />
+        <button id="btnProfileNickSave" type="button" class="primary">저장</button>
+      </div>
+      <div id="profileNickMsg" class="profile-msg hidden" aria-live="polite"></div>
+    </div>
+    <div id="profileLeaguesGrid" class="profile-leagues"></div>
+    <div class="profile-actions">
+      <a id="lnkProfileStats" href="stats.html?tab=leaderboard&amp;sub=ranked" class="profile-stats-link">🏆 랭킹 · 통계 허브 ↗</a>
+      <button id="btnProfileSignOut" type="button" class="profile-signout-btn">🚪 로그아웃</button>
+    </div>
+  </div>
+</div>
+
+<!-- MIDI / MusicXML Client-Side Score Import Modal -->
+<div id="scoreImportOverlay" class="gauth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="impModalTitle">
+  <div class="gauth-card imp-card">
+    <div class="gauth-head">
+      <strong id="impModalTitle" class="gauth-title">📂 MIDI / MusicXML 불러오기</strong>
+      <button id="btnImpClose" type="button" class="gauth-close" aria-label="Close">✕</button>
+    </div>
+    <div id="impDropZone" class="imp-dropzone" role="button" tabindex="0" aria-label="Choose MIDI or MusicXML file">
+      <input id="impFileInput" type="file" accept=".mid,.midi,.musicxml,.xml,.mxl" class="hidden" />
+      <div id="impDropPrompt" class="imp-drop-prompt">📂 .mid / .musicxml / .mxl 파일을 클릭하거나 여기에 드롭</div>
+      <div id="impDropHint" class="imp-drop-hint">브라우저에서 100% 로컬 처리 (파일은 서버로 전송되지 않습니다)</div>
+      <div id="impFileBadge" class="imp-file-badge hidden"></div>
+    </div>
+    <div id="impOptionsBox" class="imp-options hidden">
+      <div class="imp-field">
+        <label id="lblImpTrack" class="imp-lbl" for="impTrackSelect">트랙 / 파트</label>
+        <select id="impTrackSelect" class="imp-select"></select>
+      </div>
+      <div class="imp-field">
+        <span id="lblImpMono" class="imp-lbl">단선율 변환 (화음 처리)</span>
+        <div class="imp-mono-pills" role="group" aria-label="Monophonic reduction">
+          <button id="btnImpMonoTop" type="button" class="imp-pill active" data-imp-mono="top">🎵 최고음 (멜로디)</button>
+          <button id="btnImpMonoBottom" type="button" class="imp-pill" data-imp-mono="bottom">🎸 최저음 (베이스)</button>
+          <button id="btnImpMonoRhythm" type="button" class="imp-pill" data-imp-mono="rhythm">🥁 리듬만 (음정 없음)</button>
+        </div>
+        <div id="impMonoNote" class="imp-subnote"></div>
+      </div>
+      <div class="imp-grid-3">
+        <div class="imp-field">
+          <label id="lblImpQuant" class="imp-lbl" for="impQuantSelect">양자화</label>
+          <select id="impQuantSelect" class="imp-select">
+            <option value="auto">자동 (16분+3연음)</option>
+            <option value="16th">16분음표</option>
+            <option value="8th">8분음표</option>
+            <option value="triplet">3연음</option>
+          </select>
+        </div>
+        <div class="imp-field">
+          <label id="lblImpTs" class="imp-lbl" for="impTsSelect">박자표</label>
+          <select id="impTsSelect" class="imp-select">
+            <option value="4/4">4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="2/4">2/4</option>
+            <option value="5/4">5/4</option>
+            <option value="6/4">6/4</option>
+            <option value="7/4">7/4</option>
+            <option value="6/8">6/8</option>
+            <option value="9/8">9/8</option>
+            <option value="12/8">12/8</option>
+          </select>
+        </div>
+        <div class="imp-field">
+          <label id="lblImpBpm" class="imp-lbl" for="impBpmInput">BPM</label>
+          <input id="impBpmInput" class="imp-num" type="number" min="40" max="180" value="100" />
+        </div>
+      </div>
+      <div class="imp-grid-2">
+        <div class="imp-field">
+          <label id="lblImpStartBar" class="imp-lbl" for="impStartBar">시작 마디</label>
+          <div class="imp-range-inline">
+            <input id="impStartBar" class="imp-num" type="number" min="1" max="256" value="1" />
+            <span id="impTotalBarsHint" class="imp-subnote"></span>
+          </div>
+        </div>
+        <div class="imp-field">
+          <label id="lblImpNumBars" class="imp-lbl" for="impNumBarsSelect">가져올 마디 수</label>
+          <select id="impNumBarsSelect" class="imp-select">
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+            <option value="8">8</option>
+            <option value="12">12</option>
+            <option value="16">16</option>
+          </select>
+        </div>
+      </div>
+      <div id="impPreviewPill" class="imp-preview-pill"></div>
+    </div>
+    <div id="impMsg" class="imp-msg hidden" aria-live="polite"></div>
+    <div class="imp-footer">
+      <button id="btnImpCancel" type="button">취소</button>
+      <button id="btnImpApply" type="button" class="primary" disabled>📥 악보로 불러오기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Teacher Assignment & Sight-Reading Exam Modal (BETA — Free) -->
+<div id="assignModalOverlay" class="gauth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="assignModalTitle">
+  <div class="gauth-card assign-modal-card">
+    <div class="gauth-head">
+      <div class="group">
+        <strong id="assignModalTitle" class="gauth-title">🎓 강사 과제 · 수행평가</strong>
+        <span class="edu-tag">EDU</span>
+        <span class="pro-preview-pill">🧪 베타 · 무료 체험 중</span>
+      </div>
+      <button id="btnAssignModalClose" type="button" class="gauth-close" aria-label="Close">✕</button>
+    </div>
+    <div class="assign-tabs" role="tablist">
+      <button id="btnAssignTabCreate" type="button" class="assign-tab active" data-assign-tab="create">📝 새 과제 / 시험 출제</button>
+      <button id="btnAssignTabReport" type="button" class="assign-tab" data-assign-tab="report">📊 제출 현황 &amp; CSV</button>
+    </div>
+
+    <!-- Tab 1: Create Assignment -->
+    <div id="assignTabCreate" class="assign-tab-pane">
+      <div class="assign-mode-pills" role="group">
+        <button id="btnAssignPresetHw" type="button" class="assign-mode-pill active" data-assign-mode="homework">📘 일반 과제 (연습 허용)</button>
+        <button id="btnAssignPresetExam" type="button" class="assign-mode-pill" data-assign-mode="exam">📝 실전 수행평가 (초견 시험)</button>
+      </div>
+      <div id="assignModeDesc" class="assign-mode-desc"></div>
+
+      <!-- Problem Picker (2 Clean Tabs: Configure Spec / Custom & Code) -->
+      <div class="assign-picker-box">
+        <span id="lblAssignSrc" class="imp-lbl">출제 악보 선택</span>
+        <div class="assign-src-pills assign-src-pills-2" role="group">
+          <button id="btnAssignSrcSpec" type="button" class="assign-src-pill active" data-assign-src="spec">🎛️ 조건 선택 · 랜덤</button>
+          <button id="btnAssignSrcCode" type="button" class="assign-src-pill" data-assign-src="code">🔗 커스텀 · 코드</button>
+        </div>
+
+        <div id="assignSrcSpecPane" class="assign-src-pane">
+          <div class="assign-spec-grid">
+            <select id="assignSpecTs" class="imp-select" aria-label="Time signature">
+              <option value="4/4">4/4</option>
+              <option value="3/4">3/4</option>
+              <option value="2/4">2/4</option>
+              <option value="5/4">5/4</option>
+              <option value="6/4">6/4</option>
+              <option value="7/4">7/4</option>
+              <option value="6/8">6/8</option>
+              <option value="9/8">9/8</option>
+              <option value="12/8">12/8</option>
+            </select>
+            <select id="assignSpecLv" class="imp-select" aria-label="Level">
+              <option value="1">Lv1</option>
+              <option value="2">Lv2</option>
+              <option value="3">Lv3</option>
+              <option value="4" selected>Lv4</option>
+              <option value="5">Lv5</option>
+              <option value="6">Lv6</option>
+              <option value="7">Lv7</option>
+              <option value="8">Lv8</option>
+              <option value="9">Lv9</option>
+              <option value="10">Lv10</option>
+              <option value="11">Lv11</option>
+              <option value="12">Lv12</option>
+            </select>
+            <select id="assignSpecBars" class="imp-select" aria-label="Bars">
+              <option value="4" selected>4마디</option>
+              <option value="8">8마디</option>
+              <option value="12">12마디</option>
+              <option value="16">16마디</option>
+            </select>
+            <div class="assign-bpm-wrap">
+              <input id="assignSpecBpm" class="imp-num" type="number" min="40" max="180" value="80" aria-label="BPM" />
+              <span class="assign-bpm-unit">BPM</span>
+            </div>
+          </div>
+          <div class="assign-spec-mods">
+            <label class="assign-chk"><input id="chkAssignSpecTri" type="checkbox" /> <span>T1</span></label>
+            <label class="assign-chk"><input id="chkAssignSpecStac" type="checkbox" /> <span>S</span></label>
+            <label class="assign-chk"><input id="chkAssignSpecGhost" type="checkbox" /> <span>G</span></label>
+            <button id="btnAssignRerollSeed" type="button" class="assign-mini-btn">🎲 시드 다시 뽑기</button>
+          </div>
+        </div>
+
+        <div id="assignSrcCodePane" class="assign-src-pane hidden">
+          <div class="assign-copy-row">
+            <input id="assignCustomCodeInput" class="imp-select mono" type="text" placeholder="V2-44-L6-4B-80-A1B2 또는 C1_..." />
+            <button id="btnAssignUseCurCode" type="button" class="assign-mini-btn">📄 현재 악보</button>
+          </div>
+        </div>
+
+        <!-- Live Sheet Music SVG Preview inside Teacher Modal -->
+        <div id="assignPreviewWrap" class="assign-preview-wrap">
+          <div class="assign-preview-head">
+            <span id="lblAssignScorePreview" class="assign-preview-lbl">🎼 출제 악보 미리보기</span>
+            <span id="assignPreviewNote" class="assign-preview-note"></span>
+          </div>
+          <div class="assign-preview-scroll">
+            <svg id="assignPreviewSvg" class="assign-preview-svg" viewBox="0 0 1120 164" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+
+        <label id="assignUniqueWrap" class="assign-chk assign-unique-chk">
+          <input id="chkAssignUnique" type="checkbox" />
+          <span id="lblAssignUnique">🎲 학생마다 다른 랜덤 악보 출제 (동일 레벨·박자·BPM, 커닝 방지)</span>
+        </label>
+      </div>
+
+      <div class="assign-grid-2">
+        <div class="imp-field">
+          <label id="lblAssignTitle" class="imp-lbl" for="assignTitleInput">과제 / 시험 제목</label>
+          <input id="assignTitleInput" class="imp-select" type="text" maxlength="80" placeholder="예: 2주차 16분 싱코페이션 평가" />
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignTeacher" class="imp-lbl" for="assignTeacherInput">강사 / 반 이름 (선택)</label>
+          <input id="assignTeacherInput" class="imp-select" type="text" maxlength="32" placeholder="예: 김OO 선생님 / 2반" />
+        </div>
+      </div>
+
+      <div class="assign-grid-3">
+        <div class="imp-field">
+          <label id="lblAssignAttempts" class="imp-lbl" for="assignMaxAttempts">도전 기회</label>
+          <select id="assignMaxAttempts" class="imp-select">
+            <option value="0">무제한 (최고점)</option>
+            <option value="1">1회 (실전 시험)</option>
+            <option value="2">2회</option>
+            <option value="3">3회</option>
+            <option value="5">5회</option>
+          </select>
+        </div>
+        <div id="assignPreviewRow" class="imp-field hidden">
+          <label id="lblAssignPreview" class="imp-lbl" for="assignPreviewSec">초견 미리보기</label>
+          <select id="assignPreviewSec" class="imp-select">
+            <option value="0">0초 (즉시 시작)</option>
+            <option value="3">3초</option>
+            <option value="5" selected>5초</option>
+            <option value="10">10초</option>
+          </select>
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignInput" class="imp-lbl" for="assignAllowedInput">허용 입력</label>
+          <select id="assignAllowedInput" class="imp-select">
+            <option value="ALL">전체 허용</option>
+            <option value="INST">악기 · MIDI만</option>
+            <option value="TAP">키 · 패드만</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="assign-grid-2">
+        <div class="imp-field">
+          <label id="lblAssignAuthMode" class="imp-lbl" for="assignAuthModeSelect">🔐 학생 본인 인증 방식</label>
+          <select id="assignAuthModeSelect" class="imp-select">
+            <option value="open">자유 입력 (이름 직접 입력)</option>
+            <option value="google">🔐 Google 로그인 필수</option>
+            <option value="pin">🔑 공용 입장 PIN</option>
+            <option value="roster">🪪 학생별 고유 PIN 명단 발급</option>
+          </select>
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignDue" class="imp-lbl" for="assignDueInput">⏰ 마감 기한 (선택)</label>
+          <input id="assignDueInput" class="imp-select" type="datetime-local" />
+        </div>
+      </div>
+
+      <div id="assignDomainRow" class="imp-field hidden">
+        <label id="lblAssignDomain" class="imp-lbl" for="assignDomainInput">🏫 학교 이메일 도메인 제한 (선택 · 비우면 모든 Google 계정 허용)</label>
+        <input id="assignDomainInput" class="imp-select mono" type="text" maxlength="80" placeholder="예: school.edu 또는 sen.go.kr" autocomplete="off" />
+      </div>
+
+      <div id="assignPinRow" class="imp-field hidden">
+        <label id="lblAssignPin" class="imp-lbl" for="assignPinInput">🔑 입장 PIN (선택)</label>
+        <input id="assignPinInput" class="imp-select mono" type="text" maxlength="20" placeholder="예: 4829" autocomplete="off" />
+      </div>
+
+      <div id="assignRosterRow" class="imp-field hidden">
+        <div class="assign-roster-head">
+          <label id="lblAssignRoster" class="imp-lbl" for="assignRosterInput">🪪 학생 명단 (한 줄에 1명 · 최대 100명 · 고유 6자리 PIN 자동 발급)</label>
+          <span id="assignRosterCount" class="assign-roster-cnt">0명</span>
+        </div>
+        <textarea id="assignRosterInput" class="assign-roster-ta" rows="4" placeholder="20101 김철수&#10;20102 이영희&#10;박민수"></textarea>
+      </div>
+
+      <div class="assign-checks">
+        <label class="assign-chk"><input id="chkAssignLockBpm" type="checkbox" checked /> <span id="lblAssignLockBpm">BPM 고정 잠금</span></label>
+        <label class="assign-chk"><input id="chkAssignLockDemo" type="checkbox" /> <span id="lblAssignLockDemo">정답 듣기 차단</span></label>
+        <label class="assign-chk"><input id="chkAssignLockCursor" type="checkbox" /> <span id="lblAssignLockCursor">커서 강제 OFF</span></label>
+        <label class="assign-chk assign-chk-full assign-chk-rec"><input id="chkAssignRecordAudio" type="checkbox" /> <span id="lblAssignRecordAudio">🎙️ 연주 녹음 제출 (악기/마이크 · 30일 보관)</span></label>
+      </div>
+
+      <button id="btnAssignCreate" type="button" class="primary assign-create-btn">🚀 과제 링크 발급하기</button>
+
+      <div id="assignCreatedBox" class="assign-created-box hidden">
+        <div class="imp-field">
+          <label id="lblAssignStudentUrl" class="imp-lbl" for="assignStudentUrlOut">학생 배포 링크 (로그인 없이 제출)</label>
+          <div class="assign-copy-row">
+            <input id="assignStudentUrlOut" class="imp-select mono" type="text" readonly />
+            <button id="btnAssignCopyStudentUrl" type="button" class="primary">📋 복사</button>
+          </div>
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignTeacherUrl" class="imp-lbl" for="assignTeacherUrlOut">강사 전용 관리 링크 (비공개 보관)</label>
+          <div class="assign-copy-row">
+            <input id="assignTeacherUrlOut" class="imp-select mono" type="text" readonly />
+            <button id="btnAssignCopyTeacherUrl" type="button">🔑 복사</button>
+          </div>
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignCreatedSeed" class="imp-lbl" for="assignCreatedSeedOut">🎯 출제된 시드 / 악보 코드</label>
+          <div class="assign-copy-row">
+            <input id="assignCreatedSeedOut" class="imp-select mono" type="text" readonly />
+            <button id="btnAssignCopyCreatedSeed" type="button">📋 복사</button>
+          </div>
+        </div>
+        <div id="assignCreatedRosterBox" class="assign-roster-out hidden">
+          <div class="assign-roster-head">
+            <strong id="lblAssignRosterIssued" class="imp-lbl">🪪 발급된 학생별 고유 PIN 명단</strong>
+            <div class="group">
+              <button id="btnAssignCopyRosterPins" type="button" class="assign-mini-btn">📋 PIN 복사</button>
+              <button id="btnAssignCsvRosterPins" type="button" class="assign-mini-btn primary">📥 PIN CSV</button>
+            </div>
+          </div>
+          <div id="assignCreatedRosterList" class="assign-roster-chips"></div>
+        </div>
+        <button id="btnAssignGoReport" type="button" class="assign-go-report-btn">📊 제출 대시보드 바로 열기 →</button>
+      </div>
+    </div>
+
+    <!-- Tab 2: Live Submissions Report & CSV Export -->
+    <div id="assignTabReport" class="assign-tab-pane hidden">
+      <div class="imp-field">
+        <label id="lblAssignSaved" class="imp-lbl" for="assignSavedSelect">내 출제 과제 목록</label>
+        <select id="assignSavedSelect" class="imp-select"></select>
+      </div>
+      <div class="assign-lookup-row">
+        <input id="assignLookupCode" class="imp-select mono" type="text" maxlength="12" placeholder="과제 코드 (6자리)" />
+        <input id="assignLookupKey" class="imp-select mono" type="password" maxlength="40" placeholder="강사 관리 키" />
+        <button id="btnAssignLoadReport" type="button">조회</button>
+      </div>
+
+      <div id="assignReportContent" class="assign-report-content hidden">
+        <div id="assignReportMeta" class="assign-report-meta"></div>
+        <div id="assignReportSeedBar" class="assign-seed-bar hidden"></div>
+        <div id="assignReportKpis" class="assign-kpi-grid"></div>
+        <div class="assign-report-actions">
+          <button id="btnAssignRefreshReport" type="button">🔄 새로고침</button>
+          <button id="btnAssignCopyReportStudentLink" type="button">🔗 학생 링크</button>
+          <button id="btnAssignReportRosterCsv" type="button" class="hidden">🪪 PIN 배부 CSV</button>
+          <button id="btnAssignToggleClose" type="button">🔒 제출 마감</button>
+          <button id="btnAssignExportCsv" type="button" class="primary">📥 엑셀 CSV</button>
+        </div>
+        <div id="assignReviewPanel" class="assign-review-panel hidden">
+          <div class="assign-review-head">
+            <div id="assignReviewTitle" class="assign-review-title"></div>
+            <div class="assign-review-head-btns">
+              <button id="btnAssignCopyReviewSeed" type="button" class="assign-mini-btn">📋 시드 복사</button>
+              <button id="btnAssignCloseReview" type="button" class="assign-mini-btn" aria-label="Close">✕</button>
+            </div>
+          </div>
+          <div id="assignReviewSeedCode" class="assign-review-seed mono"></div>
+          <div class="assign-review-svg-wrap">
+            <svg id="assignReviewSvg" class="assign-preview-svg" aria-label="Student score preview"></svg>
+          </div>
+          <div id="assignReviewAudioBox" class="assign-review-audio-box hidden">
+            <div id="assignReviewAudioMsg" class="assign-review-audio-msg"></div>
+            <audio id="assignReviewAudio" class="assign-review-audio" controls preload="none"></audio>
+          </div>
+        </div>
+        <div class="assign-table-wrap">
+          <table class="assign-table">
+            <thead>
+              <tr>
+                <th id="thAssignStudent">학생</th>
+                <th id="thAssignTry">시도</th>
+                <th id="thAssignSeed">시드</th>
+                <th id="thAssignScore">등급·점수</th>
+                <th id="thAssignAcc">정확도</th>
+                <th id="thAssignTiming">평균/SD</th>
+                <th id="thAssignSus">서스·쉼표</th>
+                <th id="thAssignLeave">창이탈</th>
+                <th id="thAssignInput">입력</th>
+                <th id="thAssignAction">관리</th>
+              </tr>
+            </thead>
+            <tbody id="assignReportTbody"></tbody>
+          </table>
+        </div>
+        <details id="assignDeletionLogBox" class="assign-del-log-box hidden">
+          <summary id="assignDeletionLogSummary" class="assign-del-log-summary">📜 삭제 · 재응시 이력</summary>
+          <div id="assignDeletionLogList" class="assign-del-log-list"></div>
+        </details>
+      </div>
+    </div>
+
+    <div id="assignModalMsg" class="assign-modal-msg hidden" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- Shared Inline '?' Context Help Popover -->
+<div id="helpPopover" class="help-popover hidden" role="dialog" aria-labelledby="helpPopTitle">
+  <div class="help-pop-head">
+    <strong id="helpPopTitle" class="help-pop-title"></strong>
+    <button id="btnHelpPopClose" type="button" class="help-pop-close" aria-label="Close">✕</button>
+  </div>
+  <div id="helpPopBody" class="help-pop-body"></div>
+  <div id="helpPopFoot" class="help-pop-foot hidden"></div>
+</div>
+
+<!-- Steam-Style Achievement Unlock Toast Stack -->
+<div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
+
+</body>
+</html>
+

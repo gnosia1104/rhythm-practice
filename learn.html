@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.umami.is https://*.umami.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="google-site-verification" content="xEk6qUh5Gqa-MZwSuYThDKT_GtdN7JEgimP4F_JKVB4" />
+<title>How to Read Sheet Music, 16th-Note Subdivisions &amp; Syncopation Guide | Rhythm Sight-Reader</title>
+<meta name="description" content="Free interactive guide to reading Bass &amp; Treble clefs, 16th-note subdivisions (1-e-&amp;-a), syncopation, pocket timing, rhythm note &amp; rest values with live metronome playback, and an untimed 10-question quiz (EN/KO/JA/ES)." />
+<meta name="keywords" content="how to read sheet music, 16th note subdivisions guide, syncopation rhythm practice, pocket timing metronome, how to read treble clef, how to read bass clef, sheet music basics interactive, rhythm note values quiz, bass fretboard notes, piano staff explorer, 리듬 연습 방법, 16분음표 박자 세기, 싱코페이션 연습, 낮은음자리표 보는 법, 높은음자리표 보는 법, 오선보 읽는 법, 악보 읽기 기초, 16分音符 数え方, シンコペーション 練習, ヘ音記号 読み方, ト音記号 読み方, 五線譜 読み方, subdivisión semicorcheas, practicar síncopas, leer partituras desde cero, clave de fa, clave de sol, figuras musicales" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/learn.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Rhythm Sight-Reader" />
+<meta property="og:url" content="https://gnosia1104.github.io/rhythm-practice/learn.html" />
+<meta property="og:title" content="Interactive Sheet Music, Clef &amp; Rhythm Basics Guide — Rhythm Sight-Reader" />
+<meta property="og:description" content="Click notes on Bass &amp; Treble clefs to hear pitch and see fretboard/piano positions, audition note &amp; rest durations on a live metronome, and practice a 10-question warm-up quiz (EN/KO/JA/ES)." />
+<meta property="og:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<meta property="og:image:alt" content="Rhythm Sight-Reader — Interactive Sheet Music, Clef &amp; Rhythm Basics Guide" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="ko_KR" />
+<meta property="og:locale:alternate" content="ja_JP" />
+<meta property="og:locale:alternate" content="es_ES" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Interactive Sheet Music, Clef &amp; Rhythm Basics Guide — Rhythm Sight-Reader" />
+<meta name="twitter:description" content="Learn Bass &amp; Treble clefs, note/rest durations, and fretboard/piano mapping in 5 minutes with live audio and an interactive 10-question quiz." />
+<meta name="twitter:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Interactive Staff, Bass/Treble Clef & Rhythm Duration Guide — Rhythm Sight-Reader",
+  "url": "https://gnosia1104.github.io/rhythm-practice/learn.html",
+  "inLanguage": ["ko", "en", "ja", "es"],
+  "educationalLevel": "Beginner",
+  "isAccessibleForFree": true,
+  "description": "Interactive beginner guide to reading Bass & Treble clefs, fretboard/piano note mapping, rhythm note & rest values with live metronome playback, and an untimed 10-question pitch & rhythm warm-up quiz."
+}
+</script>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#f6f3ea" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Rhythm SR" />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<script src="js/theme-init.js"></script>
+<style>
+  .learn-app { max-width: 1020px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 18px; word-break: keep-all; }
+  .learn-app .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .learn-app .brand-lockup a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+  .learn-app .brand-title { font-weight: 800; font-size: 17px; white-space: nowrap; }
+  .learn-app .brand-sub { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .learn-app select { padding-right: 28px; }
+  .learn-hero { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .learn-hero h1 { font-size: 20px; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .learn-hero p { font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 680px; }
+  .learn-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #lnkBackHome { white-space: nowrap; }
+  .learn-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .learn-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .learn-card h2 { font-size: 16px; letter-spacing: -0.015em; }
+  .learn-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .mnemonic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .mnemonic-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; }
+  .mnemonic-box > strong { display: block; margin-bottom: 3px; color: #0f172a; }
+  .mnemonic-box span strong { display: inline; color: #0f172a; }
+  .staff-explorer-wrap { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; overflow-x: auto; }
+  .staff-explorer-wrap svg { width: 100%; min-width: 560px; height: auto; display: block; }
+  .note-hit-node { cursor: pointer; }
+  .note-hit-node:hover .note-hover-halo { opacity: 1; }
+  .note-readout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+  .note-readout-main { font-weight: 800; color: #0f766e; font-size: 15px; }
+  .fretboard-wrap { background: #1e293b; border-radius: 10px; padding: 10px 12px; overflow-x: auto; }
+  .fretboard-wrap svg { width: 100%; min-width: 520px; height: auto; display: block; }
+  .rhythm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 640px) { .rhythm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rhythm-tile { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; transition: border-color 0.12s, background 0.12s, transform 0.08s; }
+  .rhythm-tile:hover { border-color: #0d9488; background: #f0fdfa; }
+  .rhythm-tile.playing { border-color: #16a34a; background: #dcfce7; transform: scale(0.99); }
+  .rhythm-tile svg { width: 128px; height: 56px; border-radius: 8px; }
+  .rhythm-tile-title { font-weight: 700; font-size: 13px; color: #111827; }
+  .rhythm-tile-desc { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .quiz-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; background: #fafafa; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .quiz-svg-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 18px; }
+  .quiz-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 560px; }
+  .quiz-btns button { min-width: 48px; font-weight: 700; }
+  .quiz-btns button.q-ok { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .quiz-btns button.q-err { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .quiz-status { font-size: 13.5px; font-weight: 700; min-height: 22px; }
+  .cta-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: #18181b; color: #fff; border-radius: 14px; padding: 18px 20px; }
+  .cta-bar p { font-size: 13px; color: #d4d4d8; margin-top: 3px; }
+  .cta-btn { display: inline-flex; align-items: center; gap: 6px; background: #22c55e; color: #052e16; font-weight: 800; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-size: 14px; }
+  .cta-btn:hover { background: #4ade80; }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .guide-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .guide-card h3 { font-size: 14px; font-weight: 800; color: #0f172a; margin: 0 0 4px; }
+  .guide-card p { font-size: 12.5px; line-height: 1.55; color: var(--muted); margin: 0; }
+  .guide-link-btn { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 6px 12px; border-radius: 8px; background: #0f766e; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; transition: background 0.12s; }
+  .guide-link-btn:hover { background: #0d9488; }
+
+  /* Studio Night Mode overrides for learn.html */
+  html[data-theme="night"] .learn-hero h1,
+  html[data-theme="night"] .learn-card h2 { color: #dce2ec; }
+  html[data-theme="night"] .mnemonic-box { background: #181c24; border-color: #252c38; color: #9ba4b3; }
+  html[data-theme="night"] .mnemonic-box strong { color: #d8e0ed; }
+  html[data-theme="night"] .note-readout { background: #172025; border-color: #263b3e; }
+  html[data-theme="night"] .note-readout-main { color: #5eead4; }
+  html[data-theme="night"] .rhythm-tile { background: #191e27; border-color: #272e3b; }
+  html[data-theme="night"] .rhythm-tile:hover { background: #212734; border-color: #2dd4bf; }
+  html[data-theme="night"] .rhythm-tile.playing { background: rgba(34, 197, 94, 0.16); border-color: #4ade80; }
+  html[data-theme="night"] .rhythm-tile svg { background: #eae4d8; border: 1px solid #353c48; padding: 2px 6px; }
+  html[data-theme="night"] .rhythm-tile-title { color: #dce2ec; }
+  html[data-theme="night"] .rhythm-tile-desc { color: #8c96a7; }
+  html[data-theme="night"] .quiz-stage { background: #11141a; border-color: #222834; }
+  html[data-theme="night"] .quiz-svg-box { background: #eae4d8; border-color: #323946; }
+  html[data-theme="night"] .quiz-status { color: #d8e0ed; }
+  html[data-theme="night"] .quiz-btns button.q-ok { background: #16a34a; color: #fff; border-color: #22c55e; }
+  html[data-theme="night"] .quiz-btns button.q-err { background: #dc2626; color: #fff; border-color: #f87171; }
+  html[data-theme="night"] .cta-bar { background: #161b23; border: 1px solid #262e3c; color: #dce2ec; }
+  html[data-theme="night"] .cta-bar p { color: #8c96a7; }
+  html[data-theme="night"] .guide-card { background: #181c24; border-color: #252c38; }
+  html[data-theme="night"] .guide-card h3 { color: #dce2ec; }
+  html[data-theme="night"] .guide-link-btn { background: #0f766e; color: #ecfeff; }
+  html[data-theme="night"] #lnkBackHome { background: #1c222d !important; border: 1px solid #2d3646; color: #cbd5e1 !important; }
+</style>
+<script src="js/umami-filter.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-before-send="umamiBeforeSend"></script>
+  <script type="module" crossorigin src="./assets/learn-DKIMjV-7.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/scoring-BTtiBO9o.js">
+  <link rel="modulepreload" crossorigin href="./assets/midi-in-DmUR2fsD.js">
+  <link rel="stylesheet" crossorigin href="./assets/style-nERFcSvu.css">
+</head>
+<body>
+<div class="learn-app">
+  <div class="top-bar">
+    <div class="brand-lockup">
+      <a href="index.html" style="text-decoration:none;color:inherit;display:inline-flex;align-items:baseline;gap:8px;">
+        <span class="brand-title">Rhythm Sight-Reader</span>
+        <span class="brand-sub" id="lblBrandSub">📖 기초 학습 (오선보 · 음표)</span>
+      </a>
+    </div>
+    <div class="learn-nav">
+      <a id="lnkBackHome" href="index.html" class="cta-btn" style="padding:6px 12px;font-size:12.5px;background:#18181b;color:#fff;">← 실전 트레이너로 돌아가기</a>
+      <select id="learnLangSelect" class="lang-select" aria-label="Language">
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="es">🇪🇸 Español</option>
+      </select>
+    </div>
+  </div>
+
+  <section class="learn-hero">
+    <div>
+      <h1 id="heroTitle">오선보(낮은·높은음자리표) &amp; 음표 박자 입문</h1>
+      <p id="heroDesc">오선보를 처음 보셔도 괜찮습니다. 아래 음표를 직접 눌러 소리와 지판/건반 위치를 확인하고, 키보드(<code>e4r5ty7u8i9op</code>)나 MIDI로 천천히 따라 누르며 익혀보세요.</p>
+    </div>
+  </section>
+
+  <!-- Section 1: Interactive Bass Clef Note Explorer + 4-String Fretboard -->
+  <section class="learn-card">
+    <div class="learn-card-head">
+      <h2 id="sec1Title">1. 5선보 음정 눌러서 익히기 (낮은음자리표 · 높은음자리표)</h2>
+      <div class="group">
+        <select id="learnClefSelect" title="음자리표 전환">
+          <option value="bass" selected>𝄢 낮은음자리표</option>
+          <option value="treble">𝄞 높은음자리표</option>
+        </select>
+        <label class="group">
+          <span id="lblLearnKey" class="label">조표(♭)</span>
+          <select id="learnKeySelect">
+            <option value="C" selected>C Maj (0♭)</option>
+            <option value="F">F Maj (1♭ · B♭)</option>
+            <option value="Bb">B♭ Maj (2♭ · B♭,E♭)</option>
+            <option value="Eb">E♭ Maj (3♭ · B♭,E♭,A♭)</option>
+            <option value="Ab">A♭ Maj (4♭ · B♭,E♭,A♭,D♭)</option>
+            <option value="Db">D♭ Maj (5♭)</option>
+            <option value="Gb">G♭ Maj (6♭ · +C♭)</option>
+            <option value="Cb">C♭ Maj (7♭ · +F♭)</option>
+          </select>
+        </label>
+        <button id="btnLearnPlayScale" type="button" class="primary">▶ 스케일 순서대로 듣기</button>
+      </div>
+    </div>
+
+    <div class="mnemonic-grid">
+      <div class="mnemonic-box">
+        <strong id="mnem1Title">📍 기준점: 4째 줄 = F (파)</strong>
+        <span id="mnem1Desc">낮은음자리표(𝄢)의 두 점 사이에 끼인 <strong>위에서 두 번째(4째) 줄</strong>이 바로 <strong>F(파)</strong>입니다. 여기서 한 칸씩 위아래로 세면 모든 음을 읽을 수 있어요.</span>
+      </div>
+      <div class="mnemonic-box">
+        <strong id="mnem2Title">📏 줄(Lines) 아래→위: G · B · D · F · A</strong>
+        <span id="mnem2Desc"><strong>솔 - 시 - 레 - 파 - 라</strong> (영어 암기법: <em>Good Boys Do Fine Always</em>). 줄 위에 걸친 음표 5개만 외워도 초견 속도가 2배 빨라집니다.</span>
+      </div>
+      <div class="mnemonic-box">
+        <strong id="mnem3Title">⬜ 칸(Spaces) 아래→위: A · C · E · G</strong>
+        <span id="mnem3Desc"><strong>라 - 도 - 미 - 솔</strong> (영어 암기법: <em>All Cows Eat Grass</em>). 줄과 줄 사이 빈칸 4개의 음입니다.</span>
+      </div>
+    </div>
+
+    <div class="staff-explorer-wrap">
+      <svg id="explorerSvg" viewBox="0 0 920 148" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div id="noteReadout" class="note-readout">
+      <span id="noteReadoutMain" class="note-readout-main">음표를 클릭하거나 키보드(e4r5ty7u8i9op)를 눌러보세요!</span>
+      <span id="noteReadoutSub" class="learn-sub">소리 + 계이름 + 지판/건반 위치가 표시됩니다</span>
+    </div>
+
+    <div class="fretboard-wrap" aria-label="4-String Fretboard & Piano Visual">
+      <svg id="fretboardSvg" viewBox="0 0 920 116" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </section>
+
+  <!-- Section 2: Interactive Note & Rest Duration Explorer -->
+  <section class="learn-card">
+    <div class="learn-card-head">
+      <h2 id="sec2Title">2. 음표 · 쉼표 박자 길이 소리로 체험하기</h2>
+      <span id="sec2Sub" class="learn-sub">카드를 클릭하면 <strong>4박 메트로놈 클릭</strong>과 함께 해당 음표/쉼표 리듬이 실제 소리로 재생됩니다.</span>
+    </div>
+    <div id="rhythmGrid" class="rhythm-grid"></div>
+  </section>
+
+  <!-- Section 3: 10-Question Untimed Warm-up Quiz (Pitch / Rhythm / Mixed) -->
+  <section class="learn-card">
+    <div class="learn-card-head">
+      <h2 id="sec3Title">3. 10문제 오선보 · 박자 워밍업 퀴즈</h2>
+      <div class="group">
+        <select id="quizModeSelect" title="퀴즈 종류 선택">
+          <option value="pitch">🎼 음정 퀴즈</option>
+          <option value="rhythm">🥁 박자(음표·쉼표) 퀴즈</option>
+          <option value="mixed" selected>🎲 혼합 (음정+박자)</option>
+        </select>
+        <button id="btnQuizHear" type="button" class="hidden" title="4박 메트로놈과 함께 리듬 소리를 미리 듣습니다">🔊 소리 힌트</button>
+        <button id="btnQuizMidi" type="button">🎹 MIDI 연결</button>
+        <button id="btnQuizRestart" type="button">↻ 새 10문제</button>
+      </div>
+    </div>
+    <p id="sec3Desc" class="learn-sub">시간 제한 없이 천천히 연습하세요 · 음정 문제는 버튼/<strong>e4r5ty7u8i9op</strong>/MIDI(옥타브 무관), 박자 문제는 보기 클릭 또는 숫자키 <strong>1~4</strong>로 답할 수 있어요.</p>
+
+    <div class="quiz-stage">
+      <div id="quizProgress" class="label" style="font-weight:700;">문제 1 / 10 · 정답 0</div>
+      <div class="quiz-svg-box">
+        <svg id="quizSvg" viewBox="0 0 260 124" width="260" height="124" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div id="quizStatus" class="quiz-status">이 음표는 무슨 음일까요?</div>
+      <div id="quizBtns" class="quiz-btns"></div>
+    </div>
+  </section>
+
+  <!-- Section 4: Rhythm Practice Guide (16th-Note Subdivisions, Syncopation & Pocket Timing) -->
+  <section class="learn-card" aria-labelledby="sec4Title">
+    <div class="learn-card-head">
+      <h2 id="sec4Title">4. 실전 리듬 연습 가이드: 16분음표 분할 · 싱코페이션 · 포켓 타이밍</h2>
+      <span id="sec4Sub" class="learn-sub">초보에서 중급으로 넘어갈 때 가장 자주 막히는 3가지 핵심 감각과 바로 실습할 수 있는 추천 레벨입니다.</span>
+    </div>
+    <div class="guide-grid">
+      <article class="guide-card">
+        <div>
+          <h3 id="g1Title">🥁 16분음표 분할 (1 - e - &amp; - a)</h3>
+          <p id="g1Desc">한 박을 균등하게 4등분해 속으로 <strong>“원-이-앤-아”</strong>를 끊기지 않게 세면서 치면, 쉼표나 점음표가 섞여도 뒤 음표가 빨라지지 않습니다. 60~75 BPM에서 손과 발의 기준 박자를 먼저 고정해 보세요.</p>
+        </div>
+        <a id="g1Btn" href="index.html?focus_lv=9" class="guide-link-btn">▶ Lv9 16분음표 바로 연습 →</a>
+      </article>
+      <article class="guide-card">
+        <div>
+          <h3 id="g2Title">⚡ 싱코페이션과 박 경계 타이(Tie)</h3>
+          <p id="g2Desc">약박(<strong>&amp;</strong>, <strong>a</strong>)에서 쳐서 다음 강박까지 이어지는 당김음은 ‘치려는 순간’보다 <strong>정박 클릭을 몸으로 느끼고 흘려보내는 감각</strong>이 핵심입니다. 8분 싱코페이션(Lv8)을 익힌 뒤 16분 당김음(Lv11)으로 넘어가세요.</p>
+        </div>
+        <a id="g2Btn" href="index.html?focus_lv=8" class="guide-link-btn">▶ Lv8 싱코페이션 바로 연습 →</a>
+      </article>
+      <article class="guide-card">
+        <div>
+          <h3 id="g3Title">🎯 포켓 타이밍 &amp; 갭 클릭(내적 박자)</h3>
+          <p id="g3Desc">메트로놈에만 의존하면 클릭이 사라지는 순간 박자가 급격히 빨라집니다. 특수훈련의 <strong>갭 클릭(1+1 / 2+2)</strong>으로 무음 마디를 버티고, 결과 화면의 밀리초(ms) 평균·표준편차(SD)를 ±15ms 이내로 좁혀 보세요.</p>
+        </div>
+        <a id="g3Btn" href="index.html?focus_lv=11" class="guide-link-btn">▶ Lv11 당김음+타이 도전 →</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="cta-bar">
+    <div>
+      <strong id="ctaTitle" style="font-size:16px;">이제 실전 초견으로 넘어가 볼까요?</strong>
+      <p id="ctaDesc">실전 트레이너에서 <strong>⚙️ 설정 → 🎼 음정 초견 PRO → 🎯 자유 템포</strong>를 켜면 재즈 코드 진행 악보로 바로 이어서 연습할 수 있습니다.</p>
+    </div>
+    <a id="ctaLink" href="index.html" class="cta-btn">🎼 실전 초견 트레이너 시작 →</a>
+  </section>
+</div>
+</body>
+</html>
