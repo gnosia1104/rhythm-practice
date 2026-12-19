@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/ https://cloud.umami.is https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src 'self' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: https://fdpnrxkohvfrcesoxpwo.supabase.co; connect-src 'self' https://fdpnrxkohvfrcesoxpwo.supabase.co wss://fdpnrxkohvfrcesoxpwo.supabase.co https://cdn.jsdelivr.net/npm/ https://*.umami.is https://*.umami.dev https://accounts.google.com/gsi/; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="google-site-verification" content="xEk6qUh5Gqa-MZwSuYThDKT_GtdN7JEgimP4F_JKVB4" />
+<title>Rhythm Sight-Reader — Online Rhythm Practice, Audio Input &amp; Printable PDF Worksheets</title>
+<meta name="description" content="Free browser rhythm sight-reading &amp; timing trainer with real microphone/audio interface input, millisecond sustain &amp; rest-mute detection for bass, guitar &amp; MIDI, printable 32-bar PDF worksheets, MIDI/MusicXML import, and ear-copy drills." />
+<meta name="keywords" content="rhythm sight reading, rhythm practice online, audio input rhythm trainer, microphone rhythm trainer, sustain detection rhythm practice, bass guitar sight reading, printable pdf rhythm worksheet, rhythm worksheet generator, midi musicxml sight reading import, ear training rhythm copy, timing accuracy test, syncopation practice, 16th note rhythm exercises, triplet trainer, gap click metronome, custom rhythm editor, daily rhythm challenge, 1v1 ranked rhythm game" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/" />
+<link rel="alternate" hreflang="en" href="https://gnosia1104.github.io/rhythm-practice/" />
+<link rel="alternate" hreflang="ko" href="https://gnosia1104.github.io/rhythm-practice/ko/" />
+<link rel="alternate" hreflang="ja" href="https://gnosia1104.github.io/rhythm-practice/ja/" />
+<link rel="alternate" hreflang="es" href="https://gnosia1104.github.io/rhythm-practice/es/" />
+<link rel="alternate" hreflang="x-default" href="https://gnosia1104.github.io/rhythm-practice/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Rhythm Sight-Reader" />
+<meta property="og:url" content="https://gnosia1104.github.io/rhythm-practice/" />
+<meta property="og:title" content="Rhythm Sight-Reader — Online Rhythm Practice, Audio Input &amp; Printable PDF Worksheets" />
+<meta property="og:description" content="Train rhythm &amp; pitch sight-reading in your browser with microphone/audio interface input, ms attack &amp; sustain detection, printable 32-bar PDF worksheets, MIDI/MusicXML import, and ear-copy drills." />
+<meta property="og:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<meta property="og:image:alt" content="Rhythm Sight-Reader — Rhythm and Pitch Sight-Reading Trainer with real-time audio input, sustain detection &amp; printable PDF worksheets" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="ko_KR" />
+<meta property="og:locale:alternate" content="ja_JP" />
+<meta property="og:locale:alternate" content="es_ES" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Rhythm Sight-Reader — Online Rhythm Practice, Audio Input &amp; Printable PDF Worksheets" />
+<meta name="twitter:description" content="Free browser rhythm sight-reading with real microphone/audio input, sustain &amp; rest-mute grading (bass, guitar, MIDI), printable 32-bar PDF worksheets, and MIDI/MusicXML import." />
+<meta name="twitter:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<meta name="twitter:image:alt" content="Rhythm Sight-Reader — Rhythm and Pitch Sight-Reading Studio" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#f6f3ea" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Rhythm SR" />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Rhythm Sight-Reader",
+  "alternateName": ["Rhythm Sight Reader", "Online Rhythm Sight-Reading Trainer"],
+  "url": "https://gnosia1104.github.io/rhythm-practice/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["WebApplication", "SoftwareApplication"],
+  "name": "Rhythm Sight-Reader",
+  "alternateName": ["Online Rhythm Sight-Reading & Audio Input Trainer", "Printable PDF Rhythm Worksheet Generator", "Free Rhythm Timing & Sustain Trainer"],
+  "url": "https://gnosia1104.github.io/rhythm-practice/",
+  "screenshot": "https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4",
+  "image": "https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4",
+  "applicationCategory": "EducationalApplication",
+  "applicationSubCategory": "Music Sight-Reading & Rhythm Trainer",
+  "softwareVersion": "2.2.0",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "browserRequirements": "Requires modern web browser with Web Audio API",
+  "inLanguage": ["en", "ko", "ja", "es"],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "keywords": "rhythm sight reading, audio input rhythm trainer, microphone sustain detection, bass guitar sight reading, printable pdf rhythm worksheet, midi musicxml import, ear copy rhythm training, timing accuracy trainer, daily rhythm challenge, music teacher sight reading exam, class gradebook",
+  "featureList": [
+    "Real microphone & audio interface input (up to 16 channels) with millisecond timing, sustain duration, rest-mute & 5-string bass Low B0 pitch feedback",
+    "Printable 2–32 bar PDF rhythm worksheets with embedded black-and-white QR audio playback across 9 time signatures (4/4, 3/4, 2/4, 5/4, 6/4, 7/4, 6/8, 9/8, 12/8) in Treble & Bass clefs",
+    "Local browser MIDI (.mid) & MusicXML (.xml/.mxl) score importer plus Custom Rhythm & Pitch Editor with one-link sharing",
+    "Blind Ear-Copy & Call-and-Response rhythm training, Gap Click metronome, Look-ahead Fade-out, and 8-beat drum groove backing",
+    "30-key Pitch Sight-Reading (Bass & Treble clefs, guitar/bass fret range filters, Free-Tempo mode, Movable Do) plus interactive beginner staff guide",
+    "4-way input support (Keyboard, hold-sustain Touch Pads, USB MIDI, Audio), Daily Challenges, 1v1 Ranked duels, 60-run Analytics, 72 Achievements, and Persistent Teacher Classes (Fixed PINs or Google Auto-Enroll, 2–32 bar whole-class & individual exams, multi-week Gradebooks & CSV/JSON exports)"
+  ],
+  "description": "Free zero-install browser rhythm sight-reading trainer with real microphone and audio interface input, millisecond sustain and rest-mute detection for bass, guitar, and USB MIDI, printable 32-bar QR PDF worksheets, MIDI/MusicXML import, blind ear-copy drills, and teacher class gradebooks in EN, KO, JA, and ES."
+}
+</script>
+<script src="js/theme-init.js"></script>
+<script src="js/umami-filter.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-auto-track="false" data-before-send="umamiBeforeSend"></script>
+  <script type="module" crossorigin src="./assets/main-0GgplLBA.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/scoring-BuZC0Ce8.js">
+  <link rel="modulepreload" crossorigin href="./assets/diagnostics-EfAo3y74.js">
+  <link rel="modulepreload" crossorigin href="./assets/midi-in-CrJEME_2.js">
+  <link rel="stylesheet" crossorigin href="./assets/style-Cy6-AJhK.css">
+</head>
+<body>
+<!-- Appendix B: Shared inline SVG icon sprite (reused via <svg class="icon"><use href="#i-..."/></svg>) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-rank" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-10"/></symbol>
+  <symbol id="i-room" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 6"/></symbol>
+  <symbol id="i-pitch" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-editor" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4z"/></symbol>
+  <symbol id="i-teacher" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></symbol>
+  <symbol id="i-leaderboard" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v5M8 20h8"/></symbol>
+  <symbol id="i-analytics" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-achievement" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M9 10L6 3M15 10l3-7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-midi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v9M15 5v9"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 11l6.4-3.8M8.3 13l6.4 3.8"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V4h10v4M7 17H4v-7h16v7h-3M7 14h10v6H7z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.3 2.2c.6 3-1.4 5.1-1.4 5.1s2.1-.3 3.2-2c2.9 2.4 4.4 5.3 4.4 8.4a6.5 6.5 0 1 1-13 0c0-3.3 1.9-6.2 4.3-8.5.1 1.3.7 2 .7 2s1.2-2.2 1.8-5z"/><path d="M12 20.2a3 3 0 0 1-3-3c0-1.6 1.2-2.8 3-4.6 1.8 1.8 3 3 3 4.6a3 3 0 0 1-3 3z"/></symbol>
+</svg>
+<div class="app">
+  <!-- 1. Home Screen (U-3 Appendix A Single-Column Layout) -->
+  <section id="homeView" class="home-view" aria-label="Home">
+    <div class="home-head-block">
+    <header class="home-top-bar">
+      <h1 class="sheet-title home-brand-title">Rhythm Sight-Reader</h1>
+      <div class="home-top-right">
+        <div id="homeAuthWrap" class="home-auth-wrap">
+          <button id="btnHomeAuth" type="button" class="u-btn-text home-auth-btn" aria-haspopup="menu" aria-expanded="false" title="Optional · Cloud save &amp; Official Ranked">Sign In</button>
+          <div id="homeAuthMenu" class="home-auth-menu hidden" role="menu">
+            <div class="home-auth-menu-head">
+              <strong id="homeAuthMenuName" class="home-auth-menu-name">Player</strong>
+              <span id="homeAuthMenuSub" class="home-auth-menu-sub">Google account connected</span>
+            </div>
+            <button id="btnHomeAuthProfile" type="button" class="home-auth-menu-item" role="menuitem">Ranked Profile &amp; Nickname</button>
+            <button id="btnHomeAuthSignOut" type="button" class="home-auth-menu-item danger" role="menuitem">Sign Out</button>
+          </div>
+        </div>
+        <div id="homeMenuWrap" class="home-menu-wrap">
+          <button id="btnHomeMenu" type="button" class="u-btn-text home-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Settings: Guide, Theme, Language">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg>
+          </button>
+          <div id="homeUtilityMenu" class="home-utility-menu hidden" role="menu">
+            <button id="btnHomeGuide" type="button" class="home-util-item" role="menuitem">Guide</button>
+            <button id="btnHomeTheme" type="button" class="home-util-item" role="menuitem">Dark Mode</button>
+            <label class="home-util-lang">
+              <select id="homeLangSelect" class="lang-select home-util-select" aria-label="Language">
+                <option value="en" selected>English</option>
+                <option value="ko">한국어</option>
+                <option value="ja">日本語</option>
+                <option value="es">Español</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+    </header>
+    <p id="homeSub" class="home-sub">Real-time rhythm &amp; pitch sight-reading trainer</p>
+    </div>
+    <div id="homeStatsStrip" class="home-stats-strip hidden" aria-live="polite"></div>
+
+    <!-- Hero Primary Card: Adaptive Light / Night Staff & Notes Card -->
+    <section id="homeCardContinue" class="home-hero-card">
+      <svg aria-hidden="true" width="268" height="60" viewBox="0 0 268 60" class="home-hero-notes">
+        <ellipse cx="14" cy="40" rx="6" ry="4.4" transform="rotate(-20 14 40)" fill="var(--hero-note-ok)" stroke="var(--hero-note-ok)" stroke-width="1.6"/>
+        <path d="M19.5 39v-26" stroke="var(--hero-note-ok)" stroke-width="1.5"/>
+        <ellipse cx="56" cy="35" rx="6" ry="4.4" transform="rotate(-20 56 35)" fill="var(--hero-note-ok)" stroke="var(--hero-note-ok)" stroke-width="1.6"/>
+        <path d="M61.5 34v-26" stroke="var(--hero-note-ok)" stroke-width="1.5"/>
+        <ellipse cx="98" cy="30" rx="6" ry="4.4" transform="rotate(-20 98 30)" fill="none" stroke="var(--hero-note-warn)" stroke-width="1.6"/>
+        <path d="M103.5 29v-26" stroke="var(--hero-note-warn)" stroke-width="1.5"/>
+        <path d="M134 10v40" stroke="var(--hero-note-warn)" stroke-opacity=".6"/>
+        <ellipse cx="156" cy="35" rx="6" ry="4.4" transform="rotate(-20 156 35)" fill="var(--hero-note-ink)"/>
+        <path d="M161.5 34V8" stroke="var(--hero-note-ink)" stroke-width="1.5"/>
+        <ellipse cx="184" cy="35" rx="6" ry="4.4" transform="rotate(-20 184 35)" fill="var(--hero-note-ink)"/>
+        <path d="M189.5 34V8" stroke="var(--hero-note-ink)" stroke-width="1.5"/>
+        <path d="M161.5 9H189.5" stroke="var(--hero-note-ink)" stroke-width="4"/>
+        <ellipse cx="216" cy="30" rx="6" ry="4.4" transform="rotate(-20 216 30)" fill="var(--hero-note-ok)" stroke="var(--hero-note-ok)" stroke-width="1.6"/>
+        <path d="M221.5 29v-26" stroke="var(--hero-note-ok)" stroke-width="1.5"/>
+        <ellipse cx="248" cy="40" rx="6" ry="4.4" transform="rotate(-20 248 40)" fill="none" stroke="var(--hero-note-err)" stroke-width="1.6"/>
+        <path d="M253.5 39v-26" stroke="var(--hero-note-err)" stroke-width="1.5"/>
+      </svg>
+      <div class="home-hero-copy">
+        <div id="homeHeroTitle" class="home-hero-title">Start from Lv1 Basics</div>
+        <div id="homeHeroSub" class="home-hero-sub">2 S ranks to advance to the next level</div>
+      </div>
+      <div class="home-curr-track"><div id="homeCurrFill" class="home-curr-fill" style="width:0%"></div></div>
+      <button id="btnHomeHeroStart" type="button" class="home-hero-cta">Start Practice</button>
+      <a id="homeBasicsLink" href="learn.html" class="home-basics-link">New to sheet music? View basics</a>
+    </section>
+
+    <!-- Mode Cards Grid (Appendix A auto-fit 300px) -->
+    <div class="home-grid">
+      <div id="homeCardDaily" class="home-mode-card" role="button" tabindex="0">
+        <svg class="icon home-card-svg" width="22" height="22" aria-hidden="true"><use href="#i-calendar"/></svg>
+        <span class="home-card-body">
+          <span class="home-card-title-row">
+            <span id="homeDailyTitle" class="home-card-title">Daily Challenge</span>
+          </span>
+          <span id="homeDailySub" class="home-card-sub">8 bars · 00:00:00 left</span>
+        </span>
+        <button id="homeDailyPlusChip" type="button" class="home-sub-chip">Daily+</button>
+      </div>
+
+      <button id="homeCardRanked" type="button" class="home-mode-card">
+        <svg class="icon home-card-svg" width="22" height="22" aria-hidden="true"><use href="#i-rank"/></svg>
+        <span class="home-card-body">
+          <span class="home-card-title-row">
+            <span id="homeRankedTitle" class="home-card-title">Ranked Match</span>
+          </span>
+          <span id="homeRankedSub" class="home-card-sub">Trial Mode</span>
+        </span>
+      </button>
+
+      <button id="homeCardRoom" type="button" class="home-mode-card">
+        <svg class="icon home-card-svg" width="22" height="22" aria-hidden="true"><use href="#i-room"/></svg>
+        <span class="home-card-body">
+          <span class="home-card-title-row">
+            <span id="homeRoomTitle" class="home-card-title">Room Battle</span>
+          </span>
+          <span id="homeRoomSub" class="home-card-sub">Join with 4-char code</span>
+        </span>
+      </button>
+
+      <button id="homeCardPitch" type="button" class="home-mode-card">
+        <svg class="icon home-card-svg" width="22" height="22" aria-hidden="true"><use href="#i-pitch"/></svg>
+        <span class="home-card-body">
+          <span class="home-card-title-row">
+            <span id="homePitchTitle" class="home-card-title">Pitch Sight-Reading</span>
+            <span class="pro-tag">BETA</span>
+          </span>
+          <span id="homePitchSub" class="home-card-sub">5-line staff pitch grading</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Collapsible More Drawer: Tools & Records (Default Collapsed) -->
+    <div id="homeMoreBox" class="home-more-box">
+      <button id="btnHomeMore" type="button" class="home-more-toggle" aria-expanded="false" aria-controls="homeMoreList">
+        <span id="lblHomeMore">More · Tools &amp; Records</span>
+        <span class="home-more-right">
+          <span id="homeMoreBadge" class="home-more-badge hidden">0</span>
+          <svg class="icon home-more-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </span>
+      </button>
+      <div id="homeMoreList" class="home-more-list hidden">
+        <button id="homeQuickEditor" type="button" class="home-more-row">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-editor"/></svg>
+          <span id="lblHomeQuickEditor">Editor · MIDI</span>
+        </button>
+        <button id="btnHomeAssignments" type="button" class="home-more-row">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-teacher"/></svg>
+          <span id="lblHomeAssign">Teacher · Exams</span>
+          <span class="edu-tag">EDU·BETA</span>
+        </button>
+        <a id="homeFootLb" href="stats.html?tab=leaderboard" class="home-more-row">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-leaderboard"/></svg>
+          <span id="lblHomeFootLb">Leaderboard</span>
+        </a>
+        <a id="homeFootDiag" href="stats.html?tab=analytics" class="home-more-row">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-analytics"/></svg>
+          <span id="homeFootDiagTxt">Analytics</span>
+          <span class="pro-tag">PRO·BETA</span>
+        </a>
+        <a id="homeFootAch" href="stats.html?tab=achievements" class="home-more-row">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-achievement"/></svg>
+          <span id="lblHomeFootAch">Achievements (0/72)</span>
+        </a>
+        <a id="homeFootLearn" href="learn.html" class="home-more-row hidden">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-pitch"/></svg>
+          <span id="lblHomeFootLearn">Staff &amp; Note Basics</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Minimal Legal Footer -->
+    <footer class="home-legal-foot">
+      <a id="homeFootFaq" href="faq.html" class="home-legal-link">FAQ</a>
+      <a id="homeFootPrivacy" href="privacy.html" class="home-legal-link">Privacy</a>
+      <a id="homeFootLicense" href="license.html" class="home-legal-link">License</a>
+    </footer>
+  </section>
+
+  <!-- 2. Practice Screen (Focused 1-Row Header + Hero Sheet Music + Contextual Result Card) -->
+  <div id="practiceView" class="practice-view hidden">
+    <header class="practice-header">
+      <div class="practice-header-left">
+        <button id="btnBackHome" type="button" class="back-home-btn" title="Back to Home screen"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-back"/></svg><span class="btn-lbl">Home</span></button>
+        <span id="practiceModeTag" class="practice-mode-tag hidden"></span>
+      </div>
+
+      <div class="practice-header-center">
+        <span id="lblLevel" class="sr-only">Difficulty</span>
+        <select id="levelSelect" class="header-level-select" title="Difficulty (↑↓)">
+          <option value="1" selected>Lv1 · Quarter &amp; Half Notes</option>
+          <option value="2">Lv2 · Quarter Rest Intro</option>
+          <option value="3">Lv3 · Quarter Family Free</option>
+          <option value="4">Lv4 · Eighth-Note Pairs</option>
+          <option value="5">Lv5 · Dotted Quarter + Eighth</option>
+          <option value="6">Lv6 · Eighth-Rest Offbeats</option>
+          <option value="7">Lv7 · Cross-Beat Tie Intro</option>
+          <option value="8">Lv8 · Eighth Syncopation</option>
+          <option value="9">Lv9 · Basic 16th-Note Cells</option>
+          <option value="10">Lv10 · Dotted 8th+16th &amp; 16th Rests</option>
+          <option value="11">Lv11 · 16th Syncopation &amp; Ties</option>
+          <option value="12">Lv12 · Full Pattern Mastery</option>
+        </select>
+
+        <div class="bpm-stepper" title="BPM (40–180 · Click to type directly)">
+          <span class="bpm-lbl">♩</span>
+          <button id="btnBpmDown" type="button" class="bpm-step-btn" title="- (−5 BPM)">−</button>
+          <input id="bpmVal" class="bpm-val" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="60" aria-label="BPM" autocomplete="off" />
+          <button id="btnBpmUp" type="button" class="bpm-step-btn" title="+ (+5 BPM)">+</button>
+        </div>
+      </div>
+
+      <div class="practice-header-right">
+        <button id="btnQuickInput" type="button" class="quick-input-chip" title="Switch input mode (/)">
+          <svg id="inputMenuIcon" class="icon" width="18" height="18" aria-hidden="true"><use href="#i-keyboard"/></svg>
+          <span id="inputMenuLabel">Key</span>
+        </button>
+        <button id="btnSettingsDrawer" type="button" class="settings-gear-btn" aria-haspopup="dialog" aria-expanded="false" title="Settings · Score · Input · Drills · Modes">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg>
+          <span id="btnSettingsText">Settings</span>
+          <span id="toolsActiveDot" class="tools-dot hidden"></span>
+        </button>
+      </div>
+    </header>
+
+  <!-- Optional Latency Calibration Bar (hidden unless user clicks Sync) -->
+  <div id="calBar" class="cal-bar hidden">
+    <strong id="lblCalTitle">Sync Calibration</strong>
+    <button id="btnOpenAvSync" type="button" class="primary av-sync-open-btn">Eye-Ear Sync</button>
+    <button id="btnCalRun" type="button">▶ 16-Beat Tap Test</button>
+    <div id="calDots" class="cal-dots" aria-label="Calibration beats">
+      <span class="cal-dot warmup"></span>
+      <span class="cal-dot warmup"></span>
+      <span class="cal-dot warmup"></span>
+      <span class="cal-dot warmup"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+      <span class="cal-dot"></span>
+    </div>
+    <label class="group">
+      <span id="lblKeyLat" class="label">KEY</span>
+      <input id="keyLatSlider" type="range" min="-50" max="450" step="5" value="0" style="width:74px" />
+      <span id="keyLatVal">0ms</span>
+    </label>
+    <label class="group">
+      <span id="lblAudLat" class="label">AUD</span>
+      <input id="calAudLatSlider" type="range" min="0" max="300" step="5" value="25" style="width:74px" />
+      <span id="calAudLatVal">25ms</span>
+    </label>
+    <button id="btnCalReset" type="button">Reset</button>
+    <button id="btnCalClose" type="button" class="cal-close" title="Close">✕</button>
+    <span id="calBtMuteNote" class="cal-bt-mute-note hidden">Hit sound muted to prevent Bluetooth delay feedback</span>
+    <span id="calMsg" class="cal-msg">For Keyboard/Pad, use Eye-Ear Sync. For real instrument (Audio) input latency, run ▶ 16-Beat Tap Test.</span>
+  </div>
+
+  <!-- Audio Input Monitor (shown when AUDIO) -->
+  <div id="audioBar" class="audio-bar hidden">
+    <div class="audio-bar-main">
+      <span class="audio-bar-title"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-mic"/></svg><strong id="lblAudioTitle">Audio Input</strong></span>
+      <select id="audioDeviceSelect" class="audio-detail audio-dev-select" title="Select audio input device">
+        <option value="">Default Input Device</option>
+      </select>
+      <select id="audioChSelect" class="audio-detail audio-ch-select" title="Select monitoring channel">
+        <option value="ALL">All Channels</option>
+      </select>
+      <div id="meterTrack" class="meter-track" title="Live input level (-54 dB to +6 dB · Red = attack threshold · Green zone = optimal · 0 dB = clip)">
+        <div id="meterSweet" class="meter-sweet"></div>
+        <div class="meter-clip-zone"></div>
+        <div id="meterFill" class="meter-fill"></div>
+        <div id="meterPeak" class="meter-peak hidden"></div>
+        <div id="meterSusThr" class="meter-sus-thr"></div>
+        <div id="meterThr" class="meter-thr"></div>
+        <div class="meter-zero" aria-hidden="true"></div>
+      </div>
+      <span id="audioLevelText" class="audio-level">Silent</span>
+      <span id="audioPitchReadout" class="audio-pitch-pill" title="Live detected pitch (including Low E1 / B0)">—</span>
+      <button id="btnHelpAudio" type="button" class="help-q-btn audio-detail" data-help-pop="audio" aria-expanded="false" aria-label="Audio settings help" title="Audio settings help">?</button>
+    </div>
+    <button id="audioSummaryPill" type="button" class="audio-summary-pill audio-dup-in-settings" title="Expand audio settings">+6dB · -16dB · 25ms</button>
+    <button id="btnAudioCollapse" type="button" class="bar-collapse-btn audio-dup-in-settings" aria-expanded="true" title="Collapse/expand audio settings">▴</button>
+    <button id="btnAudioWizard" type="button" class="aw-toggle-btn audio-detail audio-dup-in-settings" title="3-step live setup guide for first-time audio interface connection">Setup Guide</button>
+    <button id="btnAudioReconnect" type="button" class="audio-detail audio-dup-in-settings" title="Refresh audio devices and reconnect">Reconnect</button>
+    <button id="btnNoiseCal" type="button" class="audio-detail audio-dup-in-settings" title="Measure room noise floor for 0.6s while silent to auto-set threshold">Noise Cal</button>
+    <label class="group audio-detail audio-dup-in-settings">
+      <span id="lblGain" class="label">Gain</span>
+      <input id="gainSlider" type="range" min="0" max="26" step="1" value="6" style="width:68px" />
+      <span id="gainVal">+6dB</span>
+    </label>
+    <label class="group audio-detail audio-dup-in-settings">
+      <span id="lblThr" class="label">Threshold</span>
+      <input id="thrSlider" type="range" min="-34" max="-6" step="1" value="-16" style="width:68px" />
+      <span id="thrVal">-16dB</span>
+    </label>
+    <label class="group audio-detail audio-dup-in-settings">
+      <span id="lblLat" class="label">Latency</span>
+      <input id="latSlider" type="range" min="0" max="300" step="5" value="25" style="width:68px" />
+      <span id="latVal">25ms</span>
+    </label>
+    <span id="audioMsg" class="audio-msg audio-detail">Headphones or audio interface line-in recommended.</span>
+    <!-- Interactive 3-Step First-Time Audio Interface Setup Wizard -->
+    <div id="audioWizard" class="aw-box hidden">
+      <div class="aw-head">
+        <div class="group">
+          <strong id="lblAwTitle">3-Step Quick Audio Interface Setup</strong>
+          <span id="awProgress" class="aw-progress">0 / 3</span>
+        </div>
+        <button id="btnAwClose" type="button" class="cal-close" title="Close">✕</button>
+      </div>
+      <div class="aw-steps">
+        <div id="awStep1" class="aw-step">
+          <div id="lblAwStep1" class="aw-step-title">1. Permission &amp; Interface Selection</div>
+          <div id="awStep1Desc" class="aw-step-desc"></div>
+          <div class="aw-step-actions">
+            <button id="btnAwStep1" type="button" class="primary">Allow Mic / Reconnect</button>
+            <button id="btnAwUseBuiltin" type="button" class="hidden">Use Current Device</button>
+          </div>
+        </div>
+        <div id="awStep2" class="aw-step">
+          <div id="lblAwStep2" class="aw-step-title">2. Measure Noise Floor</div>
+          <div id="awStep2Desc" class="aw-step-desc"></div>
+          <div class="aw-step-actions">
+            <button id="btnAwNoiseCal" type="button" class="primary">Auto Noise Cal</button>
+            <button id="btnAwSkipNoise" type="button">Skip</button>
+          </div>
+        </div>
+        <div id="awStep3" class="aw-step">
+          <div id="lblAwStep3" class="aw-step-title">3. Pluck One Note to Check Gain</div>
+          <div class="aw-meter">
+            <div id="awMeterSweet" class="meter-sweet"></div>
+            <div class="meter-clip-zone"></div>
+            <div id="awMeterFill" class="aw-meter-fill"></div>
+            <div id="awMeterPeak" class="meter-peak hidden"></div>
+            <div id="awMeterThr" class="aw-meter-thr"></div>
+            <div class="meter-zero" aria-hidden="true"></div>
+          </div>
+          <div id="awStep3Desc" class="aw-step-desc"></div>
+          <div class="aw-step-actions">
+            <button id="btnAwGainUp" type="button" class="primary hidden">+3 dB Gain Up</button>
+            <button id="btnAwGainDown" type="button" class="danger hidden">-3 dB Gain Down</button>
+            <button id="btnAwFinish" type="button" class="primary hidden">Setup Complete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Rhythm Score Editor (hidden unless user opens Editor) -->
+  <div id="editorBar" class="editor-bar hidden">
+    <div class="ed-row ed-head-row">
+      <div class="group">
+        <strong id="lblEdTitle">Custom Score Editor</strong>
+        <span class="beta-tag">BETA</span>
+      </div>
+      <div class="ed-head-actions">
+        <button id="btnEdDemo" type="button" title="Preview your custom score">Listen</button>
+        <button id="btnEdPlay" type="button" class="primary" title="Close editor and start practicing">▶ Play</button>
+        <button id="btnEdClose" type="button" class="cal-close" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="ed-row ed-ctrl-row">
+      <select id="edTimeSigSelect" class="ed-ts-select" aria-label="Time signature">
+        <option value="4/4">4/4</option>
+        <option value="3/4">3/4</option>
+        <option value="2/4">2/4</option>
+        <option value="5/4">5/4</option>
+        <option value="6/4">6/4</option>
+        <option value="7/4">7/4</option>
+        <option value="6/8">6/8</option>
+        <option value="9/8">9/8</option>
+        <option value="12/8">12/8</option>
+      </select>
+      <div class="ed-bar-stepper">
+        <button id="btnEdBarMinus" type="button" class="icon-btn" aria-label="Remove bar">−</button>
+        <span id="edBarsVal" class="label">4 Bars</span>
+        <button id="btnEdBarPlus" type="button" class="icon-btn" aria-label="Add bar">+</button>
+      </div>
+      <button id="btnEdPitchToggle" type="button" title="Edit individual note pitches">Pitch OFF</button>
+      <button id="btnEdUndo" type="button" disabled title="Undo (Ctrl/⌘+Z)">Undo</button>
+      <button id="btnEdDupBar" type="button" title="Duplicate current bar to next bar">Copy Bar</button>
+      <button id="btnEdImportCur" type="button">Load Current Score</button>
+      <button id="btnEdImportFile" type="button" class="ed-import-btn" title="Import MIDI (.mid) / MusicXML (.xml, .mxl) file">MIDI / XML</button>
+      <button id="btnEdClear" type="button">Reset</button>
+    </div>
+    <div class="ed-beat-nav">
+      <div class="ed-stepper-group">
+        <button id="btnEdPrevBeat" type="button" class="icon-btn ed-step-btn" title="Previous beat">◀</button>
+        <span id="edCurPosBadge" class="ed-pos-badge">M1 · Beat 1</span>
+        <button id="btnEdNextBeat" type="button" class="icon-btn ed-step-btn" title="Next beat">▶</button>
+      </div>
+      <div id="edBeatStrip" class="ed-beats"></div>
+    </div>
+    <div id="edCatTabs" class="ed-cat-tabs" role="tablist" aria-label="Rhythm categories"></div>
+    <div id="edPalette" class="ed-palette"></div>
+    <div id="edNoteTools" class="ed-note-tools"></div>
+    <div class="ed-row ed-share-row">
+      <input id="edCodeInput" class="ed-code-input" type="text" placeholder="Paste custom score code or share URL..." />
+      <button id="btnEdCopyUrl" type="button" class="primary">Copy Custom Link</button>
+      <button id="btnEdLoadCode" type="button">Load Code</button>
+    </div>
+    <span id="edMsg" class="ed-msg">Click any beat slot, stamp rhythm patterns to build your own score, and share via URL (serverless).</span>
+    <span id="edCopyrightNote" class="ed-copyright-note">You are responsible for ensuring you have rights before importing or sharing links to third-party copyrighted sheet music.</span>
+  </div>
+
+  <!-- Pitch Sight-Reading Drawer (30 Keys + Octave-Agnostic Audio/MIDI/QWERTY Pitch Detection) -->
+  <div id="pitchBar" class="pitch-bar hidden">
+    <div class="pitch-head">
+      <div class="pitch-head-left">
+        <strong id="lblPitchTitle">Pitch Sight-Reading</strong>
+        <span class="pro-tag" title="Beta · Free Preview">PRO·BETA</span>
+      </div>
+      <div class="pitch-head-right">
+        <button id="btnPitchToggle" type="button">Pitch OFF</button>
+        <button id="btnPitchClose" type="button" class="cal-close" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="pitch-controls-bar">
+      <div class="pitch-selects-group">
+        <select id="pitchClefSelect" class="pitch-ctrl-clef" title="Select clef (Bass Clef / Treble Clef)">
+          <option value="bass" selected>Bass Clef</option>
+          <option value="treble">Treble Clef</option>
+        </select>
+        <div class="pitch-key-pair">
+          <label class="group">
+            <span id="lblPitchKey" class="sr-only">Key Signature (♭/♯)</span>
+            <select id="pitchKeySelect" title="Select key signature (Random or 0♭–7♭ · 1♯–7♯)">
+              <optgroup label="Random">
+                <option value="RND">Random (All ♭·♯)</option>
+                <option value="RND_FLAT">Random Flats (0♭–7♭)</option>
+                <option value="RND_SHARP">Random Sharps (1♯–7♯)</option>
+              </optgroup>
+              <optgroup label="Flat (0♭–7♭)">
+                <option value="C">0 · C / Am</option>
+                <option value="F">1♭ · F / Dm</option>
+                <option value="Bb" selected>2♭ · B♭ / Gm</option>
+                <option value="Eb">3♭ · E♭ / Cm</option>
+                <option value="Ab">4♭ · A♭ / Fm</option>
+                <option value="Db">5♭ · D♭ / B♭m</option>
+                <option value="Gb">6♭ · G♭ / E♭m</option>
+                <option value="Cb">7♭ · C♭ / A♭m</option>
+              </optgroup>
+              <optgroup label="Sharp (1♯–7♯)">
+                <option value="G">1♯ · G / Em</option>
+                <option value="D">2♯ · D / Bm</option>
+                <option value="A">3♯ · A / F♯m</option>
+                <option value="E">4♯ · E / C♯m</option>
+                <option value="B">5♯ · B / G♯m</option>
+                <option value="Fs">6♯ · F♯ / D♯m</option>
+                <option value="Cs">7♯ · C♯ / A♯m</option>
+              </optgroup>
+            </select>
+          </label>
+          <button id="btnPitchQuality" type="button" title="Toggle relative Major ↔ Minor harmony &amp; tonic">Major</button>
+        </div>
+        <label class="group pitch-ctrl-range">
+          <span id="lblPitchRange" class="sr-only">Range &amp; Fret Filter</span>
+          <select id="pitchRangeSelect" title="Select note range / fret position">
+            <option value="std" selected>Standard (E1–D3)</option>
+            <option value="fret_0_5">4-Str Frets 0–5 (E1–C3)</option>
+            <option value="fret_5_12">4-Str Frets 5–12 (A1–G3)</option>
+            <option value="bass_5str">5-Str Low B0 (B0–D3)</option>
+          </select>
+        </label>
+        <label class="group pitch-ctrl-prog">
+          <span id="lblPitchProg" class="sr-only">Chord Progression</span>
+          <select id="pitchProgSelect" title="Select jazz harmonic progression style">
+            <option value="auto">Auto (Jazz Harmony Blocks)</option>
+            <option value="ii-V-I">ii - V - I</option>
+            <option value="tritone">ii - ♭II7 - I (Tritone Sub)</option>
+            <option value="backdoor">IV - iv - ♭VII7 - I (Backdoor)</option>
+            <option value="I-vi-ii-V">I - vi - ii - V</option>
+            <option value="blues">Jazz Blues</option>
+            <option value="modal">1-Chord (Modal)</option>
+          </select>
+        </label>
+      </div>
+      <div class="pitch-toggles-group">
+        <button id="btnPitchFreeMode" type="button" title="Play one note at a time with no timer (Free Tempo ↔ In-Tempo)">In-Tempo</button>
+        <button id="btnPitchRelMode" type="button" title="Switch Keyboard/MIDI pitch mapping: Fixed Do (C=Do) ↔ Movable Do (Tonic=Do). Audio input always grades absolute pitch.">Fixed Do</button>
+        <button id="btnPitchHints" type="button" title="Show note name hints (B♭, D, F...) above/below notes">Note Names OFF</button>
+      </div>
+    </div>
+    <span id="pitchMsg" class="pitch-msg hidden"></span>
+  </div>
+
+  <!-- Real-Time Multiplayer Room Panel (Gartic Phone / Kahoot Style) -->
+  <div id="roomBar" class="room-bar hidden">
+    <div class="room-head">
+      <div class="group">
+        <strong><span id="lblRoomTitle">Live Room Battle</span> <span class="beta-tag">MULTI</span></strong>
+      </div>
+      <div class="group room-head-right">
+        <button id="btnRoomLeave" type="button" class="danger room-leave-btn hidden">Leave</button>
+        <button id="btnRoomClose" type="button" class="cal-close" title="Close">✕</button>
+      </div>
+    </div>
+
+    <div id="roomEntryView" class="room-entry-row">
+      <div class="room-entry-pair">
+        <input id="roomNickInput" class="room-input" type="text" maxlength="16" placeholder="Nickname (e.g., GrooveKing)" />
+        <button id="btnRoomCreate" type="button" class="primary">Create Room</button>
+      </div>
+      <span class="room-sep-or">or</span>
+      <div class="room-entry-pair">
+        <input id="roomCodeInput" class="room-input room-code-in" type="text" maxlength="6" pattern="[A-Za-z0-9]{3,6}" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="Room Code" />
+        <button id="btnRoomJoin" type="button">Join</button>
+      </div>
+    </div>
+
+    <div id="roomActiveView" class="room-active hidden">
+      <div class="room-active-bar">
+        <div class="group room-info-group">
+          <span id="roomCodeBadge" class="room-code-badge">#0000</span>
+          <span id="roomModeBadge" class="room-mode-pill local">LOCAL TAB</span>
+          <button id="btnRoomCopyLink" type="button">Invite Link</button>
+          <button id="btnRoomMuteChat" type="button" title="Mute/unmute room chat">Chat ON</button>
+        </div>
+        <div id="roomHostControls" class="group">
+          <select id="roomRuleSelect" title="Select battle rule">
+            <option value="score">Score Attack</option>
+            <option value="sd3">Sudden Death (3 Misses Out)</option>
+            <option value="endless">Endless Survival</option>
+          </select>
+          <button id="btnRoomAddBot" type="button" title="Add/reset solo test bots">+Bot (0/3)</button>
+          <button id="btnRoomNewScore" type="button">New Score</button>
+          <button id="btnRoomStart" type="button" class="primary">▶ Start Round</button>
+          <button id="btnRoomEndNow" type="button" class="hidden">Finish</button>
+        </div>
+      </div>
+
+      <button id="btnRoomAudioUnlock" type="button" class="room-audio-banner hidden">Browser audio blocked — click here to enable metronome sound</button>
+      <div id="roomChartSummary" class="room-chart-summary"></div>
+      <div id="roomCountdownBanner" class="room-countdown-banner hidden" aria-live="assertive"></div>
+      <div id="roomPodium" class="room-podium hidden"></div>
+      <div id="roomSplit" class="room-split">
+        <div id="roomLeaderboard" class="room-leaderboard"></div>
+        <div id="roomChatPanel" class="room-chat">
+          <div class="room-chat-head">
+            <span id="lblRoomChatTitle">Room Chat</span>
+            <button id="btnRoomUnblockAll" type="button" class="room-unblock-btn hidden">Unblock (0)</button>
+          </div>
+          <div id="roomChatLog" class="room-chat-log" aria-live="polite"></div>
+          <div class="room-chat-bar">
+            <div class="room-reacts">
+              <button type="button" class="room-react-btn" data-react="" title="Wave"></button>
+              <button type="button" class="room-react-btn" data-react="" title="Fire"></button>
+              <button type="button" class="room-react-btn" data-react="" title="Clap"></button>
+              <button type="button" class="room-react-btn" data-react="" title="Laugh"></button>
+            </div>
+            <input id="roomChatInput" class="room-chat-input" type="text" maxlength="120" placeholder="Type message and press Enter..." />
+            <button id="btnRoomChatSend" type="button" class="primary">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <span id="roomMsg" class="room-msg">Enter a nickname to create a room, or join instantly with a 4-character code.</span>
+  </div>
+
+  <!-- Endless 2-Line Double-Buffered Arcade Survival HUD -->
+  <div id="endlessBar" class="endless-bar hidden">
+    <div class="endless-head">
+      <div class="group">
+        <strong id="lblEndlessTitle">Endless Survival</strong>
+      </div>
+      <button id="btnEndlessClose" type="button" class="cal-close" title="Exit Endless mode">✕</button>
+    </div>
+    <div class="endless-row">
+      <div class="endless-hp-box" title="Recovers on clean hits &amp; rests / drains on misses &amp; rest errors">
+        <span class="endless-hp-icon">●</span>
+        <div class="endless-hp-track">
+          <div id="endlessHpFill" class="endless-hp-fill" style="width:100%"></div>
+        </div>
+        <span id="endlessHpVal" class="endless-hp-val">100%</span>
+      </div>
+      <div class="endless-pills">
+        <span id="endlessBarsVal" class="endless-pill bars">0 Bars Survived</span>
+        <span id="endlessComboVal" class="endless-pill combo">0 COMBO</span>
+        <span id="endlessBestVal" class="endless-pill best">Best 0 Bars</span>
+      </div>
+    </div>
+    <span id="endlessMsg" class="endless-msg">2-line alternating infinite sight-reading: once you pass halfway through the bottom line, the top line refreshes automatically. Survive as many bars as you can before HP hits 0!</span>
+  </div>
+
+  <!-- Quick In-App Feedback Drawer (Write-Only Supabase RPC, Zero Login) -->
+  <div id="feedbackBar" class="fb-bar hidden">
+    <div class="fb-head">
+      <strong id="lblFbTitle">Send Feedback</strong>
+      <button id="btnFbClose" type="button" class="cal-close" title="Close">✕</button>
+    </div>
+    <div class="fb-cats" role="group" aria-label="Feedback category">
+      <button type="button" class="fb-cat-btn" data-fb-cat="bug">Bug Report</button>
+      <button type="button" class="fb-cat-btn active" data-fb-cat="idea">Feature Idea</button>
+      <button type="button" class="fb-cat-btn" data-fb-cat="audio">Instrument / Audio</button>
+    </div>
+    <textarea id="fbText" class="fb-textarea" rows="3" maxlength="800" placeholder="Share bugs, feature requests, or instrument/audio issues freely (no login needed · Ctrl/⌘+Enter to send)"></textarea>
+    <div class="fb-foot">
+      <div class="fb-foot-left">
+        <input id="fbContact" class="room-input fb-contact-in" type="text" maxlength="80" placeholder="Reply email (optional)" />
+        <span id="fbEnvHint" class="fb-env-hint">Device &amp; input mode attached automatically</span>
+      </div>
+      <div class="fb-foot-right">
+        <span id="fbCharCount" class="fb-char-count">0 / 800</span>
+        <button id="btnFbSend" type="button" class="primary">Send</button>
+      </div>
+    </div>
+    <span id="fbMsg" class="fb-msg"></span>
+  </div>
+
+  <!-- Ranked Rating & Hybrid 1v1 Ghost Match Drawer -->
+  <div id="rankedBar" class="ranked-bar hidden">
+    <div class="ranked-head">
+      <div class="group ranked-head-left">
+        <strong id="lblRankedTitle">Ranked Match</strong>
+        <span id="rankedLeaguePill" class="ranked-league-pill league-tap">Tap League</span>
+        <span id="rankedTierPill" class="ranked-tier-pill">Nickel (Ni) 3 · Trial</span>
+        <button id="btnHelpRanked" type="button" class="help-q-btn" data-help-pop="ranked" aria-expanded="false" aria-label="Ranked tier &amp; RP help" title="Ranked tier &amp; RP help">?</button>
+      </div>
+      <div class="group ranked-auth-group">
+        <span id="rankedAuthBadge" class="ranked-auth-badge guest">Trial Mode (Unrated)</span>
+        <button id="btnRankedEditNick" type="button" class="ranked-nick-btn hidden" title="Change public nickname shown on leaderboards &amp; ghosts">Nickname</button>
+        <span id="rankedNickEditor" class="ranked-nick-editor hidden">
+          <input id="rankedNickInput" type="text" maxlength="16" placeholder="Nickname (real name stays private)" autocomplete="off" />
+          <button id="btnRankedSaveNick" type="button" class="primary">Save</button>
+          <button id="btnRankedCancelNick" type="button">Cancel</button>
+        </span>
+        <button id="btnRankedGoogleSignIn" type="button" class="ranked-google-btn">Sign in with Google</button>
+        <button id="btnRankedSignOut" type="button" class="ranked-signout-btn hidden">Sign Out</button>
+        <button id="btnRankedCollapse" type="button" class="bar-collapse-btn" aria-expanded="true" title="Collapse/expand ranked panel">▴</button>
+        <button id="btnRankedClose" type="button" class="cal-close" title="Close">✕</button>
+      </div>
+    </div>
+    <div id="rankedProgressRow" class="ranked-progress-row">
+      <div class="ranked-progress-track">
+        <div id="rankedProgressFill" class="ranked-progress-fill" style="width:50%"></div>
+      </div>
+      <span id="rankedNextLbl" class="ranked-next-lbl">500 RP to Silver</span>
+    </div>
+    <div class="ranked-meta-strip">
+      <span id="rankedStatsText" class="ranked-stats">Sign in with Google to start official ladder at Ni 3 (500 RP)</span>
+      <span id="rankedOtherLeague" class="ranked-other-league hidden">Instrument Ni3 (500)</span>
+      <span id="rankedSpecText" class="ranked-spec">Lv2 · 80 BPM · 4 Bars</span>
+    </div>
+    <div class="ranked-actions">
+      <div class="group ranked-actions-main">
+        <button id="btnRankedMatch" type="button" class="primary">Start Ranked Match</button>
+        <button id="btnRankedPracticeSpec" type="button" title="Practice current tier level, BPM &amp; modifiers (T/S/G) freely">Tier Practice</button>
+        <button id="btnRankedOpenLb" type="button">Leaderboard</button>
+        <button id="btnRankedTierGuide" type="button">Tier Ladder</button>
+      </div>
+      <div class="group ranked-actions-ghost">
+        <button id="btnGhostClear" type="button" class="subtle-btn hidden">✕ Clear Ghost</button>
+      </div>
+    </div>
+    <span id="rankedMsg" class="ranked-msg hidden"></span>
+    <div id="rankedGuideBox" class="ranked-guide-box hidden">
+      <div class="ranked-guide-head">
+        <strong id="lblRankedGuideTitle">Ranked Match Tier Ladder &amp; Rules</strong>
+        <span id="rankedGuideSub" class="ranked-guide-sub">4 divisions per tier (50 RP each) · Sign in with Google to start at Nickel (Ni) 3 (500 RP)</span>
+      </div>
+      <div id="rankedLadderGrid" class="ranked-ladder-grid"></div>
+      <ul id="rankedGuideRules" class="ranked-guide-rules"></ul>
+    </div>
+  </div>
+
+  <!-- Sticky Practice Transport + Metronome LED Bar (Always visible above the sheet when scrolling) -->
+  <div class="practice-sticky-bar">
+    <div class="practice-actions">
+      <button id="btnStart" class="primary practice-start-btn" title="Enter / A"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-play"/></svg><span class="btn-lbl">Start / Retry</span></button>
+      <button id="btnStop" class="danger practice-stop-btn hidden" title="Esc" disabled><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-stop"/></svg><span class="btn-lbl">Stop</span></button>
+      <button id="btnDemo" class="practice-sec-btn" title="H"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-pitch"/></svg><span class="btn-lbl">Listen</span></button>
+      <button id="btnNew" class="practice-sec-btn" title="N"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-refresh"/></svg><span class="btn-lbl">New Score</span></button>
+    </div>
+    <div class="sheet-status-bar">
+      <div class="sheet-status-left">
+        <div class="led-ring led-ring-sm" aria-label="Metronome LED">
+          <div id="ledCore" class="led-core"></div>
+        </div>
+        <span id="statusMain" class="status-main">Ready</span>
+        <span id="statusSub" class="sr-only">Beat 1 green · other beats yellow · Cursor OFF</span>
+      </div>
+      <div class="status-badges">
+        <div id="comboBadge" class="combo-badge hidden"><svg class="icon combo-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path class="combo-flame-outer" d="M12.3 2.2c.6 3-1.4 5.1-1.4 5.1s2.1-.3 3.2-2c2.9 2.4 4.4 5.3 4.4 8.4a6.5 6.5 0 1 1-13 0c0-3.3 1.9-6.2 4.3-8.5.1 1.3.7 2 .7 2s1.2-2.2 1.8-5z"/><path class="combo-flame-core" d="M12 20.2a3 3 0 0 1-3-3c0-1.6 1.2-2.8 3-4.6 1.8 1.8 3 3 3 4.6a3 3 0 0 1-3 3z"/></svg><span id="comboText">0 COMBO</span></div>
+        <div id="hitBadge" class="hit-badge">Standby</div>
+      </div>
+    </div>
+    <div id="btOffsetChip" class="bt-offset-chip hidden" role="status" aria-live="polite">
+      <span id="btOffsetChipText" class="bt-offset-chip-text">+185ms offset active</span>
+      <div class="bt-offset-chip-actions">
+        <button id="btnBtOffsetCheck" type="button" class="bt-offset-chip-btn">Check</button>
+        <button id="btnBtOffsetReset" type="button" class="bt-offset-chip-btn danger">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF-Style Vector Sheet Music -->
+  <div class="sheet-paper">
+    <div id="ghostHud" class="ghost-hud hidden" aria-live="polite">
+      <div class="ghost-hud-side me">
+        <div class="ghost-hud-top">
+          <span class="ghost-hud-who">YOU</span>
+          <span id="ghostHudMyScore" class="ghost-hud-score">Ready</span>
+        </div>
+        <div class="ghost-bar-track"><div id="ghostHudMyBar" class="ghost-bar-fill me" style="width:0%"></div></div>
+      </div>
+      <div class="ghost-hud-center">
+        <span id="ghostHudDelta" class="ghost-delta-pill ready">VS</span>
+      </div>
+      <div class="ghost-hud-side opp">
+        <div class="ghost-hud-top">
+          <span id="ghostHudOppName" class="ghost-hud-who">Rival</span>
+          <span id="ghostHudSrc" class="ghost-src-pill src-ai">AI</span>
+          <span id="ghostHudOppScore" class="ghost-hud-score">0 pts</span>
+          <button id="btnGhostHudClose" type="button" class="ghost-hud-close" title="Exit Ghost Duel">✕</button>
+        </div>
+        <div class="ghost-bar-track"><div id="ghostHudOppBar" class="ghost-bar-fill opp" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div id="focusDrillBanner" class="focus-drill-banner hidden" role="status">
+      <span id="focusDrillText" class="focus-drill-text">Weakness Focus Drill Active</span>
+      <button id="btnFocusDrillClear" type="button" class="focus-drill-clear">Clear ✕</button>
+    </div>
+    <div id="dailyStatusBar" class="daily-status-bar hidden" role="status" aria-live="polite">
+      <span id="dailyStatusText" class="daily-status-text">Next challenge in 00:00:00</span>
+      <button id="btnDailyRefreshToday" type="button" class="daily-refresh-btn hidden">Load Today's Challenge</button>
+    </div>
+    <!-- Student Classroom Assignment / Sight-Reading Exam Banner -->
+    <div id="assignStudentBar" class="assign-student-bar hidden" role="region" aria-label="Classroom assignment">
+      <div class="assign-st-top">
+        <div class="assign-st-head">
+          <span id="assignModeBadge" class="assign-mode-badge is-hw">Homework</span>
+          <strong id="assignStudentTitle" class="assign-st-title">Assignment Title</strong>
+        </div>
+        <button id="btnAssignExit" type="button" class="assign-exit-btn">Exit ✕</button>
+      </div>
+      <div id="assignRulesRow" class="assign-rules-row"></div>
+      <div id="assignAuthGate" class="assign-auth-gate hidden">
+        <span id="assignAuthGateText" class="assign-auth-text">Google sign-in is required to verify your identity for this exam.</span>
+        <button id="btnAssignStudentLogin" type="button" class="primary assign-login-btn">Sign in with Google</button>
+      </div>
+      <div class="assign-st-form">
+        <input id="assignStudentName" class="assign-in" type="text" maxlength="32" placeholder="Name or Code (e.g., S-01)" autocomplete="off" />
+        <input id="assignStudentId" class="assign-in assign-in-id" type="text" maxlength="24" placeholder="Student ID / Class (optional)" autocomplete="off" />
+        <input id="assignStudentPin" class="assign-in assign-in-pin hidden" type="password" maxlength="20" placeholder="Entry PIN" autocomplete="off" />
+        <button id="btnAssignStart" type="button" class="primary assign-start-btn">▶ Start Assignment</button>
+      </div>
+      <div id="assignStudentAudioConsentRow" class="assign-consent-box hidden">
+        <label class="assign-consent-lbl">
+          <input id="chkAssignStudentAudioConsent" type="checkbox" />
+          <span id="lblAssignStudentAudioConsent">I consent to submitting my instrument/mic audio recording for teacher review (private storage, auto-deleted within 30 days).</span>
+        </label>
+        <a id="lnkAssignStudentPrivacy" href="privacy.html" target="_blank" rel="noopener" class="assign-privacy-link">Privacy</a>
+      </div>
+      <div id="assignStudentMsg" class="assign-student-msg hidden" aria-live="polite"></div>
+    </div>
+    <div id="firstRunInputStrip" class="first-run-strip hidden" role="region" aria-label="First-run input selector">
+      <div class="first-run-row">
+        <span id="lblFirstRunAsk" class="first-run-lbl">How are you playing?</span>
+        <div class="first-run-btns">
+          <button id="btnFirstInKey" type="button" class="first-run-btn active"><svg id="firstInKeyIcon" class="icon" width="16" height="16" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="btn-lbl">Keyboard (Space/J/K)</span></button>
+          <button id="btnFirstInAudio" type="button" class="first-run-btn"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-mic"/></svg><span class="btn-lbl">Instrument / Mic</span></button>
+          <button id="btnFirstInMidi" type="button" class="first-run-btn"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-midi"/></svg><span class="btn-lbl">MIDI</span></button>
+        </div>
+        <button id="btnFirstStripClose" type="button" class="first-run-close" title="Close" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div id="firstRunCursorTip" class="first-run-cursor-tip hidden">Guide cursor stays ON for your first 2 runs, then turns OFF automatically for real sight-reading (toggle anytime with V or Settings).</div>
+    </div>
+    <div class="sheet-header">
+      <div class="sheet-meta sheet-meta-left">
+        <span id="metaTempo">♩ = 60</span>
+        <span id="metaLevel">4/4 · Lv1 Quarter &amp; Rest Basics</span>
+      </div>
+      <div class="sheet-meta sheet-meta-pills">
+        <span id="metaMaxScore" class="meta-max-pill" title="Theoretical max score for current chart &amp; modifiers">Max 0</span>
+        <span id="metaSdLives" class="meta-sd-pill hidden" title="Sudden Death lives remaining (3 misses = instant game over)"></span>
+      </div>
+      <div class="sheet-meta sheet-meta-right">
+        <span id="metaSeed">Seed #0000</span>
+        <button id="btnShareUrl" type="button" class="meta-share-btn" title="Copy shareable link for this score"><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-share"/></svg><span class="btn-lbl">Share</span></button>
+        <button id="btnPrint" type="button" class="meta-share-btn" title="Save PDF / Print"><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-print"/></svg><span class="btn-lbl">PDF</span></button>
+      </div>
+      <div id="countinHint" class="countin-hint hidden" aria-live="polite"></div>
+    </div>
+    <div id="pdfPrintFooter" class="pdf-print-header" data-qr-state="hidden" aria-hidden="true">
+      <div class="pdf-print-meta">
+        <div class="pdf-print-brand">
+          <strong>Rhythm Sight-Reader</strong>
+          <span class="pdf-print-dot">·</span>
+          <span id="pdfQrHost" class="pdf-qr-host">gnosia1104.github.io/rhythm-practice</span>
+        </div>
+        <div class="pdf-print-title-row">
+          <strong id="pdfPrintTempo" class="pdf-print-tempo">♩ = 60</strong>
+          <span id="pdfPrintLevel" class="pdf-print-level">4/4 · Lv1</span>
+        </div>
+        <div class="pdf-print-sub-row">
+          <span id="pdfQrCodeRef" class="pdf-qr-code-ref"></span>
+          <span id="pdfPrintSubDot" class="pdf-print-dot">·</span>
+          <span id="pdfQrCaption" class="pdf-qr-caption">Scan to hear rhythm playback &amp; practice with audio</span>
+        </div>
+      </div>
+      <div id="pdfQrSvgBox" class="pdf-qr-box hidden"></div>
+    </div>
+    <div class="score-wrap">
+      <svg id="scoreSvg" viewBox="0 0 1120 160" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="assignExamVeil" class="assign-exam-veil hidden" aria-live="polite">
+        <div class="assign-veil-card">
+          <div class="assign-veil-ico" aria-hidden="true"></div>
+          <strong id="assignVeilTitle" class="assign-veil-title">Sight-Reading Exam Standby</strong>
+          <p id="assignVeilDesc" class="assign-veil-desc">Enter your name and click [Start Exam] to begin automatically after the sight-reading preview.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <div class="sheet-footer-bar">
+        <div id="tapHintBrief" class="tap-hint sc-chip-list">
+          <span class="sc-chip"><kbd>Space</kbd><span class="sc-or">/</span><kbd>J</kbd><span class="sc-or">/</span><kbd>K</kbd> Tap</span>
+          <span class="sc-chip"><kbd>Enter</kbd><span class="sc-or">/</span><kbd>A</kbd> Start·Retry</span>
+          <span class="sc-chip"><kbd>Esc</kbd> Stop</span>
+          <span class="sc-chip"><kbd>N</kbd> New Score</span>
+          <span class="sc-chip"><kbd>H</kbd> Listen</span>
+        </div>
+        <div class="sheet-footer-actions">
+          <button id="btnSheetGuide" type="button" class="help-q-btn sheet-help-pill" title="Manual · Grading Rules · Tutorial · Shortcuts">Guide</button>
+          <button id="btnFooterHelpGrading" type="button" class="help-q-btn sheet-help-pill" data-help-pop="grading" aria-expanded="false">? Grading</button>
+        </div>
+        <button id="sheetFooterResult" type="button" class="sheet-footer-result hidden" title="View detailed results">
+          <span id="sheetFooterRank" class="sheet-footer-rank rank-pill">S</span>
+          <span id="sheetFooterScore" class="sheet-footer-score">0 / 0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Playable Pitch Sight-Reading Keyboard (Positioned naturally directly below the Sheet Music) -->
+  <div id="pitchPianoBar" class="pitch-piano-bar hidden">
+    <div id="pitchPiano" class="pitch-piano" role="group" aria-label="QWERTY Pitch Keyboard"></div>
+  </div>
+
+  <!-- 3. Non-Blocking Post-Run Result Card (Hidden until run finishes — never covers the sheet music!) -->
+  <section id="resultsCard" class="result-sheet hidden" aria-label="Practice Result">
+    <div class="res-top-bar">
+      <div class="res-rank-group">
+        <span id="rankBadge" class="rank-pill hidden">S</span>
+        <div class="res-score-col">
+          <span id="scoreBadge" class="score-pill hidden"></span>
+          <span id="resCurrPill" class="res-curr-pill hidden"></span>
+        </div>
+      </div>
+      <div class="res-top-actions">
+        <button id="btnHelpGrading" type="button" class="help-q-btn" data-help-pop="grading" aria-expanded="false" aria-label="Grading criteria" title="Grading criteria">?</button>
+        <button id="btnResultClose" type="button" class="cal-close" title="Close (Esc)" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+
+    <div class="res-main-body">
+      <div id="resOffsetBanner" class="res-offset-banner hidden" role="status" aria-live="polite"></div>
+      <div class="res-kpi-row">
+        <div class="res-kpi">
+          <span id="resAccLbl" class="res-kpi-lbl">Accuracy</span>
+          <strong id="resAccVal" class="res-kpi-val">—</strong>
+        </div>
+        <div class="res-kpi">
+          <span id="resMeanLbl" class="res-kpi-lbl">Mean Offset</span>
+          <strong id="resMeanVal" class="res-kpi-val">—</strong>
+        </div>
+        <div class="res-kpi">
+          <span id="resSdLbl" class="res-kpi-lbl">Consistency (SD)</span>
+          <strong id="resSdVal" class="res-kpi-val">—</strong>
+        </div>
+      </div>
+
+      <div class="res-dist-wrap">
+        <svg id="distSvg" class="dist-svg" viewBox="0 0 380 64"></svg>
+        <div id="resInsightLine" class="res-insight hidden"></div>
+        <div id="resPracticeNote" class="res-practice-note hidden" role="status"></div>
+        <div id="resIntroCursorNote" class="res-cursor-note hidden" role="status"></div>
+        <div id="resZeroInputBox" class="res-zero-input hidden" role="status">
+          <div id="resZeroInputTitle" class="res-zero-title">No input detected</div>
+          <div id="resZeroInputDesc" class="res-zero-desc">Use Space / J / K on keyboard, or switch input mode for a real instrument (bass, guitar, drums) or USB MIDI.</div>
+          <div class="res-zero-actions">
+            <button id="btnZeroRetryKey" type="button" class="primary">Retry with Space/J/K (Cursor ON)</button>
+            <button id="btnZeroSwitchAudio" type="button">Connect Instrument / Mic</button>
+            <button id="btnZeroSwitchMidi" type="button">Connect MIDI</button>
+          </div>
+        </div>
+        <div id="summaryLine" class="hidden">Complete a run to view your timing distribution.</div>
+      </div>
+
+      <div id="resDailyBanner" class="res-daily-banner hidden" role="status" aria-live="polite">
+        <span id="resDailyBannerText" class="res-daily-banner-text">Next challenge in 00:00:00</span>
+        <button id="btnResDailyRefreshToday" type="button" class="daily-refresh-btn hidden">Load Today's Challenge</button>
+      </div>
+
+      <div class="res-action-row">
+        <div class="res-loop-btns">
+          <button id="btnResNext" type="button" class="primary"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-play"/></svg><span class="btn-lbl">Next Score (N)</span></button>
+          <button id="btnResRetry" type="button"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-refresh"/></svg><span class="btn-lbl">Retry (Enter)</span></button>
+        </div>
+        <div class="res-share-btns">
+          <button id="btnReplayLastTake" type="button" class="res-replay-btn u-btn-text hidden" title="Replay your last recorded audio take (kept in browser memory only, never uploaded)"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-pitch"/></svg><span class="btn-lbl">Replay Take</span></button>
+          <button id="btnOpenLbFromResult" type="button" class="u-btn-text hidden"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-leaderboard"/></svg><span class="btn-lbl">Leaderboard</span></button>
+          <button id="btnShareGhost" type="button" class="u-btn-text hidden"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-share"/></svg><span class="btn-lbl">Ghost Challenge</span></button>
+          <button id="btnShareResult" type="button" class="u-btn-text hidden"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-share"/></svg><span class="btn-lbl">Copy Result</span></button>
+          <button id="btnBragCard" type="button" class="u-btn-text hidden"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-print"/></svg><span class="btn-lbl">Score Card</span></button>
+          <button id="btnBragCardAlt" type="button" class="u-btn-text hidden"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-share"/></svg><span class="btn-lbl">Copy Image</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="logCard" class="res-log-section">
+      <div class="log-card-header">
+        <div class="log-summary-left">
+          <span id="logSummaryTitle" class="card-title" style="margin-bottom:0">Recent Practice Log</span>
+          <span id="logCountPill" class="results-summary-pill hidden"></span>
+        </div>
+        <div class="log-summary-right">
+          <button id="btnLogDetailsToggle" type="button" class="log-details-btn hidden">Details ▾</button>
+          <button id="btnLogHelpGrading" type="button" class="help-q-btn log-only-action" data-help-pop="grading" aria-expanded="false" aria-label="Grading criteria" title="Grading criteria">?</button>
+          <button id="btnLogClose" type="button" class="cal-close log-only-action" title="Close (Esc)" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="log-card-body">
+        <div id="logContainer" class="log-empty">No completed runs yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile Two-Finger Touch Pad Dock + Fixed Transport Bar -->
+  <div id="touchDock" class="touch-dock" aria-label="Mobile controls and two-finger touch pads">
+    <div class="dock-controls">
+      <button id="btnDockStart" class="primary" type="button"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-play"/></svg><span class="btn-lbl">Start</span></button>
+      <button id="btnDockStop" type="button" disabled><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-stop"/></svg><span class="btn-lbl">Stop</span></button>
+      <button id="btnDockNew" type="button"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-refresh"/></svg><span class="btn-lbl">New Score</span></button>
+    </div>
+    <div id="dockPads" class="dock-pads">
+      <button id="padGhost" class="tap-pad ghost-pad hidden" type="button">
+        <span>× GHOST</span>
+        <small id="padGhostSub">Mute · F/D</small>
+      </button>
+      <button id="padLeft" class="tap-pad" type="button">
+        <span>TAP L</span>
+        <small id="padLeftSub">Index · J</small>
+      </button>
+      <button id="padRight" class="tap-pad" type="button">
+        <span>TAP R</span>
+        <small id="padRightSub">Middle · K</small>
+      </button>
+    </div>
+    <div id="dockPitchPiano" class="dock-pitch-piano hidden" role="group" aria-label="Touch Piano Pad"></div>
+  </div>
+  </div><!-- /#practiceView -->
+</div><!-- /.app -->
+
+<!-- Unified Settings Slide-Over Drawer (Score / Input / Practice & Drills / Modes & Tools) -->
+<div id="settingsBackdrop" class="settings-backdrop hidden"></div>
+<aside id="settingsDrawer" class="settings-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="lblSettingsTitle">
+  <div class="settings-head">
+    <div class="settings-head-left">
+      <strong id="lblSettingsTitle">Practice Settings</strong>
+      <span id="diffSummaryBadge" class="diff-pill-val">Lv1 · 4/4 · 4B</span>
+    </div>
+    <button id="btnSettingsClose" type="button" class="cal-close" title="Close (Esc)" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+
+  <div class="settings-body">
+    <!-- Section 1: Input Mode (4-Way Segmented Bar: Keyboard / Pad / Audio / MIDI) -->
+    <section id="settingsSecInput" class="settings-section">
+      <h3 id="lblSettingsSecInput" class="settings-sec-title">Input Mode</h3>
+      <div class="settings-input-block">
+        <div class="settings-input-seg settings-input-seg-4" role="radiogroup" aria-label="Input mode">
+          <button id="btnInKey" type="button" class="active" role="radio" aria-checked="true" title="Keyboard input (Space / J / K · Hold to sustain)"><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="btn-lbl">Key</span></button>
+          <button id="btnTouchPad" type="button" role="radio" aria-checked="false" title="On-screen touch pads (keyboard also works)"><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-pad"/></svg><span class="btn-lbl">Pad</span></button>
+          <button id="btnInAudio" type="button" role="radio" aria-checked="false" title="Audio interface / microphone input"><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-mic"/></svg><span class="btn-lbl">Audio</span></button>
+          <button id="btnInMidi" type="button" role="radio" aria-checked="false" title="USB MIDI keyboard / pad input (Web MIDI)"><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-midi"/></svg><span class="btn-lbl">MIDI</span></button>
+        </div>
+
+        <!-- Contextual Panel: AUDIO (Shown ONLY when AUDIO mode is active) -->
+        <div id="settingsCtxAudio" class="settings-ctx-box hidden">
+          <div class="settings-ctx-head">
+            <span id="lblDrawerAudioTitle" class="settings-ctx-title">Audio Settings</span>
+            <span id="drawerAudioPitch" class="audio-pitch-pill">—</span>
+          </div>
+          <div class="settings-grid-3">
+            <button id="btnDrawerAudioWizard" type="button">Setup</button>
+            <button id="btnDrawerNoiseCal" type="button">Noise</button>
+            <button id="btnDrawerAudioReconnect" type="button">Reconnect</button>
+          </div>
+          <div class="settings-ctx-sliders">
+            <label class="settings-ctx-slider-row">
+              <span id="lblDrawerGain" class="label">Gain</span>
+              <input id="drawerGainSlider" type="range" min="0" max="26" step="1" value="6" />
+              <span id="drawerGainVal" class="settings-slider-val">+6dB</span>
+            </label>
+            <label class="settings-ctx-slider-row">
+              <span id="lblDrawerThr" class="label">Threshold</span>
+              <input id="drawerThrSlider" type="range" min="-34" max="-6" step="1" value="-16" />
+              <span id="drawerThrVal" class="settings-slider-val">-16dB</span>
+            </label>
+            <label class="settings-ctx-slider-row">
+              <span id="lblDrawerLat" class="label">Latency</span>
+              <input id="drawerLatSlider" type="range" min="0" max="300" step="5" value="25" />
+              <span id="drawerLatVal" class="settings-slider-val">25ms</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Contextual Panel: MIDI (Shown ONLY when MIDI mode is active) -->
+        <div id="settingsCtxMidi" class="settings-ctx-box hidden">
+          <div class="settings-ctx-head">
+            <span id="drawerMidiStatus" class="settings-midi-status">Waiting for MIDI device</span>
+            <button id="btnDrawerMidiReconnect" type="button" class="settings-ctx-mini-btn">Reconnect</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Score Settings (Meter, Bars, Articulations, Clef, Pitch Mode — open by default) -->
+    <details id="settingsAdvFold" class="settings-fold" open>
+      <summary class="settings-fold-sum">
+        <span id="lblSettingsSecScore">Score Settings</span>
+        <span id="settingsAdvBadge" class="settings-fold-badge hidden"></span>
+      </summary>
+      <div id="settingsSecScore" class="settings-fold-body settings-fold-stack">
+        <div class="settings-row-2">
+          <select id="timeSigSelect" title="Time Signature (S)">
+            <option value="4/4" selected>4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="2/4">2/4</option>
+            <option value="5/4">5/4</option>
+            <option value="6/4">6/4</option>
+            <option value="7/4">7/4</option>
+            <option value="6/8">6/8</option>
+            <option value="9/8">9/8</option>
+            <option value="12/8">12/8</option>
+          </select>
+          <select id="barsSelect" title="Number of Bars (L)">
+            <option value="2">2 Bars</option>
+            <option value="4" selected>4 Bars (1 Line)</option>
+            <option value="8">8 Bars (2 Lines)</option>
+            <option value="12">12 Bars (3 Lines)</option>
+            <option value="16">16 Bars (4 Lines)</option>
+            <option value="24">24 Bars (6 Lines)</option>
+            <option value="32">32 Bars (8 Lines)</option>
+          </select>
+        </div>
+        <div class="settings-grid-3">
+          <button id="btnTriplets" type="button" title="Include triplets ON/OFF (Z)">Triplets OFF</button>
+          <button id="btnGhost" type="button" title="Ghost notes (× dead notes) ON/OFF (X · Tap F/D)">× Ghost OFF</button>
+          <button id="btnStaccato" type="button" title="Staccato (.) short-sustain drill ON/OFF (C)">• Staccato OFF</button>
+        </div>
+        <div class="settings-grid-2">
+          <button id="btnClefToggle" type="button" title="Toggle clef (Bass Clef ↔ Treble Clef)">Bass Clef</button>
+          <button id="btnPitchBeta" type="button" title="30-key 5-line staff Pitch Sight-Reading (PRO · Free Beta Preview)"><span id="btnPitchText">Pitch Mode</span><span class="pro-tag">PRO·BETA</span></button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Section 3: Practice Aids (Collapsible Accordion) -->
+    <details id="settingsAidsFold" class="settings-fold">
+      <summary class="settings-fold-sum">
+        <span id="lblSettingsSecCore">Practice Aids</span>
+      </summary>
+      <div id="settingsSecCore" class="settings-fold-body settings-fold-stack">
+        <div class="settings-grid-3">
+          <button id="btnSound" type="button" class="active" title="M">Click ON</button>
+          <button id="btnDrumBacking" type="button" class="active" title="Play simple 8-beat drum groove instead of plain click">Drum ON</button>
+          <button id="btnHitSfx" type="button" class="active" title="Keyboard &amp; touch pad hit sound ON/OFF">SFX ON</button>
+        </div>
+        <label class="group click-vol-group settings-vol-row" title="Metronome click volume (0–200%)">
+          <span id="lblClickVol" class="label">Click</span>
+          <input id="clickVolSlider" type="range" min="0" max="200" step="5" value="100" />
+          <span id="clickVolVal" class="click-vol-val">100%</span>
+        </label>
+        <div class="settings-aids-divider"></div>
+        <div class="settings-grid-2">
+          <button id="btnBeatNums" type="button" title="Show beat numbers above bars (B)">Beat Nums OFF</button>
+          <button id="btnCursor" type="button" title="Show beginner playhead guide cursor ON/OFF (V)">Cursor OFF</button>
+          <button id="btnBlindGrade" type="button" title="Switch grading feedback timing: Live / End of Run (G)">Grading: Live</button>
+          <button id="btnSyncCal" type="button" title="Timing latency calibration (Bluetooth earphones / audio interface)">Sync</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Fold 2: Special Drills & Survival (Replaces floating #drillBar banner) -->
+    <details id="settingsDrillFold" class="settings-fold">
+      <summary class="settings-fold-sum">
+        <span id="lblDrillTitle">Special Drills &amp; Survival</span>
+        <span id="settingsDrillBadge" class="settings-fold-badge hidden"></span>
+      </summary>
+      <div id="settingsSecDrills" class="settings-fold-body settings-fold-stack">
+        <div class="settings-grid-2">
+          <button id="btnEndless" type="button" class="endless-btn" title="2-line alternating infinite sight-reading survival mode"><span id="btnEndlessText">Endless</span></button>
+          <button id="btnSuddenDeath" type="button" title="Instant game over after 3 misses"><span id="btnSuddenDeathText">Sudden Death</span></button>
+        </div>
+        <div class="settings-drill-grid">
+          <label class="settings-drill-field" title="Mute metronome on alternating bars (internal pulse training)">
+            <span id="lblGapClick" class="settings-drill-lbl">Gap Click</span>
+            <span class="settings-drill-val-wrap"><span id="gapClickVal" class="settings-drill-val">OFF</span><span class="settings-drill-caret" aria-hidden="true">▾</span></span>
+            <select id="gapClickSelect" class="settings-drill-native-select" aria-labelledby="lblGapClick">
+              <option value="OFF">OFF</option>
+              <option value="1+1">1+1 (1 ON · 1 Silent)</option>
+              <option value="2+2">2+2 (2 ON · 2 Silent)</option>
+              <option value="1+3">1+3 (1 ON · 3 Silent)</option>
+            </select>
+          </label>
+          <label class="settings-drill-field" title="Fade out upcoming notes before playing (look-ahead reading)">
+            <span id="lblFadeOut" class="settings-drill-lbl">Look-Ahead Fade</span>
+            <span class="settings-drill-val-wrap"><span id="fadeOutVal" class="settings-drill-val">OFF</span><span class="settings-drill-caret" aria-hidden="true">▾</span></span>
+            <select id="fadeOutSelect" class="settings-drill-native-select" aria-labelledby="lblFadeOut">
+              <option value="0">OFF</option>
+              <option value="1">Hide 1 Beat Ahead</option>
+              <option value="2">Hide 2 Beats Ahead</option>
+            </select>
+          </label>
+          <label class="settings-drill-field" title="Listen to 1–2 bars with visible score, then repeat immediately">
+            <span id="lblCallResp" class="settings-drill-lbl">Call &amp; Response</span>
+            <span class="settings-drill-val-wrap"><span id="callRespVal" class="settings-drill-val">OFF</span><span class="settings-drill-caret" aria-hidden="true">▾</span></span>
+            <select id="callRespSelect" class="settings-drill-native-select" aria-labelledby="lblCallResp">
+              <option value="0">OFF</option>
+              <option value="1">1 Bar (Score Visible)</option>
+              <option value="2">2 Bars (Score Visible)</option>
+            </select>
+          </label>
+          <label class="settings-drill-field" title="Listen with score hidden and play back by ear">
+            <span id="lblEarCopy" class="settings-drill-lbl">Ear Copy</span>
+            <span class="settings-drill-val-wrap"><span id="earCopyVal" class="settings-drill-val">OFF</span><span class="settings-drill-caret" aria-hidden="true">▾</span></span>
+            <select id="earCopySelect" class="settings-drill-native-select" aria-labelledby="lblEarCopy">
+              <option value="0">OFF</option>
+              <option value="1">1 Bar (Score Hidden)</option>
+              <option value="2">2 Bars (Score Hidden)</option>
+            </select>
+          </label>
+        </div>
+        <div class="settings-drill-foot">
+          <span id="drillMsg" class="settings-drill-msg">Combine Gap Click, Look-Ahead Fade, Call &amp; Response, and blind Ear Copy drills.</span>
+          <button id="btnDrillReset" type="button" class="settings-drill-reset">Reset</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Bottom Utilities (Direct 3 buttons, zero redundant fold) -->
+    <div id="settingsSecModes" class="settings-util-foot">
+      <div class="settings-grid-2">
+        <button id="btnDarkMode" type="button" title="Studio Night Mode">Dark Mode</button>
+        <button id="btnSettingsOpenLog" type="button">Recent Runs</button>
+        <button id="btnFeedback" type="button" class="settings-span-2" title="Send bug reports, feature ideas, or audio feedback">Feedback</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Hand-Free Eye-Ear (Audio-Visual) Sync Verification Modal (M-3) -->
+<div id="avSyncOverlay" class="av-sync-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="avSyncTitle">
+  <div class="av-sync-card">
+    <div class="av-sync-head">
+      <strong id="avSyncTitle">Eye-Ear Sync Verification</strong>
+      <button id="btnAvSyncClose" type="button" class="cal-close" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="avSyncDesc" class="av-sync-desc">Hands off! Adjust the ± buttons until the moving bar hitting and lighting up the center line matches the metronome click exactly.</p>
+    <div class="av-sync-stage" aria-hidden="true">
+      <div id="avSyncTarget" class="av-sync-target"></div>
+      <div id="avSyncMarker" class="av-sync-marker"></div>
+    </div>
+    <div class="av-sync-readout">
+      <strong id="avSyncVal" class="av-sync-val">0ms</strong>
+      <input id="avSyncSlider" class="av-sync-slider" type="range" min="-50" max="450" step="5" value="0" aria-label="Audio offset ms" />
+      <span id="avSyncMuteNote" class="cal-bt-mute-note hidden">Hit sound muted to prevent Bluetooth delay feedback</span>
+    </div>
+    <div class="av-sync-controls">
+      <button type="button" class="av-step-btn" data-av-step="-20">-20ms</button>
+      <button type="button" class="av-step-btn" data-av-step="-10">-10ms</button>
+      <button type="button" class="av-step-btn" data-av-step="-5">-5ms</button>
+      <button type="button" class="av-step-btn" data-av-step="5">+5ms</button>
+      <button type="button" class="av-step-btn" data-av-step="10">+10ms</button>
+      <button type="button" class="av-step-btn" data-av-step="20">+20ms</button>
+    </div>
+    <div class="av-sync-tap-box">
+      <div class="av-sync-tap-head">
+        <span id="avSyncTapTitle" class="av-sync-tap-title">Final Tap Check (Optional · 4 Beats)</span>
+        <div id="avSyncTapDots" class="av-sync-tap-dots" aria-hidden="true">
+          <span class="av-tap-dot"></span>
+          <span class="av-tap-dot"></span>
+          <span class="av-tap-dot"></span>
+          <span class="av-tap-dot"></span>
+        </div>
+      </div>
+      <button id="btnAvSyncTap" type="button" class="av-sync-tap-pad">
+        <span id="avSyncTapPadLabel">Tap 4 beats in time · Space / J / K</span>
+        <span id="avSyncTapLive" class="av-sync-tap-live hidden"></span>
+      </button>
+      <div id="avSyncTapResult" class="av-sync-tap-result hidden" role="status" aria-live="polite"></div>
+    </div>
+    <div class="av-sync-footer">
+      <button id="btnAvSyncReset" type="button" class="av-foot-btn">0ms</button>
+      <button id="btnAvSyncApply" type="button" class="primary av-foot-btn">✓ Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive First-Visit Onboarding Spotlight Tour -->
+<div id="tourOverlay" class="tour-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div id="tourBackdrop" class="tour-backdrop"></div>
+  <div id="tourSpotlight" class="tour-spotlight hidden"></div>
+  <div id="tourCard" class="tour-card centered">
+    <div class="tour-head">
+      <span id="tourStepBadge" class="tour-step-badge">1 / 8</span>
+      <div class="tour-head-right">
+        <button type="button" class="tour-lang-btn" data-tour-lang="en">EN</button>
+        <button type="button" class="tour-lang-btn" data-tour-lang="ko">KO</button>
+        <button type="button" class="tour-lang-btn" data-tour-lang="ja">JA</button>
+        <button type="button" class="tour-lang-btn" data-tour-lang="es">ES</button>
+        <button id="btnTourClose" type="button" class="tour-close-btn" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div id="tourModeTabs" class="tour-mode-tabs" role="tablist">
+      <button type="button" class="tour-mode-tab active" data-tour-mode="tour">Tutorial</button>
+      <button type="button" class="tour-mode-tab" data-tour-mode="guide">Manual</button>
+      <button type="button" class="tour-mode-tab" data-tour-mode="grading">Grading</button>
+      <button type="button" class="tour-mode-tab" data-tour-mode="shortcuts">Shortcuts</button>
+      <a id="lnkTourLearn" href="learn.html" class="tour-mode-tab tour-learn-tab">Staff Basics ↗</a>
+    </div>
+    <h2 id="tourTitle" class="tour-title"></h2>
+    <p id="tourBody" class="tour-body"></p>
+    <div id="tourChips" class="tour-chips hidden"></div>
+    <div id="tourChoices" class="tour-choices hidden">
+      <button id="btnTourGoLearn" type="button" class="tour-choice-btn learn">No, I'm new — Go to Staff Basics →</button>
+      <button id="btnTourKnowBasics" type="button" class="tour-choice-btn know">Yes, I know the basics — Continue Tutorial</button>
+    </div>
+    <div id="tourPwaBox" class="tour-pwa-box hidden">
+      <button id="btnTourPwaInstall" type="button" class="primary tour-pwa-btn">Install as App (PWA) Now</button>
+    </div>
+    <div class="tour-footer">
+      <div id="tourDots" class="tour-dots"></div>
+      <div class="tour-actions">
+        <button id="btnTourSkip" type="button" class="tour-skip-btn">Skip</button>
+        <button id="btnTourPrev" type="button">Back</button>
+        <button id="btnTourNext" type="button" class="primary">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Home Account Profile & Nickname Modal (No jump to Practice screen) -->
+<div id="profileModalOverlay" class="gauth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+  <div class="gauth-card profile-card">
+    <div class="gauth-head">
+      <strong id="profileModalTitle" class="gauth-title">My Profile &amp; Nickname</strong>
+      <button id="btnProfileClose" type="button" class="gauth-close" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="profile-nick-sec">
+      <label id="lblProfileNick" class="profile-lbl" for="profileNickInput">Public Nickname (real name stays private)</label>
+      <div class="profile-nick-row">
+        <input id="profileNickInput" class="profile-nick-in" type="text" maxlength="16" placeholder="GrooveKing" autocomplete="off" />
+        <button id="btnProfileNickSave" type="button" class="primary">Save</button>
+      </div>
+      <div id="profileNickMsg" class="profile-msg hidden" aria-live="polite"></div>
+    </div>
+    <div id="profileLeaguesGrid" class="profile-leagues"></div>
+    <div class="profile-actions">
+      <a id="lnkProfileStats" href="stats.html?tab=leaderboard&amp;sub=ranked" class="profile-stats-link">Leaderboard &amp; Stats Hub ↗</a>
+      <button id="btnProfileSignOut" type="button" class="profile-signout-btn">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- MIDI / MusicXML Client-Side Score Import Modal -->
+<div id="scoreImportOverlay" class="gauth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="impModalTitle">
+  <div class="gauth-card imp-card">
+    <div class="gauth-head">
+      <strong id="impModalTitle" class="gauth-title">Import MIDI / MusicXML</strong>
+      <button id="btnImpClose" type="button" class="gauth-close" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="impDropZone" class="imp-dropzone" role="button" tabindex="0" aria-label="Choose MIDI or MusicXML file">
+      <input id="impFileInput" type="file" accept=".mid,.midi,.musicxml,.xml,.mxl" class="hidden" />
+      <div id="impDropPrompt" class="imp-drop-prompt">Click or drop a .mid / .musicxml / .mxl file here</div>
+      <div id="impDropHint" class="imp-drop-hint">Processed 100% locally in your browser (files are never uploaded)</div>
+      <div id="impCopyrightNote" class="imp-drop-hint">Please ensure you have rights before importing or sharing third-party copyrighted sheet music.</div>
+      <div id="impFileBadge" class="imp-file-badge hidden"></div>
+    </div>
+    <div id="impOptionsBox" class="imp-options hidden">
+      <div class="imp-field">
+        <label id="lblImpTrack" class="imp-lbl" for="impTrackSelect">Track / Part</label>
+        <select id="impTrackSelect" class="imp-select"></select>
+      </div>
+      <div class="imp-field">
+        <span id="lblImpMono" class="imp-lbl">Monophonic Reduction (Chords)</span>
+        <div class="imp-mono-pills" role="group" aria-label="Monophonic reduction">
+          <button id="btnImpMonoTop" type="button" class="imp-pill active" data-imp-mono="top">Highest Note (Melody)</button>
+          <button id="btnImpMonoBottom" type="button" class="imp-pill" data-imp-mono="bottom">Lowest Note (Bass)</button>
+          <button id="btnImpMonoRhythm" type="button" class="imp-pill" data-imp-mono="rhythm">Rhythm Only (No Pitch)</button>
+        </div>
+        <div id="impMonoNote" class="imp-subnote"></div>
+      </div>
+      <div class="imp-grid-3">
+        <div class="imp-field">
+          <label id="lblImpQuant" class="imp-lbl" for="impQuantSelect">Quantize</label>
+          <select id="impQuantSelect" class="imp-select">
+            <option value="auto">Auto (16th + Triplets)</option>
+            <option value="16th">16th Notes</option>
+            <option value="8th">8th Notes</option>
+            <option value="triplet">Triplets</option>
+          </select>
+        </div>
+        <div class="imp-field">
+          <label id="lblImpTs" class="imp-lbl" for="impTsSelect">Time Signature</label>
+          <select id="impTsSelect" class="imp-select">
+            <option value="4/4">4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="2/4">2/4</option>
+            <option value="5/4">5/4</option>
+            <option value="6/4">6/4</option>
+            <option value="7/4">7/4</option>
+            <option value="6/8">6/8</option>
+            <option value="9/8">9/8</option>
+            <option value="12/8">12/8</option>
+          </select>
+        </div>
+        <div class="imp-field">
+          <label id="lblImpBpm" class="imp-lbl" for="impBpmInput">BPM</label>
+          <input id="impBpmInput" class="imp-num" type="number" min="40" max="180" value="100" />
+        </div>
+      </div>
+      <div class="imp-grid-2">
+        <div class="imp-field">
+          <label id="lblImpStartBar" class="imp-lbl" for="impStartBar">Start Bar</label>
+          <div class="imp-range-inline">
+            <input id="impStartBar" class="imp-num" type="number" min="1" max="256" value="1" />
+            <span id="impTotalBarsHint" class="imp-subnote"></span>
+          </div>
+        </div>
+        <div class="imp-field">
+          <label id="lblImpNumBars" class="imp-lbl" for="impNumBarsSelect">Bars to Import</label>
+          <select id="impNumBarsSelect" class="imp-select">
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+            <option value="8">8</option>
+            <option value="12">12</option>
+            <option value="16">16</option>
+          </select>
+        </div>
+      </div>
+      <div id="impPreviewPill" class="imp-preview-pill"></div>
+    </div>
+    <div id="impMsg" class="imp-msg hidden" aria-live="polite"></div>
+    <div class="imp-footer">
+      <button id="btnImpCancel" type="button">Cancel</button>
+      <button id="btnImpApply" type="button" class="primary" disabled>Load into Editor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Teacher Assignment & Sight-Reading Exam Modal (BETA — Free) -->
+<div id="assignModalOverlay" class="gauth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="assignModalTitle">
+  <div class="gauth-card assign-modal-card">
+    <div class="gauth-head">
+      <div class="group">
+        <strong id="assignModalTitle" class="gauth-title">Teacher Assignments &amp; Exams</strong>
+        <span class="edu-tag" title="Beta · Free Preview">EDU·BETA</span>
+      </div>
+      <div class="group">
+        <a id="lnkAssignTeacherGuide" href="teacher-guide.html" target="_blank" rel="noopener" class="assign-guide-link">Guide</a>
+        <button id="btnAssignModalClose" type="button" class="gauth-close" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="assign-tabs" role="tablist">
+      <button id="btnAssignTabClasses" type="button" class="assign-tab active" data-assign-top="classes">Classes</button>
+      <button id="btnAssignTabOneTime" type="button" class="assign-tab" data-assign-top="onetime">One-Time</button>
+    </div>
+
+    <!-- One-Time Sub-Navigation (No Login Quick Create / Lookup) -->
+    <div id="oneTimeSubTabs" class="assign-sub-tabs assign-sub-tabs-2 hidden" role="tablist">
+      <button id="btnAssignTabCreate" type="button" class="assign-sub-tab active" data-onetime-sub="create">Quick Create (No Login)</button>
+      <button id="btnAssignTabReport" type="button" class="assign-sub-tab" data-onetime-sub="report">Lookup by Code / Key</button>
+    </div>
+
+    <!-- Primary Workspace: Persistent Classes (Gradebook + Class Assignments + Class Submissions) -->
+    <div id="assignTabClasses" class="assign-tab-pane">
+      <div id="classAuthGate" class="assign-auth-gate">
+        <span id="lblClassAuthDesc" class="assign-auth-text">Sign in with Google to manage persistent classes, assignments, submissions &amp; gradebooks across devices.</span>
+        <div class="class-auth-actions">
+          <button id="btnClassSignIn" type="button" class="primary assign-login-btn">Sign in with Google</button>
+          <button id="btnClassSwitchOneTime" type="button" class="assign-mini-btn">Quick One-Time (No Login) →</button>
+        </div>
+      </div>
+
+      <div id="classMainPane" class="class-main-pane hidden">
+        <div class="class-top-bar">
+          <select id="classSelect" class="imp-select class-select" aria-label="Select class"></select>
+          <span id="classAuthBadge" class="class-auth-badge hidden"></span>
+          <button id="btnClassToggleCreate" type="button" class="primary">New Class</button>
+          <button id="btnClassRefresh" type="button" title="Refresh classes"></button>
+        </div>
+
+        <div id="classCreateForm" class="class-create-form hidden">
+          <div class="assign-grid-2">
+            <div class="imp-field">
+              <label id="lblClassName" class="imp-lbl" for="classNameInput">Class Name</label>
+              <input id="classNameInput" class="imp-select" type="text" maxlength="60" placeholder="e.g., Period 2 Bass Ensemble" />
+            </div>
+            <div class="imp-field">
+              <label id="lblClassTerm" class="imp-lbl" for="classTermInput">Term / Year (optional)</label>
+              <input id="classTermInput" class="imp-select" type="text" maxlength="40" placeholder="e.g., 2026 Fall" />
+            </div>
+          </div>
+          <div class="imp-field">
+            <label id="lblClassAuthMode" class="imp-lbl" for="classAuthModeSelect">Student Auth Method</label>
+            <select id="classAuthModeSelect" class="imp-select">
+              <option value="pin">Fixed 6-Digit PIN (Zero-PII · No Student Login)</option>
+              <option value="google">Google Sign-In (1:1 · Studio · School · Auto-Enroll)</option>
+            </select>
+          </div>
+          <div id="classDomainRow" class="imp-field hidden">
+            <label id="lblClassDomain" class="imp-lbl" for="classDomainInput">Restrict School Email Domain (optional · leave blank for any Google account)</label>
+            <input id="classDomainInput" class="imp-select mono" type="text" maxlength="80" placeholder="e.g., school.edu" autocomplete="off" />
+          </div>
+          <div id="classGoogleRosterHint" class="assign-class-bound-note hidden">Students are automatically enrolled in this class on their first Google sign-in &amp; submission — no manual roster needed.</div>
+          <div id="classRosterField" class="imp-field">
+            <label id="lblClassRoster" class="imp-lbl" for="classRosterInput">Initial Students (1 per line · Zero-PII codes/initials recommended · auto-issues fixed 6-digit PINs)</label>
+            <textarea id="classRosterInput" class="assign-roster-ta" rows="4" placeholder="S-01 Alex K.&#10;S-02 Jordan L.&#10;S-03 Taylor P."></textarea>
+          </div>
+          <div class="class-create-actions">
+            <button id="btnClassCancelNew" type="button">Cancel</button>
+            <button id="btnClassSaveNew" type="button" class="primary">✓ Create Class</button>
+          </div>
+        </div>
+
+        <div id="classEmptyHint" class="class-empty-hint hidden">No classes yet. Click [New Class] to create a class (Fixed PIN or Google Sign-In) and manage weekly assignments, submissions &amp; gradebooks in one place.</div>
+
+        <!-- Class Workspace Sub-Tabs (Absorbs Gradebook + Create Assignment + Submissions & CSV) -->
+        <div id="classSubTabs" class="assign-sub-tabs assign-sub-tabs-3 hidden" role="tablist">
+          <button id="btnClassSubGradebook" type="button" class="assign-sub-tab active" data-class-sub="gradebook">Gradebook</button>
+          <button id="btnClassSubCreate" type="button" class="assign-sub-tab" data-class-sub="create">New Assignment</button>
+          <button id="btnClassSubSubmissions" type="button" class="assign-sub-tab" data-class-sub="submissions">Submissions &amp; CSV</button>
+        </div>
+
+        <div id="classGradebookContent" class="class-gradebook-content hidden">
+          <div id="classKpis" class="assign-kpi-grid class-kpi-grid"></div>
+          <div class="class-toolbar">
+            <div class="class-toolbar-left">
+              <button id="btnClassToggleRosterLock" type="button" class="class-lock-btn hidden">Lock Roster</button>
+              <button id="btnClassCopyPins" type="button">Copy PINs</button>
+              <button id="btnClassExportPinsCsv" type="button">PIN CSV</button>
+              <button id="btnClassExportGradebookCsv" type="button">Gradebook CSV</button>
+            </div>
+            <button id="btnClassDelete" type="button" class="danger class-delete-btn">Delete Class</button>
+          </div>
+
+          <div id="classGoogleAutoNote" class="assign-class-bound-note hidden">Google Sign-In Class — students are added to this gradebook automatically after their first submission.</div>
+
+          <div id="classAddStudentRow" class="class-add-student-row">
+            <input id="classAddStudentLabel" class="imp-select" type="text" maxlength="32" placeholder="Add student label (e.g., S-04)" />
+            <input id="classAddStudentCode" class="imp-select class-add-code" type="text" maxlength="24" placeholder="Code/ID (optional)" />
+            <button id="btnClassAddStudent" type="button">Add</button>
+          </div>
+
+          <div id="classStudentTrendPanel" class="assign-review-panel class-trend-panel hidden">
+            <div class="assign-review-head">
+              <div id="classTrendTitle" class="assign-review-title"></div>
+              <button id="btnClassCloseTrend" type="button" class="assign-mini-btn" aria-label="Close">✕</button>
+            </div>
+            <div class="class-trend-legend">
+              <span class="class-legend-acc">● Accuracy (%)</span>
+              <span class="class-legend-sd">● Timing SD (ms)</span>
+            </div>
+            <svg id="classTrendSvg" class="class-trend-svg" viewBox="0 0 540 150" aria-label="Student growth trend chart"></svg>
+            <div class="assign-table-wrap">
+              <table class="assign-table">
+                <thead>
+                  <tr>
+                    <th id="thClassTrendAssign">Assignment</th>
+                    <th id="thClassTrendScore">Rank · Score</th>
+                    <th id="thClassTrendAcc">Accuracy</th>
+                    <th id="thClassTrendTiming">Mean / SD</th>
+                    <th id="thClassTrendRest">Rests</th>
+                  </tr>
+                </thead>
+                <tbody id="classTrendTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="assign-table-wrap">
+            <table class="assign-table">
+              <thead>
+                <tr id="classGradebookHeadRow"></tr>
+              </thead>
+              <tbody id="classGradebookTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Class Submissions Picker Bar (paired with #assignTabReport when classSub === "submissions") -->
+        <div id="classAssignReportBar" class="class-assign-report-bar hidden">
+          <div class="imp-field">
+            <label id="lblClassAssignPick" class="imp-lbl" for="classAssignReportSelect">Select Class Assignment</label>
+            <div class="class-report-pick-row">
+              <select id="classAssignReportSelect" class="imp-select"></select>
+              <button id="btnClassSubCreateFromEmpty" type="button" class="primary hidden">New Assignment</button>
+            </div>
+          </div>
+          <div id="classNoAssignsHint" class="class-empty-hint hidden">No assignments in this class yet. Click [New Assignment] to issue your first one.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Create Assignment Pane (Scoped to Active Class OR Quick One-Time) -->
+    <div id="assignTabCreate" class="assign-tab-pane hidden">
+      <div id="assignClassContextBanner" class="assign-class-bound-note hidden"></div>
+      <div id="assignTargetStudentsBox" class="assign-target-box hidden">
+        <div class="assign-target-head">
+          <span id="lblAssignTargetScope" class="imp-lbl">Target Students</span>
+          <div class="assign-target-pills" role="group">
+            <button id="btnAssignTargetAll" type="button" class="assign-target-pill active" data-target-scope="all">Whole Class</button>
+            <button id="btnAssignTargetPick" type="button" class="assign-target-pill" data-target-scope="selected">Specific Student(s)</button>
+          </div>
+        </div>
+        <div id="assignTargetListWrap" class="assign-target-list-wrap hidden">
+          <div id="assignTargetChips" class="assign-target-chips"></div>
+          <div id="assignTargetHint" class="assign-target-hint"></div>
+        </div>
+      </div>
+      <div class="assign-mode-pills" role="group">
+        <button id="btnAssignPresetHw" type="button" class="assign-mode-pill active" data-assign-mode="homework">Homework (Practice Allowed)</button>
+        <button id="btnAssignPresetExam" type="button" class="assign-mode-pill" data-assign-mode="exam">Live Sight-Reading Exam</button>
+      </div>
+      <div id="assignModeDesc" class="assign-mode-desc"></div>
+
+      <!-- Problem Picker (2 Clean Tabs: Configure Spec / Custom & Code) -->
+      <div class="assign-picker-box">
+        <span id="lblAssignSrc" class="imp-lbl">Select Score</span>
+        <div class="assign-src-pills assign-src-pills-2" role="group">
+          <button id="btnAssignSrcSpec" type="button" class="assign-src-pill active" data-assign-src="spec">Configure · Random</button>
+          <button id="btnAssignSrcCode" type="button" class="assign-src-pill" data-assign-src="code">Custom · Code</button>
+        </div>
+
+        <div id="assignSrcSpecPane" class="assign-src-pane">
+          <div class="assign-spec-grid">
+            <select id="assignSpecTs" class="imp-select" aria-label="Time signature">
+              <option value="4/4">4/4</option>
+              <option value="3/4">3/4</option>
+              <option value="2/4">2/4</option>
+              <option value="5/4">5/4</option>
+              <option value="6/4">6/4</option>
+              <option value="7/4">7/4</option>
+              <option value="6/8">6/8</option>
+              <option value="9/8">9/8</option>
+              <option value="12/8">12/8</option>
+            </select>
+            <select id="assignSpecLv" class="imp-select" aria-label="Level">
+              <option value="1">Lv1</option>
+              <option value="2">Lv2</option>
+              <option value="3">Lv3</option>
+              <option value="4" selected>Lv4</option>
+              <option value="5">Lv5</option>
+              <option value="6">Lv6</option>
+              <option value="7">Lv7</option>
+              <option value="8">Lv8</option>
+              <option value="9">Lv9</option>
+              <option value="10">Lv10</option>
+              <option value="11">Lv11</option>
+              <option value="12">Lv12</option>
+            </select>
+            <select id="assignSpecBars" class="imp-select" aria-label="Bars">
+              <option value="4" selected>4 Bars</option>
+              <option value="8">8 Bars</option>
+              <option value="12">12 Bars</option>
+              <option value="16">16 Bars</option>
+              <option value="24">24 Bars</option>
+              <option value="32">32 Bars</option>
+            </select>
+            <div class="assign-bpm-wrap">
+              <input id="assignSpecBpm" class="imp-num" type="number" min="40" max="180" value="80" aria-label="BPM" />
+              <span class="assign-bpm-unit">BPM</span>
+            </div>
+          </div>
+          <div class="assign-spec-mods">
+            <label class="assign-chk"><input id="chkAssignSpecTri" type="checkbox" /> <span>T1</span></label>
+            <label class="assign-chk"><input id="chkAssignSpecTri2" type="checkbox" /> <span>T2</span></label>
+            <label class="assign-chk"><input id="chkAssignSpecStac" type="checkbox" /> <span>S</span></label>
+            <label class="assign-chk"><input id="chkAssignSpecGhost" type="checkbox" /> <span>G</span></label>
+            <button id="btnAssignRerollSeed" type="button" class="assign-mini-btn">Reroll Seed</button>
+          </div>
+        </div>
+
+        <div id="assignSrcCodePane" class="assign-src-pane hidden">
+          <div class="assign-copy-row">
+            <input id="assignCustomCodeInput" class="imp-select mono" type="text" placeholder="V2-44-L6-4B-80-A1B2 or C1_..." />
+            <button id="btnAssignUseCurCode" type="button" class="assign-mini-btn">Current Score</button>
+          </div>
+        </div>
+
+        <!-- Live Sheet Music SVG Preview inside Teacher Modal -->
+        <div id="assignPreviewWrap" class="assign-preview-wrap">
+          <div class="assign-preview-head">
+            <span id="lblAssignScorePreview" class="assign-preview-lbl">Score Preview</span>
+            <span id="assignPreviewNote" class="assign-preview-note"></span>
+          </div>
+          <div class="assign-preview-scroll">
+            <svg id="assignPreviewSvg" class="assign-preview-svg" viewBox="0 0 1120 164" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+
+        <label id="assignUniqueWrap" class="assign-chk assign-unique-chk">
+          <input id="chkAssignUnique" type="checkbox" />
+          <span id="lblAssignUnique">Give each student a unique random score (same level, meter &amp; BPM — anti-cheat)</span>
+        </label>
+      </div>
+
+      <div class="assign-grid-2">
+        <div class="imp-field">
+          <label id="lblAssignTitle" class="imp-lbl" for="assignTitleInput">Assignment / Exam Title</label>
+          <input id="assignTitleInput" class="imp-select" type="text" maxlength="80" placeholder="e.g., Week 2 16th-Note Syncopation Test" />
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignTeacher" class="imp-lbl" for="assignTeacherInput">Teacher / Class Name (optional)</label>
+          <input id="assignTeacherInput" class="imp-select" type="text" maxlength="32" placeholder="e.g., Prof. Smith / Period 2" />
+        </div>
+      </div>
+
+      <div class="assign-grid-3">
+        <div class="imp-field">
+          <label id="lblAssignAttempts" class="imp-lbl" for="assignMaxAttempts">Attempts</label>
+          <select id="assignMaxAttempts" class="imp-select">
+            <option value="0">Unlimited (Best Score)</option>
+            <option value="1">1 Attempt (Exam)</option>
+            <option value="2">2 Attempts</option>
+            <option value="3">3 Attempts</option>
+            <option value="5">5 Attempts</option>
+          </select>
+        </div>
+        <div id="assignPreviewRow" class="imp-field hidden">
+          <label id="lblAssignPreview" class="imp-lbl" for="assignPreviewSec">Sight-Read Preview</label>
+          <select id="assignPreviewSec" class="imp-select">
+            <option value="0">0s (Start Immediately)</option>
+            <option value="3">3s</option>
+            <option value="5" selected>5s</option>
+            <option value="10">10s</option>
+          </select>
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignInput" class="imp-lbl" for="assignAllowedInput">Allowed Input</label>
+          <select id="assignAllowedInput" class="imp-select">
+            <option value="ALL">All Inputs</option>
+            <option value="INST">Instrument / MIDI Only</option>
+            <option value="TAP">Keyboard / Pad Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="assignSavedClassRow" class="imp-field hidden">
+        <label id="lblAssignSavedClass" class="imp-lbl" for="assignClassSelect">Assign to Saved Class (optional · reuses fixed semester PINs)</label>
+        <select id="assignClassSelect" class="imp-select">
+          <option value="">One-Time Assignment (Manual Auth / Roster)</option>
+        </select>
+        <div id="assignClassBoundNote" class="assign-class-bound-note hidden"></div>
+      </div>
+
+      <div class="assign-grid-2">
+        <div id="assignAuthModeField" class="imp-field">
+          <label id="lblAssignAuthMode" class="imp-lbl" for="assignAuthModeSelect">Student Verification</label>
+          <select id="assignAuthModeSelect" class="imp-select">
+            <option value="open">Open Entry (Type Name)</option>
+            <option value="google">Require Google Sign-In</option>
+            <option value="pin">Shared Entry PIN</option>
+            <option value="roster">Unique Per-Student PIN Roster</option>
+          </select>
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignDue" class="imp-lbl" for="btnAssignDuePick">Due Date (optional)</label>
+          <div class="lb-cal-wrap assign-due-wrap">
+            <input id="assignDueInput" type="hidden" value="" />
+            <button id="btnAssignDuePick" type="button" class="imp-select assign-due-pick-btn" aria-haspopup="dialog" aria-expanded="false">
+              <span id="assignDuePickText">—</span>
+              <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-calendar"/></svg>
+            </button>
+            <div id="assignDuePop" class="lb-cal-pop assign-due-pop hidden" role="dialog" aria-label="Due date calendar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="assignZeroPiiNote" class="assign-zeropii-note">
+        <span id="lblAssignZeroPiiNote">Zero-PII tip: Use student codes or initials (e.g., S-01, 20101) instead of full real names. Student assignment pages run with zero analytics tracking.</span>
+        <a id="lnkAssignModalPrivacy" href="privacy.html" target="_blank" rel="noopener" class="assign-privacy-link">Privacy</a>
+      </div>
+
+      <div id="assignDomainRow" class="imp-field hidden">
+        <label id="lblAssignDomain" class="imp-lbl" for="assignDomainInput">Restrict School Email Domain (optional · leave blank for any Google account)</label>
+        <input id="assignDomainInput" class="imp-select mono" type="text" maxlength="80" placeholder="e.g., school.edu" autocomplete="off" />
+      </div>
+
+      <div id="assignPinRow" class="imp-field hidden">
+        <label id="lblAssignPin" class="imp-lbl" for="assignPinInput">Entry PIN (optional)</label>
+        <input id="assignPinInput" class="imp-select mono" type="text" maxlength="20" placeholder="e.g., 4829" autocomplete="off" />
+      </div>
+
+      <div id="assignRosterRow" class="imp-field hidden">
+        <div class="assign-roster-head">
+          <label id="lblAssignRoster" class="imp-lbl" for="assignRosterInput">Student Roster (1 per line · max 100 · auto-generates unique 6-digit PINs)</label>
+          <span id="assignRosterCount" class="assign-roster-cnt">0 students</span>
+        </div>
+        <textarea id="assignRosterInput" class="assign-roster-ta" rows="4" placeholder="101 Alex Kim&#10;102 Jordan Lee&#10;Taylor Park"></textarea>
+      </div>
+
+      <div class="assign-checks">
+        <label class="assign-chk"><input id="chkAssignLockBpm" type="checkbox" checked /> <span id="lblAssignLockBpm">Lock BPM</span></label>
+        <label class="assign-chk"><input id="chkAssignLockDemo" type="checkbox" /> <span id="lblAssignLockDemo">Disable Listen</span></label>
+        <label class="assign-chk"><input id="chkAssignLockCursor" type="checkbox" /> <span id="lblAssignLockCursor">Force Cursor OFF</span></label>
+        <label class="assign-chk assign-chk-full assign-chk-rec"><input id="chkAssignRecordAudio" type="checkbox" /> <span id="lblAssignRecordAudio">Submit Audio Recording (Instrument/Mic · kept 30 days)</span></label>
+        <div id="assignRecConsentBox" class="assign-consent-box assign-chk-full hidden">
+          <label class="assign-consent-lbl">
+            <input id="chkAssignRecTeacherConsent" type="checkbox" />
+            <span id="lblAssignRecTeacherConsent">✓ Required: I confirm school/parental consent (under 13 US / under 14 KR &amp; ES) or adult learner consent for temporary private audio recordings (auto-deleted within 30 days).</span>
+          </label>
+        </div>
+      </div>
+
+      <button id="btnAssignCreate" type="button" class="primary assign-create-btn">Generate Assignment Link</button>
+
+      <div id="assignCreatedBox" class="assign-created-box hidden">
+        <div class="imp-field">
+          <label id="lblAssignStudentUrl" class="imp-lbl" for="assignStudentUrlOut">Student Link (No Login Required)</label>
+          <div class="assign-copy-row">
+            <input id="assignStudentUrlOut" class="imp-select mono" type="text" readonly />
+            <button id="btnAssignCopyStudentUrl" type="button" class="primary">Copy</button>
+          </div>
+        </div>
+        <div id="assignTeacherUrlField" class="imp-field">
+          <label id="lblAssignTeacherUrl" class="imp-lbl" for="assignTeacherUrlOut">Private Teacher Admin Link (Keep Secret)</label>
+          <div class="assign-copy-row">
+            <input id="assignTeacherUrlOut" class="imp-select mono" type="text" readonly />
+            <button id="btnAssignCopyTeacherUrl" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="imp-field">
+          <label id="lblAssignCreatedSeed" class="imp-lbl" for="assignCreatedSeedOut">Assigned Seed / Score Code</label>
+          <div class="assign-copy-row">
+            <input id="assignCreatedSeedOut" class="imp-select mono" type="text" readonly />
+            <button id="btnAssignCopyCreatedSeed" type="button">Copy</button>
+          </div>
+        </div>
+        <div id="assignCreatedRosterBox" class="assign-roster-out hidden">
+          <div class="assign-roster-head">
+            <strong id="lblAssignRosterIssued" class="imp-lbl">Issued Per-Student PIN Roster</strong>
+            <div class="group">
+              <button id="btnAssignCopyRosterPins" type="button" class="assign-mini-btn">Copy PINs</button>
+              <button id="btnAssignCsvRosterPins" type="button" class="assign-mini-btn primary">PIN CSV</button>
+            </div>
+          </div>
+          <div id="assignCreatedRosterList" class="assign-roster-chips"></div>
+        </div>
+        <button id="btnAssignGoReport" type="button" class="assign-go-report-btn">Open Submissions Dashboard →</button>
+      </div>
+    </div>
+
+    <!-- Shared Live Submissions Report & CSV Export Pane (Scoped to Class OR One-Time Code/Key) -->
+    <div id="assignTabReport" class="assign-tab-pane hidden">
+      <div id="assignManualLookupWrap">
+        <div class="imp-field">
+          <label id="lblAssignSaved" class="imp-lbl" for="assignSavedSelect">My Created Assignments</label>
+          <select id="assignSavedSelect" class="imp-select"></select>
+        </div>
+        <div class="assign-lookup-row">
+          <input id="assignLookupCode" class="imp-select mono" type="text" maxlength="12" placeholder="Code (6 chars)" />
+          <input id="assignLookupKey" class="imp-select mono" type="password" maxlength="40" placeholder="Teacher Admin Key" />
+          <button id="btnAssignLoadReport" type="button">Load</button>
+        </div>
+      </div>
+
+      <div id="assignReportContent" class="assign-report-content hidden">
+        <div id="assignReportMeta" class="assign-report-meta"></div>
+        <div id="assignReportSeedBar" class="assign-seed-bar hidden"></div>
+        <div id="assignReportKpis" class="assign-kpi-grid"></div>
+        <div class="assign-report-actions">
+          <button id="btnAssignRefreshReport" type="button">Refresh</button>
+          <button id="btnAssignCopyReportStudentLink" type="button">Student Link</button>
+          <button id="btnAssignReportRosterCsv" type="button" class="hidden">PIN Roster CSV</button>
+          <button id="btnAssignToggleClose" type="button">Close Submissions</button>
+          <button id="btnAssignExportCsv" type="button" class="primary">Export CSV</button>
+        </div>
+        <div id="assignReviewPanel" class="assign-review-panel hidden">
+          <div class="assign-review-head">
+            <div id="assignReviewTitle" class="assign-review-title"></div>
+            <div class="assign-review-head-btns">
+              <button id="btnAssignCopyReviewSeed" type="button" class="assign-mini-btn">Copy Seed</button>
+              <button id="btnAssignCloseReview" type="button" class="assign-mini-btn" aria-label="Close">✕</button>
+            </div>
+          </div>
+          <div id="assignReviewSeedCode" class="assign-review-seed mono"></div>
+          <div class="assign-review-svg-wrap">
+            <svg id="assignReviewSvg" class="assign-preview-svg" aria-label="Student score preview"></svg>
+          </div>
+          <div id="assignReviewAudioBox" class="assign-review-audio-box hidden">
+            <div id="assignReviewAudioMsg" class="assign-review-audio-msg"></div>
+            <audio id="assignReviewAudio" class="assign-review-audio" controls preload="none"></audio>
+          </div>
+        </div>
+        <div class="assign-table-wrap">
+          <table class="assign-table">
+            <thead>
+              <tr>
+                <th id="thAssignStudent">Student</th>
+                <th id="thAssignTry">Try</th>
+                <th id="thAssignSeed">Seed</th>
+                <th id="thAssignScore">Rank·Score</th>
+                <th id="thAssignAcc">Acc</th>
+                <th id="thAssignTiming">Mean/SD</th>
+                <th id="thAssignSus">Sus·Rest</th>
+                <th id="thAssignLeave">Tab Out</th>
+                <th id="thAssignInput">Input</th>
+                <th id="thAssignAction">Manage</th>
+              </tr>
+            </thead>
+            <tbody id="assignReportTbody"></tbody>
+          </table>
+        </div>
+        <details id="assignDeletionLogBox" class="assign-del-log-box hidden">
+          <summary id="assignDeletionLogSummary" class="assign-del-log-summary">Deletion &amp; Retake Log</summary>
+          <div id="assignDeletionLogList" class="assign-del-log-list"></div>
+        </details>
+      </div>
+    </div>
+
+    <div id="assignModalMsg" class="assign-modal-msg hidden" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- Shared Inline '?' Context Help Popover -->
+<div id="helpPopover" class="help-popover hidden" role="dialog" aria-labelledby="helpPopTitle">
+  <div class="help-pop-head">
+    <strong id="helpPopTitle" class="help-pop-title"></strong>
+    <button id="btnHelpPopClose" type="button" class="help-pop-close" aria-label="Close">✕</button>
+  </div>
+  <div id="helpPopBody" class="help-pop-body"></div>
+  <div id="helpPopFoot" class="help-pop-foot hidden"></div>
+</div>
+
+<!-- Steam-Style Achievement Unlock Toast Stack -->
+<div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
+
+</body>
+</html>
+

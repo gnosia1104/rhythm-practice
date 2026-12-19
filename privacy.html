@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.umami.is https://*.umami.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>Privacy, Student Data &amp; Education Notice (FERPA / COPPA / GDPR / PIPA / APPI) — Rhythm Sight-Reader</title>
+<meta name="description" content="How Rhythm Sight-Reader protects learners and educators: Zero-PII student PINs, Zero-Tracker student assignment mode, 100% local audio processing, opt-in 30-day private exam recordings, instant teacher deletion &amp; JSON export, and global FERPA/COPPA/PIPA/APPI/GDPR/ARCO notices." />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/privacy.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Rhythm Sight-Reader" />
+<meta property="og:url" content="https://gnosia1104.github.io/rhythm-practice/privacy.html" />
+<meta property="og:title" content="Privacy &amp; Data Notice — Rhythm Sight-Reader" />
+<meta property="og:description" content="Transparent privacy &amp; data handling for local audio processing, optional Google Sign-In, opt-in exam audio recordings, and cookieless analytics (EN/KO/JA/ES)." />
+<meta property="og:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#f6f3ea" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Rhythm SR" />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<style>
+  .privacy-page { max-width: 780px; margin: 0 auto; padding: 18px 16px 48px; word-break: keep-all; }
+  .privacy-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 16px;
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .privacy-head { display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--border, #e2e8f0); padding-bottom: 16px; }
+  .privacy-head h2 { margin: 0; font-size: 21px; line-height: 1.35; }
+  .privacy-meta { font-size: 12.5px; color: var(--muted, #64748b); }
+  .privacy-sec { display: flex; flex-direction: column; gap: 8px; }
+  .privacy-sec h3 { margin: 0; font-size: 15.5px; line-height: 1.4; }
+  .privacy-sec p, .privacy-sec li { margin: 0; font-size: 13.5px; line-height: 1.75; color: var(--ink, #0f172a); }
+  .privacy-sec ul { margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+  .privacy-pill {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--accent-soft); color: var(--ink);
+  }
+  html[data-theme="night"] .privacy-card { background: var(--card); border-color: var(--border); }
+  html[data-theme="night"] .privacy-head { border-bottom-color: var(--border); }
+  html[data-theme="night"] .privacy-head h2,
+  html[data-theme="night"] .privacy-sec h3 { color: var(--ink); }
+  html[data-theme="night"] .privacy-meta { color: var(--muted); }
+  html[data-theme="night"] .privacy-sec p, html[data-theme="night"] .privacy-sec li { color: var(--ink); }
+  html[data-theme="night"] .privacy-sec strong { color: var(--ink); }
+  html[data-theme="night"] .privacy-pill { background: var(--accent-soft); color: var(--ink); }
+</style>
+<script src="js/theme-init.js"></script>
+<script src="js/umami-filter.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-before-send="umamiBeforeSend"></script>
+  <script type="module" crossorigin src="./assets/privacy-qp9J-q9q.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/subpage-header-qoYJLhu_.js">
+  <link rel="stylesheet" crossorigin href="./assets/style-Cy6-AJhK.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+<div class="app privacy-page">
+  <header class="stats-top">
+    <div class="stats-top-left">
+      <a id="lnkPrivacyBack" href="index.html" class="back-home-btn stats-back-link"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-back"/></svg><span id="lblPrivacyBack">Home</span></a>
+      <h1 class="sheet-title stats-brand">Rhythm Sight-Reader</h1>
+    </div>
+    <div class="stats-top-right">
+      <div class="home-menu-wrap">
+        <button id="btnPrivacyMenu" type="button" class="home-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Settings: Theme, Language">
+          <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <div id="privacyUtilityMenu" class="home-utility-menu hidden" role="menu">
+          <button id="btnPrivacyTheme" type="button" class="home-util-item" role="menuitem">Dark Mode</button>
+          <label class="home-util-lang">
+            <select id="privacyLangSelect" class="home-util-select" aria-label="Language">
+              <option value="en" selected>English</option>
+              <option value="ko">한국어</option>
+              <option value="ja">日本語</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="privacyContent" class="privacy-card" aria-live="polite">
+    <div class="privacy-head">
+      <h2>Privacy, Student Data &amp; Education Notice</h2>
+      <div class="privacy-meta">Last updated: 2026-12-15 · Rhythm Sight-Reader</div>
+      <div class="privacy-pill">Zero-Tracker Student Mode · Zero-PII Fixed PINs · 100% Local Practice Audio</div>
+    </div>
+    <section class="privacy-sec">
+      <h3>1. Optional Sign-In &amp; Account Data</h3>
+      <ul>
+        <li>Most practice features work immediately as a guest with no sign-in required.</li>
+        <li>Optional Google Sign-In (Google Identity Services) is used only for official 1v1 Ranked RP tracking, cross-device cloud save, and teacher-owned persistent classes.</li>
+        <li>Only your auth identifier (Supabase Auth UUID) and chosen public nickname are used in-app. Your real name and email address are never displayed publicly.</li>
+      </ul>
+    </section>
+    <section class="privacy-sec">
+      <h3>2. Microphone, Audio Interface &amp; USB MIDI Input</h3>
+      <ul>
+        <li>In standard Practice, Daily, 1v1 Ranked, and Live Rooms, audio input is analyzed 100% locally via the Web Audio API and is never recorded or uploaded. In-memory 1-take replay uses a temporary browser Blob URL that is immediately revoked on the next run or page exit.</li>
+        <li>Only when a teacher explicitly enables the opt-in "Submit Audio Recording" setting on an Assignment/Exam—with mandatory teacher consent confirmation and explicit student consent checkbox before starting—is compressed instrument/mic audio (Opus/MP4) stored in private Supabase Storage for teacher review.</li>
+        <li>Exam recordings are accessible exclusively to the assignment's teacher via short-lived (5-minute) signed URLs and are permanently deleted upon teacher record deletion or within 30 days.</li>
+        <li>USB MIDI input is always processed purely locally via the Web MIDI API.</li>
+      </ul>
+    </section>
+    <section class="privacy-sec">
+      <h3>3. Anonymous Visit Analytics &amp; Zero-Tracker Student Mode</h3>
+      <ul>
+        <li>Standard app pages use cookieless, privacy-friendly Umami Cloud analytics with zero advertising trackers or cross-site cookies.</li>
+        <li>Zero-Tracker Student Mode: Student assignment and exam links (?assign=...) automatically block 100% of external analytics requests—zero pageviews or events are transmitted while students complete assignments.</li>
+      </ul>
+    </section>
+    <section class="privacy-sec">
+      <h3>4. Leaderboards, Ghost Replays &amp; Live Rooms (Supabase)</h3>
+      <ul>
+        <li>When you submit Daily/Endless scores or play 1v1 Ranked, your public nickname, equipped title, score/accuracy/SD metrics, and grading engine version are stored in Supabase.</li>
+        <li>For 1v1 Ghost matchmaking, compact quantized timing-offset replay bytes (no audio or personal data) may be stored. Live rooms relay progress and chat via Supabase Realtime.</li>
+      </ul>
+    </section>
+    <section class="privacy-sec">
+      <h3>5. Local Storage &amp; User Controls</h3>
+      <ul>
+        <li>Practice logs, latency calibration, curriculum progress, local diagnostics, theme, and language preferences are stored in browser localStorage and can be cleared anytime.</li>
+        <li>Signed-in users can sign out anytime from Settings or request cloud/leaderboard data deletion via the in-app Feedback form.</li>
+      </ul>
+    </section>
+    <section class="privacy-sec">
+      <h3>6. Student Data &amp; Global Education Privacy (FERPA · COPPA · PIPA · APPI · GDPR / LOPDGDD · ARCO)</h3>
+      <ul>
+        <li>Strict No-Ads / No-AI-Training Pledge: Student assignment data, class rosters, scores, and optional exam audio are owned strictly by the teacher/school and are NEVER sold, profiled for advertising, or used to train AI/ML models.</li>
+        <li>Zero-PII Architecture: Students never need to create an account or submit an email address. Teachers are encouraged to register pseudonymous student codes or initials (e.g., S-01, 20101) with semester-fixed 6-digit PINs.</li>
+        <li>Children's Consent Thresholds (COPPA Under 13 US · PIPA / LOPDGDD Under 14 KR &amp; ES · Minors in JP/LATAM): Optional audio recording requires explicit teacher confirmation of school/parental consent (or adult learner status) plus an explicit student consent checkbox prior to recording.</li>
+        <li>Access, Portability &amp; Right to Delete: Teachers have 1-click individual student JSON export (single assignment and multi-week class history), 1-click permanent deletion of an individual student (cascading all submissions &amp; recordings), and semester-end full class permanent purge.</li>
+      </ul>
+    </section>
+    <section class="privacy-sec">
+      <h3>7. Subprocessors, Cross-Border Infrastructure &amp; School DPA Inquiries</h3>
+      <ul>
+        <li>Static Hosting: GitHub Pages (GitHub, Inc. — United States) serves static HTML/CSS/JS/SVG files without storing student assignment records.</li>
+        <li>Database &amp; Private Storage: Supabase (Supabase, Inc. / AWS cloud infrastructure) stores teacher-owned class rosters, assignment submissions, and opt-in 30-day private exam recordings under strict Row-Level Security (RLS) and RPC-only access controls.</li>
+        <li>Contact, Deletion &amp; School DPA (NDPA) Requests: Schools, districts, teachers, parents, or learners may submit data deletion requests or request a Data Privacy Agreement (such as SDPC NDPA) anytime via the in-app Feedback form (with reply email) or via the official GitHub repository (github.com/gnosia1104/rhythm-practice).</li>
+      </ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>
