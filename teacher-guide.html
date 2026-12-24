@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.umami.is https://*.umami.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>Teacher &amp; Exam Guide: Classes, Sight-Reading Exams &amp; Gradebook — Rhythm Sight-Reader</title>
+<meta name="description" content="Complete educator guide for Rhythm Sight-Reader: create persistent classes (Zero-PII Fixed PIN or Google Sign-In), assign whole-class or targeted individual rhythm exams, review student scores &amp; audio recordings, export CSV gradebooks, and print 32-bar QR PDF worksheets." />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://gnosia1104.github.io/rhythm-practice/teacher-guide.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Rhythm Sight-Reader" />
+<meta property="og:url" content="https://gnosia1104.github.io/rhythm-practice/teacher-guide.html" />
+<meta property="og:title" content="Teacher &amp; Exam Guide: Classes, Sight-Reading Exams &amp; Gradebook — Rhythm Sight-Reader" />
+<meta property="og:description" content="Step-by-step guide for music teachers, studios, and schools: persistent classes, Zero-PII PIN or Google Sign-In, targeted individual assignments, anti-cheat sight-reading exams, audio playback review, and CSV gradebooks." />
+<meta property="og:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Teacher &amp; Exam Guide — Rhythm Sight-Reader" />
+<meta name="twitter:description" content="Create persistent music classes, live sight-reading exams, targeted student assignments, and CSV gradebooks — free in any browser." />
+<meta name="twitter:image" content="https://gnosia1104.github.io/rhythm-practice/og-image.png?v=4" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#f6f3ea" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<style>
+  .tguide-page { max-width: 860px; margin: 0 auto; padding: 18px 16px 56px; word-break: keep-all; gap: 18px; }
+  .tguide-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 16px;
+    padding: 26px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .tguide-head {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    padding-bottom: 20px;
+  }
+  .tguide-head h2 { margin: 0; font-size: 22px; line-height: 1.35; color: var(--ink, #0f172a); letter-spacing: -0.02em; }
+  .tguide-lead { margin: 0; font-size: 14px; line-height: 1.72; color: var(--muted, #475569); }
+  .tguide-pill {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--accent-soft); color: var(--ink);
+  }
+  .tguide-body { display: flex; flex-direction: column; gap: 26px; }
+  .tguide-sec {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+  }
+  .tguide-sec:first-child { padding-top: 0; border-top: none; }
+  .tguide-sec h3 { margin: 0; font-size: 16.5px; line-height: 1.4; color: var(--ink); letter-spacing: -0.015em; }
+  .tguide-sec p, .tguide-sec li { margin: 0; font-size: 13.5px; line-height: 1.75; color: var(--ink); }
+  .tguide-sec ul { margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .tguide-sec code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; padding: 1px 5px; border-radius: 5px;
+    background: var(--accent-soft); color: var(--ink); border: 1px solid var(--border);
+  }
+  .tguide-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+  .tguide-box {
+    padding: 15px 16px; border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--desk-bg);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .tguide-box h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+  .tguide-box ul { margin: 0; padding-left: 17px; display: flex; flex-direction: column; gap: 6px; }
+  .tguide-box li { font-size: 13px; line-height: 1.68; color: var(--muted); }
+  .tguide-step-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--ink);
+    margin-right: 7px; vertical-align: middle;
+  }
+  .tguide-tip {
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--accent-soft); border: 1px solid var(--border); color: var(--ink);
+    font-size: 13px; line-height: 1.68; margin-top: 4px;
+  }
+  .tguide-tip a { color: var(--ink); font-weight: 700; text-decoration: underline; }
+  .tguide-table-wrap {
+    width: 100%; overflow-x: auto;
+    border: 1px solid var(--border); border-radius: 11px;
+    margin-top: 4px;
+  }
+  .tguide-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.65; }
+  .tguide-table th, .tguide-table td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 10px 12px; text-align: left; vertical-align: top; color: var(--ink);
+  }
+  .tguide-table th:last-child, .tguide-table td:last-child { border-right: none; }
+  .tguide-table tbody tr:last-child td { border-bottom: none; }
+  .tguide-table th { background: var(--desk-bg); font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .tguide-table td strong { color: var(--ink); }
+  .tguide-related {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .tguide-related a {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 600; text-decoration: none; text-align: center;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .tguide-related a:hover { background: var(--accent-soft); }
+
+  /* Studio Night Mode — Unified Tokens */
+  html[data-theme="night"] .tguide-card { background: var(--card); border-color: var(--border); }
+  html[data-theme="night"] .tguide-head { border-bottom-color: var(--border); }
+  html[data-theme="night"] .tguide-head h2,
+  html[data-theme="night"] .tguide-sec h3,
+  html[data-theme="night"] .tguide-box h4 { color: var(--ink); }
+  html[data-theme="night"] .tguide-lead { color: var(--muted); }
+  html[data-theme="night"] .tguide-pill { background: var(--accent-soft); color: var(--ink); }
+  html[data-theme="night"] .tguide-sec { border-top-color: var(--border); }
+  html[data-theme="night"] .tguide-sec p,
+  html[data-theme="night"] .tguide-sec li,
+  html[data-theme="night"] .tguide-box li { color: var(--muted); }
+  html[data-theme="night"] .tguide-sec strong,
+  html[data-theme="night"] .tguide-table td strong { color: var(--ink); }
+  html[data-theme="night"] .tguide-sec code { background: var(--accent-soft); color: var(--ink); border-color: var(--border); }
+  html[data-theme="night"] .tguide-box { background: var(--desk-bg); border-color: var(--border); }
+  html[data-theme="night"] .tguide-step-badge { background: var(--accent-soft); color: var(--ink); }
+  html[data-theme="night"] .tguide-tip { background: var(--accent-soft); border-color: var(--border); color: var(--ink); }
+  html[data-theme="night"] .tguide-tip a { color: var(--ink); }
+  html[data-theme="night"] .tguide-table-wrap { border-color: var(--border); }
+  html[data-theme="night"] .tguide-table th { background: var(--desk-bg); color: var(--ink); border-color: var(--border); }
+  html[data-theme="night"] .tguide-table td { background: var(--card); color: var(--muted); border-color: var(--border); }
+  html[data-theme="night"] .tguide-table tbody tr:nth-child(even) td { background: var(--desk-bg); }
+  html[data-theme="night"] .tguide-related a { background: var(--card); border-color: var(--border); color: var(--ink); }
+  html[data-theme="night"] .tguide-related a:hover { background: var(--accent-soft); }
+
+  @media (max-width: 680px) {
+    .tguide-card { padding: 18px 16px; }
+    .tguide-grid-2 { grid-template-columns: 1fr; }
+    .tguide-related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tguide-related a { padding: 9px 8px; font-size: 12px; }
+    .tguide-table th { white-space: normal; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Teacher & Exam Guide: Classes, Sight-Reading Exams & Gradebook in Rhythm Sight-Reader",
+  "description": "Step-by-step educator manual for creating persistent classes (Zero-PII Fixed PIN or Google Sign-In), issuing whole-class or targeted individual rhythm sight-reading exams, reviewing audio recordings, and exporting CSV gradebooks.",
+  "url": "https://gnosia1104.github.io/rhythm-practice/teacher-guide.html",
+  "inLanguage": ["en", "ko", "ja", "es"],
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "author": { "@type": "Organization", "name": "Rhythm Sight-Reader" },
+  "publisher": { "@type": "Organization", "name": "Rhythm Sight-Reader" }
+}
+</script>
+<script src="js/theme-init.js"></script>
+<script src="js/umami-filter.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9070201e-fd1f-4081-ad26-1219def68ba6" data-domains="gnosia1104.github.io" data-before-send="umamiBeforeSend"></script>
+  <script type="module" crossorigin src="./assets/teacherGuide-N5gfdWhA.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/subpage-header-qoYJLhu_.js">
+  <link rel="stylesheet" crossorigin href="./assets/style-BQM5pa3G.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+<div class="app tguide-page">
+  <header class="stats-top">
+    <div class="stats-top-left">
+      <a id="lnkTgBack" href="index.html" class="back-home-btn stats-back-link"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-back"/></svg><span id="lblTgBack">Home</span></a>
+      <h1 class="sheet-title stats-brand">Rhythm Sight-Reader</h1>
+      <span id="tgPageTitle" style="font-size:13px;color:var(--muted);white-space:nowrap;">Teacher &amp; Exam Guide</span>
+    </div>
+    <div class="stats-top-right">
+      <div class="home-menu-wrap">
+        <button id="btnTgMenu" type="button" class="home-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Settings: Theme, Language">
+          <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <div id="tgUtilityMenu" class="home-utility-menu hidden" role="menu">
+          <button id="btnTgTheme" type="button" class="home-util-item" role="menuitem">Dark Mode</button>
+          <label class="home-util-lang">
+            <select id="tgLangSelect" class="home-util-select" aria-label="Language">
+              <option value="en" selected>English</option>
+              <option value="ko">한국어</option>
+              <option value="ja">日本語</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="tguide-card">
+    <div class="tguide-head">
+      <span id="tgPill" class="tguide-pill">Persistent Classes · Individual Tasks · Anti-Cheat Exams · Zero-Tracker</span>
+      <h2 id="tgHeroTitle">Complete Educator Guide to Rhythm Sight-Reader</h2>
+      <p id="tgHeroLead" class="tguide-lead">Everything you need to run weekly rhythm homework, live sight-reading exams, 1:1 studio check-ins, and printable 32-bar PDF worksheets — directly in any browser with zero installation.</p>
+    </div>
+
+    <div id="tgBody" class="tguide-body">
+      <section class="tguide-sec">
+        <h3>1. Two Ways to Teach: Classes vs. Quick One-Time</h3>
+        <p>Click <strong>Teacher · Exams</strong> from the Home screen or top menu to open the Teacher Workspace:</p>
+        <div class="tguide-grid-2">
+          <div class="tguide-box">
+            <h4>Classes (Recommended · Google Teacher Login)</h4>
+            <ul>
+              <li>Manage persistent classes across a full semester or ongoing 1:1 lessons.</li>
+              <li>Create assignments, inspect submissions, listen to recordings, and view multi-week gradebooks &amp; growth charts in one workspace.</li>
+              <li>Your Google account permanently owns your classes across all devices — no secret admin keys to copy or lose.</li>
+            </ul>
+          </div>
+          <div class="tguide-box">
+            <h4>One-Time (No Login Required)</h4>
+            <ul>
+              <li>Generate a quick single assignment or audition exam in 10 seconds without signing in.</li>
+              <li>Supports Open Entry, Google Sign-In, Shared PIN, or a one-time Per-Student PIN roster.</li>
+              <li>Save the generated Private Teacher Admin Link to check submissions &amp; export CSV later.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="tguide-sec">
+        <h3><span class="tguide-step-badge">STEP 1</span>Create a Class: Choose Fixed PIN vs. Google Sign-In</h3>
+        <p>Sign in with Google inside the <strong>Classes</strong> tab and click <strong>New Class</strong>. Choose the student verification method that fits your teaching context:</p>
+        <div class="tguide-table-wrap">
+          <table class="tguide-table">
+            <thead>
+              <tr>
+                <th>Auth Mode</th>
+                <th>Best For</th>
+                <th>How Students Enter</th>
+                <th>Roster Setup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Fixed 6-Digit PIN (Zero-PII)</strong></td>
+                <td>K–12 schools, ensembles, large academies (privacy-first)</td>
+                <td>No student account needed. Enter their semester-fixed 6-digit PIN once per assignment.</td>
+                <td>Paste 1 student per line (use codes/initials like <code>S-01 Alex K.</code>). Mid-semester additions auto-enroll in all existing whole-class tasks.</td>
+              </tr>
+              <tr>
+                <td><strong>Google Sign-In (Auto-Enroll)</strong></td>
+                <td>1:1 private lessons, small studios, college classes, Google Workspace schools</td>
+                <td>Students click Sign in with Google (optional email domain restriction e.g. <code>school.edu</code>).</td>
+                <td>Zero upfront roster typing! Students auto-enroll on first submission — click <strong>Lock Roster</strong> once everyone joins to block outsiders.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tguide-sec">
+        <h3><span class="tguide-step-badge">STEP 2</span>Create Whole-Class or Targeted Individual Assignments</h3>
+        <p>Inside any selected class, open the <strong>New Assignment</strong> sub-tab:</p>
+        <ul>
+          <li><strong>Target Students (Whole Class vs. Specific Student(s)):</strong> Keep <strong>Whole Class</strong> for weekly classwork, or switch to <strong>Specific Student(s)</strong> (or click <strong>Assign</strong> on any student row in the Gradebook) to issue an individual make-up, remedial, or advanced challenge to 1 or more students.</li>
+          <li><strong>Fair Gradebook Accounting:</strong> Individual assignments are clearly tagged as targeted. Non-targeted students cannot submit them, see <code>—</code> (<code>N/A</code> in CSV), and are never penalized in completion rate or averages.</li>
+          <li><strong>Score Source:</strong> Configure meter (<code>4/4</code> to <code>12/8</code>), difficulty (<code>Lv1–Lv12</code>), bar length (<code>4–32 bars</code>), BPM, and modifiers (<code>T1</code> 8th Triplets / <code>T2</code> Quarter Triplets / <code>S</code> Staccato / <code>G</code> Ghost) with a live sheet preview — OR switch to <strong>Custom · Code</strong> to assign a custom-edited or imported MIDI/MusicXML score.</li>
+          <li><strong>Homework vs. Live Sight-Reading Exam:</strong>
+            <ul>
+              <li><strong>Homework:</strong> Open practice, unlimited attempts (best score kept), ideal for weekly drills.</li>
+              <li><strong>Live Sight-Reading Exam:</strong> Score stays hidden behind a lock veil until the student clicks Start, followed by a timed sight-read preview (3–10s), locked BPM, disabled Listen demo, forced Cursor OFF, tab-switch counter, and 1–3 atomic attempts.</li>
+            </ul>
+          </li>
+          <li><strong>Anti-Cheat &amp; Audio Recording:</strong> Enable <strong>Unique random score per student</strong> so neighboring students play different charts of the exact same level/meter/BPM, and optionally enable <strong>Submit Audio Recording</strong> (requires explicit teacher &amp; student consent; stored privately for up to 30 days).</li>
+        </ul>
+      </section>
+
+      <section class="tguide-sec">
+        <h3><span class="tguide-step-badge">STEP 3</span>Review Submissions, Listen to Recordings &amp; Track Growth</h3>
+        <ul>
+          <li><strong>Gradebook Matrix:</strong> View every student's completion rate, average accuracy, timing standard deviation (ms), and per-week scores (<code>W1</code>, <code>W2</code>, <code>W3</code>). Click any column header or score cell to jump directly into that assignment's detailed dashboard.</li>
+          <li><strong>Individual Growth Chart:</strong> Click <strong>Trend</strong> on any student to view an inline growth chart tracking Accuracy (%) and Timing steadiness (SD ms) across weeks.</li>
+          <li><strong>Submissions &amp; CSV:</strong> Click any student's score badge to view the exact sheet music they played. If audio recording was enabled, you can play back their private instrument/mic take directly in the review panel.</li>
+          <li><strong>Retakes, Record Reset &amp; Audit Log:</strong> Deleting a single attempt restores 1 attempt to the student, purges its audio file, and records an immutable entry in the Deletion &amp; Retake Log. Need a full fresh start? Click <strong>Reset</strong> on a student row to zero all their records while keeping their PIN and assigned tasks intact.</li>
+          <li><strong>Exports:</strong> Download Class Gradebook CSV, Assignment Submissions CSV, Semester Fixed PIN CSV, or a single student's full JSON record (FERPA / GDPR / PIPA / ARCO portability).</li>
+        </ul>
+      </section>
+
+      <section class="tguide-sec">
+        <h3><span class="tguide-step-badge">STEP 4</span>Printable 32-Bar PDF Worksheets with Playback QR</h3>
+        <p>From the main practice screen, select up to 32 bars and click <strong>PDF</strong> to print clean monochrome A4 worksheets. Each worksheet automatically embeds a print-safe black-on-white QR code in the footer — students scan it with their phone camera to jump straight to that exact rhythm, hear playback, and practice with real-time audio feedback.</p>
+      </section>
+
+      <section class="tguide-sec">
+        <h3><span class="tguide-step-badge">SAFETY</span>Privacy, Security &amp; Semester-End Cleanup</h3>
+        <ul>
+          <li><strong>Zero-Tracker Student Mode:</strong> Student assignment URLs (<code>?assign=</code>) automatically disable analytics events and cookies. Note that student IDs, initials, or optional audio recordings may still constitute personal data under local school policies.</li>
+          <li><strong>Double-Confirm Permanent Deletion:</strong> Deleting a student or an entire class at semester end requires 2-step confirmation (confirm dialog + typing the exact name) and permanently cascades to all submissions and audio recordings.</li>
+          <li><strong>Account &amp; Exam Security:</strong> Student and teacher data are strictly isolated, official exam grades are verified automatically on the server, and repeated invalid PIN attempts are temporarily locked for safety.</li>
+        </ul>
+        <div class="tguide-tip">
+          <strong>Need school IT / privacy documentation?</strong> Share our 4-language <a href="privacy.html">Privacy Notice</a> covering FERPA, COPPA (US), PIPA (KR), APPI/GIGA School (JP), GDPR/LOPDGDD (EU/ES), and LATAM ARCO rights.
+        </div>
+      </section>
+
+      <section class="tguide-sec">
+        <h3>Recommended Setups by Teaching Context</h3>
+        <div class="tguide-table-wrap">
+          <table class="tguide-table">
+            <thead>
+              <tr>
+                <th>Teaching Context</th>
+                <th>Recommended Class Mode</th>
+                <th>Suggested Settings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1:1 Private Lesson</strong></td>
+                <td>Google Sign-In Class</td>
+                <td>Create 1 class per studio group or per student → assign weekly Homework + optional Audio Recording to hear tone &amp; feel.</td>
+              </tr>
+              <tr>
+                <td><strong>Music Academy / Ensemble</strong></td>
+                <td>Fixed 6-Digit PIN Class</td>
+                <td>Use student IDs/initials, print Fixed PIN CSV once, use Assign for students needing extra syncopation work.</td>
+              </tr>
+              <tr>
+                <td><strong>Public School (K–12)</strong></td>
+                <td>Fixed 6-Digit PIN (Zero-PII)</td>
+                <td>Zero student accounts or emails collected; leave Audio OFF unless school/parental consent is on file; delete class at semester end.</td>
+              </tr>
+              <tr>
+                <td><strong>University / Audition Exam</strong></td>
+                <td>Google (Domain Lock) or PIN</td>
+                <td>Live Sight-Reading Exam + Unique Random Score + 5s preview + 1 attempt + Instrument/MIDI Only + Audio Recording ON.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="tguide-related" aria-label="Related guides">
+    <a id="tgRelAudio" href="audio-input-setup.html">Audio &amp; Instrument Setup</a>
+    <a id="tgRelPdf" href="pdf-rhythm-worksheets.html">32-Bar PDF Worksheets</a>
+    <a id="tgRelSync" href="syncopation-gap-click-guide.html">Syncopation &amp; Gap Click</a>
+    <a id="tgRelLearn" href="learn.html">Staff &amp; Note Basics</a>
+    <a id="tgRelFaq" href="faq.html">FAQ</a>
+    <a id="tgRelPrivacy" href="privacy.html">Privacy Notice</a>
+  </nav>
+</div>
+</body>
+</html>

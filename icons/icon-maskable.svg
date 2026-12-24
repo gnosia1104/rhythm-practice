@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="paperBgM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f9f7f1"/>
+      <stop offset="100%" stop-color="#f0ece1"/>
+    </linearGradient>
+    <linearGradient id="inkNoteM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1e20"/>
+      <stop offset="100%" stop-color="#101012"/>
+    </linearGradient>
+    <linearGradient id="starGreenM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="plusAmberM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="softShadowM" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#1c1917" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed safe background for Android Adaptive / Maskable icons -->
+  <rect width="512" height="512" fill="url(#paperBgM)"/>
+
+  <!-- Full-width staff lines -->
+  <g stroke="#cbc3b2" stroke-width="3.2" opacity="0.90">
+    <line x1="0" y1="196" x2="512" y2="196"/>
+    <line x1="0" y1="220" x2="512" y2="220"/>
+    <line x1="0" y1="244" x2="512" y2="244"/>
+    <line x1="0" y1="268" x2="512" y2="268"/>
+    <line x1="0" y1="292" x2="512" y2="292"/>
+  </g>
+
+  <!-- Scaled inside center 76% safe zone (never clipped by circle/squircle masks) -->
+  <g transform="translate(256 256) scale(0.76) translate(-256 -256)">
+    <g fill="url(#inkNoteM)" filter="url(#softShadowM)">
+      <polygon points="196,122 368,94 368,125 196,153"/>
+      <rect x="196" y="128" width="14" height="148" rx="2"/>
+      <rect x="354" y="100" width="14" height="148" rx="2"/>
+      <ellipse cx="177" cy="274" rx="35" ry="24.5" transform="rotate(-22 177 274)"/>
+      <ellipse cx="335" cy="246" rx="35" ry="24.5" transform="rotate(-22 335 246)"/>
+    </g>
+
+    <path
+      d="M177,336 L188.6,360.8 L215.8,364.3 L195.8,383.1 L200.9,410.1 L177,396.9 L153.1,410.1 L158.2,383.1 L138.2,364.3 L165.4,360.8 Z"
+      fill="url(#starGreenM)"
+      stroke="#15803d"
+      stroke-width="2"
+      stroke-linejoin="round"
+      filter="url(#softShadowM)"
+    />
+
+    <g fill="url(#plusAmberM)" filter="url(#softShadowM)">
+      <rect x="323.5" y="343" width="23" height="66" rx="7"/>
+      <rect x="302" y="364.5" width="66" height="23" rx="7"/>
+    </g>
+  </g>
+</svg>

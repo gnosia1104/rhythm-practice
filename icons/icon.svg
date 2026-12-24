@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="paperBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f9f7f1"/>
+      <stop offset="100%" stop-color="#f0ece1"/>
+    </linearGradient>
+    <linearGradient id="inkNote" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1e20"/>
+      <stop offset="100%" stop-color="#101012"/>
+    </linearGradient>
+    <linearGradient id="starGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="plusAmber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="softShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1c1917" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Warm studio sheet-paper background -->
+  <rect width="512" height="512" fill="url(#paperBg)"/>
+
+  <!-- 5-line musical staff -->
+  <g stroke="#cbc3b2" stroke-width="3.5" opacity="0.92">
+    <line x1="0" y1="184" x2="512" y2="184"/>
+    <line x1="0" y1="212" x2="512" y2="212"/>
+    <line x1="0" y1="240" x2="512" y2="240"/>
+    <line x1="0" y1="268" x2="512" y2="268"/>
+    <line x1="0" y1="296" x2="512" y2="296"/>
+  </g>
+
+  <!-- Beamed 8th-note pair (authentic musical proportions) -->
+  <g fill="url(#inkNote)" filter="url(#softShadow)">
+    <!-- Slanted top beam -->
+    <polygon points="196,122 368,94 368,125 196,153"/>
+    <!-- Left stem -->
+    <rect x="196" y="128" width="14" height="148" rx="2"/>
+    <!-- Right stem -->
+    <rect x="354" y="100" width="14" height="148" rx="2"/>
+    <!-- Left tilted oval notehead -->
+    <ellipse cx="177" cy="274" rx="35" ry="24.5" transform="rotate(-22 177 274)"/>
+    <!-- Right tilted oval notehead -->
+    <ellipse cx="335" cy="246" rx="35" ry="24.5" transform="rotate(-22 335 246)"/>
+  </g>
+
+  <!-- Emerald 5-point star (Tight hit!) aligned under left notehead -->
+  <path
+    d="M177,336 L188.6,360.8 L215.8,364.3 L195.8,383.1 L200.9,410.1 L177,396.9 L153.1,410.1 L158.2,383.1 L138.2,364.3 L165.4,360.8 Z"
+    fill="url(#starGreen)"
+    stroke="#15803d"
+    stroke-width="2"
+    stroke-linejoin="round"
+    filter="url(#softShadow)"
+  />
+
+  <!-- Warm amber rounded plus (Tempo / Plus accent) aligned under right notehead -->
+  <g fill="url(#plusAmber)" filter="url(#softShadow)">
+    <rect x="323.5" y="343" width="23" height="66" rx="7"/>
+    <rect x="302" y="364.5" width="66" height="23" rx="7"/>
+  </g>
+</svg>
